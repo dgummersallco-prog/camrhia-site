@@ -59,6 +59,8 @@ export default function GoalSetterPage() {
   const [miniDays, setMiniDays] = useState<string[]>([])
   const [building, setBuilding] = useState('')
   const [miniMsg, setMiniMsg] = useState('')
+  const [picks, setPicks] = useState<Record<string, string>>({})
+  const [marks, setMarks] = useState<string[]>([])
   const ready = useRef(false)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -105,9 +107,9 @@ export default function GoalSetterPage() {
     if (!uid || !supabase) return
     ready.current = false
     const sb = supabase
-    sb.from('goal_plans').select('target, edit_days, max_per_week, mini_price, mini_minutes, mini_start, mini_end').eq('owner_id', uid).eq('month', ym).maybeSingle().then(({ data, error: e }) => {
+    sb.from('goal_plans').select('target, edit_days, max_per_week, mini_price, mini_minutes, mini_start, mini_end, plan').eq('owner_id', uid).eq('month', ym).maybeSingle().then(({ data, error: e }) => {
       if (e) { setError('Goal Setter needs one quick database update before it can save goals.'); ready.current = true; return }
-      const g = data as { target: number | null; edit_days: number | null; max_per_week: number | null; mini_price: number | null; mini_minutes: number | null; mini_start: string | null; mini_end: string | null } | null
+      const g = data as { target: number | null; edit_days: number | null; max_per_week: number | null; mini_price: number | null; mini_minutes: number | null; mini_start: string | null; mini_end: string | null; plan: { picks?: Record<string, string>; marks?: string[] } | null } | null
       setTarget(g && g.target ? String(Math.round(Number(g.target))) : '')
       setEditDays(g?.edit_days ?? 1)
       setMaxWeek(g?.max_per_week ?? 3)
@@ -115,6 +117,8 @@ export default function GoalSetterPage() {
       setMiniMins(String(g?.mini_minutes ?? 20))
       setMiniStart((g?.mini_start ?? '17:00').slice(0, 5))
       setMiniEnd((g?.mini_end ?? '20:00').slice(0, 5))
+      setPicks(g?.plan?.picks ?? {})
+      setMarks(g?.plan?.marks ?? [])
       ready.current = true
     })
   }, [uid, ym])
@@ -131,6 +135,41 @@ export default function GoalSetterPage() {
       setSaved(e ? '' : 'Saved')
       if (!e) setTimeout(() => setSaved(''), 1500)
     }, 600)
+  }
+
+  const planTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  function savePlan(nextPicks: Record<string, string>, nextMarks: string[]) {
+    setPicks(nextPicks); setMarks(nextMarks)
+    if (!uid || !supabase || !ready.current) return
+    const sb = supabase
+    if (planTimer.current) clearTimeout(planTimer.current)
+    planTimer.current = setTimeout(async () => {
+      const { error: e } = await sb.from('goal_plans').upsert({ owner_id: uid, month: ym, plan: { picks: nextPicks, marks: nextMarks }, updated_at: new Date().toISOString() }, { onConflict: 'owner_id,month' })
+      setSaved(e ? '' : 'Saved')
+      if (!e) setTimeout(() => setSaved(''), 1500)
+    }, 500)
+  }
+  function toggleDay(k: string) {
+    savePlan(picks, marks.includes(k) ? marks.filter((x) => x !== k) : [...marks, k])
+  }
+  function pickFor(k: string, name: string) {
+    savePlan({ ...picks, [k]: name }, marks)
+  }
+  function autoFill() {
+    const opts = plan.options
+    if (!opts.length) return
+    let need = Math.max(0, plan.remaining - plan.picked)
+    const next = { ...picks }
+    const asc = [...opts].sort((x, y2) => x.v - y2.v)
+    let daysLeft = plan.unassigned.length
+    for (const k of plan.unassigned) {
+      const per = need / Math.max(1, daysLeft)
+      const choice = asc.find((o) => o.v >= per) ?? asc[asc.length - 1]
+      next[k] = choice.name
+      need = Math.max(0, need - choice.v)
+      daysLeft--
+    }
+    savePlan(next, marks)
   }
 
   const plan = useMemo(() => {
@@ -191,62 +230,27 @@ export default function GoalSetterPage() {
     const weekCount: Record<string, number> = {}
     for (let d = 1; d <= dim; d++) if (cells[d - 1].st === 'booked') { const k = weekKey(y, m, d); weekCount[k] = (weekCount[k] ?? 0) + 1 }
 
-    // dense simulation: where could shoots go if every open day were used
-    const sim = cells.map((c) => ({ ...c }))
-    const wc = { ...weekCount }
-    const slots: number[] = []
-    for (let d = 1; d <= dim; d++) {
-      if (dayKey(d) < todayKey) continue
-      if (sim[d - 1].st) continue
-      const k = weekKey(y, m, d)
-      if ((wc[k] ?? 0) >= maxWeek) continue
-      slots.push(d)
-      wc[k] = (wc[k] ?? 0) + 1
-      sim[d - 1].st = 'plan'
-      markEdit(sim, d - 1)
-    }
-    const capacity = slots.length
-
     const remaining = Math.max(0, goal - bookedValue)
-    const priced: { name: string; v: number; mini?: boolean }[] = pkgs.filter((p) => !p.is_mini).map((p) => ({ name: p.name, v: priceOf(p.price) })).filter((p) => p.v >= 50)
-    if (miniSlotsN > 0 && miniExpected > 0) priced.push({ name: `Mini day (${miniSlotsN} sessions)`, v: miniExpected, mini: true })
-    priced.sort((a, b) => b.v - a.v)
-    const mix: { name: string; v: number; n: number; mini?: boolean }[] = []
-    let rem = remaining
-    let left = capacity
-    if (rem > 0 && priced.length) {
-      for (const p of priced) {
-        const k = Math.min(Math.floor(rem / p.v), left, p.mini ? 2 : left)
-        if (k > 0) { mix.push({ name: p.name, v: p.v, n: k, mini: p.mini }); rem -= k * p.v; left -= k }
-      }
-      if (rem > 0 && left > 0) {
-        const asc = [...priced].reverse()
-        const pick = asc.find((p) => p.v >= rem) ?? asc[asc.length - 1]
-        const hit = mix.find((x) => x.name === pick.name)
-        if (hit) hit.n += 1
-        else mix.push({ name: pick.name, v: pick.v, n: 1, mini: pick.mini })
-        rem -= pick.v
-        left -= 1
-      }
-    }
-    const shortfall = Math.max(0, rem)
-    const sessions: { name: string; mini?: boolean; v: number }[] = []
-    for (const x of mix) for (let i = 0; i < x.n; i++) sessions.push({ name: x.name, mini: x.mini, v: x.v })
-    const n = Math.min(sessions.length, capacity)
+    const options: { name: string; v: number; mini?: boolean }[] = pkgs.filter((p) => !p.is_mini).map((p) => ({ name: p.name, v: priceOf(p.price) })).filter((p) => p.v >= 50)
+    if (miniSlotsN > 0 && miniExpected > 0) options.push({ name: `Mini day (${miniSlotsN} sessions)`, v: miniExpected, mini: true })
+    options.sort((a, b) => b.v - a.v)
+    const valOf = (name: string | undefined) => options.find((o) => o.name === name)?.v ?? 0
     const out = cells.map((c) => ({ ...c }))
-    for (let i = 0; i < n; i++) {
-      const slot = slots[Math.min(capacity - 1, Math.floor(((i + 0.5) * capacity) / n))]
-      out[slot - 1] = { st: 'plan', label: sessions[i].name, mini: sessions[i].mini, v: sessions[i].v }
+    const shootDays: string[] = []
+    for (const k of marks.filter((k) => k.startsWith(ym)).sort()) {
+      const d = parseInt(k.slice(8, 10), 10)
+      if (out[d - 1].st) continue
+      out[d - 1] = { st: 'plan', label: picks[k] || 'Shoot day' }
+      shootDays.push(k)
     }
-    for (let i = 0; i < n; i++) {
-      const slot = slots[Math.min(capacity - 1, Math.floor(((i + 0.5) * capacity) / n))]
-      markEdit(out, slot - 1)
-    }
-    const singles = priced.map((p) => ({ name: p.name, v: p.v, n: Math.ceil(remaining / p.v), fits: Math.ceil(remaining / p.v) <= capacity }))
-    const planMini = out.map((c, i) => (c.mini && c.st === 'plan' ? dayKey(i + 1) : '')).filter(Boolean)
-    const planDays = out.map((c, i) => (c.st === 'plan' && !c.mini ? { key: dayKey(i + 1), name: c.label ?? '', v: c.v ?? 0 } : null)).filter((x): x is { key: string; name: string; v: number } => !!x)
-    return { planDays, goal, dim, out, bookedValue, bookedCount, bookedList, remaining, mix, shortfall, capacity, singles, pricedCount: priced.length, miniSlotsN, miniPriceN, miniFull, miniExpected, planMini }
-  }, [target, editDays, maxWeek, pkgs, weds, pays, blocks, recurring, y, m, ym, miniPrice, miniMins, miniStart, miniEnd, miniDays])
+    for (const k of shootDays) markEdit(out, parseInt(k.slice(8, 10), 10) - 1)
+    const picked = shootDays.reduce((sum, k) => sum + valOf(picks[k]), 0)
+    const unassigned = shootDays.filter((k) => !valOf(picks[k]))
+    const wk2: Record<string, number> = { ...weekCount }
+    for (const k of shootDays) { const wkk = weekKey(y, m, parseInt(k.slice(8, 10), 10)); wk2[wkk] = (wk2[wkk] ?? 0) + 1 }
+    const crowded = Object.values(wk2).some((n) => n > maxWeek)
+    return { goal, dim, out, bookedValue, bookedCount, bookedList, remaining, options, picked, unassigned, shootDays, crowded, pricedCount: options.length, miniSlotsN, miniPriceN, miniFull, miniExpected, todayKey }
+  }, [target, editDays, maxWeek, pkgs, weds, pays, blocks, recurring, y, m, ym, miniPrice, miniMins, miniStart, miniEnd, miniDays, picks, marks])
 
   async function buildMini(dateKey: string) {
     const sb = supabase
@@ -401,19 +405,41 @@ export default function GoalSetterPage() {
                     <>
                       <p className={label}>Fill the gaps</p>
                       <h2 className="mt-1 font-fraunces text-lg font-semibold text-ink">To reach {money(plan.goal)}, you need {money(plan.remaining)} more</h2>
-                      <p className="mt-1 text-sm text-ink-soft">One way to get there with your own packages:</p>
-                      <div className="mt-3 space-y-2">
-                        {plan.mix.map((x) => (
-                          <div key={x.name} className="flex items-center justify-between gap-3 rounded-xl border border-line bg-white px-4 py-2.5 text-sm">
-                            <span className="text-ink">{x.n} × {x.name}</span>
-                            <span className="text-ink-soft">{money(x.n * x.v)}</span>
-                          </div>
-                        ))}
-                      </div>
-                      {plan.shortfall > 0 && (plan.capacity === 0 ? (<p className="mt-4 rounded-xl bg-[#FBF3E0] px-4 py-3 text-sm text-ink">There are no open days left in {monthLabel}. <button type="button" onClick={() => shift(1)} className="underline">Plan next month</button></p>) : (<p className="mt-4 rounded-xl bg-[#FBF3E0] px-4 py-3 text-sm text-ink">
-                          Your open days only fit about {plan.capacity} more {plan.capacity === 1 ? 'session' : 'sessions'} this month, which leaves you about {money(plan.shortfall)} short. To close the gap, your sessions would need to average about {money(plan.remaining / Math.max(1, plan.capacity))} each, or you could open up more days.
-                        </p>)
+                      <p className="mt-1 text-sm text-ink-soft">Tap the open days on the calendar below that you want to shoot or run a mini. Then pick what goes on each day.</p>
+                      {plan.shootDays.length > 0 && (
+                        <div className="mt-4 space-y-2">
+                          {plan.shootDays.map((k) => {
+                            const isMini = !!plan.options.find((o) => o.name === picks[k])?.mini
+                            return (
+                              <div key={k} className="rounded-xl border border-line bg-white px-4 py-3 text-sm">
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                  <span className="text-ink">{new Date(k + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })}</span>
+                                  <select className="rounded-lg border border-line bg-white px-3 py-1.5 text-sm text-ink" value={picks[k] ?? ''} onChange={(e) => pickFor(k, e.target.value)}>
+                                    <option value="">Choose a session…</option>
+                                    {plan.options.map((o) => <option key={o.name} value={o.name}>{o.name} · {money(o.v)}</option>)}
+                                  </select>
+                                </div>
+                                <div className="mt-2 flex flex-wrap items-center gap-3">
+                                  <Link href={`/specials?date=${k}&price=${Math.round(plan.miniPriceN)}&mins=${miniMins}&start=${miniStart}&end=${miniEnd}`} className="rounded-full bg-twilight px-4 py-1.5 text-xs font-medium text-white">Build a special</Link>
+                                  {isMini && <button type="button" disabled={building === k} onClick={() => buildMini(k)} className="text-xs underline disabled:opacity-50">{building === k ? 'Building…' : 'Set up mini time slots'}</button>}
+                                  <button type="button" onClick={() => toggleDay(k)} className="text-xs text-ink-soft underline">Remove</button>
+                                </div>
+                              </div>
+                            )
+                          })}
+                        </div>
                       )}
+                      <p className="mt-4 text-sm text-ink">
+                        {plan.shootDays.length === 0 ? 'No days picked yet.' : `Your days add up to ${money(plan.picked)}.`}{' '}
+                        {plan.picked >= plan.remaining && plan.shootDays.length > 0 ? 'That covers your goal.' : `You still need ${money(Math.max(0, plan.remaining - plan.picked))}.`}
+                      </p>
+                      {plan.unassigned.length > 0 && plan.picked < plan.remaining && (
+                        <button type="button" onClick={autoFill} className="mt-3 rounded-full border border-twilight px-4 py-1.5 text-sm text-ink hover:bg-blush-wash">Help me fill these days</button>
+                      )}
+                      {plan.unassigned.length === 0 && plan.shootDays.length > 0 && plan.picked < plan.remaining && (
+                        <p className="mt-2 text-sm text-ink-soft">Pick more open days on the calendar to cover the rest.</p>
+                      )}
+                      {plan.crowded && <p className="mt-3 rounded-xl bg-[#FBF3E0] px-4 py-3 text-sm text-ink">One of your weeks has more shoots than the {maxWeek} you said you want at most.</p>}
                     </>
                   )}
                   {plan.remaining > 0 && (
@@ -426,39 +452,13 @@ export default function GoalSetterPage() {
                       </div>
                     </div>
                   )}
-                  {plan.planDays.length > 0 && (
-                    <div className="mt-5 border-t border-line pt-4">
-                      <p className="text-xs uppercase tracking-[0.12em] text-ink-soft">Open days to fill</p>
-                      <div className="mt-2 space-y-2">
-                        {plan.planDays.map((d) => (
-                          <div key={d.key} className="flex items-center justify-between gap-3 text-sm">
-                            <span className="text-ink">{new Date(d.key + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })} <span className="text-ink-soft">· {d.name}</span></span>
-                            <Link href={`/specials?date=${d.key}&price=${Math.round(d.v)}`} className="rounded-full bg-twilight px-4 py-1.5 text-xs font-medium text-white">Build a special</Link>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                  {plan.planMini.length > 0 && (
-                    <div className="mt-5 border-t border-line pt-4">
-                      <p className="text-xs uppercase tracking-[0.12em] text-ink-soft">Mini days in your plan</p>
-                      <div className="mt-2 space-y-2">
-                        {plan.planMini.map((k) => (
-                          <div key={k} className="flex items-center justify-between gap-3 text-sm">
-                            <span className="text-ink">{new Date(k + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })} <span className="text-ink-soft">· {plan.miniSlotsN} sessions at {money(plan.miniPriceN)}</span></span>
-                            <span className="flex items-center gap-2"><button type="button" disabled={building === k} onClick={() => buildMini(k)} className="rounded-full bg-twilight px-4 py-1.5 text-xs font-medium text-white disabled:opacity-50">{building === k ? 'Building…' : 'Set up time slots'}</button><Link href={`/specials?date=${k}&mini=1&price=${Math.round(plan.miniPriceN)}&mins=${miniMins}&start=${miniStart}&end=${miniEnd}`} className="text-xs underline">Build a special</Link></span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
                   {miniMsg && <p className="mt-3 text-sm text-ink-soft">{miniMsg}{miniMsg.includes('Specials') && <> <Link href="/specials" className="underline">Open Specials</Link></>}</p>}
                 </section>
 
                 <section className="mt-6 rounded-2xl border border-line bg-card p-6">
                   <h2 className="font-fraunces text-lg font-semibold text-ink">Your month</h2>
                   <div className="mt-3 flex flex-wrap gap-3 text-xs text-ink-soft">
-                    {([['booked', 'Booked'], ['plan', 'Plan a shoot'], ['edit', 'Editing day'], ['hold', 'On hold'], ['off', 'Off']] as [St, string][]).map(([k, t]) => (
+                    {([['booked', 'Booked'], ['plan', 'Your shoot day'], ['edit', 'Editing day'], ['hold', 'On hold'], ['off', 'Off']] as [St, string][]).map(([k, t]) => (
                       <span key={k} className="inline-flex items-center gap-1.5"><span className="inline-block h-3 w-3 rounded" style={{ background: COLORS[k].bg, border: '1px solid ' + COLORS[k].border }} />{t}</span>
                     ))}
                   </div>
@@ -467,8 +467,10 @@ export default function GoalSetterPage() {
                     {Array.from({ length: lead }).map((_, i) => <span key={'l' + i} />)}
                     {plan.out.map((c, i) => {
                       const col = c.st ? COLORS[c.st] : null
+                      const dk = keyOf(y, m, i + 1)
+                      const tappable = (!c.st && dk >= plan.todayKey) || c.st === 'plan'
                       return (
-                        <div key={i} className="min-h-[56px] rounded-lg p-1.5 text-left" style={{ background: col ? col.bg : '#fff', color: col ? col.fg : '#2A1F24', border: '1px solid ' + (col ? col.border : '#EADFD6'), borderStyle: c.st === 'edit' ? 'dashed' : 'solid' }}>
+                        <div key={i} onClick={tappable ? () => toggleDay(dk) : undefined} className={'min-h-[56px] rounded-lg p-1.5 text-left' + (tappable ? ' cursor-pointer hover:opacity-80' : '')} style={{ background: col ? col.bg : '#fff', color: col ? col.fg : '#2A1F24', border: '1px solid ' + (col ? col.border : '#EADFD6'), borderStyle: c.st === 'edit' ? 'dashed' : 'solid' }}>
                           <p className="text-[11px] font-medium">{i + 1}</p>
                           {c.label && <p className="mt-0.5 truncate text-[10px] leading-tight">{c.label}</p>}
                           {c.st === 'edit' && <p className="mt-0.5 text-[10px] leading-tight text-ink-soft">Edit</p>}
@@ -476,7 +478,8 @@ export default function GoalSetterPage() {
                       )
                     })}
                   </div>
-                  <p className="mt-4 text-xs text-ink-soft">This is a plan, not a promise. It shows what it would take to reach your number. It cannot guarantee what will book.</p>
+                  <p className="mt-3 text-xs text-ink-soft">Tap an open day to mark a shoot day. Tap it again to remove it.</p>
+                  <p className="mt-2 text-xs text-ink-soft">This is a plan, not a promise. It shows what it would take to reach your number. It cannot guarantee what will book.</p>
                 </section>
               </>
             )}
