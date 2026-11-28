@@ -11,7 +11,7 @@ type Wed = { id: string; names: string | null; wedding_date: string | null; sess
 type Blk = { block_date: string; type: string }
 type Pay = { wedding_id: string; amount: number | null; status: string | null }
 type St = 'booked' | 'hold' | 'off' | 'edit' | 'plan'
-type Cell = { st?: St; label?: string; mini?: boolean }
+type Cell = { st?: St; label?: string; mini?: boolean; v?: number }
 
 const pad = (n: number) => String(n).padStart(2, '0')
 const keyOf = (y: number, m: number, d: number) => `${y}-${pad(m + 1)}-${pad(d)}`
@@ -230,13 +230,13 @@ export default function GoalSetterPage() {
       }
     }
     const shortfall = Math.max(0, rem)
-    const sessions: { name: string; mini?: boolean }[] = []
-    for (const x of mix) for (let i = 0; i < x.n; i++) sessions.push({ name: x.name, mini: x.mini })
+    const sessions: { name: string; mini?: boolean; v: number }[] = []
+    for (const x of mix) for (let i = 0; i < x.n; i++) sessions.push({ name: x.name, mini: x.mini, v: x.v })
     const n = Math.min(sessions.length, capacity)
     const out = cells.map((c) => ({ ...c }))
     for (let i = 0; i < n; i++) {
       const slot = slots[Math.min(capacity - 1, Math.floor(((i + 0.5) * capacity) / n))]
-      out[slot - 1] = { st: 'plan', label: sessions[i].name, mini: sessions[i].mini }
+      out[slot - 1] = { st: 'plan', label: sessions[i].name, mini: sessions[i].mini, v: sessions[i].v }
     }
     for (let i = 0; i < n; i++) {
       const slot = slots[Math.min(capacity - 1, Math.floor(((i + 0.5) * capacity) / n))]
@@ -244,7 +244,8 @@ export default function GoalSetterPage() {
     }
     const singles = priced.map((p) => ({ name: p.name, v: p.v, n: Math.ceil(remaining / p.v), fits: Math.ceil(remaining / p.v) <= capacity }))
     const planMini = out.map((c, i) => (c.mini && c.st === 'plan' ? dayKey(i + 1) : '')).filter(Boolean)
-    return { goal, dim, out, bookedValue, bookedCount, bookedList, remaining, mix, shortfall, capacity, singles, pricedCount: priced.length, miniSlotsN, miniPriceN, miniFull, miniExpected, planMini }
+    const planDays = out.map((c, i) => (c.st === 'plan' && !c.mini ? { key: dayKey(i + 1), name: c.label ?? '', v: c.v ?? 0 } : null)).filter((x): x is { key: string; name: string; v: number } => !!x)
+    return { planDays, goal, dim, out, bookedValue, bookedCount, bookedList, remaining, mix, shortfall, capacity, singles, pricedCount: priced.length, miniSlotsN, miniPriceN, miniFull, miniExpected, planMini }
   }, [target, editDays, maxWeek, pkgs, weds, pays, blocks, recurring, y, m, ym, miniPrice, miniMins, miniStart, miniEnd, miniDays])
 
   async function buildMini(dateKey: string) {
@@ -425,6 +426,19 @@ export default function GoalSetterPage() {
                       </div>
                     </div>
                   )}
+                  {plan.planDays.length > 0 && (
+                    <div className="mt-5 border-t border-line pt-4">
+                      <p className="text-xs uppercase tracking-[0.12em] text-ink-soft">Open days to fill</p>
+                      <div className="mt-2 space-y-2">
+                        {plan.planDays.map((d) => (
+                          <div key={d.key} className="flex items-center justify-between gap-3 text-sm">
+                            <span className="text-ink">{new Date(d.key + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })} <span className="text-ink-soft">· {d.name}</span></span>
+                            <Link href={`/specials?date=${d.key}&price=${Math.round(d.v)}`} className="rounded-full bg-twilight px-4 py-1.5 text-xs font-medium text-white">Build a special</Link>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                   {plan.planMini.length > 0 && (
                     <div className="mt-5 border-t border-line pt-4">
                       <p className="text-xs uppercase tracking-[0.12em] text-ink-soft">Mini days in your plan</p>
@@ -432,7 +446,7 @@ export default function GoalSetterPage() {
                         {plan.planMini.map((k) => (
                           <div key={k} className="flex items-center justify-between gap-3 text-sm">
                             <span className="text-ink">{new Date(k + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })} <span className="text-ink-soft">· {plan.miniSlotsN} sessions at {money(plan.miniPriceN)}</span></span>
-                            <button type="button" disabled={building === k} onClick={() => buildMini(k)} className="rounded-full bg-twilight px-4 py-1.5 text-xs font-medium text-white disabled:opacity-50">{building === k ? 'Building…' : 'Set up time slots'}</button>
+                            <span className="flex items-center gap-2"><button type="button" disabled={building === k} onClick={() => buildMini(k)} className="rounded-full bg-twilight px-4 py-1.5 text-xs font-medium text-white disabled:opacity-50">{building === k ? 'Building…' : 'Set up time slots'}</button><Link href={`/specials?date=${k}&mini=1&price=${Math.round(plan.miniPriceN)}&mins=${miniMins}&start=${miniStart}&end=${miniEnd}`} className="text-xs underline">Build a special</Link></span>
                           </div>
                         ))}
                       </div>

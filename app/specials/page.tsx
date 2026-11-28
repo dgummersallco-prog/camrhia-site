@@ -763,7 +763,27 @@ export default function SpecialsPage() {
       const { data: sess } = await sb.auth.getSession()
       if (!sess.session) { router.replace('/login?next=/specials'); return }
       setUserId(sess.session.user.id)
-      setForm((f) => f ?? toForm(null))
+      setForm((f) => {
+        const base = f ?? toForm(null)
+        try {
+          const q = new URLSearchParams(window.location.search)
+          const qDate = q.get('date')
+          if (!qDate || f) return base
+          const day = new Date(qDate + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })
+          return { ...base, text: { ...base.text, when_where: day } }
+        } catch { return base }
+      })
+      try {
+        const q = new URLSearchParams(window.location.search)
+        const qDate = q.get('date')
+        if (qDate) {
+          setSsDate(qDate)
+          if (q.get('price')) setSsPrice(q.get('price') as string)
+          if (q.get('mins')) setSsMins(q.get('mins') as string)
+          if (q.get('start')) setSsStart(q.get('start') as string)
+          if (q.get('end')) setSsEnd(q.get('end') as string)
+        }
+      } catch {}
       ;(async () => {
         const { data: m } = await sb.from('mini_sessions').select('id,title,description,location,price,duration_min,tz,photos_included').eq('owner_id', sess.session.user.id).eq('active', true).order('created_at', { ascending: false })
         const list = (m ?? []) as Omit<MiniOpt, 'slots'>[]
