@@ -11,9 +11,12 @@ type Wed = { id: string; names: string | null; wedding_date: string | null; sess
 type Blk = { block_date: string; type: string }
 type Pay = { wedding_id: string; amount: number | null; status: string | null }
 type St = 'booked' | 'hold' | 'off' | 'edit' | 'plan'
+type Det = { type: string; mini: boolean; clients: number; mins: number; start: string; price: number }
 type Cell = { st?: St; label?: string; mini?: boolean; v?: number }
 
 const pad = (n: number) => String(n).padStart(2, '0')
+const fmtT = (t: number) => { const h = Math.floor(t / 60) % 24, mm = t % 60; return `${((h + 11) % 12) + 1}:${pad(mm)} ${h < 12 ? 'AM' : 'PM'}` }
+const fmt24 = (t: number) => `${pad(Math.floor(t / 60) % 24)}:${pad(t % 60)}`
 const keyOf = (y: number, m: number, d: number) => `${y}-${pad(m + 1)}-${pad(d)}`
 const money = (n: number) => '$' + Math.round(n).toLocaleString()
 const priceOf = (s: string | null) => {
@@ -63,6 +66,14 @@ export default function GoalSetterPage() {
   const [how, setHow] = useState<Record<string, string>>({})
   const [cpb, setCpb] = useState('30')
   const [afterAds, setAfterAds] = useState(true)
+  const [det, setDet] = useState<Record<string, Det>>({})
+  const [dlg, setDlg] = useState<string | null>(null)
+  const [dType, setDType] = useState('')
+  const [dClients, setDClients] = useState('1')
+  const [dMins, setDMins] = useState('60')
+  const [dStart, setDStart] = useState('10:00')
+  const [dPrice, setDPrice] = useState('')
+  const [dHow, setDHow] = useState('organic')
   const [marks, setMarks] = useState<string[]>([])
   const ready = useRef(false)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -112,7 +123,7 @@ export default function GoalSetterPage() {
     const sb = supabase
     sb.from('goal_plans').select('target, edit_days, max_per_week, mini_price, mini_minutes, mini_start, mini_end, plan').eq('owner_id', uid).eq('month', ym).maybeSingle().then(({ data, error: e }) => {
       if (e) { setError('Goal Setter needs one quick database update before it can save goals.'); ready.current = true; return }
-      const g = data as { target: number | null; edit_days: number | null; max_per_week: number | null; mini_price: number | null; mini_minutes: number | null; mini_start: string | null; mini_end: string | null; plan: { picks?: Record<string, string>; marks?: string[]; how?: Record<string, string>; cpb?: string; after?: boolean } | null } | null
+      const g = data as { target: number | null; edit_days: number | null; max_per_week: number | null; mini_price: number | null; mini_minutes: number | null; mini_start: string | null; mini_end: string | null; plan: { picks?: Record<string, string>; marks?: string[]; how?: Record<string, string>; cpb?: string; after?: boolean; det?: Record<string, Det> } | null } | null
       setTarget(g && g.target ? String(Math.round(Number(g.target))) : '')
       setEditDays(g?.edit_days ?? 1)
       setMaxWeek(g?.max_per_week ?? 3)
@@ -123,6 +134,7 @@ export default function GoalSetterPage() {
       setPicks(g?.plan?.picks ?? {})
       setHow(g?.plan?.how ?? {})
       setCpb(g?.plan?.cpb ?? '30')
+      setDet(g?.plan?.det ?? {})
       setAfterAds(g?.plan?.after ?? true)
       setMarks(g?.plan?.marks ?? [])
       ready.current = true
@@ -144,7 +156,9 @@ export default function GoalSetterPage() {
   }
 
   const planTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  function savePlan(nextPicks: Record<string, string>, nextMarks: string[], extra?: { how?: Record<string, string>; cpb?: string; after?: boolean }) {
+  function savePlan(nextPicks: Record<string, string>, nextMarks: string[], extra?: { how?: Record<string, string>; cpb?: string; after?: boolean; det?: Record<string, Det> }) {
+    const dd = extra?.det ?? det
+    if (extra?.det) setDet(dd)
     const h = extra?.how ?? how
     const c = extra?.cpb ?? cpb
     const af = extra?.after ?? afterAds
@@ -156,7 +170,7 @@ export default function GoalSetterPage() {
     const sb = supabase
     if (planTimer.current) clearTimeout(planTimer.current)
     planTimer.current = setTimeout(async () => {
-      const { error: e } = await sb.from('goal_plans').upsert({ owner_id: uid, month: ym, plan: { picks: nextPicks, marks: nextMarks, how: h, cpb: c, after: af }, updated_at: new Date().toISOString() }, { onConflict: 'owner_id,month' })
+      const { error: e } = await sb.from('goal_plans').upsert({ owner_id: uid, month: ym, plan: { picks: nextPicks, marks: nextMarks, how: h, cpb: c, after: af, det: dd }, updated_at: new Date().toISOString() }, { onConflict: 'owner_id,month' })
       setSaved(e ? '' : 'Saved')
       if (!e) setTimeout(() => setSaved(''), 1500)
     }, 500)
@@ -251,18 +265,21 @@ export default function GoalSetterPage() {
     for (const k of marks.filter((k) => k.startsWith(ym)).sort()) {
       const d = parseInt(k.slice(8, 10), 10)
       if (out[d - 1].st) continue
-      out[d - 1] = { st: 'plan', label: picks[k] || 'Shoot day' }
+      out[d - 1] = { st: 'plan', label: det[k] ? det[k].type + (det[k].clients > 1 ? ' ×' + det[k].clients : '') : picks[k] || 'Shoot day' }
       shootDays.push(k)
     }
     for (const k of shootDays) markEdit(out, parseInt(k.slice(8, 10), 10) - 1)
-    const picked = shootDays.reduce((sum, k) => sum + valOf(picks[k]), 0)
-    const unassigned = shootDays.filter((k) => !valOf(picks[k]))
+    const dayVal: Record<string, number> = {}
+    for (const k of shootDays) { const d = det[k]; dayVal[k] = d ? (d.mini ? Math.round(0.75 * d.clients * d.price) : d.clients * d.price) : valOf(picks[k]) }
+    const picked = shootDays.reduce((sum, k) => sum + dayVal[k], 0)
+    const unassigned = shootDays.filter((k) => !dayVal[k])
     const cpbN = Math.max(0, Number(cpb.replace(/[^0-9.]/g, '')) || 0)
     const adDays: { k: string; bookings: number; cost: number }[] = []
     for (const k of shootDays) {
       if (how[k] !== 'ads') continue
-      const isM = !!options.find((o) => o.name === picks[k])?.mini
-      const bookings = isM ? Math.max(1, Math.round(miniSlotsN * 0.75)) : 1
+      const dt0 = det[k]
+      const isM = dt0 ? dt0.mini : !!options.find((o) => o.name === picks[k])?.mini
+      const bookings = dt0 ? (dt0.mini ? Math.max(1, Math.round(dt0.clients * 0.75)) : dt0.clients) : (isM ? Math.max(1, Math.round(miniSlotsN * 0.75)) : 1)
       adDays.push({ k, bookings, cost: Math.round(bookings * cpbN) })
     }
     const adSpend = adDays.reduce((sum, d) => sum + d.cost, 0)
@@ -270,24 +287,25 @@ export default function GoalSetterPage() {
     const wk2: Record<string, number> = { ...weekCount }
     for (const k of shootDays) { const wkk = weekKey(y, m, parseInt(k.slice(8, 10), 10)); wk2[wkk] = (wk2[wkk] ?? 0) + 1 }
     const crowded = Object.values(wk2).some((n) => n > maxWeek)
-    return { goal, dim, out, bookedValue, bookedCount, bookedList, remaining, adSpend, adDays, options, picked, unassigned, shootDays, crowded, pricedCount: options.length, miniSlotsN, miniPriceN, miniFull, miniExpected, todayKey }
-  }, [target, editDays, maxWeek, pkgs, weds, pays, blocks, recurring, y, m, ym, miniPrice, miniMins, miniStart, miniEnd, miniDays, picks, marks, how, cpb, afterAds])
+    return { goal, dim, out, bookedValue, bookedCount, bookedList, remaining, adSpend, adDays, dayVal, options, picked, unassigned, shootDays, crowded, pricedCount: options.length, miniSlotsN, miniPriceN, miniFull, miniExpected, todayKey }
+  }, [target, editDays, maxWeek, pkgs, weds, pays, blocks, recurring, y, m, ym, miniPrice, miniMins, miniStart, miniEnd, miniDays, picks, marks, how, cpb, afterAds, det])
 
-  async function buildMini(dateKey: string) {
+  async function buildMini(dateKey: string, o?: { mins: number; start: string; count: number; price: number }) {
     const sb = supabase
     if (!sb || !uid) return
     setMiniMsg('')
-    const mins = parseInt(miniMins, 10)
-    if (!(plan.miniPriceN >= 0.5)) { setMiniMsg('Enter a price of at least $0.50 for your minis.'); return }
-    const t0 = new Date(`${dateKey}T${miniStart}`).getTime()
-    const t1 = new Date(`${dateKey}T${miniEnd}`).getTime()
+    const mins = o?.mins ?? parseInt(miniMins, 10)
+    const price = o?.price ?? plan.miniPriceN
+    if (!(price >= 0.5)) { setMiniMsg('Enter a price of at least $0.50 for your minis.'); return }
+    const t0 = new Date(`${dateKey}T${o?.start ?? miniStart}`).getTime()
+    const t1 = o ? t0 + o.count * o.mins * 60000 : new Date(`${dateKey}T${miniEnd}`).getTime()
     const times: Date[] = []
     for (let t = t0; t + mins * 60000 <= t1 && times.length < 40; t += mins * 60000) times.push(new Date(t))
     if (times.length === 0) { setMiniMsg('Make the end time later than the start time.'); return }
     setBuilding(dateKey)
     try {
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Denver'
-      const { data: mini, error: me } = await sb.from('mini_sessions').insert({ owner_id: uid, title: 'Mini session', location: null, price: plan.miniPriceN, duration_min: mins, tz, photos_included: null }).select('id').single()
+      const { data: mini, error: me } = await sb.from('mini_sessions').insert({ owner_id: uid, title: 'Mini session', location: null, price, duration_min: mins, tz, photos_included: null }).select('id').single()
       if (me || !mini) throw new Error(me?.message || 'Could not save.')
       const { error: se } = await sb.from('mini_slots').insert(times.map((d) => ({ mini_id: mini.id, owner_id: uid, starts_at: d.toISOString() })))
       if (se) { await sb.from('mini_sessions').delete().eq('id', mini.id); throw new Error(se.message) }
@@ -298,6 +316,41 @@ export default function GoalSetterPage() {
     } finally {
       setBuilding('')
     }
+  }
+
+  const dIsMini = dType === '__mini'
+  const dN = Math.max(1, Math.min(40, parseInt(dClients, 10) || 1))
+  const dMinsN = Math.max(5, parseInt(dMins, 10) || 20)
+  const dPriceN = Number(dPrice.replace(/[^0-9.]/g, '')) || 0
+  const dFull = dN * dPriceN
+  const dExpected = dIsMini ? Math.round(dFull * 0.75) : dFull
+  const dBookings = dIsMini ? Math.max(1, Math.round(dN * 0.75)) : dN
+  const dAdCost = Math.round(dBookings * (Number(cpb) || 0))
+  const dStartMin = (() => { const [h0, m0] = dStart.split(':').map(Number); return (h0 || 0) * 60 + (m0 || 0) })()
+  const dSlots = Array.from({ length: dN }, (_, i) => fmtT(dStartMin + i * dMinsN))
+  const dEndMin = dStartMin + dN * dMinsN
+  const dDaysAway = dlg ? Math.round((new Date(dlg + 'T12:00:00').getTime() - new Date(new Date().toDateString() + ' 12:00:00').getTime()) / 86400000) : 0
+  const dLaunch = dlg ? (() => { const d0 = new Date(dlg + 'T12:00:00'); d0.setDate(d0.getDate() - 7); return d0.toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' }) })() : ''
+  const dLaunchText = dDaysAway >= 7 ? `on ${dLaunch}, a week before` : 'today, since it is under a week away'
+  function pickType(t: string) {
+    setDType(t)
+    if (t === '__mini') { setDPrice(String(Math.round(plan.miniPriceN || 0))); setDMins(miniMins); setDClients(String(plan.miniSlotsN || 8)); setDStart(miniStart) }
+    else { const o = plan.options.find((x) => !x.mini && x.name === t); setDPrice(String(Math.round(o?.v ?? 0))); setDMins('60'); setDClients('1'); setDStart('10:00') }
+  }
+  function openDay(k: string) {
+    const d = det[k]
+    if (d) { setDType(d.mini ? '__mini' : d.type); setDClients(String(d.clients)); setDMins(String(d.mins)); setDStart(d.start); setDPrice(String(d.price)); setDHow(how[k] ?? 'organic') }
+    else {
+      if (plan.miniSlotsN > 0 && plan.miniPriceN > 0) pickType('__mini')
+      else pickType(plan.options.find((o) => !o.mini)?.name ?? '')
+      setDHow('organic')
+    }
+    setDlg(k)
+  }
+  function saveDay() {
+    if (!dlg || !dType) return
+    const type = dIsMini ? 'Mini day' : dType
+    savePlan({ ...picks, [dlg]: type }, marks.includes(dlg) ? marks : [...marks, dlg], { how: { ...how, [dlg]: dHow }, det: { ...det, [dlg]: { type, mini: dIsMini, clients: dN, mins: dMinsN, start: dStart, price: dPriceN } } })
   }
 
   const monthLabel = new Date(y, m, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })
@@ -403,7 +456,7 @@ export default function GoalSetterPage() {
                       const dk = keyOf(y, m, i + 1)
                       const tappable = (!c.st && dk >= plan.todayKey) || c.st === 'plan'
                       return (
-                        <div key={i} onClick={tappable ? () => toggleDay(dk) : undefined} className={'min-h-[56px] rounded-lg p-1.5 text-left' + (tappable ? ' cursor-pointer hover:opacity-80' : '')} style={{ background: col ? col.bg : '#fff', color: col ? col.fg : '#2A1F24', border: '1px solid ' + (col ? col.border : '#EADFD6'), borderStyle: c.st === 'edit' ? 'dashed' : 'solid' }}>
+                        <div key={i} onClick={tappable ? () => openDay(dk) : undefined} className={'min-h-[56px] rounded-lg p-1.5 text-left' + (tappable ? ' cursor-pointer hover:opacity-80' : '')} style={{ background: col ? col.bg : '#fff', color: col ? col.fg : '#2A1F24', border: '1px solid ' + (col ? col.border : '#EADFD6'), borderStyle: c.st === 'edit' ? 'dashed' : 'solid' }}>
                           <p className="text-[11px] font-medium">{i + 1}</p>
                           {c.label && <p className="mt-0.5 truncate text-[10px] leading-tight">{c.label}</p>}
                           {c.st === 'edit' && <p className="mt-0.5 text-[10px] leading-tight text-ink-soft">Edit</p>}
@@ -411,7 +464,7 @@ export default function GoalSetterPage() {
                       )
                     })}
                   </div>
-                  <p className="mt-3 text-xs text-ink-soft">Tap an open day to mark a shoot day. Tap it again to remove it.</p>
+                  <p className="mt-3 text-xs text-ink-soft">Tap an open day to build out that shoot.</p>
                   <p className="mt-2 text-xs text-ink-soft">This is a plan, not a promise. It shows what it would take to reach your number. It cannot guarantee what will book.</p>
                 </section>
                 <section className="mt-6 rounded-2xl border border-line bg-card p-6">
@@ -422,35 +475,20 @@ export default function GoalSetterPage() {
                       <p className={label}>Fill the gaps</p>
                       <h2 className="mt-1 font-fraunces text-lg font-semibold text-ink">To reach {money(plan.goal)}, you need {money(plan.remaining)} more</h2>
                       {plan.adSpend > 0 && afterAds && <p className="mt-1 text-sm text-ink-soft">That includes about {money(plan.adSpend)} for ads.</p>}
-                      <p className="mt-1 text-sm text-ink-soft">Pick what goes on each day you chose above. Not sure? Tap Help me fill these days.</p>
+                      <p className="mt-1 text-sm text-ink-soft">Each day you build out shows up here.</p>
                       {plan.shootDays.length > 0 && (
                         <div className="mt-4 space-y-2">
                           {plan.shootDays.map((k) => {
-                            const isMini = !!plan.options.find((o) => o.name === picks[k])?.mini
+                            const d = det[k]
+                            const ad = plan.adDays.find((x) => x.k === k)
                             return (
-                              <div key={k} className="rounded-xl border border-line bg-white px-4 py-3 text-sm">
-                                <div className="flex flex-wrap items-center justify-between gap-2">
-                                  <span className="text-ink">{new Date(k + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })}</span>
-                                  <select className="rounded-lg border border-line bg-white px-3 py-1.5 text-sm text-ink" value={picks[k] ?? ''} onChange={(e) => pickFor(k, e.target.value)}>
-                                    <option value="">Choose a session…</option>
-                                    {plan.options.map((o) => <option key={o.name} value={o.name}>{o.name} · {money(o.v)}</option>)}
-                                  </select>
-                                </div>
-                                <div className="mt-2 flex flex-wrap items-center gap-3">
-                                  <select className="rounded-lg border border-line bg-white px-3 py-1.5 text-xs text-ink" value={how[k] ?? 'organic'} onChange={(e) => savePlan(picks, marks, { how: { ...how, [k]: e.target.value } })}>
-                                    <option value="organic">Followers only ($0)</option>
-                                    <option value="ads">Run ads</option>
-                                  </select>
-                                  {(() => {
-                                    const ad = plan.adDays.find((d) => d.k === k)
-                                    const opt = plan.options.find((o) => o.name === picks[k])
-                                    if (!ad) return null
-                                    return <span className="text-xs text-ink-soft">Ads about {money(ad.cost)}{opt && ad.cost > 0.3 * opt.v ? '. That is a big share of this day.' : ''}</span>
-                                  })()}
-                                  <Link href={`/specials?date=${k}&price=${Math.round(plan.miniPriceN)}&mins=${miniMins}&start=${miniStart}&end=${miniEnd}`} className="rounded-full bg-twilight px-4 py-1.5 text-xs font-medium text-white">Build a special</Link>
-                                  {isMini && <button type="button" disabled={building === k} onClick={() => buildMini(k)} className="text-xs underline disabled:opacity-50">{building === k ? 'Building…' : 'Set up mini time slots'}</button>}
+                              <div key={k} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-white px-4 py-3 text-sm">
+                                <span className="text-ink">{new Date(k + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' })} <span className="text-ink-soft">· {d ? `${d.type} · ${d.clients} × ${money(d.price)}` : picks[k] || 'Not set up yet'}{ad ? ` · ads about ${money(ad.cost)}` : ''}</span></span>
+                                <span className="flex items-center gap-3">
+                                  <span className="text-ink">{money(plan.dayVal[k] ?? 0)}</span>
+                                  <button type="button" onClick={() => openDay(k)} className="text-xs underline">Edit</button>
                                   <button type="button" onClick={() => toggleDay(k)} className="text-xs text-ink-soft underline">Remove</button>
-                                </div>
+                                </span>
                               </div>
                             )
                           })}
@@ -532,6 +570,76 @@ export default function GoalSetterPage() {
           </>
         )}
       </main>
+      {dlg && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-4 sm:items-center" onClick={() => setDlg(null)}>
+          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-card p-6" onClick={(e) => e.stopPropagation()}>
+            <p className={label}>Build this shoot</p>
+            <h3 className="mt-1 font-fraunces text-xl font-semibold text-ink">{new Date(dlg + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</h3>
+
+            <p className={label + ' mt-5'}>Session type</p>
+            <select className={input + ' mt-2'} value={dType} onChange={(e) => pickType(e.target.value)}>
+              {plan.miniSlotsN > 0 && <option value="__mini">Mini day (several short sessions)</option>}
+              {plan.options.filter((o) => !o.mini).map((o) => <option key={o.name} value={o.name}>{o.name} · {money(o.v)}</option>)}
+            </select>
+
+            <div className="mt-4 grid grid-cols-2 gap-3">
+              <div>
+                <p className={label}>{dIsMini ? 'Time slots to sell' : 'Clients'}</p>
+                <input className={input + ' mt-2'} inputMode="numeric" value={dClients} onChange={(e) => setDClients(e.target.value.replace(/[^0-9]/g, ''))} />
+              </div>
+              <div>
+                <p className={label}>Price each</p>
+                <div className="mt-2 flex items-center gap-2"><span className="text-ink-soft">$</span><input className={input} inputMode="numeric" value={dPrice} onChange={(e) => setDPrice(e.target.value.replace(/[^0-9]/g, ''))} /></div>
+              </div>
+              <div>
+                <p className={label}>Minutes each</p>
+                <select className={input + ' mt-2'} value={dMins} onChange={(e) => setDMins(e.target.value)}>
+                  {['10', '15', '20', '30', '45', '60', '90', '120', '180', '240'].map((n) => <option key={n} value={n}>{n} min</option>)}
+                </select>
+              </div>
+              <div>
+                <p className={label}>Starts</p>
+                <input type="time" className={input + ' mt-2'} value={dStart} onChange={(e) => setDStart(e.target.value)} />
+              </div>
+            </div>
+
+            <div className="mt-4 flex flex-wrap gap-1.5">
+              {dSlots.map((t, i) => <span key={i} className="rounded-full border border-line bg-white px-2.5 py-1 text-xs text-ink">{t}</span>)}
+            </div>
+            <p className="mt-1 text-xs text-ink-soft">Ends around {fmtT(dEndMin)}</p>
+
+            <div className="mt-5 rounded-xl bg-blush-wash px-4 py-3">
+              <p className="font-fraunces text-2xl font-semibold text-ink">{money(dExpected)}</p>
+              <p className="text-sm text-ink-soft">
+                {dIsMini ? `Up to ${money(dFull)} if every spot books. We plan on about ${money(dExpected)}.` : `${dN} ${dN === 1 ? 'client' : 'clients'} at ${money(dPriceN)}.`}
+                {plan.remaining > 0 ? ` That covers about ${Math.min(100, Math.round((dExpected / plan.remaining) * 100))}% of the ${money(plan.remaining)} you still need.` : ''}
+              </p>
+            </div>
+
+            <p className={label + ' mt-5'}>How will you fill it?</p>
+            <select className={input + ' mt-2'} value={dHow} onChange={(e) => setDHow(e.target.value)}>
+              <option value="organic">Followers only ($0)</option>
+              <option value="ads">Run ads</option>
+            </select>
+            <div className="mt-3 rounded-xl border border-line bg-white px-4 py-3 text-sm text-ink">
+              {dHow === 'ads' ? (
+                <p>Start the ad {dLaunchText} and keep it running until a couple of days before. Lead with your best photo, the price, and how many spots are left. Plan on about {money(dAdCost)} ({dBookings} {dBookings === 1 ? 'booking' : 'bookings'} at {money(Number(cpb) || 0)} each, a starting guess).</p>
+              ) : (
+                <p>Post it {dLaunchText}. Tell your email list and past clients first, then share to Stories and local Facebook groups. Say how many spots there are, and repost a reminder when half are gone.</p>
+              )}
+              <p className="mt-2 text-xs text-ink-soft">A guideline, not a rule.</p>
+            </div>
+
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <button type="button" onClick={() => { saveDay(); setDlg(null) }} className="rounded-full bg-twilight px-5 py-2 text-sm font-medium text-white">{marks.includes(dlg) ? 'Update plan' : 'Add to my plan'}</button>
+              <Link href={`/specials?date=${dlg}&price=${dPriceN}&mins=${dMinsN}&start=${fmt24(dStartMin)}&end=${fmt24(dEndMin)}`} onClick={() => saveDay()} className="text-sm underline">Build the special page</Link>
+              {dIsMini && <button type="button" disabled={building === dlg} onClick={() => { saveDay(); buildMini(dlg, { mins: dMinsN, start: dStart, count: dN, price: dPriceN }); setDlg(null) }} className="text-sm underline disabled:opacity-50">{building === dlg ? 'Building…' : 'Set up time slots'}</button>}
+              {marks.includes(dlg) && <button type="button" onClick={() => { toggleDay(dlg); setDlg(null) }} className="text-sm text-ink-soft underline">Remove</button>}
+              <button type="button" onClick={() => setDlg(null)} className="text-sm text-ink-soft underline">Cancel</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
