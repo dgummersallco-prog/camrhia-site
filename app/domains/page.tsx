@@ -83,6 +83,23 @@ export default function DomainsPage() {
         <p className="mt-2 text-sm text-ink-soft">Your website address and every special link, all in one place.</p>
 
         <section className={card + ' mt-8'}>
+          <p className="font-fraunces text-xl font-semibold text-ink">Do I need to buy a domain? No.</p>
+          <p className="mt-1 text-sm text-ink-soft">Your website already works. There are two ways to have an address, and you can start with the free one.</p>
+          <div className="mt-4 grid gap-3 md:grid-cols-2">
+            <div className="rounded-xl bg-paper px-4 py-3">
+              <p className="text-sm font-medium text-ink">Free address</p>
+              <p className="mt-1 text-sm text-ink">camrhia.com/yourstudio</p>
+              <p className="mt-1 text-sm text-ink-soft">Included with your plan. Nothing to buy and nothing to set up.</p>
+            </div>
+            <div className="rounded-xl bg-paper px-4 py-3">
+              <p className="text-sm font-medium text-ink">Your own domain (optional)</p>
+              <p className="mt-1 text-sm text-ink">yourstudio.com</p>
+              <p className="mt-1 text-sm text-ink-soft">No Camrhia in the address. You buy it from a domain seller like GoDaddy or Namecheap, usually about $10 to $20 a year, and pay them directly. Connecting it to Camrhia is included.</p>
+            </div>
+          </div>
+        </section>
+
+        <section className={card + ' mt-8'}>
           <p className="font-fraunces text-xl font-semibold text-ink">Your free address</p>
           <p className="mt-1 text-sm text-ink-soft">Included with your plan. No domain to buy.</p>
           {free === undefined && <p className="mt-3 text-sm text-ink-soft">Loading...</p>}
@@ -103,13 +120,14 @@ export default function DomainsPage() {
               <button type="button" className={ghost} disabled={busy === 'free' || !freeEdit} onClick={claimFree}>{busy === 'free' ? 'Saving...' : free ? 'Change' : 'Save'}</button>
             </div>
           )}
+          <p className="mt-2 text-xs text-ink-soft">Use your studio name so it is easy to remember, like camrhia.com/yourstudio. This is the link clients see.</p>
           {msg && <p className="mt-3 text-sm text-ink-soft">{msg}</p>}
         </section>
 
         <section className={card + ' mt-6'}>
           <p className="font-fraunces text-xl font-semibold text-ink">Your own domain</p>
           {!dom && <p className="mt-2 text-sm text-ink-soft">Loading...</p>}
-          {dom && !dom.domain && <p className="mt-2 text-sm text-ink-soft">No domain connected. This is optional. If you already own one, like yourstudio.com, connect it here.</p>}
+          {dom && !dom.domain && <p className="mt-2 text-sm text-ink-soft">No domain connected, and you do not need one. Your free address above already works. If you want an address with no Camrhia in it, like yourstudio.com, buy one from a domain seller such as GoDaddy or Namecheap, then connect it here. We walk you through each step.</p>}
           {dom?.domain && (
             <div className="mt-2 flex items-center gap-2">
               <span className={'h-2.5 w-2.5 rounded-full ' + (dom.status === 'active' ? 'bg-emerald-600' : 'bg-amber-500')} />
@@ -117,7 +135,7 @@ export default function DomainsPage() {
             </div>
           )}
           <div className="mt-4">
-            <Link href="/website/domain" className={ghost}>{dom?.domain ? 'Manage domain' : 'Connect a domain'}</Link>
+            <Link href="/website/domain" className={ghost}>{dom?.domain ? 'Manage domain' : 'I have a domain. Connect it'}</Link>
           </div>
         </section>
 
