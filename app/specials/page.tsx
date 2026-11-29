@@ -663,6 +663,9 @@ export default function SpecialsPage() {
   const [ssPhotos, setSsPhotos] = useState('')
   const [ssBusy, setSsBusy] = useState(false)
   const [ssErr, setSsErr] = useState<string | null>(null)
+  const lastMini = useRef('')
+  const autoRan = useRef(false)
+  const [autoStage, setAutoStage] = useState(0)
   const [profile, setProfile] = useState<Record<string, unknown> | null>(null)
   const [ready, setReady] = useState(false)
   const [spMsgs, setSpMsgs] = useState<{ from: 'you' | 'cami'; text: string }[]>([])
@@ -831,7 +834,7 @@ export default function SpecialsPage() {
     return out
   })()
   const clock = (d: Date) => d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
-  const buildSlots = async () => {
+  const buildSlots = async (titleOverride?: string) => {
     setSsErr(null)
     const sb = supabase
     if (!sb || !userId || !form) return
@@ -845,7 +848,7 @@ export default function SpecialsPage() {
     setSsBusy(true)
     try {
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Denver'
-      const title = (form.text.hero_headline || 'Mini session').trim()
+      const title = ((typeof titleOverride === 'string' ? titleOverride : form.text.hero_headline) || 'Mini session').trim()
       const where = ssWhere.trim()
       const { data: mini, error: me } = await sb.from('mini_sessions').insert({ owner_id: userId, title, location: where || null, price: pr, duration_min: mins, tz, photos_included: photosN >= 0 ? photosN : null }).select('id').single()
       if (me || !mini) throw new Error(me?.message || 'Could not save.')
@@ -855,6 +858,7 @@ export default function SpecialsPage() {
       const slots = ((sl ?? []) as { id: string; starts_at: string }[]).sort((a, b) => a.starts_at.localeCompare(b.starts_at))
       const opt: MiniOpt = { id: mini.id, title, description: null, location: where || null, price: pr, duration_min: mins, tz, photos_included: photosN >= 0 ? photosN : null, slots }
       setMinis((prev) => [opt, ...prev])
+      lastMini.current = mini.id
       const day = new Intl.DateTimeFormat('en-US', { weekday: 'long', month: 'long', day: 'numeric' }).format(ssSlots[0])
       const priceLine = '$' + pr.toLocaleString(undefined, { maximumFractionDigits: 2 }) + ' · ' + mins + ' min' + (photosN >= 0 ? ' · ' + photosN + ' photos' : '')
       setForm((f) => (f ? { ...f, text: { ...f.text, mini_id: mini.id, price_line: priceLine, when_where: where ? day + ' · ' + where : day, spots_note: slots.length + (slots.length === 1 ? ' spot left' : ' spots left') } } : f))
@@ -1084,6 +1088,56 @@ export default function SpecialsPage() {
     }
   }
 
+  useEffect(() => {
+    if (!ready || !userId || !form || !profile || autoRan.current) return
+    let q: URLSearchParams
+    try { q = new URLSearchParams(window.location.search) } catch { return }
+    const date = q.get('date')
+    if (q.get('auto') !== '1' || !date) return
+    autoRan.current = true
+    try { window.history.replaceState(null, '', '/specials') } catch {}
+    const theme = (q.get('theme') || 'Mini day').trim()
+    const isMini = q.get('mini') === '1'
+    const n = parseInt(q.get('n') || '', 10) || 0
+    const priceN = Number(q.get('price')) || 0
+    const minsN = parseInt(q.get('mins') || '', 10) || 0
+    const month = new Date(date + 'T12:00:00').getMonth()
+    const exName = /brand|headshot/i.test(theme) ? 'Branding' : month === 11 || month === 0 ? 'Holiday' : month === 1 ? 'Valentine' : month >= 2 && month <= 4 ? 'Spring blossom' : month >= 5 && month <= 7 ? 'Summer beach' : 'Fall family'
+    const ex = EXAMPLES.find((e) => e.name === exName) ?? EXAMPLES[0]
+    const studio = String((profile as Record<string, unknown>).studio_name ?? '').trim()
+    const day = new Date(date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
+    const headline = theme === 'Mini day' ? 'Mini Sessions' : theme + (isMini ? ' Mini Sessions' : ' Sessions')
+    const text: Record<string, string> = {
+      ...form.text,
+      ...ex.text,
+      brand_name: studio,
+      hero_headline: headline,
+      hero_sub: 'Limited spots on ' + day + '.',
+      price_line: priceN > 0 ? '$' + priceN.toLocaleString() + (minsN ? ' · ' + minsN + ' min' : '') : '',
+      when_where: day,
+      details_body: (minsN ? minsN + ' minute session\n' : '') + 'Edited photos in an online gallery',
+      spots_note: n > 0 ? 'Only ' + n + (n === 1 ? ' spot' : ' spots') : '',
+      terms: '',
+      form_title: 'Reserve your spot',
+      thanks_message: 'Thank you! I will email you with your details.',
+      mini_id: '',
+    }
+    ;(async () => {
+      setForm({ ...form, cta_label: 'Claim my spot', text, theme: { ...DEFAULT_THEME, ...ex.theme } })
+      if (isMini) {
+        await buildSlots(headline)
+        if (!lastMini.current) { setMessage('Add a price, then use the time slots box below to build your times.'); return }
+      }
+      setAutoStage(2)
+    })()
+  }, [ready, userId, form, profile])
+
+  useEffect(() => {
+    if (autoStage !== 2 || !form) return
+    setAutoStage(3)
+    save().then(() => scrollPreviewTo('top'))
+  }, [autoStage, form])
+
   const ownUpload = (u: string) => !!userId && u.startsWith(STORAGE_BASE + userId + '/special_')
 
   async function uploadBackground(file: File) {
@@ -1209,6 +1263,7 @@ export default function SpecialsPage() {
               <StepCard n={1} title="Make a post">
                 <p className="text-sm leading-relaxed text-ink-soft">Make it in Canva, CapCut or Instagram: a photo, your offer in one line, and “Tap the link to claim your spot”.</p>
                 <p className="mt-3 text-sm leading-relaxed text-ink-soft">Then boost it to people near you. Start with $5 to $10 a day and a 10 to 25 mile radius.</p>
+                <button type="button" onClick={() => { const t = [form.text.hero_headline, form.text.when_where, form.text.price_line, form.text.spots_note].filter((x) => x && x.trim()).join('\n') + '\n\nTap the link to claim your spot: ' + linkFor(form.slug); navigator.clipboard.writeText(t); flash('Post copied') }} className="mt-3 rounded-full border border-line px-4 py-2 text-sm text-ink transition hover:border-twilight">Copy my post</button>
               </StepCard>
               <StepCard n={2} title="Send your ad to this address">
                 <p className="text-sm leading-relaxed text-ink-soft">Use this link as the button on your post. It sends people to this special, not your main site.</p>
@@ -1516,7 +1571,7 @@ export default function SpecialsPage() {
                             </div>
                           )}
                           {ssErr && <p className="text-sm text-red-700">{ssErr}</p>}
-                          <button type="button" disabled={ssBusy} onClick={buildSlots} className="rounded-full px-5 py-2 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-50" style={{ backgroundColor: '#A9545F' }}>{ssBusy ? 'Building…' : 'Build my time slots'}</button>
+                          <button type="button" disabled={ssBusy} onClick={() => buildSlots()} className="rounded-full px-5 py-2 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-50" style={{ backgroundColor: '#A9545F' }}>{ssBusy ? 'Building…' : 'Build my time slots'}</button>
                         </>
                       )}
                         </>
