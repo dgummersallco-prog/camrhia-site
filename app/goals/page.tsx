@@ -420,7 +420,7 @@ export default function GoalSetterPage() {
           <>
             <div className="mt-6 flex items-center justify-between">
               <button type="button" onClick={() => shift(-1)} className="rounded-full border border-line bg-white px-4 py-1.5 text-sm text-ink-soft hover:text-ink">‹ Prev</button>
-              <p className="text-xl font-semibold text-ink"><span className="font-fraunces">{new Date(y, m, 1).toLocaleDateString(undefined, { month: 'long' })}</span> {y}</p>
+              <p className="text-xl font-semibold text-ink">{monthLabel}</p>
               <button type="button" onClick={() => shift(1)} className="rounded-full border border-line bg-white px-4 py-1.5 text-sm text-ink-soft hover:text-ink">Next ›</button>
             </div>
 
@@ -446,12 +446,12 @@ export default function GoalSetterPage() {
                   <div className="flex items-end justify-between gap-3">
                     <div>
                       <p className={label}>Booked for {monthLabel}</p>
-                      <p className="mt-1 text-2xl font-semibold text-ink">{money(plan.bookedValue)} <span className="text-base font-normal text-ink-soft">booked</span>{plan.plannedNet > 0 && <><span className="text-base font-normal text-ink-soft"> + </span><span style={{ color: '#5B8DB8' }}>{money(plan.plannedNet)}</span><span className="text-base font-normal text-ink-soft"> planned</span></>}<span className="text-base font-normal text-ink-soft"> of {money(plan.goal)}</span></p>
+                      <p className="mt-1 text-2xl font-semibold text-ink">{money(plan.bookedValue)} <span className="text-base font-normal text-ink-soft">booked of {money(plan.goal)}</span></p>
                     </div>
                     <p className="text-sm text-ink-soft">{plan.bookedCount} {plan.bookedCount === 1 ? 'session' : 'sessions'} on the calendar</p>
                   </div>
                   <div className="mt-3 flex h-2 overflow-hidden rounded-full bg-blush-wash"><div className="h-2 bg-twilight" style={{ width: pct + '%' }} /><div className="h-2" style={{ width: pctPlan + '%', background: '#9CC4E4' }} /></div>
-                  {plan.plannedNet > 0 && <p className="mt-2 flex items-center gap-2 text-xs text-ink-soft"><span className="h-2 w-2 rounded-full" style={{ background: '#9CC4E4' }} />{plan.bookedValue + plan.plannedNet >= plan.goal ? 'Your plan covers your goal. Blue is planned, not booked yet.' : money(plan.goal - plan.bookedValue - plan.plannedNet) + ' left to plan. Blue is planned, not booked yet.'}</p>}
+                  {plan.plannedNet > 0 && <p className="mt-2 flex items-center gap-2 text-xs text-ink-soft"><span className="h-2 w-2 rounded-full" style={{ background: '#9CC4E4' }} />{money(plan.plannedNet)} planned, not booked yet. {plan.bookedValue + plan.plannedNet >= plan.goal ? 'That covers your goal.' : money(plan.goal - plan.bookedValue - plan.plannedNet) + ' left to plan.'}</p>}
                   {plan.bookedList.length > 0 && (
                     <div className="mt-4 space-y-1.5 border-t border-line pt-3">
                       {plan.bookedList.map((b, i) => (
