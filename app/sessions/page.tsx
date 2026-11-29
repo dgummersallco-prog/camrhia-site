@@ -278,6 +278,17 @@ export default function SessionsPage() {
     return list
   }, [rows, filter, typeFilter, q, today])
 
+  async function deleteMini(id: string) {
+    const sb = supabase
+    if (!sb) return
+    if (!window.confirm('Delete this mini session and its time slots?')) return
+    await sb.from('mini_slots').delete().eq('mini_id', id)
+    const { error } = await sb.from('mini_sessions').delete().eq('id', id)
+    if (error) { window.alert(error.message); return }
+    setMiniSlots((prev) => prev.filter((x) => x.mini_id !== id))
+    setMinis((prev) => prev.filter((x) => x.id !== id))
+  }
+
   const items: Item[] = useMemo(() => {
     const base: Item[] = shown.map((s) => ({ kind: 'session' as const, s }))
     if (filter !== 'upcoming' || typeFilter) return base
@@ -430,7 +441,10 @@ export default function SessionsPage() {
                         {mine.length} times · {booked.length} booked · {collected} collected{openCount > 0 ? ` · ${openCount} still open` : ''}
                       </p>
                       {people.length === 0 ? (
-                        <p className="mt-2 text-sm text-ink-soft">No bookings yet. Share your special&apos;s link.</p>
+                        <div className="mt-2 flex items-center justify-between gap-3">
+                          <p className="text-sm text-ink-soft">No bookings yet. Share your special&apos;s link.</p>
+                          <button type="button" onClick={() => deleteMini(m.id)} className="text-xs text-ink-soft underline">Delete</button>
+                        </div>
                       ) : (
                         <div className="mt-2 divide-y divide-line/70">
                           {people.map(({ x, paid }) => (
