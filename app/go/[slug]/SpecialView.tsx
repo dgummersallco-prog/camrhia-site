@@ -55,13 +55,29 @@ const TILE = [
   [30, 50, 34, -15], [110, 30, 26, 12], [190, 62, 38, -8], [60, 120, 28, 20],
   [150, 130, 36, -20], [220, 150, 24, 10], [20, 200, 32, 8], [100, 215, 40, -12], [190, 225, 28, 18],
 ]
-function patternUrl(decor: string): string | null {
+function patternUrl(decor: string, sizePct = 100): string | null {
   const set = DECOR_SETS[decor]
   if (!set) return null
   const items = TILE.map(([x, y, sz, r], i) =>
-    `<text x="${x}" y="${y}" font-size="${sz}" transform="rotate(${r} ${x} ${y})">${set[i % set.length]}</text>`).join('')
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="260" height="260">${items}</svg>`
+    `<text x="${x}" y="${y}" font-size="${Math.round(sz * sizePct / 100)}" transform="rotate(${r} ${x} ${y})">${set[i % set.length]}</text>`).join('')
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="260" height="260" viewBox="0 0 260 260">${items}</svg>`
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
+}
+
+export const TEXTURES = ['none', 'paper', 'linen', 'grain', 'watercolor', 'marble'] as const
+export type Texture = (typeof TEXTURES)[number]
+const TEX_SVG: Record<string, { size: number; body: string }> = {
+  paper: { size: 300, body: `<filter id="f"><feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="3" seed="3"/><feColorMatrix values="0 0 0 0 0.35 0 0 0 0 0.28 0 0 0 0 0.22 0.9 0 0 0 -0.25"/></filter><rect width="100%" height="100%" filter="url(#f)"/>` },
+  linen: { size: 240, body: `<filter id="a"><feTurbulence type="fractalNoise" baseFrequency="0.02 0.9" numOctaves="2" seed="5"/><feColorMatrix values="0 0 0 0 0.4 0 0 0 0 0.33 0 0 0 0 0.27 1.1 0 0 0 -0.35"/></filter><filter id="b"><feTurbulence type="fractalNoise" baseFrequency="0.9 0.02" numOctaves="2" seed="8"/><feColorMatrix values="0 0 0 0 0.4 0 0 0 0 0.33 0 0 0 0 0.27 1.1 0 0 0 -0.35"/></filter><rect width="100%" height="100%" filter="url(#a)"/><rect width="100%" height="100%" filter="url(#b)"/>` },
+  grain: { size: 200, body: `<filter id="f"><feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves="2" seed="11"/><feColorMatrix values="0 0 0 0 0.15 0 0 0 0 0.12 0 0 0 0 0.12 1.6 0 0 0 -0.6"/></filter><rect width="100%" height="100%" filter="url(#f)"/>` },
+  watercolor: { size: 700, body: `<filter id="f"><feTurbulence type="fractalNoise" baseFrequency="0.012" numOctaves="4" seed="4"/><feColorMatrix values="0 0 0 0 0.45 0 0 0 0 0.55 0 0 0 0 0.7 2.2 0 0 0 -0.95"/></filter><rect width="100%" height="100%" filter="url(#f)"/>` },
+  marble: { size: 800, body: `<filter id="f"><feTurbulence type="turbulence" baseFrequency="0.006 0.016" numOctaves="5" seed="9"/><feColorMatrix values="0 0 0 0 0.35 0 0 0 0 0.35 0 0 0 0 0.38 -2.2 0 0 0 1.05"/></filter><rect width="100%" height="100%" filter="url(#f)"/>` },
+}
+export function textureStyle(kind: string): { backgroundImage: string; backgroundSize: string } | null {
+  const t = TEX_SVG[kind]
+  if (!t) return null
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${t.size}" height="${t.size}">${t.body}</svg>`
+  return { backgroundImage: `url("data:image/svg+xml,${encodeURIComponent(svg)}")`, backgroundSize: `${t.size}px ${t.size}px` }
 }
 
 export type TextBlock = { text: string; font: string; color: string; size: number; align: 'left' | 'center' | 'right'; place: 'title' | 'subtitle' | 'claim'; spacing: number; upper: boolean; top: number }
@@ -100,6 +116,14 @@ export type SpecialTheme = {
   bgColor2: string
   bgDir: 'down' | 'up' | 'diag' | 'radial'
   decor: Decor
+  decorSize: number
+  decorDensity: 'sparse' | 'normal' | 'dense'
+  decorAmt: number
+  texture: Texture
+  textureAmt: number
+  bgPosX: number
+  bgPosY: number
+  bgBlur: number
   headFont: string
   titleColor: string
   titleSizePx: number
@@ -139,6 +163,14 @@ export const DEFAULT_THEME: SpecialTheme = {
   bgColor2: '',
   bgDir: 'down',
   decor: 'none',
+  decorSize: 100,
+  decorDensity: 'normal',
+  decorAmt: 18,
+  texture: 'none',
+  textureAmt: 30,
+  bgPosX: 50,
+  bgPosY: 50,
+  bgBlur: 0,
   headFont: 'cormorant',
   titleColor: '#2A1F24',
   titleSizePx: 48,
@@ -217,6 +249,14 @@ export function readTheme(c: Record<string, unknown>): SpecialTheme {
     bgColor2: hexOr(c.bg_color2, ''),
     bgDir: (['down', 'up', 'diag', 'radial'] as const).find((d) => d === c.bg_dir) ?? D.bgDir,
     decor: pick(c.decor, DECORS, D.decor),
+    decorSize: num(c.decor_size, 50, 160, D.decorSize),
+    decorDensity: pick(c.decor_density, ['sparse', 'normal', 'dense'] as const, D.decorDensity),
+    decorAmt: num(c.decor_amt, 5, 60, D.decorAmt),
+    texture: pick(c.texture, TEXTURES, D.texture),
+    textureAmt: num(c.texture_amt, 5, 100, D.textureAmt),
+    bgPosX: num(c.bg_pos_x, 0, 100, D.bgPosX),
+    bgPosY: num(c.bg_pos_y, 0, 100, D.bgPosY),
+    bgBlur: num(c.bg_blur, 0, 30, D.bgBlur),
     headFont: fontOr(c.head_font, D.headFont),
     titleColor: hexOr(c.title_color, D.titleColor),
     titleSizePx: num(c.title_size_px, 12, 160, D.titleSizePx),
@@ -299,6 +339,14 @@ export function themeToContent(t: SpecialTheme): Record<string, unknown> {
     bg_color2: t.bgColor2,
     bg_dir: t.bgDir,
     decor: t.decor,
+    decor_size: t.decorSize,
+    decor_density: t.decorDensity,
+    decor_amt: t.decorAmt,
+    texture: t.texture,
+    texture_amt: t.textureAmt,
+    bg_pos_x: t.bgPosX,
+    bg_pos_y: t.bgPosY,
+    bg_blur: t.bgBlur,
     head_font: t.headFont,
     title_color: t.titleColor,
     title_size_px: t.titleSizePx,
@@ -346,7 +394,9 @@ export default function SpecialView({ d, theme, funnelId, preview, edit }: { d: 
   const heading = { fontFamily: headFam, fontWeight: 500 as const }
   const heroText = t.bgImage ? '#FFFFFF' : t.textColor
   const emoji = DECOR_EMOJI[t.decor]
-  const pattern = patternUrl(t.decor)
+  const pattern = patternUrl(t.decor, t.decorSize)
+  const tex = textureStyle(t.texture)
+  const tile = t.decorDensity === 'sparse' ? 380 : t.decorDensity === 'dense' ? 180 : 260
   const titleAlign = 'center' as const
   const m = d.mini
   const fmtSlot = (iso: string, tz: string) => new Intl.DateTimeFormat('en-US', { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: tz }).format(new Date(iso))
@@ -371,10 +421,11 @@ export default function SpecialView({ d, theme, funnelId, preview, edit }: { d: 
 
   return (
     <div {...ed('background')} style={{ background: bgCss(t), color: t.textColor, fontFamily: bodyFam }} className="relative min-h-full overflow-hidden">
-      {pattern ? <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ backgroundImage: pattern, backgroundSize: '260px 260px', opacity: 0.18 }} /> : null}
+      {pattern ? <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ backgroundImage: pattern, backgroundSize: `${tile}px ${tile}px`, opacity: t.decorAmt / 100 }} /> : null}
+      {tex ? <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ ...tex, opacity: t.textureAmt / 100 }} /> : null}
       {fontHref ? <link rel="stylesheet" href={fontHref} /> : null}
 
-      {t.bgImage ? <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ backgroundImage: `url(${t.bgImage})`, backgroundSize: 'cover', backgroundPosition: 'center' }} /> : null}
+      {t.bgImage ? <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ backgroundImage: `url(${t.bgImage})`, backgroundSize: 'cover', backgroundPosition: `${t.bgPosX}% ${t.bgPosY}%`, ...(t.bgBlur ? { filter: `blur(${t.bgBlur}px)`, transform: 'scale(1.12)' } : {}) }} /> : null}
       {t.bgImage ? <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: `color-mix(in srgb, ${t.overlayColor} ${t.overlay}%, transparent)` }} /> : null}
 
       <Fit>

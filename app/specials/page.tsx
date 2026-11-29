@@ -14,7 +14,7 @@ import DesignGroup from '@/app/components/DesignGroup'
 import { useEntitlements } from '@/lib/useEntitlements'
 import FreeCanvas, { type FreeBox } from '@/app/go/[slug]/FreeCanvas'
 import Editable from '@/app/components/Editable'
-import SpecialView, { bgCss, DECOR_EMOJI, DEFAULT_THEME, readTheme, themeToContent, type Decor, type FormStyle, type SpecialData, type SpecialTheme, type TextBlock } from '@/app/go/[slug]/SpecialView'
+import SpecialView, { bgCss, DECOR_EMOJI, DEFAULT_THEME, readTheme, themeToContent, textureStyle, type Decor, type FormStyle, type SpecialData, type SpecialTheme, type TextBlock } from '@/app/go/[slug]/SpecialView'
 
 const STORAGE_BASE = `${process.env.NEXT_PUBLIC_SUPABASE_URL ?? ''}/storage/v1/object/public/portfolio/`
 const ALL_FONTS_HREF =
@@ -667,6 +667,7 @@ export default function SpecialsPage() {
   const autoRan = useRef(false)
   const [autoStage, setAutoStage] = useState(0)
   const [profile, setProfile] = useState<Record<string, unknown> | null>(null)
+  const [myLook, setMyLook] = useState<Record<string, unknown> | null>(null)
   const [ready, setReady] = useState(false)
   const [spMsgs, setSpMsgs] = useState<{ from: 'you' | 'cami'; text: string }[]>([])
   const [spInput, setSpInput] = useState('')
@@ -679,6 +680,8 @@ export default function SpecialsPage() {
     { name: 'Warm cream & rose', theme: { bgColor: '#FAF7F2', titleColor: '#2A1F24', subColor: '#6B5A5E', textColor: '#2A1F24', accent: '#A9545F', btnText: '#FFFFFF', cardBg: '#FFFFFF', cardText: '#2A1F24' } },
     { name: 'Deep green & gold', theme: { bgColor: '#1F3A2E', titleColor: '#F6EFE2', subColor: '#E9DFC9', textColor: '#F6EFE2', accent: '#B08D57', btnText: '#1F3A2E', cardBg: '#F6EFE2', cardText: '#1F3A2E' } },
     { name: 'Soft blush', theme: { bgColor: '#FBEFF1', titleColor: '#4A2A32', subColor: '#7A5A62', textColor: '#4A2A32', accent: '#C98A8D', btnText: '#2A1F24', cardBg: '#FFFFFF', cardText: '#4A2A32' } },
+    { name: 'Baby blue & tan', theme: { bgColor: '#F3F8FC', titleColor: '#2A1F24', subColor: '#5B6B78', textColor: '#2A1F24', accent: '#B59882', btnText: '#FFFFFF', cardBg: '#FFFFFF', cardText: '#2A1F24' } },
+    { name: 'Sage & cream', theme: { bgColor: '#EEF1E8', titleColor: '#2F3B2C', subColor: '#5E6B58', textColor: '#2F3B2C', accent: '#7C8F6B', btnText: '#FFFFFF', cardBg: '#FBFAF4', cardText: '#2F3B2C' } },
     { name: 'Dark & dramatic', theme: { bgColor: '#17141A', titleColor: '#F4EEE8', subColor: '#D9CFC4', textColor: '#F4EEE8', accent: '#E6D3B3', btnText: '#17141A', cardBg: '#2A242E', cardText: '#F4EEE8' } },
   ]
   const spChip = 'rounded-full border border-black/10 bg-white px-3 py-1.5 text-xs text-ink transition hover:border-twilight'
@@ -736,7 +739,7 @@ export default function SpecialsPage() {
       const merged = { ...spOffer, ...(ch.offer ?? {}) }
       if (Object.keys(merged).length) { setSpOffer(merged); applyOffer(merged) }
       spSay(j.reply)
-      if (last) spSay('Add your photos, check the preview, then save and publish in step 4.')
+      if (last) spSay('Add your photos, check the preview, then save and publish in step 5.')
     } catch (e) {
       spSay((e as Error).message)
     } finally {
@@ -801,12 +804,30 @@ export default function SpecialsPage() {
         const { data: pr } = await sb.from('profiles').select('*').eq('id', sess.session.user.id).maybeSingle()
         setProfile((pr ?? null) as Record<string, unknown> | null)
       })()
+      setMyLook(((sess.session.user.user_metadata ?? {}) as Record<string, unknown>).special_look as Record<string, unknown> | null ?? null)
       await load(sess.session.user.id)
       setReady(true)
     }
     init()
   }, [router, load])
 
+  const LOOK_KEYS = ['bgColor', 'bgColor2', 'bgDir', 'bgImage', 'overlay', 'overlayColor', 'bgPosX', 'bgPosY', 'bgBlur', 'decor', 'decorSize', 'decorDensity', 'decorAmt', 'texture', 'textureAmt', 'headFont', 'subFont', 'bodyFont', 'nameFont', 'titleColor', 'subColor', 'textColor', 'accent', 'btnText', 'cardBg', 'cardText'] as const
+  const saveLook = async () => {
+    if (!form) return
+    const look: Record<string, unknown> = {}
+    for (const k of LOOK_KEYS) look[k] = (form.theme as Record<string, unknown>)[k]
+    const { error } = await supabase.auth.updateUser({ data: { special_look: look } })
+    if (error) { flash('Could not save your look'); return }
+    setMyLook(look)
+    flash('Look saved')
+  }
+  const useLook = () => {
+    if (!myLook) return
+    const patch: Record<string, unknown> = {}
+    for (const k of LOOK_KEYS) if (myLook[k] !== undefined) patch[k] = myLook[k]
+    setTheme(patch as Partial<SpecialTheme>)
+    flash('Your look is applied')
+  }
   const flash = (m: string) => { setMessage(m); setTimeout(() => setMessage(null), 2500) }
   const setTheme = (patch: Partial<SpecialTheme>) => setForm((f) => (f ? { ...f, theme: { ...f.theme, ...patch } } : f))
   const pickMini = (id: string) =>
@@ -961,7 +982,8 @@ export default function SpecialsPage() {
     }
   }
   const ogInput = useRef<HTMLInputElement>(null)
-  const [ogTab, setOgTab] = useState<'bar' | 'pic'>('bar')
+  const [ogFocus, setOgFocus] = useState(false)
+  const [ogTab, setOgTab] = useState<'bar' | 'pic'>('pic')
   const [ogSel, setOgSel] = useState<number | null>(0)
   const [ogCrop, setOgCrop] = useState(true)
   const ogDirty = useRef(false)
@@ -1274,24 +1296,81 @@ export default function SpecialsPage() {
                 </div>
                 <p className="mt-2 text-xs text-ink-soft">Tap the end of the link to rename it, like holiday-minis. Save to keep it. Anyone with your old link will need the new one.</p>
                 <button type="button" onClick={() => { navigator.clipboard.writeText(linkFor(form.slug)); flash('Link copied') }} className="mt-3 rounded-full border border-line px-4 py-2 text-sm text-ink transition hover:border-twilight">Copy link</button>
-                {!form.id && <p className="mt-2 text-xs text-ink-soft">The link starts working once you save and publish in step 4.</p>}
+                {!form.id && <p className="mt-2 text-xs text-ink-soft">The link starts working once you save and publish in step 5.</p>}
               </StepCard>
             </div>
 
             <div className="mb-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_420px]">
               <div className="space-y-6">
+                <div onPointerDownCapture={() => setOgFocus(false)} onFocusCapture={() => setOgFocus(false)}>
                 <StepCard n={3} title="Design your special">
                   <div className="space-y-5">
                     <MiniCard title="Background" summary={form.theme.bgImage ? 'Photo added' : 'Color'}>
-                      <div>
-                        <p className="text-xs uppercase tracking-wider text-ink-soft">Start from a preset</p>
-                        <p className="mt-1 text-xs text-ink-soft">Pick the occasion. I fill in the look, the words, your studio and your photos. Change anything after.</p>
-                        <div className="mt-2 flex flex-wrap gap-2">
-                          {EXAMPLES.map((ex) => (
-                            <button key={ex.name} type="button" onClick={() => makeItForMe(ex.name)} className="flex items-center gap-1.5 rounded-full border border-line bg-card px-3 py-1.5 text-sm text-ink transition hover:border-twilight">{DECOR_EMOJI[ex.theme.decor ?? 'none']} {ex.name}</button>
-                          ))}
-                        </div>
+                      <div className="flex flex-wrap gap-2">
+                        <button type="button" onClick={saveLook} className="rounded-full border border-line bg-card px-4 py-2 text-sm text-ink transition hover:border-twilight">Save my look</button>
+                        {myLook ? <button type="button" onClick={useLook} className="rounded-full border border-line bg-card px-4 py-2 text-sm text-ink transition hover:border-twilight">Use my saved look</button> : null}
                       </div>
+                      <details className="rounded-xl border border-line bg-card">
+                        <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-medium text-ink [&::-webkit-details-marker]:hidden"><span>Emoji presets</span><span className="text-ink-soft">▾</span></summary>
+                        <div className="px-4 pb-4">
+                          <p className="text-xs text-ink-soft">Pick the occasion. I fill in the look, the words, your studio and your photos. Change anything after.</p>
+                          <div className="mt-2 flex flex-wrap gap-2">
+                            {EXAMPLES.map((ex) => (
+                              <button key={ex.name} type="button" onClick={() => makeItForMe(ex.name)} className="flex items-center gap-1.5 rounded-full border border-line bg-card px-3 py-1.5 text-sm text-ink transition hover:border-twilight">{DECOR_EMOJI[ex.theme.decor ?? 'none']} {ex.name}</button>
+                            ))}
+                          </div>
+                        </div>
+                      </details>
+                      <details className="rounded-xl border border-line bg-card">
+                        <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-medium text-ink [&::-webkit-details-marker]:hidden"><span>Textures</span><span className="text-ink-soft">▾</span></summary>
+                        <div className="px-4 pb-4">
+                          <div className="flex flex-wrap gap-2">
+                            {([['none', 'None'], ['paper', 'Paper'], ['linen', 'Linen'], ['grain', 'Film grain'], ['watercolor', 'Watercolor'], ['marble', 'Marble']] as const).map(([id, label]) => {
+                              const st = textureStyle(id)
+                              const on = form.theme.texture === id
+                              return (
+                                <button key={id} type="button" onClick={() => setTheme({ texture: id })} className={`overflow-hidden rounded-xl border text-xs text-ink transition ${on ? 'border-twilight ring-2 ring-twilight/40' : 'border-line hover:border-twilight'}`}>
+                                  <span className="block h-12 w-20" style={{ background: form.theme.bgColor, ...(st ? { backgroundImage: st.backgroundImage, backgroundSize: `${Math.round(parseInt(st.backgroundSize, 10) / 3)}px` } : {}) }} />
+                                  <span className="block px-2 py-1">{label}</span>
+                                </button>
+                              )
+                            })}
+                          </div>
+                          {form.theme.texture !== 'none' ? (
+                            <div className="mt-3">
+                              <Label>Strength</Label>
+                              <PctSlider value={form.theme.textureAmt} min={5} max={100} onChange={(n) => setTheme({ textureAmt: n })} />
+                            </div>
+                          ) : null}
+                        </div>
+                      </details>
+                      <details className="rounded-xl border border-line bg-card">
+                        <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-medium text-ink [&::-webkit-details-marker]:hidden"><span>Emoji pattern</span><span className="text-ink-soft">▾</span></summary>
+                        <div className="space-y-3 px-4 pb-4">
+                          {form.theme.decor === 'none' ? (
+                            <p className="text-xs text-ink-soft">Pick an occasion under Emoji presets to turn the pattern on.</p>
+                          ) : (
+                            <>
+                              <div>
+                                <Label>Pattern</Label>
+                                <Chips value="on" options={[{ id: 'on', label: 'On' }, { id: 'off', label: 'Off' }]} onChange={(v) => { if (v === 'off') setTheme({ decor: 'none' }) }} />
+                              </div>
+                              <div>
+                                <Label>Size</Label>
+                                <PctSlider value={form.theme.decorSize} min={50} max={160} onChange={(n) => setTheme({ decorSize: n })} />
+                              </div>
+                              <div>
+                                <Label>Spacing</Label>
+                                <Chips value={form.theme.decorDensity} options={[{ id: 'sparse', label: 'Spread out' }, { id: 'normal', label: 'Normal' }, { id: 'dense', label: 'Packed' }]} onChange={(v) => setTheme({ decorDensity: v })} />
+                              </div>
+                              <div>
+                                <Label>Strength</Label>
+                                <PctSlider value={form.theme.decorAmt} min={5} max={60} onChange={(n) => setTheme({ decorAmt: n })} />
+                              </div>
+                            </>
+                          )}
+                        </div>
+                      </details>
                       <div className="flex flex-wrap items-center gap-4">
                         {form.theme.bgImage ? (
                           <div className="relative">
@@ -1314,9 +1393,33 @@ export default function SpecialsPage() {
                             <Label>Tint amount</Label>
                             <PctSlider value={form.theme.overlay} min={0} max={80} onChange={(n) => setTheme({ overlay: n })} />
                           </div>
+                          <div>
+                            <Label>Move photo left or right</Label>
+                            <PctSlider value={form.theme.bgPosX} min={0} max={100} onChange={(n) => setTheme({ bgPosX: n })} />
+                          </div>
+                          <div>
+                            <Label>Move photo up or down</Label>
+                            <PctSlider value={form.theme.bgPosY} min={0} max={100} onChange={(n) => setTheme({ bgPosY: n })} />
+                          </div>
+                          <div>
+                            <Label>Blur</Label>
+                            <PctSlider value={form.theme.bgBlur} min={0} max={20} onChange={(n) => setTheme({ bgBlur: n })} />
+                          </div>
                         </>
                       ) : (
                         <>
+                          <div>
+                            <Label>Color palettes</Label>
+                            <div className="mt-1 flex flex-wrap gap-2">
+                              {SP_PALS.map((pl) => (
+                                <button key={pl.name} type="button" title={pl.name} aria-label={pl.name} onClick={() => setTheme({ ...pl.theme, bgColor2: '' })} className={`flex overflow-hidden rounded-full border-2 transition ${form.theme.bgColor === pl.theme.bgColor && form.theme.accent === pl.theme.accent ? 'border-twilight' : 'border-line hover:border-twilight'}`}>
+                                  <span className="h-9 w-9" style={{ background: pl.theme.bgColor }} />
+                                  <span className="h-9 w-5" style={{ background: pl.theme.accent }} />
+                                  <span className="h-9 w-5" style={{ background: pl.theme.titleColor }} />
+                                </button>
+                              ))}
+                            </div>
+                          </div>
                           <div className="max-w-xs">
                             <ColorField label="Background color" value={form.theme.bgColor} onChange={(v) => setTheme({ bgColor: v })} />
                           </div>
@@ -1692,10 +1795,18 @@ export default function SpecialsPage() {
                         </div>
                       )}
                     </MiniCard>
+                  </div>
+                </StepCard>
+                </div>
 
-                    <MiniCard title="Link preview" summary={form.text.og_title || form.text.hero_headline}>
-                      <p className="text-xs text-ink-soft">What shows when this link is texted or shared.</p>
-                      <Chips value={ogTab} options={[{ id: 'bar', label: 'The bar underneath' }, { id: 'pic', label: 'The picture' }]} onChange={setOgTab} />
+                <div onPointerDownCapture={() => setOgFocus(true)} onFocusCapture={() => setOgFocus(true)} className={`rounded-2xl transition ${ogFocus ? 'ring-2 ring-twilight shadow-xl' : ''}`}>
+                <StepCard n={4} title="Design your link preview">
+                  <div className="space-y-5">
+                    <p className="text-sm text-ink-soft">This is the card people see when your link is texted or shared. It shows on the right while you work.</p>
+                    <div className="grid grid-cols-2 gap-3">
+                      <button type="button" onClick={() => setOgTab('pic')} className={`rounded-2xl border px-4 py-3 text-left text-sm transition ${ogTab === 'pic' ? 'border-twilight bg-twilight text-white shadow-md' : 'border-line bg-card text-ink hover:border-twilight'}`}><span className="block text-xs opacity-70">Part 1</span>The picture</button>
+                      <button type="button" onClick={() => setOgTab('bar')} className={`rounded-2xl border px-4 py-3 text-left text-sm transition ${ogTab === 'bar' ? 'border-twilight bg-twilight text-white shadow-md' : 'border-line bg-card text-ink hover:border-twilight'}`}><span className="block text-xs opacity-70">Part 2</span>The bar underneath</button>
+                    </div>
                       {ogTab === 'bar' && (<>
                       <label className="block">
                         <Label>Title</Label>
@@ -1717,11 +1828,11 @@ export default function SpecialsPage() {
                           <OgDesigner text={form.text} theme={form.theme} setText={setOgText} busy={uploading} pickPic={ogUploadPic} camri={ogCamri} chooseFinished={() => ogInput.current?.click()} setMessage={setMessage} sel={ogSel} setSel={setOgSel} />
                         </>
                       )}
-                    </MiniCard>
                   </div>
                 </StepCard>
+                </div>
 
-                <StepCard n={4} title="Publish">
+                <StepCard n={5} title="Publish">
                   <label className="flex items-center gap-2 text-sm text-ink">
                     <input type="checkbox" checked={form.published && ent.showcase} disabled={!ent.showcase} onChange={(e) => setForm({ ...form, published: e.target.checked })} className="accent-twilight" />
                     Published (anyone with the link can see it)
@@ -1734,16 +1845,18 @@ export default function SpecialsPage() {
                 </StepCard>
               </div>
 
-              <div className="lg:sticky lg:top-6 lg:self-start">
+              <div className="flex flex-col lg:sticky lg:top-6 lg:self-start">
+                <div className={`transition ${ogFocus ? 'order-2 opacity-40' : 'order-1'}`}>
                 <p className="mb-2 font-mono text-xs uppercase tracking-widest text-ink-soft/60">Live preview</p>
                 <style>{`#special-preview [data-edit]{cursor:pointer}#special-preview [data-edit]:hover{outline:1px dashed #A9545F;outline-offset:3px}#special-preview [contenteditable]{cursor:text;outline:none}#special-preview [contenteditable]:focus{outline:1px solid #A9545F;outline-offset:3px}#special-preview [data-ph]:empty::before{content:attr(data-ph);opacity:.4;pointer-events:none}`}</style>
-                <div id="special-preview" onClick={(e) => { const t = (e.target as HTMLElement).closest('[data-edit]') as HTMLElement | null; if (t?.dataset.edit) openEditor(t.dataset.edit) }} className="mx-auto h-[720px] w-[390px] max-w-full overflow-y-auto rounded-[2rem] border-4 border-ink/80" style={{ background: bgCss(form.theme) }}>
+                <div id="special-preview" onClick={(e) => { setOgFocus(false); const t = (e.target as HTMLElement).closest('[data-edit]') as HTMLElement | null; if (t?.dataset.edit) openEditor(t.dataset.edit) }} className="mx-auto h-[720px] w-[390px] max-w-full overflow-y-auto rounded-[2rem] border-4 border-ink/80" style={{ background: bgCss(form.theme) }}>
                   <SpecialView preview funnelId={form.id || 'preview'} theme={form.theme} d={toData(form.text, form.photos, form.cta_label, minis)} edit={{ selected: selFree, onSelect: setSelFree, onMove: (i, x, y) => setFree(i, { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 }), onWidth: (i, w) => setFree(i, { w: Math.round(w * 10) / 10 }), onRotate: (i, r) => setFree(i, { rot: r }), onText }} />
                 </div>
-                <div className="mx-auto mt-5 w-[390px] max-w-full">
-                  <p className="mb-1 font-mono text-xs uppercase tracking-widest text-ink-soft/60">Link preview</p>
+                </div>
+                <div className={`mx-auto w-[390px] max-w-full ${ogFocus ? 'order-1 mb-5' : 'order-2 mt-5'}`}>
+                  <p className={`mb-1 font-mono text-xs uppercase tracking-widest ${ogFocus ? 'text-twilight' : 'text-ink-soft/60'}`}>{ogFocus ? 'You are editing: Link preview' : 'Link preview'}</p>
                   <style>{`#og-preview [contenteditable]{cursor:text;outline:none}#og-preview [contenteditable]:hover{outline:1px dashed #A9545F;outline-offset:2px}#og-preview [contenteditable]:focus{outline:1px solid #A9545F;outline-offset:2px}#og-preview [data-ph]:empty::before{content:attr(data-ph);opacity:.4;pointer-events:none}`}</style>
-                  <div id="og-preview" className="overflow-hidden rounded-2xl border border-line bg-card">
+                  <div id="og-preview" className={`overflow-hidden rounded-2xl border bg-card transition ${ogFocus ? 'border-twilight shadow-xl ring-2 ring-twilight' : 'border-line'}`}>
                     {ogTab === 'pic' && ogD ? (() => {
                       const cur = ogSel !== null && ogSel < ogD.free.length ? ogSel : ogD.free.length ? 0 : -1
                       return (
@@ -1781,7 +1894,7 @@ export default function SpecialsPage() {
                       Dim the sides Instagram cuts off. Keep your words in the bright middle.
                     </label>
                   )}
-                  <p className="mt-2 text-xs text-ink-soft">This is the little card people see when you text or share your link, before they tap it. Tap the words to type on it, or use Design, Link preview for the picture.</p>
+                  <p className="mt-2 text-xs text-ink-soft">This is the little card people see when you text or share your link, before they tap it. Tap the words to type on it, or use step 4 for the picture.</p>
                 </div>
               </div>
             </div>
