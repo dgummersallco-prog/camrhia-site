@@ -11,7 +11,7 @@ type Wed = { id: string; names: string | null; wedding_date: string | null; sess
 type Blk = { block_date: string; type: string }
 type Pay = { wedding_id: string; amount: number | null; status: string | null }
 type St = 'booked' | 'hold' | 'off' | 'edit' | 'plan'
-type Det = { edit?: number; len?: number; where?: string; venue?: number; theme?: string; type: string; mini: boolean; clients: number; mins: number; start: string; price: number; ad?: number }
+type Det = { edit?: number; len?: number; where?: string; venue?: number; theme?: string; type: string; mini: boolean; clients: number; mins: number; start: string; price: number; ad?: number; kind?: string }
 type Cell = { st?: St; label?: string; mini?: boolean; v?: number }
 
 // sessions clients book on their own timeline, so a photographer cannot promote them into an open day
@@ -20,6 +20,7 @@ const pad = (n: number) => String(n).padStart(2, '0')
 const fmtT = (t: number) => { const h = Math.floor(t / 60) % 24, mm = t % 60; return `${((h + 11) % 12) + 1}:${pad(mm)} ${h < 12 ? 'AM' : 'PM'}` }
 const fmt24 = (t: number) => `${pad(Math.floor(t / 60) % 24)}:${pad(t % 60)}`
 const keyOf = (y: number, m: number, d: number) => `${y}-${pad(m + 1)}-${pad(d)}`
+const MINI_KINDS: [string, string][] = [['Holiday', 'Holiday'], ['Valentine', 'Valentine'], ['Spring', 'Spring blossom'], ['Summer', 'Summer beach'], ['Fall', 'Fall family'], ['Pumpkin patch', 'Pumpkin patch'], ['Back to school', 'Back to school'], ['Branding', 'Branding']]
 const money = (n: number) => (n < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString()
 const priceOf = (s: string | null) => {
   const m = (s ?? '').replace(/,/g, '').match(/\d+(\.\d+)?/)
@@ -83,6 +84,7 @@ export default function GoalSetterPage() {
   const [dPrice, setDPrice] = useState('')
   const [dHow, setDHow] = useState('organic')
   const [dAd, setDAd] = useState('')
+  const [dKind, setDKind] = useState('')
   const [marks, setMarks] = useState<string[]>([])
   const ready = useRef(false)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -274,7 +276,7 @@ export default function GoalSetterPage() {
     for (const k of marks.filter((k) => k.startsWith(ym)).sort()) {
       const d = parseInt(k.slice(8, 10), 10)
       if (out[d - 1].st) continue
-      out[d - 1] = { st: 'plan', label: det[k] ? (det[k].theme || det[k].type) + (det[k].clients > 1 ? ' ×' + det[k].clients : '') : picks[k] || 'Shoot day' }
+      out[d - 1] = { st: 'plan', label: det[k] ? (det[k].kind ? det[k].kind + ' mini' : det[k].theme || det[k].type) + (det[k].clients > 1 ? ' ×' + det[k].clients : '') : picks[k] || 'Shoot day' }
       shootDays.push(k)
     }
     for (const k of shootDays) markEdit(out, parseInt(k.slice(8, 10), 10) - 1, det[k]?.edit ?? editDays)
@@ -353,6 +355,7 @@ export default function GoalSetterPage() {
   const dEditN = Math.max(0, Math.min(10, dEdit ?? dEditAutoN))
   const dVenueN = Number(dVenue.replace(/[^0-9.]/g, '')) || 0
   const dayLabel = dlg ? new Date(dlg + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' }) : ''
+  const rowTile = (on: boolean) => 'flex min-h-[52px] w-full items-center justify-between rounded-2xl border px-4 py-2 text-left transition ' + (on ? 'border-twilight bg-blush-wash' : 'border-line bg-white hover:border-twilight')
   const chipCls = (on: boolean) => 'rounded-full border px-4 py-2 text-sm ' + (on ? 'border-twilight bg-blush-wash text-ink' : 'border-line bg-white text-ink')
   const tile = (on: boolean) => 'flex min-h-[76px] w-full flex-col justify-center rounded-2xl border px-4 py-3 text-left transition ' + (on ? 'border-twilight bg-blush-wash' : 'border-line bg-white hover:border-twilight')
   const dDaysAway = dlg ? Math.round((new Date(dlg + 'T12:00:00').getTime() - new Date(new Date().toDateString() + ' 12:00:00').getTime()) / 86400000) : 0
@@ -367,7 +370,7 @@ export default function GoalSetterPage() {
     const pv = Math.round(t === '__mini' ? plan.miniPriceN || 0 : pk?.v ?? 0)
     setDPrice(pv > 0 ? String(pv) : '')
     setDMins(mins)
-    setDClients(String(isM ? Math.max(1, Math.floor(180 / (parseInt(mins, 10) || 20))) : 1))
+    setDClients(String(Math.max(1, Math.floor((dLenH * 60) / (parseInt(mins, 10) || 20)))))
   }
   function goCharge() {
     if (dTheme === '__mini') { pickType('__mini'); setStep(3) }
@@ -380,16 +383,16 @@ export default function GoalSetterPage() {
       setDTheme(d.theme ? (plan.themes.find((x) => x.label === d.theme)?.key ?? (d.theme === 'Mini day' ? '__mini' : '')) : '')
       setDType(d.type === 'Mini day' ? '__mini' : d.type)
       setDClients(String(d.clients)); setDMins(String(d.mins)); setDStart(d.start); setDPrice(String(d.price)); setDHow(how[k] ?? 'organic'); setDAd(String(d.ad ?? ''))
-      setDLenH(d.len ?? Math.max(1, Math.round((d.clients * d.mins) / 60))); setDWhere(d.where ?? 'outside'); setDVenue(String(d.venue ?? 0)); setDEdit(d.edit ?? null); setStep(4)
+      setDLenH(d.len ?? Math.max(1, Math.round((d.clients * d.mins) / 60))); setDWhere(d.where ?? 'outside'); setDVenue(String(d.venue ?? 0)); setDEdit(d.edit ?? null); setDKind(d.kind ?? ''); setStep(4)
     } else {
-      setDTheme(''); setDType(''); setDClients('1'); setDMins('60'); setDStart('10:00'); setDPrice(''); setDHow('organic'); setDAd(''); setDLenH(3); setDWhere('outside'); setDVenue('0'); setDEdit(null); setStep(0)
+      setDTheme(''); setDType(''); setDClients('1'); setDMins('60'); setDStart('10:00'); setDPrice(''); setDHow('organic'); setDAd(''); setDLenH(3); setDWhere('outside'); setDVenue('0'); setDEdit(null); setDKind(''); setStep(0)
     }
     setDlg(k)
   }
   function saveDay() {
     if (!dlg || !dTheme || !dType) return
     const type = dIsMini ? 'Mini day' : dType
-    savePlan({ ...picks, [dlg]: type }, marks.includes(dlg) ? marks : [...marks, dlg], { how: { ...how, [dlg]: dHow }, det: { ...det, [dlg]: { edit: dEditN, len: Math.max(1, Math.round((dN * dMinsN) / 60)), where: dWhere, venue: dVenueN, theme: dThemeLabel, type, mini: dIsMini, clients: dN, mins: dMinsN, start: dStart, price: dPriceN, ad: dHow === 'ads' ? dAdN : 0 } } })
+    savePlan({ ...picks, [dlg]: type }, marks.includes(dlg) ? marks : [...marks, dlg], { how: { ...how, [dlg]: dHow }, det: { ...det, [dlg]: { edit: dEditN, len: Math.max(1, Math.round((dN * dMinsN) / 60)), where: dWhere, venue: dVenueN, theme: dThemeLabel, type, mini: dIsMini, clients: dN, mins: dMinsN, start: dStart, price: dPriceN, ad: dHow === 'ads' ? dAdN : 0, kind: dTheme === '__mini' ? dKind : undefined } } })
   }
 
   const monthLabel = new Date(y, m, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })
@@ -408,7 +411,7 @@ export default function GoalSetterPage() {
       <DashboardHeader active="goals" />
       <main className="mx-auto max-w-4xl px-6 py-10">
         <h1 className="font-fraunces text-3xl font-semibold text-ink">Goal Setter</h1>
-        <p className="mt-1 text-sm text-ink-soft">Pick what you want to make this month. The plan maps out the sessions and editing days it would take.</p>
+        <p className="mt-1 text-sm text-ink">Pick what you want to make this month. The plan maps out the sessions and editing days it would take.</p>
 
         {error && <p className="mt-6 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
         {loading ? (
@@ -417,12 +420,13 @@ export default function GoalSetterPage() {
           <>
             <div className="mt-6 flex items-center justify-between">
               <button type="button" onClick={() => shift(-1)} className="rounded-full border border-line bg-white px-4 py-1.5 text-sm text-ink-soft hover:text-ink">‹ Prev</button>
-              <p className="font-fraunces text-xl font-semibold text-ink">{monthLabel}</p>
+              <p className="text-xl font-semibold text-ink"><span className="font-fraunces">{new Date(y, m, 1).toLocaleDateString(undefined, { month: 'long' })}</span> {y}</p>
               <button type="button" onClick={() => shift(1)} className="rounded-full border border-line bg-white px-4 py-1.5 text-sm text-ink-soft hover:text-ink">Next ›</button>
             </div>
 
-            <section className="mt-4 rounded-2xl border border-line bg-card p-6">
-              <div className="grid gap-4 md:grid-cols-3">
+            <section className="relative mt-4 rounded-2xl border border-line bg-card p-6">
+              <p className="absolute right-6 top-3 text-xs text-ink-soft">{saved}</p>
+              <div className="grid gap-4 md:grid-cols-2">
                 <div>
                   <p className={label}>I want to make</p>
                   <div className="mt-2 flex items-center gap-2">
@@ -436,25 +440,18 @@ export default function GoalSetterPage() {
                     {[0, 1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n === 0 ? 'None' : n + (n === 1 ? ' day' : ' days')}</option>)}
                   </select>
                 </div>
-                <div>
-                  <p className={label}>Most sessions in a week</p>
-                  <select className={input + ' mt-2'} value={maxWeek} onChange={(e) => { const v = Number(e.target.value); setMaxWeek(v); persist({ max_per_week: v }) }}>
-                    {[1, 2, 3, 4, 5, 6].map((n) => <option key={n} value={n}>{n}</option>)}
-                  </select>
-                </div>
               </div>
-              <p className="mt-3 h-4 text-xs text-ink-soft">{saved}</p>
               {plan.pricedCount > 0 && plan.goal > 0 && (
                 <div className="mt-5 border-t border-line pt-4">
                   <div className="flex items-end justify-between gap-3">
                     <div>
                       <p className={label}>Booked for {monthLabel}</p>
-                      <p className="mt-1 font-fraunces text-2xl font-semibold text-ink">{money(plan.bookedValue)} <span className="text-base font-normal text-ink-soft">of {money(plan.goal)}</span></p>
+                      <p className="mt-1 text-2xl font-semibold text-ink">{money(plan.bookedValue)} <span className="text-base font-normal text-ink-soft">booked</span>{plan.plannedNet > 0 && <><span className="text-base font-normal text-ink-soft"> + </span><span style={{ color: '#5B8DB8' }}>{money(plan.plannedNet)}</span><span className="text-base font-normal text-ink-soft"> planned</span></>}<span className="text-base font-normal text-ink-soft"> of {money(plan.goal)}</span></p>
                     </div>
                     <p className="text-sm text-ink-soft">{plan.bookedCount} {plan.bookedCount === 1 ? 'session' : 'sessions'} on the calendar</p>
                   </div>
                   <div className="mt-3 flex h-2 overflow-hidden rounded-full bg-blush-wash"><div className="h-2 bg-twilight" style={{ width: pct + '%' }} /><div className="h-2" style={{ width: pctPlan + '%', background: '#9CC4E4' }} /></div>
-                  {plan.plannedNet > 0 && <p className="mt-2 flex items-center gap-2 text-xs text-ink-soft"><span className="h-2 w-2 rounded-full" style={{ background: '#9CC4E4' }} />{money(plan.plannedNet)} planned, not booked yet</p>}
+                  {plan.plannedNet > 0 && <p className="mt-2 flex items-center gap-2 text-xs text-ink-soft"><span className="h-2 w-2 rounded-full" style={{ background: '#9CC4E4' }} />{plan.bookedValue + plan.plannedNet >= plan.goal ? 'Your plan covers your goal. Blue is planned, not booked yet.' : money(plan.goal - plan.bookedValue - plan.plannedNet) + ' left to plan. Blue is planned, not booked yet.'}</p>}
                   {plan.bookedList.length > 0 && (
                     <div className="mt-4 space-y-1.5 border-t border-line pt-3">
                       {plan.bookedList.map((b, i) => (
@@ -500,7 +497,7 @@ export default function GoalSetterPage() {
                         <div key={i} onClick={tappable ? () => openDay(dk) : undefined} className={'min-h-[56px] rounded-lg p-1.5 text-left' + (tappable ? ' cursor-pointer hover:opacity-80' : '')} style={{ background: col ? col.bg : '#fff', color: col ? col.fg : '#2A1F24', border: '1px solid ' + (col ? col.border : '#EADFD6'), borderStyle: c.st === 'edit' ? 'dashed' : 'solid' }}>
                           <p className="text-[11px] font-medium">{i + 1}</p>
                           {c.label && <p className="mt-0.5 truncate text-[10px] leading-tight">{c.label}</p>}
-                          {c.st === 'edit' && <p className="mt-0.5 text-[10px] leading-tight text-ink-soft">Edit</p>}
+                          {c.st === 'edit' && <p className="mt-0.5 text-[10px] leading-tight text-ink-soft">Editing</p>}
                         </div>
                       )
                     })}
@@ -520,19 +517,30 @@ export default function GoalSetterPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setDlg(null)}>
           <div className="flex h-[700px] max-h-[calc(100vh-2rem)] w-full max-w-md flex-col rounded-3xl bg-card p-6" onClick={(e) => e.stopPropagation()}>
             <div className="flex shrink-0 items-center justify-between">
-              <button type="button" onClick={() => (step > 0 ? setStep(step === 3 && dSkip3 ? 1 : step - 1) : setDlg(null))} className="text-sm text-ink-soft">{step > 0 ? '‹ Back' : 'Close'}</button>
+              <button type="button" onClick={() => (step > 0 ? setStep(step === 3 && dSkip3 ? 1 : step - 1) : dTheme === '__mini' && !dKind ? setDTheme('') : setDlg(null))} className="text-sm text-ink-soft">{step > 0 || (dTheme === '__mini' && !dKind) ? '‹ Back' : 'Close'}</button>
               <div className="flex gap-1.5">{[0, 1, 2, 3, 4].map((i) => <span key={i} className={'h-1.5 w-6 rounded-full ' + (i <= step ? 'bg-twilight' : 'bg-line')} />)}</div>
               <button type="button" onClick={() => setDlg(null)} className="text-sm text-ink-soft">✕</button>
             </div>
-            <p className="mt-5 shrink-0 text-sm text-ink-soft">{dayLabel}{dThemeLabel && step > 0 ? ' · ' + dThemeLabel : ''}</p>
+            <p className="mt-5 shrink-0 text-sm text-ink-soft">{dayLabel}{dThemeLabel && step > 0 ? ' · ' + (dKind && dTheme === '__mini' ? dKind + ' mini' : dThemeLabel) : ''}</p>
 
             <div className="mt-1 min-h-0 flex-1 overflow-y-auto">
-            {step === 0 && (
+            {step === 0 && (dTheme === '__mini' && !dKind ? (
+              <>
+                <h3 className="font-fraunces text-2xl font-semibold text-ink">What kind of mini?</h3>
+                <div className="mt-4 grid grid-cols-2 gap-3">
+                  {MINI_KINDS.map(([l]) => (
+                    <button key={l} type="button" className={tile(false)} onClick={() => { setDKind(l); setStep(1) }}>
+                      <span className="block text-base font-medium text-ink">{l}</span>
+                    </button>
+                  ))}
+                </div>
+              </>
+            ) : (
               <>
                 <h3 className="font-fraunces text-2xl font-semibold text-ink">What's the idea for {new Date(dlg + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'long' })}?</h3>
                 <p className="mt-1 text-sm text-ink-soft">Pick one.</p>
                 <div className="mt-4 grid grid-cols-2 gap-3">
-                  <button type="button" className={tile(dTheme === '__mini')} onClick={() => { setDTheme('__mini'); setDType(''); setStep(1) }}>
+                  <button type="button" className={tile(dTheme === '__mini')} onClick={() => { setDTheme('__mini'); setDType(''); setDKind('') }}>
                     <span className="block text-base font-medium text-ink">Mini day</span>
                   </button>
                   {plan.themes.map((t) => (
@@ -542,21 +550,27 @@ export default function GoalSetterPage() {
                   ))}
                 </div>
               </>
-            )}
+            ))}
 
             {step === 1 && (
               <>
-                <h3 className="font-fraunces text-2xl font-semibold text-ink">When and where?</h3>
-                <p className="mt-4 text-xs uppercase tracking-[0.12em] text-ink-soft">Start time</p>
-                <div className="mt-2 flex flex-wrap gap-2">
+                <h3 className="font-fraunces text-2xl font-semibold text-ink">When?</h3>
+                <div className="mt-3 flex flex-wrap gap-2">
                   {([['08:00', '8 AM'], ['09:00', '9 AM'], ['10:00', '10 AM'], ['12:00', '12 PM'], ['14:00', '2 PM'], ['16:00', '4 PM'], ['17:00', '5 PM'], ['18:00', '6 PM']] as [string, string][]).map(([v, l]) => (
                     <button key={v} type="button" onClick={() => setDStart(v)} className={chipCls(dStart === v)}>{l}</button>
                   ))}
                 </div>
-                <p className="mt-5 text-xs uppercase tracking-[0.12em] text-ink-soft">Where</p>
                 <div className="mt-2 flex flex-wrap gap-2">
-                  {([['outside', 'Outside'], ['studio', 'My own space'], ['rented', 'Rented studio']] as [string, string][]).map(([v, l]) => (
-                    <button key={v} type="button" onClick={() => { setDWhere(v); if (v !== 'rented') setDVenue('0') }} className={chipCls(dWhere === v)}>{l}</button>
+                  {[2, 3, 4, 6, 8].map((h) => (
+                    <button key={h} type="button" onClick={() => setDLenH(h)} className={chipCls(dLenH === h)}>{h} hrs</button>
+                  ))}
+                </div>
+                <h3 className="mt-6 font-fraunces text-2xl font-semibold text-ink">Where?</h3>
+                <div className="mt-3 space-y-2">
+                  {([['outside', 'Outside', 'Free'], ['studio', 'My own space', 'Free'], ['rented', 'Rented studio', 'Costs money']] as [string, string, string][]).map(([v, l, sub]) => (
+                    <button key={v} type="button" className={rowTile(dWhere === v)} onClick={() => { setDWhere(v); if (v !== 'rented') setDVenue('0') }}>
+                      <span className="text-base font-medium text-ink">{l}</span><span className="text-xs text-ink-soft">{sub}</span>
+                    </button>
                   ))}
                 </div>
                 {dWhere === 'rented' && (
@@ -587,7 +601,7 @@ export default function GoalSetterPage() {
                 <h3 className="font-fraunces text-2xl font-semibold text-ink">How many sessions?</h3>
                 <div className="mt-4 flex items-center justify-center gap-6">
                   <button type="button" disabled={dN <= 1} onClick={() => setDClients(String(dN - 1))} className="h-12 w-12 rounded-full border border-line bg-white text-2xl text-ink disabled:opacity-30">−</button>
-                  <span className="w-16 text-center font-fraunces text-5xl font-semibold text-ink">{dN}</span>
+                  <span className="w-16 text-center text-5xl font-semibold text-ink">{dN}</span>
                   <button type="button" disabled={dN >= 40} onClick={() => setDClients(String(dN + 1))} className="h-12 w-12 rounded-full border border-line bg-white text-2xl text-ink disabled:opacity-30">+</button>
                 </div>
                 <p className="mt-2 text-center text-sm text-ink-soft">{fmtT(dStartMin)} to {fmtT(dEndMin)}</p>
@@ -603,12 +617,12 @@ export default function GoalSetterPage() {
                   <p className="text-xs uppercase tracking-[0.12em] text-ink-soft">Editing days after</p>
                   <div className="flex items-center gap-3">
                     <button type="button" disabled={dEditN <= 0} onClick={() => setDEdit(dEditN - 1)} className="h-9 w-9 rounded-full border border-line bg-white text-lg text-ink disabled:opacity-30">−</button>
-                    <span className="w-6 text-center font-fraunces text-2xl font-semibold text-ink">{dEditN}</span>
+                    <span className="w-6 text-center text-2xl font-semibold text-ink">{dEditN}</span>
                     <button type="button" disabled={dEditN >= 10} onClick={() => setDEdit(dEditN + 1)} className="h-9 w-9 rounded-full border border-line bg-white text-lg text-ink disabled:opacity-30">+</button>
                   </div>
                 </div>
                 <div className="mt-4 rounded-2xl bg-blush-wash px-4 py-4 text-center">
-                  <p className="font-fraunces text-4xl font-semibold text-ink">{money(dExpected)}</p>
+                  <p className="text-4xl font-semibold text-ink">{money(dExpected)}</p>
                   <p className="text-xs text-ink-soft">{dN} × {money(dPriceN)}</p>
                 </div>
               </>
@@ -638,7 +652,7 @@ export default function GoalSetterPage() {
                 )}
                 <p className="mt-3 text-sm text-ink">{dHow === 'ads' ? 'Start the ads' : 'Post it'} {dDaysAway >= 7 ? 'on ' + dLaunch : 'today'}.</p>
                 <div className="mt-3 rounded-2xl bg-blush-wash px-4 py-3 text-center">
-                  <p className="font-fraunces text-3xl font-semibold text-ink">{money(dExpected - dVenueN - (dHow === 'ads' ? dAdN : 0))}</p>
+                  <p className="text-3xl font-semibold text-ink">{money(dExpected - dVenueN - (dHow === 'ads' ? dAdN : 0))}</p>
                   <p className="text-xs text-ink-soft">{dVenueN > 0 || (dHow === 'ads' && dAdN > 0) ? 'after ' + money(dVenueN + (dHow === 'ads' ? dAdN : 0)) + ' in costs' : 'for this day'}</p>
                 </div>
               </>
@@ -653,7 +667,7 @@ export default function GoalSetterPage() {
             {step === 4 && (
               <div className="shrink-0 pt-4">
                 <button type="button" onClick={() => { saveDay(); setDlg(null) }} className="w-full rounded-full bg-twilight px-5 py-3 text-sm font-medium text-white">{marks.includes(dlg) ? 'Update my plan' : 'Add to my plan'}</button>
-                <Link href={`/specials?date=${dlg}&price=${dPriceN}&mins=${dMinsN}&start=${fmt24(dStartMin)}&end=${fmt24(dEndMin)}&auto=1&theme=${encodeURIComponent(dThemeLabel)}&n=${dN}&mini=${dIsMini ? 1 : 0}`} onClick={() => saveDay()} className="mt-3 block w-full rounded-full border border-twilight px-5 py-3 text-center text-sm font-medium text-ink hover:bg-blush-wash">Create my special</Link>
+                <Link href={`/specials?date=${dlg}&price=${dPriceN}&mins=${dMinsN}&start=${fmt24(dStartMin)}&end=${fmt24(dEndMin)}&auto=1&theme=${encodeURIComponent(dTheme === '__mini' && dKind ? dKind : dThemeLabel)}&tpl=${encodeURIComponent(MINI_KINDS.find(([l]) => l === dKind)?.[1] ?? '')}&n=${dN}&mini=${dIsMini ? 1 : 0}`} onClick={() => saveDay()} className="mt-3 block w-full rounded-full border border-twilight px-5 py-3 text-center text-sm font-medium text-ink hover:bg-blush-wash">Create my special</Link>
                 {marks.includes(dlg) && <div className="mt-3 text-center"><button type="button" onClick={() => { toggleDay(dlg); setDlg(null) }} className="text-sm text-ink-soft underline">Remove</button></div>}
               </div>
             )}

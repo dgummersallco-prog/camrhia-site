@@ -1102,7 +1102,8 @@ export default function SpecialsPage() {
     const priceN = Number(q.get('price')) || 0
     const minsN = parseInt(q.get('mins') || '', 10) || 0
     const month = new Date(date + 'T12:00:00').getMonth()
-    const exName = /brand|headshot/i.test(theme) ? 'Branding' : month === 11 || month === 0 ? 'Holiday' : month === 1 ? 'Valentine' : month >= 2 && month <= 4 ? 'Spring blossom' : month >= 5 && month <= 7 ? 'Summer beach' : 'Fall family'
+    const tpl = q.get('tpl') || ''
+    const exName = EXAMPLES.some((e) => e.name === tpl) ? tpl : /brand|headshot/i.test(theme) ? 'Branding' : month === 11 || month === 0 ? 'Holiday' : month === 1 ? 'Valentine' : month >= 2 && month <= 4 ? 'Spring blossom' : month >= 5 && month <= 7 ? 'Summer beach' : 'Fall family'
     const ex = EXAMPLES.find((e) => e.name === exName) ?? EXAMPLES[0]
     const studio = String((profile as Record<string, unknown>).studio_name ?? '').trim()
     const day = new Date(date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
