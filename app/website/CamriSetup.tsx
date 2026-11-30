@@ -32,6 +32,14 @@ const COLOR_PALS: Pal[] = [
   { name: 'Navy & Coral', bg: '#F6F1E7', text: '#1F2D4A', accent: '#E8704F' },
   { name: 'Blush & Plum', bg: '#FBF3F0', text: '#4A2638', accent: '#C0507A' },
   { name: 'Noir & Champagne', bg: '#17141A', text: '#F4EEE8', accent: '#E6D3B3' },
+  { name: 'Black & White', bg: '#FFFFFF', text: '#111111', accent: '#6B6B6B' },
+  { name: 'Cream & Charcoal', bg: '#F6F1EA', text: '#2B2B2B', accent: '#8C7B6B' },
+]
+const PAL_GROUPS: { title: string; names: string[] }[] = [
+  { title: 'Black & white', names: ['Black & White', 'Cream & Charcoal', 'Noir & Champagne'] },
+  { title: 'Warm neutrals', names: ['Ivory & Gold', 'Cocoa & Sky', 'Sage & Terracotta'] },
+  { title: 'Soft', names: ['Linen & Rose', 'Blush & Plum'] },
+  { title: 'Bold', names: ['Navy & Coral'] },
 ]
 
 type TypeSet = { key: string; name: string; head: string; body: string }
@@ -233,7 +241,7 @@ function CamriSetupInner({ styles, palettes, typeSets, pages, fam, structure, li
         </div>
       </div>
 
-      <div className="mt-6">
+      <div className={step >= 1 ? '' : 'mt-6'}>
         {step === 0 && (
           <div className="flex flex-col gap-10">
             <div className="mx-auto grid w-full max-w-4xl grid-cols-3 gap-6">
@@ -255,9 +263,9 @@ function CamriSetupInner({ styles, palettes, typeSets, pages, fam, structure, li
         {step === 1 && (
           <div>
           <div className="mb-8 flex items-start gap-4">
-            <div className="min-h-[10.5rem] min-w-0 flex-1 rounded-2xl bg-[#EBDDCF] px-5 py-3">
-              <p className="font-fraunces text-lg leading-snug text-ink">We&apos;re building your site one section at a time, starting with the hero. Your hero is the first thing visitors see: your best photo and what you shoot.</p>
-              <p className="mt-1.5 text-sm text-ink-soft">Pick up to three layouts you love. Tap 1, 2, 3 under &quot;Your site so far&quot; to swap between them. Next up: Explore section. Or I can pick for you.</p>
+            <div className="min-w-0 flex-1 rounded-2xl bg-[#EBDDCF] px-5 py-3">
+              <p className="font-fraunces text-lg leading-snug text-ink">Start with your hero. It is the first thing visitors see: your best photo and what you shoot.</p>
+              <p className="mt-1.5 text-sm text-ink-soft">Pick up to three layouts. Tap 1, 2, 3 under &quot;Your site so far&quot; to swap. Next up: Explore section. Or I can pick for you.</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <button type="button" onClick={camriBuild} disabled={layouts.length === 0} className="rounded-full bg-twilight px-5 py-2 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-40">Yes, build it for me</button>
                 <button type="button" onClick={() => setShowPlanTop(!showPlanTop)} className="rounded-full border border-black/15 bg-white px-4 py-2 text-sm text-ink">How would you set it up?</button>
@@ -331,39 +339,54 @@ function CamriSetupInner({ styles, palettes, typeSets, pages, fam, structure, li
               <div className="flex h-16 items-center justify-between gap-3"><h3 className="font-fraunces text-5xl tracking-tight text-ink">Colors</h3><div className="flex shrink-0 items-center gap-2">
                 <button type="button" onClick={() => setStep(3)} disabled={busy} className="rounded-full border border-black/15 bg-white px-4 py-1.5 text-sm text-ink disabled:opacity-50">← Back</button>
                 <button type="button" onClick={finish} disabled={busy} className="rounded-full bg-twilight px-5 py-1.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-40">{busy ? 'Building your site…' : 'Build my site →'}</button></div></div>
+              <div className="mt-3"><Meter at={DESIGN_SECTIONS.length + 1} onGo={(n) => { if (n === 0) { setStep(1); return } try { window.localStorage.setItem('camriDsStep', String(n - 1)) } catch {} setStep(2) }} /></div>
               <p className="mt-1 text-sm text-ink-soft">Great sites use three colors: a calm main color (most of the page), a deeper second color (text and structure), and one loud accent used sparingly for buttons and highlights.</p>
             </div>
-            <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-              {COLOR_PALS.map((p) => {
-                const on = picked.length > 0 && picked[0].accent === p.accent && picked[0].bg === p.bg && picked[0].text === p.text
+            <div className="mt-4 space-y-5">
+              {(() => {
+                const mine: Pal = picked[0] ?? COLOR_PALS[0]
+                const isMine = picked.length > 0 && picked[0].name === 'My colors'
                 return (
-                  <button key={p.name} type="button" onClick={() => setPicked([p])} className={'overflow-hidden rounded-2xl border-2 bg-white text-left transition ' + (on ? ring : 'border-black/10 hover:border-black/30')}>
-                    <div className="flex h-28 w-full">
-                      <div className="h-full" style={{ background: p.bg, width: '60%' }} />
-                      <div className="h-full" style={{ background: p.text, width: '30%' }} />
-                      <div className="h-full" style={{ background: p.accent, width: '10%' }} />
+                  <div>
+                    <p className="mb-2 text-xs font-medium uppercase tracking-wider text-ink-soft">Make my own</p>
+                    <div className={'max-w-md overflow-hidden rounded-xl border-2 bg-white ' + (isMine ? ring : 'border-black/10')}>
+                      <div className="flex h-10 w-full">
+                        <div className="h-full" style={{ background: mine.bg, width: '60%' }} />
+                        <div className="h-full" style={{ background: mine.text, width: '30%' }} />
+                        <div className="h-full" style={{ background: mine.accent, width: '10%' }} />
+                      </div>
+                      <div className="flex flex-wrap gap-4 px-3 py-2">
+                        {([['bg', 'Main 60%'], ['text', 'Second 30%'], ['accent', 'Loud 10%']] as const).map(([f, lb]) => (
+                          <label key={f} className="flex items-center gap-1.5 text-xs text-ink">
+                            <input type="color" value={mine[f]} onChange={(e) => setPicked([{ ...mine, name: 'My colors', [f]: e.target.value }])} className="h-7 w-8 cursor-pointer rounded border border-black/10 bg-transparent p-0" />
+                            {lb}
+                          </label>
+                        ))}
+                      </div>
                     </div>
-                    <div className="px-3 py-2.5">
-                      <p className="text-sm font-medium text-ink">{p.name}</p>
-                      <p className="mt-0.5 text-[11px] text-ink-soft">60% main · 30% second · 10% loud</p>
-                    </div>
-                  </button>
+                  </div>
                 )
-              })}
-            </div>
-            <div className="mt-6 rounded-2xl border border-black/10 bg-white p-4">
-              <p className="text-sm font-medium text-ink">Make my own</p>
-              <div className="mt-3 flex flex-wrap gap-5">
-                {([['bg', 'Main (60%)'], ['text', 'Second (30%)'], ['accent', 'Loud (10%)']] as const).map(([f, lb]) => {
-                  const cur: Pal = picked[0] ?? COLOR_PALS[0]
-                  return (
-                    <label key={f} className="flex items-center gap-2 text-sm text-ink">
-                      <input type="color" value={cur[f]} onChange={(e) => setPicked([{ ...cur, name: 'My colors', [f]: e.target.value }])} className="h-9 w-12 cursor-pointer rounded border border-black/10 bg-transparent p-0" />
-                      {lb}
-                    </label>
-                  )
-                })}
-              </div>
+              })()}
+              {PAL_GROUPS.map((g) => (
+                <div key={g.title}>
+                  <p className="mb-2 text-xs font-medium uppercase tracking-wider text-ink-soft">{g.title}</p>
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+                    {g.names.map((nm) => COLOR_PALS.find((x) => x.name === nm)).filter((x): x is Pal => !!x).map((p) => {
+                      const on = picked.length > 0 && picked[0].accent === p.accent && picked[0].bg === p.bg && picked[0].text === p.text
+                      return (
+                        <button key={p.name} type="button" onClick={() => setPicked([p])} className={'overflow-hidden rounded-xl border-2 bg-white text-left transition ' + (on ? ring : 'border-black/10 hover:border-black/30')}>
+                          <div className="flex h-10 w-full">
+                            <div className="h-full" style={{ background: p.bg, width: '60%' }} />
+                            <div className="h-full" style={{ background: p.text, width: '30%' }} />
+                            <div className="h-full" style={{ background: p.accent, width: '10%' }} />
+                          </div>
+                          <p className="px-2.5 py-1.5 text-xs font-medium text-ink">{p.name}</p>
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         )}
@@ -811,9 +834,9 @@ function DesignSteps({ designs, setDesigns, onBack, onDone, onAuto, baseKey, bas
   return (
     <div>
         <div className="mb-8 flex items-start gap-4">
-          <div className="min-h-[10.5rem] min-w-0 flex-1 rounded-2xl bg-[#EBDDCF] px-5 py-3">
-            <p className="font-fraunces text-lg leading-snug text-ink">{'We are building your site one section at a time. Now: ' + sec.title + '. ' + (SEC_INTRO[sec.k] ?? '')}</p>
-            <p className="mt-1.5 text-sm text-ink-soft">{'Pick up to three designs you love. Tap 1, 2, 3 under "Your site so far" to swap between them. ' + (step < total - 1 ? 'Next up: ' + DESIGN_SECTIONS[step + 1].title + '.' : 'Next, we arrange your site.')}</p>
+          <div className="min-w-0 flex-1 rounded-2xl bg-[#EBDDCF] px-5 py-3">
+            <p className="font-fraunces text-lg leading-snug text-ink">{'Now: ' + sec.title + '. ' + (SEC_INTRO[sec.k] ?? '')}</p>
+            <p className="mt-1.5 text-sm text-ink-soft">{'Pick up to three designs. Tap 1, 2, 3 under "Your site so far" to swap. ' + (step < total - 1 ? 'Next up: ' + DESIGN_SECTIONS[step + 1].title + '.' : 'Next, arrange your site.')}</p>
           </div>
         </div>
     <div className="grid gap-8 lg:grid-cols-[1fr_340px]">
@@ -858,9 +881,10 @@ function DesignSteps({ designs, setDesigns, onBack, onDone, onAuto, baseKey, bas
           )}
           {hasMode && (
             <div className="mt-3 inline-flex flex-wrap gap-1 rounded-full border border-black/10 bg-white p-1">
-              {modeOpts.map((m) => (
-                <button key={m.k} type="button" onClick={() => setDesigns({ ...designs, [sec.k + '_mode']: m.k })} className={'rounded-full px-5 py-1.5 text-sm transition ' + (mode === m.k ? 'bg-twilight font-medium text-white' : 'text-ink hover:bg-black/5')}>{m.t}</button>
-              ))}
+              {modeOpts.flatMap((m, i) => [
+                i > 0 ? <span key={'d' + i} aria-hidden="true" className="my-1.5 w-px self-stretch bg-black/15" /> : null,
+                <button key={m.k} type="button" onClick={() => setDesigns({ ...designs, [sec.k + '_mode']: m.k })} className={'rounded-full px-5 py-1.5 text-sm transition ' + (mode === m.k ? 'bg-twilight font-medium text-white' : 'text-ink hover:bg-black/5')}>{m.t}</button>,
+              ])}
             </div>
           )}
         </div>
