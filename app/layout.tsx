@@ -4,6 +4,7 @@ import localFont from "next/font/local"
 import "./globals.css"
 import { BRAND_NAME } from "@/lib/brand"
 import RangeStyler from "./components/RangeStyler"
+import SiteTracker from "./components/SiteTracker"
 
 const fraunces = localFont({
   src: [
@@ -100,6 +101,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
         <RangeStyler />
+        <SiteTracker />
         {children}
       </body>
     </html>

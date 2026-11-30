@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { supabaseAdmin as supabase } from '@/lib/supabaseAdmin'
 import { BRAND_NAME } from '@/lib/brand'
+import SiteMetrics from './SiteMetrics'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -57,6 +58,7 @@ export default function AdminMetricsPage() {
   const [metrics, setMetrics] = useState<Metrics | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [view, setView] = useState<'growth' | 'site'>('growth')
 
   useEffect(() => {
     async function load() {
@@ -230,6 +232,13 @@ export default function AdminMetricsPage() {
           <p className="text-sm text-ink-soft mt-0.5">Live numbers from the database.</p>
         </div>
 
+        <div className="mb-6 flex gap-2">
+          {([['growth', 'Growth metrics'], ['site', 'Site metrics']] as const).map(([k, t]) => (
+            <button key={k} type="button" onClick={() => setView(k)} className={'rounded-full border px-5 py-2 text-sm transition ' + (view === k ? 'border-twilight bg-twilight text-white' : 'border-line bg-white/60 text-ink hover:border-twilight')}>{t}</button>
+          ))}
+        </div>
+
+        {view === 'site' ? <SiteMetrics /> : (<>
         {/* Revenue */}
         <SectionHeading>Revenue</SectionHeading>
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 mb-2">
@@ -301,6 +310,7 @@ export default function AdminMetricsPage() {
             accent="text-brass"
           />
         </div>
+        </>)}
       </main>
     </div>
   )
