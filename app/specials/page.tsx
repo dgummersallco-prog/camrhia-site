@@ -816,6 +816,7 @@ export default function SpecialsPage() {
     if (!form) return
     const look: Record<string, unknown> = {}
     for (const k of LOOK_KEYS) look[k] = (form.theme as Record<string, unknown>)[k]
+    if (!supabase) return
     const { error } = await supabase.auth.updateUser({ data: { special_look: look } })
     if (error) { flash('Could not save your look'); return }
     setMyLook(look)
