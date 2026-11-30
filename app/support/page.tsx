@@ -1,12 +1,14 @@
+import { withSeo } from '@/lib/seo'
 import Link from "next/link"
 import { BRAND_NAME } from "@/lib/brand"
 import Wordmark from "@/app/components/Wordmark"
 import ContactForm from "./ContactForm"
 
-export const metadata = {
+const baseMeta = {
   title: `Support — ${BRAND_NAME}`,
-  description: "Get help with Camrhia — browse frequently asked questions or reach out to our team directly.",
+  description: "Get help with Camrhia: find answers about your website, sharing your portfolio, signing in and your subscription, or contact the team.",
 }
+export const metadata = withSeo(baseMeta, '/support')
 
 const faqs: { q: string; a: string }[] = [
   { q: "How do I build my website?", a: "Open the online dashboard at camrhia.com, sign in with the same email and password as the app, and choose Website. Pick a look, then work down the steps. The preview updates as you go, and nothing is live until you press Save." },

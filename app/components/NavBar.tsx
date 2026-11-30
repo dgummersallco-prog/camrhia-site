@@ -7,7 +7,11 @@ import Wordmark from '@/app/components/Wordmark'
 import { APP_STORE_URL } from '@/lib/appStore'
 import { supabase } from '@/lib/supabase'
 
-const LINKS: { href: string; label: string }[] = []
+const LINKS: { href: string; label: string }[] = [
+  { href: '/pricing', label: 'Pricing' },
+  { href: '/#business', label: 'Features' },
+  { href: '/blog', label: 'Blog' },
+]
 
 export function Nav() {
   const router = useRouter()

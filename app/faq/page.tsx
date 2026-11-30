@@ -1,12 +1,14 @@
+import { withSeo } from '@/lib/seo'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { BRAND_NAME } from '@/lib/brand'
 import Wordmark from "@/app/components/Wordmark"
 
-export const metadata: Metadata = {
+const baseMeta = {
   title: `FAQ — ${BRAND_NAME}`,
-  description: 'Answers to common questions about Camrhia for photographers, clients, and affiliates.',
+  description: "Answers to common questions about Camrhia for photographers, clients and affiliates: pricing, the 14-day free trial, bookings, payments and galleries.",
 }
+export const metadata: Metadata = withSeo(baseMeta, '/faq')
 
 // ── Content ───────────────────────────────────────────────────────────────────
 // Single source of truth — used for both the visible accordion and JSON-LD,
@@ -129,17 +131,18 @@ export default function FaqPage() {
             <Wordmark className="text-3xl" />
           </Link>
           <div className="hidden md:flex items-center gap-7 text-sm font-medium text-ink-soft">
+            <Link href="/pricing" className="hover:text-ink transition-colors">Pricing</Link>
             <Link href="/blog" className="hover:text-ink transition-colors">Blog</Link>
             <Link href="/faq" className="text-ink transition-colors">FAQ</Link>
             <Link href="/support" className="hover:text-ink transition-colors">Support</Link>
             <Link href="/login" className="hover:text-ink transition-colors">Log in</Link>
           </div>
           <Link
-            href="/"
+            href="/try"
             className="inline-flex items-center rounded-full px-4 py-2 text-sm font-semibold text-white hover:opacity-90 transition-opacity"
             style={{ backgroundColor: 'var(--color-twilight)' }}
           >
-            Get early access
+            Try free for 14 days
           </Link>
         </div>
       </nav>

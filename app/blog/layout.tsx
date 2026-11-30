@@ -12,6 +12,9 @@ function BlogNav() {
           {BRAND_NAME}
         </Link>
         <div className="hidden md:flex items-center gap-7 text-sm font-medium text-ink-soft">
+          <Link href="/pricing" className="hover:text-ink transition-colors">
+            Pricing
+          </Link>
           <Link href="/blog" className="hover:text-ink transition-colors">
             Blog
           </Link>
@@ -23,11 +26,11 @@ function BlogNav() {
           </Link>
         </div>
         <Link
-          href="/#waitlist"
+          href="/try"
           className="inline-flex items-center rounded-full bg-twilight px-4 py-2 text-sm font-semibold text-white hover:bg-twilight/90 transition-colors"
           style={{ backgroundColor: 'var(--color-twilight)' }}
         >
-          Get early access
+          Try free for 14 days
         </Link>
       </div>
     </nav>

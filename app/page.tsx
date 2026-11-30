@@ -140,6 +140,18 @@ export default function Home() {
           </div>
         </section>
 
+        {/* LAUNCH */}
+        <section className="mx-auto max-w-5xl px-6 pb-12 sm:pb-16">
+          <div className="grid gap-5 text-center sm:grid-cols-3">
+            {[["2026", "Launched this year"], ["14 days", "Free to try"], ["$8.99", "Per month to start"]].map(([n, l]) => (
+              <div key={n} className="rounded-3xl border border-line bg-card p-6">
+                <p className="text-4xl font-semibold text-ink">{n}</p>
+                <p className="mt-1 text-sm text-ink-soft">{l}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
         {/* PAIN */}
         <section className="border-y border-line bg-paper-deep">
           <div className="mx-auto max-w-3xl px-6 py-12 sm:py-16 text-center">

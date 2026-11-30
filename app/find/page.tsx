@@ -1,11 +1,12 @@
+import { withSeo } from '@/lib/seo'
 import type { Metadata } from "next"
 import { Nav, Footer, AppStoreButton } from "@/app/components/SiteChrome"
 
-export const metadata: Metadata = {
+const baseMeta = {
   title: "Find your photographer | Camrhia",
-  description:
-    "Browse local photographers, see their real work, and book, pay and receive your photos all in one app.",
+  description: "Browse local photographers, see their real work, then book, pay and receive your photos in one free app. No hunting through emails.",
 }
+export const metadata: Metadata = withSeo(baseMeta, '/find')
 
 const GET = [
   ["Browse real portfolios", "See each photographer's actual work and style before you ever send a message."],

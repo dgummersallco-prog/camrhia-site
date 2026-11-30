@@ -29,6 +29,8 @@ const jetbrainsMono = JetBrains_Mono({
 })
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://camrhia.com"),
+  alternates: { canonical: "https://camrhia.com" },
   title: `${BRAND_NAME} | Your photography website, bookings and client app in one`,
   description:
     "A website builder, bookings, contracts, payments and gallery delivery for photographers. Free for clients. Try it free for 14 days.",
@@ -73,6 +75,10 @@ const jsonLd = {
         { "@type": "Offer", "name": "Solo, yearly", "price": "89.99", "priceCurrency": "USD" },
         { "@type": "Offer", "name": "Studio, monthly", "price": "15.99", "priceCurrency": "USD" },
         { "@type": "Offer", "name": "Studio, yearly", "price": "159.99", "priceCurrency": "USD" },
+        { "@type": "Offer", "name": "Website and ad pages", "price": "33", "priceCurrency": "USD" },
+        { "@type": "Offer", "name": "Editing Room, Culling", "price": "11", "priceCurrency": "USD" },
+        { "@type": "Offer", "name": "Editing Room, Full editing", "price": "22", "priceCurrency": "USD" },
+        { "@type": "Offer", "name": "All-in", "price": "55", "priceCurrency": "USD" },
       ],
     },
   ],

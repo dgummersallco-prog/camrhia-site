@@ -1,10 +1,12 @@
+import { withSeo } from '@/lib/seo'
 import type { Metadata } from "next"
 import { Nav, Footer, AppStoreButton } from "@/app/components/SiteChrome"
 
-export const metadata: Metadata = {
-  title: "Pricing | Camrhia",
+const baseMeta = {
+  title: "Camrhia Pricing | Photography software from $8.99/mo",
   description: "Start with the booking, payments and gallery delivery app. Add a website, ad pages and the Editing Room when you are ready.",
 }
+export const metadata: Metadata = withSeo(baseMeta, '/pricing')
 
 export default function Pricing() {
   return (

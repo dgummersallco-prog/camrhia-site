@@ -1,12 +1,14 @@
+import { withSeo } from '@/lib/seo'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { BRAND_NAME } from '@/lib/brand'
 import { getAllPostMeta, formatPostDate } from '@/lib/posts'
 
-export const metadata: Metadata = {
+const baseMeta = {
   title: `Blog — ${BRAND_NAME}`,
-  description: 'Advice and insights for photographers and their clients from the Camrhia team.',
+  description: "Practical advice and guides for photographers and their clients from the Camrhia team, on running a photography business and planning sessions.",
 }
+export const metadata: Metadata = withSeo(baseMeta, '/blog')
 
 export default function BlogIndexPage() {
   const posts = getAllPostMeta()

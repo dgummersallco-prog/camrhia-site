@@ -18,9 +18,13 @@ export async function generateMetadata({
   const { slug } = await params
   const post = getPostBySlug(slug)
   if (!post) return {}
+  const title = `${post.title} — ${BRAND_NAME}`
+  const url = `https://camrhia.com/blog/${slug}`
   return {
-    title: `${post.title} — ${BRAND_NAME}`,
+    title,
     description: post.description,
+    alternates: { canonical: url },
+    openGraph: { title: post.title, description: post.description, url, siteName: 'Camrhia', type: 'article' },
   }
 }
 

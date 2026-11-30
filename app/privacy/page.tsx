@@ -1,11 +1,13 @@
+import { withSeo } from '@/lib/seo'
 import Link from "next/link"
 import { BRAND_NAME } from "@/lib/brand"
 import Wordmark from "@/app/components/Wordmark"
 
-export const metadata = {
+const baseMeta = {
   title: `Privacy Policy — ${BRAND_NAME}`,
-  description: "Read Camrhia's privacy policy to understand how we collect, use, and protect your personal information.",
+  description: "Read how Camrhia collects, uses and protects your personal information, and the choices you have over your data.",
 }
+export const metadata = withSeo(baseMeta, '/privacy')
 
 export default function PrivacyPage() {
   return (

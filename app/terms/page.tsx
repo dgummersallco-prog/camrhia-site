@@ -1,11 +1,13 @@
+import { withSeo } from '@/lib/seo'
 import Link from "next/link"
 import { BRAND_NAME } from "@/lib/brand"
 import Wordmark from "@/app/components/Wordmark"
 
-export const metadata = {
+const baseMeta = {
   title: `Terms of Service — ${BRAND_NAME}`,
-  description: "Review the terms and conditions that govern your use of Camrhia.",
+  description: "Review the terms and conditions that govern your use of the Camrhia app and website for photographers and their clients.",
 }
+export const metadata = withSeo(baseMeta, '/terms')
 
 function Bullets({ items }: { items: React.ReactNode[] }) {
   return (

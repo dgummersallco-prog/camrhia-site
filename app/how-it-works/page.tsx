@@ -1,10 +1,12 @@
+import { withSeo } from '@/lib/seo'
 import type { Metadata } from "next"
 import { Nav, Footer } from "@/app/components/SiteChrome"
 
-export const metadata: Metadata = {
+const baseMeta = {
   title: "How it works | Camrhia",
-  description: "Live in three steps. Make it yours, share one link, run it from your phone.",
+  description: "See how Camrhia works in three steps: make your website yours, share one link, and run bookings, contracts and payments from your phone.",
 }
+export const metadata: Metadata = withSeo(baseMeta, '/how-it-works')
 
 const NAVY = "var(--color-twilight)"
 const STEPS = [
