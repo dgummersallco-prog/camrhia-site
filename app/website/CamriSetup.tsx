@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { type Struct, type Links, cleanStruct } from './PageBuilder'
 import ArrangeStep from './ArrangeStep'
 import TONES from '@/lib/designTones.json'
-import { useEffect as usePersist } from 'react'
+import { useEffect as usePersist, useLayoutEffect } from 'react'
 
 function draftGet(k: string): any {
   try { return JSON.parse(window.localStorage.getItem('camriDraft2') || '{}')[k] } catch { return undefined }
@@ -148,7 +148,7 @@ function CamriSetupInner({ styles, palettes, typeSets, pages, fam, structure, li
   })
   const [layouts, setLayouts] = useState<string[]>(() => { const d = draftGet('layouts'); return Array.isArray(d) && d.length > 0 ? d : (initial?.layouts ?? []) })
   const [startIdx, setStartIdx] = useState(0)
-  usePersist(() => { document.getElementById('camri-scroll')?.scrollTo(0, 0) }, [step])
+  useLayoutEffect(() => { const el = document.getElementById('camri-scroll'); if (el) el.scrollTop = 0 }, [step])
   const si = Math.min(startIdx, Math.max(layouts.length - 1, 0))
   const ordered = si > 0 ? [layouts[si], ...layouts.filter((_, j) => j !== si)] : layouts
   const layoutDots = layouts.length > 1 ? (
@@ -265,7 +265,7 @@ function CamriSetupInner({ styles, palettes, typeSets, pages, fam, structure, li
           <div className="mb-8 flex items-start gap-4">
             <div className="min-w-0 flex-1 rounded-2xl bg-[#EBDDCF] px-5 py-3">
               <p className="font-fraunces text-lg leading-snug text-ink">Start with your hero. It is the first thing visitors see: your best photo and what you shoot.</p>
-              <p className="mt-1.5 text-sm text-ink-soft">Pick up to three layouts. Tap 1, 2, 3 under &quot;Your site so far&quot; to swap. Next up: Explore section. Or I can pick for you.</p>
+              <p className="mt-1.5 text-sm text-ink-soft">Pick your top three layouts. You can swap and arrange them later. Next up: Explore section. Or I can pick for you.</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <button type="button" onClick={camriBuild} disabled={layouts.length === 0} className="rounded-full bg-twilight px-5 py-2 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-40">Yes, build it for me</button>
                 <button type="button" onClick={() => setShowPlanTop(!showPlanTop)} className="rounded-full border border-black/15 bg-white px-4 py-2 text-sm text-ink">How would you set it up?</button>
@@ -784,7 +784,7 @@ function DesignSteps({ designs, setDesigns, onBack, onDone, onAuto, baseKey, bas
   })
   usePersist(() => { try { window.localStorage.setItem('camriDsStep', String(step)) } catch {} }, [step])
   const [zoom, setZoom] = useState<string | null>(null)
-  usePersist(() => { document.getElementById('camri-scroll')?.scrollTo(0, 0) }, [step])
+  useLayoutEffect(() => { const el = document.getElementById('camri-scroll'); if (el) el.scrollTop = 0 }, [step])
   const [ask, setAsk] = useState(false)
   const [ans, setAns] = useState<string | null>(null)
   const [showPlan, setShowPlan] = useState(false)
@@ -836,7 +836,7 @@ function DesignSteps({ designs, setDesigns, onBack, onDone, onAuto, baseKey, bas
         <div className="mb-8 flex items-start gap-4">
           <div className="min-w-0 flex-1 rounded-2xl bg-[#EBDDCF] px-5 py-3">
             <p className="font-fraunces text-lg leading-snug text-ink">{'Now: ' + sec.title + '. ' + (SEC_INTRO[sec.k] ?? '')}</p>
-            <p className="mt-1.5 text-sm text-ink-soft">{'Pick up to three designs. Tap 1, 2, 3 under "Your site so far" to swap. ' + (step < total - 1 ? 'Next up: ' + DESIGN_SECTIONS[step + 1].title + '.' : 'Next, arrange your site.')}</p>
+            <p className="mt-1.5 text-sm text-ink-soft">{'Pick your top three designs. You can swap and arrange them later. ' + (step < total - 1 ? 'Next up: ' + DESIGN_SECTIONS[step + 1].title + '.' : 'Next, arrange your site.')}</p>
           </div>
         </div>
     <div className="grid gap-8 lg:grid-cols-[1fr_340px]">

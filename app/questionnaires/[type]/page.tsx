@@ -8,7 +8,7 @@ import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import { DashboardHeader } from '@/app/components/DashboardHeader'
 import { DEFAULTS_BY_TYPE } from '@/lib/questionnaireDefaults'
-import TypeRail from '../TypeRail'
+import TypeRail, { railLabel } from '../TypeRail'
 
 type Q = { id: string; section: string; prompt: string; hint: string | null; sort_order: number }
 type Draft = { id: string | null; section: string; prompt: string; hint: string }
@@ -37,14 +37,18 @@ function applyOps(prev: Q[], ops: Op[]): Q[] {
   return next
 }
 
+const qCache = new Map<string, { label: string; saved: Q[] }>()
+
 export default function QuestionnaireEditorPage() {
   const router = useRouter()
   const { type } = useParams<{ type: string }>()
   const [uid, setUid] = useState<string | null>(null)
-  const [label, setLabel] = useState('')
-  const [questions, setQuestions] = useState<Q[]>([])
-  const [saved, setSaved] = useState<Q[]>([])
-  const [loading, setLoading] = useState(true)
+  const c0 = qCache.get(type)
+  const [label, setLabel] = useState(c0?.label ?? railLabel(type) ?? '')
+  const [questions, setQuestions] = useState<Q[]>(c0?.saved ?? [])
+  const [saved, setSaved] = useState<Q[]>(c0?.saved ?? [])
+  const [loading, setLoading] = useState(!c0)
+  useEffect(() => { if (!loading && saved.length > 0) qCache.set(type, { label, saved }) }, [loading, saved, label, type])
   const [dirty, setDirty] = useState(false)
   const [saving, setSaving] = useState(false)
   const [draft, setDraft] = useState<Draft | null>(null)

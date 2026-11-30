@@ -142,6 +142,13 @@ export default function GalleryManagePage() {
     const q = new URLSearchParams(window.location.search)
     if (q.get('design')) setDesignOpen(true)
     if (q.get('share')) setShareOpen(true)
+    if (!q.get('design') && !q.get('share')) {
+      try {
+        const st = window.localStorage.getItem('camrhia:galStep:' + galleryId)
+        if (st === 'design') setDesignOpen(true)
+        else if (st === 'share') setShareOpen(true)
+      } catch {}
+    }
   }, [])
   const [title, setTitle] = useState('')
   const [pin, setPin] = useState('')
@@ -356,6 +363,7 @@ export default function GalleryManagePage() {
     if (shareOpen) u.searchParams.set('share', '1')
     else if (designOpen) u.searchParams.set('design', '1')
     window.history.replaceState(null, '', u.toString())
+    try { window.localStorage.setItem('camrhia:galStep:' + galleryId, shareOpen ? 'share' : designOpen ? 'design' : 'photos') } catch {}
   }, [designOpen, shareOpen])
 
   // The steps bar stays where it is. The style and publish screens open right below it.

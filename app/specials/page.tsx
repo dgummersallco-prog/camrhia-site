@@ -739,7 +739,7 @@ export default function SpecialsPage() {
       const merged = { ...spOffer, ...(ch.offer ?? {}) }
       if (Object.keys(merged).length) { setSpOffer(merged); applyOffer(merged) }
       spSay(j.reply)
-      if (last) spSay('Add your photos, check the preview, then save and publish in step 5.')
+      if (last) spSay('Add your photos, check the preview, then save and publish in step 3.')
     } catch (e) {
       spSay((e as Error).message)
     } finally {
@@ -1283,28 +1283,10 @@ export default function SpecialsPage() {
               </form>
             </div>
 
-            <div className="mb-6 grid gap-6 md:grid-cols-2">
-              <StepCard n={1} title="Make a post">
-                <p className="text-sm leading-relaxed text-ink-soft">Make it in Canva, CapCut or Instagram: a photo, your offer in one line, and “Tap the link to claim your spot”.</p>
-                <p className="mt-3 text-sm leading-relaxed text-ink-soft">Then boost it to people near you. Start with $5 to $10 a day and a 10 to 25 mile radius.</p>
-                <button type="button" onClick={() => { const t = [form.text.hero_headline, form.text.when_where, form.text.price_line, form.text.spots_note].filter((x) => x && x.trim()).join('\n') + '\n\nTap the link to claim your spot: ' + linkFor(form.slug); navigator.clipboard.writeText(t); flash('Post copied') }} className="mt-3 rounded-full border border-line px-4 py-2 text-sm text-ink transition hover:border-twilight">Copy my post</button>
-              </StepCard>
-              <StepCard n={2} title="Send your ad to this address">
-                <p className="text-sm leading-relaxed text-ink-soft">Use this link as the button on your post. It sends people to this special, not your main site.</p>
-                <div className="mt-3 flex items-center overflow-hidden rounded-xl bg-paper px-4 py-3 text-sm font-medium text-ink">
-                  <span className="shrink-0 text-ink-soft">{linkFor('').replace(/^https?:\/\//, '')}</span>
-                  <input value={form.slug} onChange={(e) => { const v = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-{2,}/g, '-').slice(0, 40); setForm((f) => (f ? { ...f, slug: v } : f)) }} aria-label="Link name" className="min-w-0 flex-1 bg-transparent outline-none" />
-                </div>
-                <p className="mt-2 text-xs text-ink-soft">Tap the end of the link to rename it, like holiday-minis. Save to keep it. Anyone with your old link will need the new one.</p>
-                <button type="button" onClick={() => { navigator.clipboard.writeText(linkFor(form.slug)); flash('Link copied') }} className="mt-3 rounded-full border border-line px-4 py-2 text-sm text-ink transition hover:border-twilight">Copy link</button>
-                {!form.id && <p className="mt-2 text-xs text-ink-soft">The link starts working once you save and publish in step 5.</p>}
-              </StepCard>
-            </div>
-
             <div className="mb-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_420px]">
               <div className="space-y-6">
                 <div onPointerDownCapture={() => setOgFocus(false)} onFocusCapture={() => setOgFocus(false)}>
-                <StepCard n={3} title="Design your special">
+                <StepCard n={1} title="Design your special">
                   <div className="space-y-5">
                     <MiniCard title="Background" summary={form.theme.bgImage ? 'Photo added' : 'Color'}>
                       <div className="flex flex-wrap gap-2">
@@ -1801,14 +1783,19 @@ export default function SpecialsPage() {
                 </div>
 
                 <div onPointerDownCapture={() => setOgFocus(true)} onFocusCapture={() => setOgFocus(true)} className={`rounded-2xl transition ${ogFocus ? 'ring-2 ring-twilight shadow-xl' : ''}`}>
-                <StepCard n={4} title="Design your link preview">
+                <StepCard n={2} title="Design your link preview">
                   <div className="space-y-5">
                     <p className="text-sm text-ink-soft">This is the card people see when your link is texted or shared. It shows on the right while you work.</p>
-                    <div className="grid grid-cols-2 gap-3">
-                      <button type="button" onClick={() => setOgTab('pic')} className={`rounded-2xl border px-4 py-3 text-left text-sm transition ${ogTab === 'pic' ? 'border-twilight bg-twilight text-white shadow-md' : 'border-line bg-card text-ink hover:border-twilight'}`}><span className="block text-xs opacity-70">Part 1</span>The picture</button>
-                      <button type="button" onClick={() => setOgTab('bar')} className={`rounded-2xl border px-4 py-3 text-left text-sm transition ${ogTab === 'bar' ? 'border-twilight bg-twilight text-white shadow-md' : 'border-line bg-card text-ink hover:border-twilight'}`}><span className="block text-xs opacity-70">Part 2</span>The bar underneath</button>
-                    </div>
-                      {ogTab === 'bar' && (<>
+                    <div className="space-y-3">
+                      <DesignGroup title="Part 1: The picture" stay onOpen={() => setOgTab('pic')}>
+                          <input ref={ogInput} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadOg(f); e.target.value = '' }} />
+                          <OgDesigner text={form.text} theme={form.theme} setText={setOgText} busy={uploading} pickPic={ogUploadPic} camri={ogCamri} chooseFinished={() => ogInput.current?.click()} setMessage={setMessage} sel={ogSel} setSel={setOgSel} />
+                                                  <label className="flex items-center gap-2 text-xs text-ink-soft">
+                            <input type="checkbox" checked={ogCrop} onChange={(e) => setOgCrop(e.target.checked)} className="accent-twilight" />
+                            Dim the sides Instagram cuts off. Keep your words in the bright middle.
+                          </label>
+                      </DesignGroup>
+                      <DesignGroup title="Part 2: The bar underneath" stay onOpen={() => setOgTab('bar')}>
                       <label className="block">
                         <Label>Title</Label>
                         <input placeholder={form.text.hero_headline || 'Title'} value={form.text.og_title} onChange={(e) => setText('og_title', e.target.value)} className={inputCls} />
@@ -1822,18 +1809,13 @@ export default function SpecialsPage() {
                         <input placeholder={form.text.brand_name || 'Studio name'} value={form.text.og_site} onChange={(e) => setText('og_site', e.target.value)} className={inputCls} />
                         <span className="mt-1 block text-xs text-ink-soft">Some apps show your web address here instead.</span>
                       </label>
-                      </>)}
-                      {ogTab === 'pic' && (
-                        <>
-                          <input ref={ogInput} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadOg(f); e.target.value = '' }} />
-                          <OgDesigner text={form.text} theme={form.theme} setText={setOgText} busy={uploading} pickPic={ogUploadPic} camri={ogCamri} chooseFinished={() => ogInput.current?.click()} setMessage={setMessage} sel={ogSel} setSel={setOgSel} />
-                        </>
-                      )}
+                      </DesignGroup>
+                    </div>
                   </div>
                 </StepCard>
                 </div>
 
-                <StepCard n={5} title="Publish">
+                <StepCard n={3} title="Publish">
                   <label className="flex items-center gap-2 text-sm text-ink">
                     <input type="checkbox" checked={form.published && ent.showcase} disabled={!ent.showcase} onChange={(e) => setForm({ ...form, published: e.target.checked })} className="accent-twilight" />
                     Published (anyone with the link can see it)
@@ -1847,14 +1829,14 @@ export default function SpecialsPage() {
               </div>
 
               <div className="flex flex-col lg:sticky lg:top-6 lg:self-start">
-                <div className={`transition ${ogFocus ? 'order-2 opacity-40' : 'order-1'}`}>
+                <div className={`transition ${ogFocus ? 'opacity-40' : ''}`}>
                 <p className="mb-2 font-mono text-xs uppercase tracking-widest text-ink-soft/60">Live preview</p>
                 <style>{`#special-preview [data-edit]{cursor:pointer}#special-preview [data-edit]:hover{outline:1px dashed #A9545F;outline-offset:3px}#special-preview [contenteditable]{cursor:text;outline:none}#special-preview [contenteditable]:focus{outline:1px solid #A9545F;outline-offset:3px}#special-preview [data-ph]:empty::before{content:attr(data-ph);opacity:.4;pointer-events:none}`}</style>
                 <div id="special-preview" onClick={(e) => { setOgFocus(false); const t = (e.target as HTMLElement).closest('[data-edit]') as HTMLElement | null; if (t?.dataset.edit) openEditor(t.dataset.edit) }} className="mx-auto h-[720px] w-[390px] max-w-full overflow-y-auto rounded-[2rem] border-4 border-ink/80" style={{ background: bgCss(form.theme) }}>
                   <SpecialView preview funnelId={form.id || 'preview'} theme={form.theme} d={toData(form.text, form.photos, form.cta_label, minis)} edit={{ selected: selFree, onSelect: setSelFree, onMove: (i, x, y) => setFree(i, { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 }), onWidth: (i, w) => setFree(i, { w: Math.round(w * 10) / 10 }), onRotate: (i, r) => setFree(i, { rot: r }), onText }} />
                 </div>
                 </div>
-                <div className={`mx-auto w-[390px] max-w-full ${ogFocus ? 'order-1 mb-5' : 'order-2 mt-5'}`}>
+                <div className="mx-auto mt-5 w-[390px] max-w-full">
                   <p className={`mb-1 font-mono text-xs uppercase tracking-widest ${ogFocus ? 'text-twilight' : 'text-ink-soft/60'}`}>{ogFocus ? 'You are editing: Link preview' : 'Link preview'}</p>
                   <style>{`#og-preview [contenteditable]{cursor:text;outline:none}#og-preview [contenteditable]:hover{outline:1px dashed #A9545F;outline-offset:2px}#og-preview [contenteditable]:focus{outline:1px solid #A9545F;outline-offset:2px}#og-preview [data-ph]:empty::before{content:attr(data-ph);opacity:.4;pointer-events:none}`}</style>
                   <div id="og-preview" className={`overflow-hidden rounded-2xl border bg-card transition ${ogFocus ? 'border-twilight shadow-xl ring-2 ring-twilight' : 'border-line'}`}>
@@ -1889,15 +1871,27 @@ export default function SpecialsPage() {
                       <Editable tag="p" single value={form.text.og_site} onChange={(v) => setText('og_site', v)} placeholder={form.text.brand_name || 'camrhia.com'} className="mt-0.5 text-xs text-ink-soft/60" />
                     </div>
                   </div>
-                  {ogTab === 'pic' && (
-                    <label className="mt-2 flex items-center gap-2 text-xs text-ink-soft">
-                      <input type="checkbox" checked={ogCrop} onChange={(e) => setOgCrop(e.target.checked)} className="accent-twilight" />
-                      Dim the sides Instagram cuts off. Keep your words in the bright middle.
-                    </label>
-                  )}
-                  <p className="mt-2 text-xs text-ink-soft">This is the little card people see when you text or share your link, before they tap it. Tap the words to type on it, or use step 4 for the picture.</p>
+                  <p className="mt-2 text-xs text-ink-soft">This is the little card people see when you text or share your link, before they tap it. Tap the words to type on it, or use step 2 for the picture.</p>
                 </div>
               </div>
+            </div>
+
+            <div className="mb-10 grid gap-6 md:grid-cols-2">
+              <StepCard n={4} title="Make a post">
+                <p className="text-sm leading-relaxed text-ink-soft">Make it in Canva, CapCut or Instagram: a photo, your offer in one line, and “Tap the link to claim your spot”.</p>
+                <p className="mt-3 text-sm leading-relaxed text-ink-soft">Then boost it to people near you. Start with $5 to $10 a day and a 10 to 25 mile radius.</p>
+                <button type="button" onClick={() => { const t = [form.text.hero_headline, form.text.when_where, form.text.price_line, form.text.spots_note].filter((x) => x && x.trim()).join('\n') + '\n\nTap the link to claim your spot: ' + linkFor(form.slug); navigator.clipboard.writeText(t); flash('Post copied') }} className="mt-3 rounded-full border border-line px-4 py-2 text-sm text-ink transition hover:border-twilight">Copy my post</button>
+              </StepCard>
+              <StepCard n={5} title="Send your ad to this address">
+                <p className="text-sm leading-relaxed text-ink-soft">Use this link as the button on your post. It sends people to this special, not your main site.</p>
+                <div className="mt-3 flex items-center overflow-hidden rounded-xl bg-paper px-4 py-3 text-sm font-medium text-ink">
+                  <span className="shrink-0 text-ink-soft">{linkFor('').replace(/^https?:\/\//, '')}</span>
+                  <input value={form.slug} onChange={(e) => { const v = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-{2,}/g, '-').slice(0, 40); setForm((f) => (f ? { ...f, slug: v } : f)) }} aria-label="Link name" className="min-w-0 flex-1 bg-transparent outline-none" />
+                </div>
+                <p className="mt-2 text-xs text-ink-soft">Tap the end of the link to rename it, like holiday-minis. Save to keep it. Anyone with your old link will need the new one.</p>
+                <button type="button" onClick={() => { navigator.clipboard.writeText(linkFor(form.slug)); flash('Link copied') }} className="mt-3 rounded-full border border-line px-4 py-2 text-sm text-ink transition hover:border-twilight">Copy link</button>
+                {!form.id && <p className="mt-2 text-xs text-ink-soft">The link starts working once you save and publish in step 3.</p>}
+              </StepCard>
             </div>
           </>
         )}

@@ -6,8 +6,11 @@ import { supabase } from '@/lib/supabase'
 
 type T = { key: string; label: string; accent_color: string | null; count: number }
 
+let railCache: T[] | null = null
+export function railLabel(key: string): string | undefined { return railCache?.find((t) => t.key === key)?.label }
+
 export default function TypeRail({ active }: { active?: string }) {
-  const [types, setTypes] = useState<T[] | null>(null)
+  const [types, setTypes] = useState<T[] | null>(railCache)
 
   useEffect(() => {
     async function load() {
@@ -26,7 +29,8 @@ export default function TypeRail({ active }: { active?: string }) {
       const visible = Array.isArray(enabled) ? all.filter((t) => enabled.includes(t.key)) : all
       const counts: Record<string, number> = {}
       ;((qs.data ?? []) as { session_type: string }[]).forEach((q) => { counts[q.session_type] = (counts[q.session_type] ?? 0) + 1 })
-      setTypes(visible.map((t) => ({ ...t, count: counts[t.key] ?? 0 })))
+      railCache = visible.map((t) => ({ ...t, count: counts[t.key] ?? 0 }))
+      setTypes(railCache)
     }
     load().catch(() => setTypes([]))
   }, [])
