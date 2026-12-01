@@ -451,16 +451,16 @@ export default function GoalSetterPage() {
             <section className="relative mt-6 rounded-3xl border border-line bg-card p-8">
               <p className="absolute right-6 top-3 text-xs text-ink-soft">{saved}</p>
               <div className="grid gap-4 md:grid-cols-2">
-                <div>
+                <div className="flex flex-col">
                   <p className="mb-2 font-fraunces text-2xl font-semibold text-ink">I want to make</p>
-                  <div className="mt-2 flex items-center gap-2">
+                  <div className="flex h-11 items-center gap-2">
                     <span className="text-ink-soft">$</span>
                     <input className={input.replace("bg-white", "bg-card") + " h-11"} inputMode="numeric" value={target} placeholder="5000" onChange={(e) => { const v = e.target.value.replace(/[^0-9]/g, ''); setTarget(v); persist({ target: v }) }} />
                   </div>
                 </div>
-                <div>
+                <div className="flex flex-col">
                   <p className="mb-2 font-fraunces text-2xl font-semibold text-ink">Editing days after each shoot</p>
-                  <div className="mt-2 flex items-center">
+                  <div className="flex h-11 items-center">
                   <select className={input.replace("bg-white", "bg-card") + " h-11"} value={editDays} onChange={(e) => { const v = Number(e.target.value); setEditDays(v); persist({ edit_days: v }) }}>
                     {[0, 1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n === 0 ? 'None' : n + (n === 1 ? ' day' : ' days')}</option>)}
                   </select>
@@ -471,8 +471,9 @@ export default function GoalSetterPage() {
                 <div className="mt-5 border-t border-line pt-4">
                   <div className="flex items-end justify-between gap-3">
                     <div>
-                      <p className={label}>Booked for {monthLabel}</p>
-                      <p className="mt-1 font-fraunces text-5xl font-semibold text-ink">{money(plan.bookedValue)} <span className="text-base font-normal text-ink-soft">booked of {money(plan.goal)}</span></p>
+                      <p className={label}>Your goal for {monthLabel}</p>
+                      <p className="mt-1 font-fraunces text-5xl font-semibold text-ink">{plan.bookedValue >= plan.goal ? 'Goal reached' : money(plan.goal - plan.bookedValue)}{plan.bookedValue < plan.goal && <span className="ml-3 text-base font-normal text-ink-soft">to go</span>}</p>
+                      <p className="mt-2 text-sm text-ink-soft">{money(plan.bookedValue)} booked{plan.plannedNet > 0 && <> + <span style={{ color: '#5B8DB8' }}>{money(plan.plannedNet)}</span> planned</>} of {money(plan.goal)}</p>
                     </div>
                     <p className="text-sm text-ink-soft">{plan.bookedCount} {plan.bookedCount === 1 ? 'session' : 'sessions'} on the calendar</p>
                   </div>
