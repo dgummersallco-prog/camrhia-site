@@ -69,10 +69,10 @@ function Split({
         <div className={`rounded-[2rem] p-4 sm:p-6 ${tone ?? "bg-brass/10"}`}>{media}</div>
       </div>
       <div className={flip ? "md:order-1" : ""}>
-        <h3 className="font-fraunces text-4xl sm:text-5xl font-medium text-ink leading-[1.05]">{title}</h3>
-        <p className="mt-5 max-w-md text-lg text-ink-soft leading-relaxed">{body}</p>
+        <h3 className="font-fraunces text-2xl sm:text-3xl font-semibold text-ink leading-tight">{title}</h3>
+        <p className="mt-3 max-w-md text-base sm:text-lg text-ink-soft leading-relaxed">{body}</p>
         {items && items.length > 0 && (
-          <ul className="mt-8 grid gap-3 sm:grid-cols-2">
+          <ul className="mt-6 grid gap-3 sm:grid-cols-2">
             {items.map((p) => (
               <li key={p} className="flex items-center gap-3 rounded-2xl border border-line bg-card px-4 py-3.5 text-[0.95rem] font-medium leading-snug text-ink shadow-[0_8px_24px_-18px_rgba(42,31,36,0.35)]">
                 <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-twilight/20 text-twilight" aria-hidden>
@@ -134,9 +134,9 @@ export default function Home() {
                 ["It will be so nice to have everything in one space and not have to pay for multiple subscriptions for different things.", "Olivia"],
                 ["Right now I have 3-4 systems I have to use for my workflow so it would be great to have it all in one spot.", "Mariah"],
               ].map(([q, n], i) => (
-                <figure key={n} className={i === 1 ? "md:mt-12" : ""}>
-                  <span className="block font-fraunces text-8xl leading-[0.8] text-twilight/60" aria-hidden>&ldquo;</span>
-                  <blockquote className="mt-2 font-fraunces text-2xl sm:text-3xl leading-snug text-ink">{q}</blockquote>
+                <figure key={n}>
+                  <span className="block font-fraunces text-6xl leading-[0.7] text-twilight/60" aria-hidden>&ldquo;</span>
+                  <blockquote className="mt-3 font-fraunces text-xl sm:text-2xl leading-snug text-ink">{q}</blockquote>
                   <figcaption className="mt-8 flex items-center gap-3">
                     <span className="flex h-10 w-10 items-center justify-center rounded-full bg-twilight font-fraunces text-lg text-white" aria-hidden>{n[0]}</span>
                     <span className="text-sm text-ink-soft">{n}, photographer</span>
