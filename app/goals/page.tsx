@@ -455,14 +455,16 @@ export default function GoalSetterPage() {
                   <p className="mb-2 font-fraunces text-2xl font-semibold text-ink">I want to make</p>
                   <div className="mt-2 flex items-center gap-2">
                     <span className="text-ink-soft">$</span>
-                    <input className={input} inputMode="numeric" value={target} placeholder="5000" onChange={(e) => { const v = e.target.value.replace(/[^0-9]/g, ''); setTarget(v); persist({ target: v }) }} />
+                    <input className={input.replace("bg-white", "bg-card") + " h-11"} inputMode="numeric" value={target} placeholder="5000" onChange={(e) => { const v = e.target.value.replace(/[^0-9]/g, ''); setTarget(v); persist({ target: v }) }} />
                   </div>
                 </div>
                 <div>
                   <p className="mb-2 font-fraunces text-2xl font-semibold text-ink">Editing days after each shoot</p>
-                  <select className={input + ' mt-2'} value={editDays} onChange={(e) => { const v = Number(e.target.value); setEditDays(v); persist({ edit_days: v }) }}>
+                  <div className="mt-2 flex items-center">
+                  <select className={input.replace("bg-white", "bg-card") + " h-11"} value={editDays} onChange={(e) => { const v = Number(e.target.value); setEditDays(v); persist({ edit_days: v }) }}>
                     {[0, 1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n === 0 ? 'None' : n + (n === 1 ? ' day' : ' days')}</option>)}
                   </select>
+                  </div>
                 </div>
               </div>
               {plan.pricedCount > 0 && plan.goal > 0 && (
@@ -503,7 +505,7 @@ export default function GoalSetterPage() {
             ) : (
               <>
                 <section className="mt-8 rounded-3xl border border-line bg-card p-8">
-                  <h2 className="font-fraunces text-2xl font-semibold text-ink">Plan your shoots to hit your goal</h2>
+                  <h2 className="font-fraunces text-2xl font-semibold text-ink">Design the month you want</h2>
                   <p className="mt-1 text-sm text-ink-soft">Tap the open days you want to schedule shoots or minis. Editing days are kept after each one.</p>
                   <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-ink-soft">
                     {([['booked', 'Booked'], ['plan', 'Your shoot day'], ['edit', 'Editing day'], ['hold', 'On hold'], ['off', 'Off']] as [St, string][]).map(([k, t]) => (
@@ -550,7 +552,7 @@ export default function GoalSetterPage() {
             <h3 className="mt-1 font-fraunces text-2xl font-semibold text-ink">This day is blocked</h3>
             {offDlg.why && <p className="mt-2 text-sm text-ink-soft">{offDlg.why}</p>}
             <div className="mt-4 space-y-2">
-              <button type="button" onClick={() => { savePlan(picks, marks, { openOff: [...openOff, offDlg.k] }); setOffDlg(null) }} className="block w-full rounded-2xl border border-line bg-white px-4 py-3 text-left text-base font-medium text-ink hover:bg-blush-wash">Open it for my goal plan</button>
+              <button type="button" onClick={() => { savePlan(picks, marks, { openOff: [...openOff, offDlg.k] }); setOffDlg(null) }} className="block w-full rounded-2xl px-4 py-3 text-center text-base font-medium text-white transition hover:opacity-90" style={{ background: '#2A1F24' }}>Unblock this day</button>
               <p className="px-1 text-xs text-ink-soft">This only changes your Goal Setter. Your real calendar stays as it is.</p>
               <button type="button" onClick={() => setOffDlg(null)} className="block w-full pt-2 text-center text-sm text-ink-soft">Keep it blocked</button>
             </div>
