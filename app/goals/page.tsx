@@ -87,6 +87,8 @@ export default function GoalSetterPage() {
   const [dKind, setDKind] = useState('')
   const [marks, setMarks] = useState<string[]>([])
   const [noEdit, setNoEdit] = useState<string[]>([])
+  const [openOff, setOpenOff] = useState<string[]>([])
+  const [offDlg, setOffDlg] = useState<{ k: string; why: string } | null>(null)
   const [editAdd, setEditAdd] = useState<string[]>([])
   const [edDlg, setEdDlg] = useState<{ k: string; has: boolean } | null>(null)
   const ready = useRef(false)
@@ -137,7 +139,7 @@ export default function GoalSetterPage() {
     const sb = supabase
     sb.from('goal_plans').select('target, edit_days, max_per_week, mini_price, mini_minutes, mini_start, mini_end, plan').eq('owner_id', uid).eq('month', ym).maybeSingle().then(({ data, error: e }) => {
       if (e) { setError('Goal Setter needs one quick database update before it can save goals.'); ready.current = true; return }
-      const g = data as { target: number | null; edit_days: number | null; max_per_week: number | null; mini_price: number | null; mini_minutes: number | null; mini_start: string | null; mini_end: string | null; plan: { picks?: Record<string, string>; marks?: string[]; how?: Record<string, string>; cpb?: string; after?: boolean; det?: Record<string, Det>; noEdit?: string[]; editAdd?: string[] } | null } | null
+      const g = data as { target: number | null; edit_days: number | null; max_per_week: number | null; mini_price: number | null; mini_minutes: number | null; mini_start: string | null; mini_end: string | null; plan: { picks?: Record<string, string>; marks?: string[]; how?: Record<string, string>; cpb?: string; after?: boolean; det?: Record<string, Det>; noEdit?: string[]; editAdd?: string[]; openOff?: string[] } | null } | null
       setTarget(g && g.target ? String(Math.round(Number(g.target))) : '')
       setEditDays(g?.edit_days ?? 1)
       setMaxWeek(g?.max_per_week ?? 3)
@@ -152,6 +154,7 @@ export default function GoalSetterPage() {
       setAfterAds(g?.plan?.after ?? true)
       setMarks(g?.plan?.marks ?? [])
       setNoEdit(g?.plan?.noEdit ?? [])
+      setOpenOff(g?.plan?.openOff ?? [])
       setEditAdd(g?.plan?.editAdd ?? [])
       ready.current = true
     })
@@ -172,7 +175,7 @@ export default function GoalSetterPage() {
   }
 
   const planTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  function savePlan(nextPicks: Record<string, string>, nextMarks: string[], extra?: { how?: Record<string, string>; cpb?: string; after?: boolean; det?: Record<string, Det>; noEdit?: string[]; editAdd?: string[] }) {
+  function savePlan(nextPicks: Record<string, string>, nextMarks: string[], extra?: { how?: Record<string, string>; cpb?: string; after?: boolean; det?: Record<string, Det>; noEdit?: string[]; editAdd?: string[]; openOff?: string[] }) {
     const dd = extra?.det ?? det
     if (extra?.det) setDet(dd)
     const h = extra?.how ?? how
@@ -180,6 +183,8 @@ export default function GoalSetterPage() {
     const af = extra?.after ?? afterAds
     const ne = extra?.noEdit ?? noEdit
     if (extra?.noEdit) setNoEdit(ne)
+    const oo = extra?.openOff ?? openOff
+    if (extra?.openOff) setOpenOff(oo)
     const ea = extra?.editAdd ?? editAdd
     if (extra?.editAdd) setEditAdd(ea)
     setPicks(nextPicks); setMarks(nextMarks)
@@ -190,7 +195,7 @@ export default function GoalSetterPage() {
     const sb = supabase
     if (planTimer.current) clearTimeout(planTimer.current)
     planTimer.current = setTimeout(async () => {
-      const { error: e } = await sb.from('goal_plans').upsert({ owner_id: uid, month: ym, plan: { picks: nextPicks, marks: nextMarks, how: h, cpb: c, after: af, det: dd, noEdit: ne, editAdd: ea }, updated_at: new Date().toISOString() }, { onConflict: 'owner_id,month' })
+      const { error: e } = await sb.from('goal_plans').upsert({ owner_id: uid, month: ym, plan: { picks: nextPicks, marks: nextMarks, how: h, cpb: c, after: af, det: dd, noEdit: ne, editAdd: ea, openOff: oo }, updated_at: new Date().toISOString() }, { onConflict: 'owner_id,month' })
       setSaved(e ? '' : 'Saved')
       if (!e) setTimeout(() => setSaved(''), 1500)
     }, 500)
@@ -218,6 +223,9 @@ export default function GoalSetterPage() {
     savePlan(next, marks)
   }
 
+  const dowName = (k: string) => new Date(k + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'long' })
+  const offWhy = (k: string) => recurring.includes(new Date(k + 'T12:00:00').getDay()) ? 'Every ' + dowName(k) + ' is blocked in your availability settings.' : blocks.some((b) => b.type === 'blocked' && b.block_date === k) ? 'You blocked this date on your calendar.' : ''
+
   const plan = useMemo(() => {
     const goal = Number(target.replace(/[^0-9.]/g, '')) || 0
     const dim = new Date(y, m + 1, 0).getDate()
@@ -237,12 +245,12 @@ export default function GoalSetterPage() {
     const dayKey = (d: number) => keyOf(y, m, d)
 
     for (let d = 1; d <= dim; d++) {
-      if (recurring.includes(new Date(y, m, d).getDay())) cells[d - 1].st = 'off'
+      if (recurring.includes(new Date(y, m, d).getDay()) && !openOff.includes(dayKey(d))) cells[d - 1].st = 'off'
     }
     for (const b of blocks) {
       if (!b.block_date.startsWith(ym)) continue
       const d = parseInt(b.block_date.slice(8, 10), 10)
-      if (b.type === 'blocked') cells[d - 1].st = 'off'
+      if (b.type === 'blocked' && !openOff.includes(b.block_date)) cells[d - 1].st = 'off'
       else if (b.type === 'hold') { if (cells[d - 1].st !== 'booked') cells[d - 1].st = 'hold' }
     }
     for (let d = 1; d <= dim; d++) {
@@ -323,7 +331,7 @@ export default function GoalSetterPage() {
     for (const k of shootDays) { const wkk = weekKey(y, m, parseInt(k.slice(8, 10), 10)); wk2[wkk] = (wk2[wkk] ?? 0) + 1 }
     const crowded = Object.values(wk2).some((n) => n > maxWeek)
     return { goal, dim, out, bookedValue, bookedCount, bookedList, remaining, adSpend, venueTotal, adDays, dayVal, themes, options, picked, unassigned, shootDays, crowded, pricedCount: options.length, miniSlotsN, miniPriceN, miniFull, miniExpected, todayKey, plannedNet }
-  }, [target, editDays, maxWeek, pkgs, weds, pays, blocks, recurring, y, m, ym, miniPrice, miniMins, miniStart, miniEnd, miniDays, picks, marks, how, cpb, afterAds, det, noEdit, editAdd])
+  }, [target, editDays, maxWeek, pkgs, weds, pays, blocks, recurring, y, m, ym, miniPrice, miniMins, miniStart, miniEnd, miniDays, picks, marks, how, cpb, afterAds, det, noEdit, editAdd, openOff])
 
   async function buildMini(dateKey: string, o?: { mins: number; start: string; count: number; price: number }) {
     const sb = supabase
@@ -444,14 +452,14 @@ export default function GoalSetterPage() {
               <p className="absolute right-6 top-3 text-xs text-ink-soft">{saved}</p>
               <div className="grid gap-4 md:grid-cols-2">
                 <div>
-                  <p className={label}>I want to make</p>
+                  <p className="mb-2 font-fraunces text-2xl font-semibold text-ink">I want to make</p>
                   <div className="mt-2 flex items-center gap-2">
                     <span className="text-ink-soft">$</span>
                     <input className={input} inputMode="numeric" value={target} placeholder="5000" onChange={(e) => { const v = e.target.value.replace(/[^0-9]/g, ''); setTarget(v); persist({ target: v }) }} />
                   </div>
                 </div>
                 <div>
-                  <p className={label}>Editing days after each shoot</p>
+                  <p className="mb-2 font-fraunces text-2xl font-semibold text-ink">Editing days after each shoot</p>
                   <select className={input + ' mt-2'} value={editDays} onChange={(e) => { const v = Number(e.target.value); setEditDays(v); persist({ edit_days: v }) }}>
                     {[0, 1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n === 0 ? 'None' : n + (n === 1 ? ' day' : ' days')}</option>)}
                   </select>
@@ -495,7 +503,7 @@ export default function GoalSetterPage() {
             ) : (
               <>
                 <section className="mt-8 rounded-3xl border border-line bg-card p-8">
-                  <h2 className="font-fraunces text-2xl font-semibold text-ink">Choose your shoot days</h2>
+                  <h2 className="font-fraunces text-2xl font-semibold text-ink">Plan your shoots to hit your goal</h2>
                   <p className="mt-1 text-sm text-ink-soft">Tap the open days you want to schedule shoots or minis. Editing days are kept after each one.</p>
                   <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-ink-soft">
                     {([['booked', 'Booked'], ['plan', 'Your shoot day'], ['edit', 'Editing day'], ['hold', 'On hold'], ['off', 'Off']] as [St, string][]).map(([k, t]) => (
@@ -508,9 +516,9 @@ export default function GoalSetterPage() {
                     {plan.out.map((c, i) => {
                       const col = c.st ? COLORS[c.st] : null
                       const dk = keyOf(y, m, i + 1)
-                      const tappable = (!c.st && dk >= plan.todayKey) || c.st === 'plan' || c.st === 'edit'
+                      const tappable = (!c.st && dk >= plan.todayKey) || c.st === 'plan' || c.st === 'edit' || c.st === 'off'
                       return (
-                        <div key={i} onClick={tappable ? () => (c.st === 'plan' ? openDay(dk) : setEdDlg({ k: dk, has: c.st === 'edit' })) : undefined} className={'relative min-h-[64px] rounded-xl p-2 text-left transition' + (tappable ? ' cursor-pointer hover:opacity-80' : '')} style={{ background: c.st === 'edit' ? 'repeating-linear-gradient(135deg, #F4F9FD 0 7px, #E8F1F9 7px 14px)' : col ? col.bg : '#FFFDFA', color: col ? col.fg : '#2A1F24', border: '1px solid ' + (c.st === 'edit' ? '#D3E4F2' : col ? col.border : '#F0E8DF') }}>
+                        <div key={i} onClick={tappable ? () => (c.st === 'plan' ? openDay(dk) : c.st === 'off' ? setOffDlg({ k: dk, why: offWhy(dk) }) : setEdDlg({ k: dk, has: c.st === 'edit' })) : undefined} className={'relative min-h-[64px] rounded-xl p-2 text-left transition' + (tappable ? ' cursor-pointer hover:opacity-80' : '')} style={{ background: c.st === 'edit' ? 'repeating-linear-gradient(135deg, #F4F9FD 0 7px, #E8F1F9 7px 14px)' : col ? col.bg : '#FFFDFA', color: col ? col.fg : '#2A1F24', border: '1px solid ' + (c.st === 'edit' ? '#D3E4F2' : col ? col.border : '#F0E8DF') }}>
                           <p className="text-xs font-medium">{i + 1}</p>
                           {dk === plan.todayKey && <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-twilight" />}
                           {c.label && <p className="mt-0.5 truncate text-[10px] leading-tight">{c.label}</p>}
@@ -535,6 +543,20 @@ export default function GoalSetterPage() {
           </>
         )}
       </main>
+      {offDlg && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setOffDlg(null)}>
+          <div className="w-full max-w-sm rounded-3xl bg-card p-6" onClick={(e) => e.stopPropagation()}>
+            <p className="text-sm text-ink-soft">{new Date(offDlg.k + 'T12:00:00').toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })}</p>
+            <h3 className="mt-1 font-fraunces text-2xl font-semibold text-ink">This day is blocked</h3>
+            {offDlg.why && <p className="mt-2 text-sm text-ink-soft">{offDlg.why}</p>}
+            <div className="mt-4 space-y-2">
+              <button type="button" onClick={() => { savePlan(picks, marks, { openOff: [...openOff, offDlg.k] }); setOffDlg(null) }} className="block w-full rounded-2xl border border-line bg-white px-4 py-3 text-left text-base font-medium text-ink hover:bg-blush-wash">Open it for my goal plan</button>
+              <p className="px-1 text-xs text-ink-soft">This only changes your Goal Setter. Your real calendar stays as it is.</p>
+              <button type="button" onClick={() => setOffDlg(null)} className="block w-full pt-2 text-center text-sm text-ink-soft">Keep it blocked</button>
+            </div>
+          </div>
+        </div>
+      )}
       {edDlg && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setEdDlg(null)}>
           <div className="w-full max-w-sm rounded-3xl bg-card p-6" onClick={(e) => e.stopPropagation()}>
@@ -545,6 +567,7 @@ export default function GoalSetterPage() {
                 <button type="button" onClick={() => { savePlan(picks, marks, { noEdit: [...noEdit, edDlg.k], editAdd: editAdd.filter((x) => x !== edDlg.k) }); setEdDlg(null) }} className="block w-full rounded-2xl border border-line bg-white px-4 py-3 text-left text-base font-medium text-ink hover:bg-blush-wash">Remove this editing day</button>
               ) : (
                 <>
+                  {offWhy(edDlg.k) && openOff.includes(edDlg.k) && <button type="button" onClick={() => { savePlan(picks, marks, { openOff: openOff.filter((x) => x !== edDlg.k) }); setEdDlg(null) }} className="block w-full rounded-2xl border border-line bg-white px-4 py-3 text-left text-base font-medium text-ink hover:bg-blush-wash">Block this day again</button>}
                   <button type="button" onClick={() => { const k = edDlg.k; setEdDlg(null); openDay(k) }} className="block w-full rounded-2xl border border-line bg-white px-4 py-3 text-left text-base font-medium text-ink hover:bg-blush-wash">Plan a shoot</button>
                   <button type="button" onClick={() => { savePlan(picks, marks, { noEdit: noEdit.filter((x) => x !== edDlg.k), editAdd: [...editAdd, edDlg.k] }); setEdDlg(null) }} className="block w-full rounded-2xl border border-line bg-white px-4 py-3 text-left text-base font-medium text-ink hover:bg-blush-wash">Editing day</button>
                 </>
