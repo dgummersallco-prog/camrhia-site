@@ -472,7 +472,7 @@ export default function GoalSetterPage() {
                   <div className="flex items-end justify-between gap-3">
                     <div>
                       <p className={label}>Your goal for {monthLabel}</p>
-                      <p className="mt-1 font-fraunces text-5xl font-semibold text-ink">{plan.bookedValue >= plan.goal ? 'Goal reached' : money(plan.goal - plan.bookedValue)}{plan.bookedValue < plan.goal && <span className="ml-3 text-base font-normal text-ink-soft">to go</span>}</p>
+                      <p className="mt-1 font-fraunces text-5xl font-semibold text-ink">{plan.bookedValue >= plan.goal ? 'Goal reached' : money(plan.goal - plan.bookedValue)}{plan.bookedValue < plan.goal && <span className="ml-3 text-4xl font-normal text-twilight">to go</span>}</p>
                       <p className="mt-2 text-sm text-ink-soft">{money(plan.bookedValue)} booked{plan.plannedNet > 0 && <> + <span style={{ color: '#5B8DB8' }}>{money(plan.plannedNet)}</span> planned</>} of {money(plan.goal)}</p>
                     </div>
                     <p className="text-sm text-ink-soft">{plan.bookedCount} {plan.bookedCount === 1 ? 'session' : 'sessions'} on the calendar</p>
