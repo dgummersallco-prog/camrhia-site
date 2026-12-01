@@ -127,23 +127,23 @@ export default function Home() {
 
         {/* PROOF + LAUNCH */}
         <section className="mx-auto max-w-6xl px-6 pb-14 sm:pb-20">
-          <div className="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-twilight/20 via-paper-deep to-[#9CC4E4]/25 px-6 py-9 sm:px-10 sm:py-11">
+          <div className="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-twilight/20 via-paper-deep to-[#9CC4E4]/25 px-6 py-8 sm:px-10 sm:py-10">
             <div className="grid gap-6 md:grid-cols-2 md:gap-12">
               {[
                 ["It will be so nice to have everything in one space and not have to pay for multiple subscriptions for different things.", "Olivia"],
                 ["Right now I have 3-4 systems I have to use for my workflow so it would be great to have it all in one spot.", "Mariah"],
               ].map(([q, n], i) => (
                 <figure key={n}>
-                  <span className="block font-fraunces text-5xl leading-[0.7] text-twilight/60" aria-hidden>&ldquo;</span>
-                  <blockquote className="mt-2 font-fraunces text-lg sm:text-xl leading-snug text-ink">{q}</blockquote>
-                  <figcaption className="mt-6 flex items-center gap-3">
+                  <span className="block h-7 font-fraunces text-5xl leading-none text-twilight/60" aria-hidden>&ldquo;</span>
+                  <blockquote className="mt-1 font-fraunces text-lg sm:text-xl leading-snug text-ink">{q}</blockquote>
+                  <figcaption className="mt-5 flex items-center gap-3">
                     <span className="flex h-10 w-10 items-center justify-center rounded-full bg-twilight font-fraunces text-lg text-white" aria-hidden>{n[0]}</span>
                     <span className="text-sm text-ink-soft">{n}, photographer</span>
                   </figcaption>
                 </figure>
               ))}
             </div>
-            <div className="mt-9 grid grid-cols-3 divide-x divide-twilight/30 border-t border-twilight/30 pt-8 text-center">
+            <div className="mt-8 grid grid-cols-3 divide-x divide-twilight/30 border-t border-twilight/30 pt-7 text-center">
               {[["2026", "Launched this year"], ["14 days", "Free to try"], ["$8.99", "Per month for sessions + gallery delivery"]].map(([n, l]) => (
                 <div key={n} className="px-2">
                   <p className="font-fraunces text-3xl sm:text-4xl font-medium text-ink">{n}</p>
@@ -152,7 +152,7 @@ export default function Home() {
               ))}
             </div>
           </div>
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {[
               ["Another system to learn? Ugh.", "Not this one. Camrhia is simple to set up, easy to learn and fast to use. You can be up and running in an afternoon.", "bg-twilight text-white", "text-white/90"],
               ["Another subscription?", "It replaces the ones you have. Sessions, clients and galleries are $8.99 a month. Add a website or editing only if you want them. Cancel anytime.", "bg-[#2A1F24] text-white", "text-white/80"],
