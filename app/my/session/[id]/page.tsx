@@ -7,6 +7,7 @@ import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import { ClientHeader } from '@/app/components/ClientHeader'
 import { printSignedContract, type PrintRow } from '@/lib/printContract'
+import { DateInput } from '@/app/components/DateInput'
 
 type Gallery = { token: string; title: string | null; has_pin: boolean }
 type Portal = {
@@ -294,7 +295,7 @@ export default function ClientSessionPage() {
                     {(!mine?.has_photographer || !row.wedding_date) && (
                       <div>
                         <p className="mb-1 text-xs uppercase tracking-wider text-ink-soft">Date</p>
-                        <input type="date" value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} className="w-full rounded-xl border border-line bg-paper px-3 py-2 text-ink focus:border-twilight focus:outline-none" />
+                        <DateInput value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} className="w-full rounded-xl border border-line bg-paper px-3 py-2 text-ink focus:border-twilight focus:outline-none" />
                       </div>
                     )}
                     {(!mine?.has_photographer || !row.venue) && (

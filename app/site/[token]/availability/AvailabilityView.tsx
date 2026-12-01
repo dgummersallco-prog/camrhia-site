@@ -17,6 +17,7 @@ import { BookingDesign, BOOK_ALL, BOOK_NOCAL } from './BookingDesigns'
 import CustomJs from '@/app/site/CustomJs'
 import { blogPosts } from '@/lib/blog'
 import { sanitizeCss } from '@/lib/safeCss'
+import { DateInput } from '@/app/components/DateInput'
 
 const SESSION_TYPES = [
   'Wedding', 'Engagement', 'Proposal', 'Family', 'Maternity', 'Newborn', 'Senior',
@@ -253,7 +254,7 @@ export function AvailabilityView({ initial, token }: { initial: Record<string, a
           </Select></div>
       )}
       <div><label style={label}>Date</label>
-        <input style={input} type="date" value={date} onChange={(e) => setDate(e.target.value)} /></div>
+        <DateInput style={input} value={date} onChange={(e) => setDate(e.target.value)} /></div>
       <div><label style={label}>Location (city)</label>
         <input style={input} value={city} onChange={(e) => setCity(e.target.value)} maxLength={100} placeholder="Where would the session be?" /></div>
       <div className="bk-wide"><label style={label}>Message</label>

@@ -7,7 +7,7 @@ import { supabase } from '@/lib/supabase'
 import { DashboardHeader } from '@/app/components/DashboardHeader'
 
 type Pkg = { id: string; name: string; price: string | null; session_type: string | null; is_mini: boolean | null }
-type Wed = { id: string; names: string | null; wedding_date: string | null; session_type: string | null; status: string | null }
+type Wed = { id: string; names: string | null; wedding_date: string | null; session_type: string | null; status: string | null; total_price?: number | null }
 type Blk = { block_date: string; type: string }
 type Pay = { wedding_id: string; amount: number | null; status: string | null }
 type St = 'booked' | 'hold' | 'off' | 'edit' | 'plan'
@@ -86,6 +86,7 @@ export default function GoalSetterPage() {
   const [dAd, setDAd] = useState('')
   const [dKind, setDKind] = useState('')
   const [marks, setMarks] = useState<string[]>([])
+  const [noEdit, setNoEdit] = useState<string[]>([])
   const ready = useRef(false)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -101,7 +102,7 @@ export default function GoalSetterPage() {
       setUid(me)
       const [pk, wd, bl, pr] = await Promise.all([
         sb.from('packages').select('id, name, price, session_type, is_mini').eq('owner_id', me),
-        sb.from('weddings').select('id, names, wedding_date, session_type, status').not('wedding_date', 'is', null),
+        sb.from('weddings').select('id, names, wedding_date, session_type, status, total_price').not('wedding_date', 'is', null),
         sb.from('availability_blocks').select('block_date, type').eq('owner_id', me),
         sb.from('profiles').select('recurring_blocked_days').eq('id', me).maybeSingle(),
       ])
@@ -134,7 +135,7 @@ export default function GoalSetterPage() {
     const sb = supabase
     sb.from('goal_plans').select('target, edit_days, max_per_week, mini_price, mini_minutes, mini_start, mini_end, plan').eq('owner_id', uid).eq('month', ym).maybeSingle().then(({ data, error: e }) => {
       if (e) { setError('Goal Setter needs one quick database update before it can save goals.'); ready.current = true; return }
-      const g = data as { target: number | null; edit_days: number | null; max_per_week: number | null; mini_price: number | null; mini_minutes: number | null; mini_start: string | null; mini_end: string | null; plan: { picks?: Record<string, string>; marks?: string[]; how?: Record<string, string>; cpb?: string; after?: boolean; det?: Record<string, Det> } | null } | null
+      const g = data as { target: number | null; edit_days: number | null; max_per_week: number | null; mini_price: number | null; mini_minutes: number | null; mini_start: string | null; mini_end: string | null; plan: { picks?: Record<string, string>; marks?: string[]; how?: Record<string, string>; cpb?: string; after?: boolean; det?: Record<string, Det>; noEdit?: string[] } | null } | null
       setTarget(g && g.target ? String(Math.round(Number(g.target))) : '')
       setEditDays(g?.edit_days ?? 1)
       setMaxWeek(g?.max_per_week ?? 3)
@@ -148,6 +149,7 @@ export default function GoalSetterPage() {
       setDet(g?.plan?.det ?? {})
       setAfterAds(g?.plan?.after ?? true)
       setMarks(g?.plan?.marks ?? [])
+      setNoEdit(g?.plan?.noEdit ?? [])
       ready.current = true
     })
   }, [uid, ym])
@@ -167,12 +169,14 @@ export default function GoalSetterPage() {
   }
 
   const planTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  function savePlan(nextPicks: Record<string, string>, nextMarks: string[], extra?: { how?: Record<string, string>; cpb?: string; after?: boolean; det?: Record<string, Det> }) {
+  function savePlan(nextPicks: Record<string, string>, nextMarks: string[], extra?: { how?: Record<string, string>; cpb?: string; after?: boolean; det?: Record<string, Det>; noEdit?: string[] }) {
     const dd = extra?.det ?? det
     if (extra?.det) setDet(dd)
     const h = extra?.how ?? how
     const c = extra?.cpb ?? cpb
     const af = extra?.after ?? afterAds
+    const ne = extra?.noEdit ?? noEdit
+    if (extra?.noEdit) setNoEdit(ne)
     setPicks(nextPicks); setMarks(nextMarks)
     if (extra?.how) setHow(h)
     if (extra?.cpb !== undefined) setCpb(c)
@@ -181,7 +185,7 @@ export default function GoalSetterPage() {
     const sb = supabase
     if (planTimer.current) clearTimeout(planTimer.current)
     planTimer.current = setTimeout(async () => {
-      const { error: e } = await sb.from('goal_plans').upsert({ owner_id: uid, month: ym, plan: { picks: nextPicks, marks: nextMarks, how: h, cpb: c, after: af, det: dd }, updated_at: new Date().toISOString() }, { onConflict: 'owner_id,month' })
+      const { error: e } = await sb.from('goal_plans').upsert({ owner_id: uid, month: ym, plan: { picks: nextPicks, marks: nextMarks, how: h, cpb: c, after: af, det: dd, noEdit: ne }, updated_at: new Date().toISOString() }, { onConflict: 'owner_id,month' })
       setSaved(e ? '' : 'Saved')
       if (!e) setTimeout(() => setSaved(''), 1500)
     }, 500)
@@ -241,6 +245,7 @@ export default function GoalSetterPage() {
     }
     const bookedWeds = weds.filter((w) => w.wedding_date && w.wedding_date.startsWith(ym) && !/cancel/i.test(w.status ?? ''))
     const valueByWed: Record<string, number> = {}
+    const worth = (w: { id: string; total_price?: number | null }) => Math.max(valueByWed[w.id] ?? 0, Number(w.total_price) || 0)
     for (const p of pays) if (!/cancel|void|refund/i.test(p.status ?? '')) valueByWed[p.wedding_id] = (valueByWed[p.wedding_id] ?? 0) + Number(p.amount || 0)
     let bookedValue = 0
     const editFor: Record<number, number> = {}
@@ -249,10 +254,10 @@ export default function GoalSetterPage() {
       const d = parseInt((w.wedding_date as string).slice(8, 10), 10)
       cells[d - 1].st = 'booked'
       cells[d - 1].label = (w.names ?? '').trim() || 'Booked'
-      bookedValue += valueByWed[w.id] ?? 0
+      bookedValue += worth(w)
       const big = /wedding|elopement/i.test(w.session_type ?? '')
       editFor[d] = big ? Math.max(5, editDays) : editDays
-      bookedList.push({ name: (w.names ?? '').trim() || 'Booked session', day: new Date(y, m, d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }), value: valueByWed[w.id] ?? 0, edit: editFor[d] })
+      bookedList.push({ name: (w.names ?? '').trim() || 'Booked session', day: new Date(y, m, d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }), value: worth(w), edit: editFor[d] })
     }
     const bookedCount = bookedWeds.length
 
@@ -280,6 +285,7 @@ export default function GoalSetterPage() {
       shootDays.push(k)
     }
     for (const k of shootDays) markEdit(out, parseInt(k.slice(8, 10), 10) - 1, det[k]?.edit ?? editDays)
+    for (const k of noEdit) { const dn = parseInt(k.slice(8, 10), 10); if (k.startsWith(ym) && out[dn - 1]?.st === 'edit') out[dn - 1] = {} }
     const dayVal: Record<string, number> = {}
     for (const k of shootDays) { const d = det[k]; dayVal[k] = d ? d.clients * d.price : valOf(picks[k]) }
     const picked = shootDays.reduce((sum, k) => sum + dayVal[k], 0)
@@ -307,7 +313,7 @@ export default function GoalSetterPage() {
     for (const k of shootDays) { const wkk = weekKey(y, m, parseInt(k.slice(8, 10), 10)); wk2[wkk] = (wk2[wkk] ?? 0) + 1 }
     const crowded = Object.values(wk2).some((n) => n > maxWeek)
     return { goal, dim, out, bookedValue, bookedCount, bookedList, remaining, adSpend, venueTotal, adDays, dayVal, themes, options, picked, unassigned, shootDays, crowded, pricedCount: options.length, miniSlotsN, miniPriceN, miniFull, miniExpected, todayKey, plannedNet }
-  }, [target, editDays, maxWeek, pkgs, weds, pays, blocks, recurring, y, m, ym, miniPrice, miniMins, miniStart, miniEnd, miniDays, picks, marks, how, cpb, afterAds, det])
+  }, [target, editDays, maxWeek, pkgs, weds, pays, blocks, recurring, y, m, ym, miniPrice, miniMins, miniStart, miniEnd, miniDays, picks, marks, how, cpb, afterAds, det, noEdit])
 
   async function buildMini(dateKey: string, o?: { mins: number; start: string; count: number; price: number }) {
     const sb = supabase
@@ -492,9 +498,9 @@ export default function GoalSetterPage() {
                     {plan.out.map((c, i) => {
                       const col = c.st ? COLORS[c.st] : null
                       const dk = keyOf(y, m, i + 1)
-                      const tappable = (!c.st && dk >= plan.todayKey) || c.st === 'plan'
+                      const tappable = (!c.st && dk >= plan.todayKey) || c.st === 'plan' || c.st === 'edit'
                       return (
-                        <div key={i} onClick={tappable ? () => openDay(dk) : undefined} className={'min-h-[56px] rounded-lg p-1.5 text-left' + (tappable ? ' cursor-pointer hover:opacity-80' : '')} style={{ background: col ? col.bg : '#fff', color: col ? col.fg : '#2A1F24', border: '1px solid ' + (col ? col.border : '#EADFD6'), borderStyle: c.st === 'edit' ? 'dashed' : 'solid' }}>
+                        <div key={i} onClick={tappable ? () => (c.st === 'edit' ? savePlan(picks, marks, { noEdit: [...noEdit, dk] }) : openDay(dk)) : undefined} className={'min-h-[56px] rounded-lg p-1.5 text-left' + (tappable ? ' cursor-pointer hover:opacity-80' : '')} style={{ background: col ? col.bg : '#fff', color: col ? col.fg : '#2A1F24', border: '1px solid ' + (col ? col.border : '#EADFD6'), borderStyle: c.st === 'edit' ? 'dashed' : 'solid' }}>
                           <p className="text-[11px] font-medium">{i + 1}</p>
                           {c.label && <p className="mt-0.5 truncate text-[10px] leading-tight">{c.label}</p>}
                           {c.st === 'edit' && <p className="mt-0.5 text-[10px] leading-tight text-ink-soft">Editing</p>}
@@ -502,7 +508,12 @@ export default function GoalSetterPage() {
                       )
                     })}
                   </div>
-                  <p className="mt-3 text-xs text-ink-soft">Tap an open day to build out that shoot.</p>
+                  <p className="mt-3 text-xs text-ink-soft">Tap an open day to build out that shoot. Tap an editing day to remove it.</p>
+                  {noEdit.some((k) => k.startsWith(ym)) ? (
+                    <button type="button" onClick={() => savePlan(picks, marks, { noEdit: noEdit.filter((k) => !k.startsWith(ym)) })} className="mt-2 text-xs text-ink-soft underline">Put editing days back</button>
+                  ) : plan.out.some((c) => c.st === 'edit') ? (
+                    <button type="button" onClick={() => savePlan(picks, marks, { noEdit: plan.out.flatMap((c, i) => (c.st === 'edit' ? [keyOf(y, m, i + 1)] : [])) })} className="mt-2 text-xs text-ink-soft underline">Clear all editing days</button>
+                  ) : null}
                   <p className="mt-2 text-xs text-ink-soft">This is a plan, not a promise. It shows what it would take to reach your number. It cannot guarantee what will book.</p>
                   {miniMsg && <p className="mt-3 text-sm text-ink-soft">{miniMsg}{miniMsg.includes('Specials') && <> <Link href="/specials" className="underline">Open Specials</Link></>}</p>}
                 </section>

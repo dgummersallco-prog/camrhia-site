@@ -4,6 +4,7 @@ import { Fragment, useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { supabaseAdmin as supabase } from '@/lib/supabaseAdmin'
+import { DateInput } from '@/app/components/DateInput'
 
 type Ad = {
   id: string
@@ -110,8 +111,8 @@ function AdCard({ ad, net, onChange, onSave, onDelete, footer }: { ad: Ad; net: 
           className="min-w-0 flex-1 rounded-xl border border-transparent bg-transparent px-2 py-1 font-fraunces text-xl font-semibold text-ink outline-none hover:border-line focus:border-twilight"
           aria-label="Ad name"
         />
-        <input
-          type="date"
+        <DateInput
+         
           value={ad.started_on ?? ''}
           onChange={(e) => onChange({ started_on: e.target.value || null })}
           onBlur={onSave}

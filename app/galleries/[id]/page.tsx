@@ -14,6 +14,7 @@ import { enhancePhoto } from '@/lib/enhance'
 import { storageLimitBytes, formatBytes } from '@/lib/storageLimit'
 import { DashboardHeader } from '@/app/components/DashboardHeader'
 import DashScenes from '@/app/components/DashScenes'
+import { DateInput } from '@/app/components/DateInput'
 
 type Gallery = {
   id: string
@@ -1859,7 +1860,7 @@ export default function GalleryManagePage() {
                 <div className="border-t border-line pt-6">
                   <label className={label}>Expires on</label>
                   <div className="flex gap-2">
-                    <input type="date" value={expiry} onChange={(e) => setExpiry(e.target.value)} className={input} />
+                    <DateInput value={expiry} onChange={(e) => setExpiry(e.target.value)} className={input} />
                     <button
                       className={btnGhost}
                       onClick={() => saveSettings({ expires_at: expiry ? new Date(`${expiry}T23:59:59`).toISOString() : null })}

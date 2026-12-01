@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import { DashboardHeader } from '@/app/components/DashboardHeader'
+import { DateInput } from '@/app/components/DateInput'
 
 type Session = {
   delivered?: boolean | null
@@ -581,8 +582,8 @@ export default function SessionsPage() {
 
             {promptMode === 'reschedule' && (
               <div className="space-y-2">
-                <input
-                  type="date"
+                <DateInput
+                 
                   min={today}
                   value={newDate}
                   onChange={(e) => setNewDate(e.target.value)}

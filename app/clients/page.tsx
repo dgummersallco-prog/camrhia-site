@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import { DashboardHeader } from '@/app/components/DashboardHeader'
+import { DateInput } from '@/app/components/DateInput'
 
 type S = { id: string; names: string | null; wedding_date: string | null; session_type: string | null; status: string | null; couple_user_id?: string | null }
 const AVATAR_BASE = `${process.env.NEXT_PUBLIC_SUPABASE_URL ?? ''}/storage/v1/object/public/portfolio/`
@@ -89,7 +90,7 @@ function FamilyBlock({ items, onAdd, onDelete }: { items: Fam[]; onAdd: (f: FamI
           </select>
           <div>
             <p className="mb-0.5 text-[11px] text-ink-soft">{kind === 'anniversary' ? 'Anniversary date' : 'Birthday'}</p>
-            <input type="date" className={field} value={date} onChange={(e) => setDate(e.target.value)} />
+            <DateInput className={field} value={date} onChange={(e) => setDate(e.target.value)} />
           </div>
           <div className="flex gap-2">
             <button type="button" onClick={save} className="rounded-lg bg-twilight px-3 py-1.5 text-xs font-medium text-white">Save</button>

@@ -11,6 +11,7 @@ import { DashboardHeader } from '@/app/components/DashboardHeader'
 import { ContractPanel } from './ContractPanel'
 import { PaymentsPanel } from './PaymentsPanel'
 import { QuestionnairePanel } from './QuestionnairePanel'
+import { DateInput } from '@/app/components/DateInput'
 
 type Wedding = Record<string, any>
 type Ev = { id: string; title: string | null; event_date: string | null; event_time: string | null; location: string | null; type: string | null; notes: string | null }
@@ -573,7 +574,7 @@ export default function SessionDetailPage() {
                     </button>
                   ))}
                 </div>
-                <input type="date" className={inCls} value={df.gallery_due_date ?? ''} onChange={(e) => { const v = e.target.value; setDf((f) => ({ ...f, gallery_due_date: v })) }} onBlur={saveDue} />
+                <DateInput className={inCls} value={df.gallery_due_date ?? ''} onChange={(e) => { const v = e.target.value; setDf((f) => ({ ...f, gallery_due_date: v })) }} onBlur={saveDue} />
                 <p className="mt-1 text-xs text-ink-soft">Your client sees this date as their delivery date.</p>
               </div>
               {gals.length === 0 ? (

@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import { DashboardHeader } from '@/app/components/DashboardHeader'
+import { DateInput } from '@/app/components/DateInput'
 
 type SType = { key: string; label: string }
 type Pkg = { id: string; name: string; price: string | null; session_type: string; delivery_days: number | null }
@@ -156,7 +157,7 @@ export default function NewSessionPage() {
             </div>
             <div>
               <label className={lab}>Date</label>
-              <input type="date" className={input} value={date} onChange={(e) => setDate(e.target.value)} />
+              <DateInput className={input} value={date} onChange={(e) => setDate(e.target.value)} />
             </div>
           </div>
           <div className="grid gap-4 sm:grid-cols-3">

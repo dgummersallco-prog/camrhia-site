@@ -2,6 +2,7 @@
 import { Select } from '@/app/components/Select'
 import { useEffect, useState } from "react"
 import { supabase } from "@/lib/supabase"
+import { DateInput } from '@/app/components/DateInput'
 
 const SESSION_TYPES = [
   'Wedding', 'Engagement', 'Proposal', 'Family', 'Maternity', 'Newborn', 'Senior',
@@ -213,7 +214,7 @@ export function ContactButton({
                     {SESSION_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
                   </Select></div>
                 <div><label style={label}>Preferred date (optional)</label>
-                  <input style={input} type="date" value={date} onChange={(e) => setDate(e.target.value)} /></div>
+                  <DateInput style={input} value={date} onChange={(e) => setDate(e.target.value)} /></div>
                 <div><label style={label}>Location (city)</label>
                   <input style={input} value={city} onChange={(e) => setCity(e.target.value)} maxLength={100} placeholder="Where would the session be?" /></div>
                 <div><label style={label}>Message</label>

@@ -15,6 +15,7 @@ import { useEntitlements } from '@/lib/useEntitlements'
 import FreeCanvas, { type FreeBox } from '@/app/go/[slug]/FreeCanvas'
 import Editable from '@/app/components/Editable'
 import SpecialView, { bgCss, DECOR_EMOJI, DEFAULT_THEME, readTheme, themeToContent, textureStyle, type Decor, type FormStyle, type SpecialData, type SpecialTheme, type TextBlock } from '@/app/go/[slug]/SpecialView'
+import { DateInput } from '@/app/components/DateInput'
 
 const STORAGE_BASE = `${process.env.NEXT_PUBLIC_SUPABASE_URL ?? ''}/storage/v1/object/public/portfolio/`
 const ALL_FONTS_HREF =
@@ -1636,7 +1637,7 @@ export default function SpecialsPage() {
                       ) : (
                         <>
                           <div className="grid gap-4 sm:grid-cols-2">
-                            <label className="block"><Label>Day</Label><input type="date" value={ssDate} onChange={(e) => setSsDate(e.target.value)} className={inputCls} /></label>
+                            <label className="block"><Label>Day</Label><DateInput value={ssDate} onChange={(e) => setSsDate(e.target.value)} className={inputCls} /></label>
                             <label className="block"><Label>Where</Label><input placeholder="Pine Hollow Lodge, Park City, UT" value={ssWhere} onChange={(e) => setSsWhere(e.target.value)} className={inputCls} /></label>
                             <label className="block"><Label>Start time</Label><input type="time" value={ssStart} onChange={(e) => setSsStart(e.target.value)} className={inputCls} /></label>
                             <label className="block"><Label>End time</Label><input type="time" value={ssEnd} onChange={(e) => setSsEnd(e.target.value)} className={inputCls} /></label>

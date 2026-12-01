@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
+import { DateInput } from '@/app/components/DateInput'
 
 type Line = {
   id: string; label: string | null; amount: number; due_date: string | null
@@ -223,7 +224,7 @@ export function PaymentsPanel({ weddingId, w }: { weddingId: string; w: Record<s
         </div>
         <div>
           <label className={lbl}>Due date (optional)</label>
-          <input type="date" className={inCls} value={form.due} onChange={(e) => setForm({ ...form, due: e.target.value })} />
+          <DateInput className={inCls} value={form.due} onChange={(e) => setForm({ ...form, due: e.target.value })} />
         </div>
         <div className="sm:col-span-2">
           <label className={lbl}>Note (optional)</label>
