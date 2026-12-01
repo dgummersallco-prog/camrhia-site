@@ -127,9 +127,8 @@ export default function Home() {
 
         {/* PROOF + LAUNCH */}
         <section className="mx-auto max-w-6xl px-6 pb-12 sm:pb-16">
-          <div className="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-twilight/20 via-paper-deep to-[#9CC4E4]/25 px-6 py-12 sm:px-12 sm:py-16">
-            <p className="text-center text-sm font-medium uppercase tracking-[0.2em] text-brass">What photographers say when they see it</p>
-            <div className="mt-10 grid gap-10 md:grid-cols-2 md:gap-14">
+          <div className="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-twilight/20 via-paper-deep to-[#9CC4E4]/25 px-6 py-10 sm:px-12 sm:py-12">
+            <div className="grid gap-8 md:grid-cols-2 md:gap-14">
               {[
                 ["It will be so nice to have everything in one space and not have to pay for multiple subscriptions for different things.", "Olivia"],
                 ["Right now I have 3-4 systems I have to use for my workflow so it would be great to have it all in one spot.", "Mariah"],
@@ -160,7 +159,7 @@ export default function Home() {
           <div className="mx-auto max-w-6xl px-6 py-12 sm:py-16">
             <SectionHead
               eyebrow="The Editing Room"
-              title="Hundreds of photos. Hours of culling. Evenings gone."
+              title="Get your evenings back."
               body="Camri does the slow part for you. She picks your keepers, then edits beside you in your own style, and you make every final call."
             />
             <div className="mt-10">
@@ -306,11 +305,11 @@ export default function Home() {
               body="Run a mini session or a holiday offer on its own quick sign-up page. Your beautiful website stays exactly as it is, and clients book in a tap."
               items={["Its own sign-up page and link", "Quick Specials made in minutes", "Share anywhere", "Your website stays untouched"]}
               media={
-                <div className="relative mx-auto max-w-md">
+                <div className="mx-auto grid max-w-md grid-cols-2 gap-4">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/shots/quickspecials.jpg" alt="Ready-made Quick Specials designs in Camrhia" loading="lazy" className={`${SHOT} w-[82%]`} />
+                  <img src="/shots/quickspecials.jpg" alt="Ready-made Quick Specials designs in Camrhia" loading="lazy" className={`${SHOT} col-start-1 row-start-1 w-full self-start`} />
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/shots/specials.jpg" alt="Designing your own special in Camrhia" loading="lazy" className={`${SHOT} relative -mt-16 ml-auto w-[68%]`} />
+                  <img src="/shots/specials.jpg" alt="Designing your own special in Camrhia" loading="lazy" className={`${SHOT} col-start-2 row-start-2 w-full self-end`} />
                 </div>
               }
             />
