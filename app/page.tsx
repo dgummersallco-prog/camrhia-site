@@ -127,27 +127,27 @@ export default function Home() {
 
         {/* PROOF + LAUNCH */}
         <section className="mx-auto max-w-6xl px-6 pb-12 sm:pb-16">
-          <div className="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-twilight/20 via-paper-deep to-[#9CC4E4]/25 px-6 py-10 sm:px-12 sm:py-12">
-            <div className="grid gap-8 md:grid-cols-2 md:gap-14">
+          <div className="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-twilight/20 via-paper-deep to-[#9CC4E4]/25 px-6 py-8 sm:px-10 sm:py-9">
+            <div className="grid gap-6 md:grid-cols-2 md:gap-12">
               {[
                 ["It will be so nice to have everything in one space and not have to pay for multiple subscriptions for different things.", "Olivia"],
                 ["Right now I have 3-4 systems I have to use for my workflow so it would be great to have it all in one spot.", "Mariah"],
               ].map(([q, n], i) => (
                 <figure key={n}>
-                  <span className="block font-fraunces text-6xl leading-[0.7] text-twilight/60" aria-hidden>&ldquo;</span>
-                  <blockquote className="mt-3 font-fraunces text-xl sm:text-2xl leading-snug text-ink">{q}</blockquote>
-                  <figcaption className="mt-8 flex items-center gap-3">
+                  <span className="block font-fraunces text-5xl leading-[0.7] text-twilight/60" aria-hidden>&ldquo;</span>
+                  <blockquote className="mt-2 font-fraunces text-lg sm:text-xl leading-snug text-ink">{q}</blockquote>
+                  <figcaption className="mt-5 flex items-center gap-3">
                     <span className="flex h-10 w-10 items-center justify-center rounded-full bg-twilight font-fraunces text-lg text-white" aria-hidden>{n[0]}</span>
                     <span className="text-sm text-ink-soft">{n}, photographer</span>
                   </figcaption>
                 </figure>
               ))}
             </div>
-            <div className="mt-12 grid grid-cols-3 divide-x divide-twilight/30 border-t border-twilight/30 pt-10 text-center">
+            <div className="mt-7 grid grid-cols-3 divide-x divide-twilight/30 border-t border-twilight/30 pt-6 text-center">
               {[["2026", "Launched this year"], ["14 days", "Free to try"], ["$8.99", "Per month for sessions + gallery delivery"]].map(([n, l]) => (
                 <div key={n} className="px-2">
-                  <p className="font-fraunces text-4xl sm:text-6xl font-medium text-ink">{n}</p>
-                  <p className="mt-2 text-xs sm:text-sm uppercase tracking-wider text-ink-soft">{l}</p>
+                  <p className="font-fraunces text-3xl sm:text-4xl font-medium text-ink">{n}</p>
+                  <p className="mt-1 text-[0.65rem] sm:text-xs uppercase tracking-wider text-ink-soft">{l}</p>
                 </div>
               ))}
             </div>
