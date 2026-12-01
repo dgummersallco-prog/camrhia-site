@@ -9,7 +9,7 @@ import { supabase } from '@/lib/supabase'
 
 const LINKS: { href: string; label: string }[] = [
   { href: '/pricing', label: 'Pricing' },
-  { href: '/#business', label: 'Features' },
+  { href: '/#editing', label: 'Features' },
   { href: '/blog', label: 'Blog' },
 ]
 

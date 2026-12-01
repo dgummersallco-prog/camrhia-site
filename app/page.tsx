@@ -124,35 +124,111 @@ export default function Home() {
           </div>
         </section>
 
-        {/* PROOF */}
-        <section className="mx-auto max-w-5xl px-6 pb-12 sm:pb-16">
-          <p className="text-center text-sm font-medium uppercase tracking-wider text-brass">What photographers say when they see it</p>
-          <div className="mt-8 grid gap-5 md:grid-cols-2">
-            {[
-              ["It will be so nice to have everything in one space and not have to pay for multiple subscriptions for different things.", "Olivia"],
-              ["Right now I have 3-4 systems I have to use for my workflow so it would be great to have it all in one spot.", "Mariah"],
-            ].map(([q, n]) => (
-              <figure key={n} className="rounded-3xl border border-line bg-card p-7">
-                <blockquote className="font-fraunces text-xl leading-snug text-ink">&ldquo;{q}&rdquo;</blockquote>
-                <figcaption className="mt-4 text-sm text-ink-soft">{n}, photographer</figcaption>
-              </figure>
-            ))}
+        {/* PROOF + LAUNCH */}
+        <section className="mx-auto max-w-6xl px-6 pb-12 sm:pb-16">
+          <div className="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-twilight/20 via-paper-deep to-[#9CC4E4]/25 px-6 py-12 sm:px-12 sm:py-16">
+            <p className="text-center text-sm font-medium uppercase tracking-[0.2em] text-brass">What photographers say when they see it</p>
+            <div className="mt-10 grid gap-10 md:grid-cols-2 md:gap-14">
+              {[
+                ["It will be so nice to have everything in one space and not have to pay for multiple subscriptions for different things.", "Olivia"],
+                ["Right now I have 3-4 systems I have to use for my workflow so it would be great to have it all in one spot.", "Mariah"],
+              ].map(([q, n], i) => (
+                <figure key={n} className={i === 1 ? "md:mt-12" : ""}>
+                  <span className="block font-fraunces text-8xl leading-none text-twilight/60" aria-hidden>&ldquo;</span>
+                  <blockquote className="-mt-6 font-fraunces text-2xl sm:text-3xl leading-snug text-ink">{q}</blockquote>
+                  <figcaption className="mt-6 flex items-center gap-3">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-twilight font-fraunces text-lg text-white" aria-hidden>{n[0]}</span>
+                    <span className="text-sm text-ink-soft">{n}, photographer</span>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+            <div className="mt-12 grid grid-cols-3 divide-x divide-twilight/30 border-t border-twilight/30 pt-10 text-center">
+              {[["2026", "Launched this year"], ["14 days", "Free to try"], ["$8.99", "Per month to start"]].map(([n, l]) => (
+                <div key={n} className="px-2">
+                  <p className="font-fraunces text-4xl sm:text-6xl font-medium text-ink">{n}</p>
+                  <p className="mt-2 text-xs sm:text-sm uppercase tracking-wider text-ink-soft">{l}</p>
+                </div>
+              ))}
+            </div>
           </div>
         </section>
 
-        {/* LAUNCH */}
-        <section className="mx-auto max-w-5xl px-6 pb-12 sm:pb-16">
-          <div className="grid gap-5 text-center sm:grid-cols-3">
-            {[["2026", "Launched this year"], ["14 days", "Free to try"], ["$8.99", "Per month to start"]].map(([n, l]) => (
-              <div key={n} className="rounded-3xl border border-line bg-card p-6">
-                <p className="text-4xl font-semibold text-ink">{n}</p>
-                <p className="mt-1 text-sm text-ink-soft">{l}</p>
-              </div>
-            ))}
+        {/* 1. EDITING ROOM */}
+        <section id="editing" className="border-y border-line bg-paper-deep">
+          <div className="mx-auto max-w-6xl px-6 py-12 sm:py-16">
+            <SectionHead
+              eyebrow="The Editing Room"
+              title="Hundreds of photos. Hours of culling. Evenings gone."
+              body="Camri does the slow part for you. She picks your keepers, then edits beside you in your own style, and you make every final call."
+            />
+            <div className="mt-10">
+              <Split
+                tone="bg-transparent !p-0 sm:!p-0"
+                title="Use one part, or all of it."
+                body="Just want your keepers picked? Cull only. Want the whole thing? Add Retouch for the full Editing Room."
+                items={["Cull only", "Cull and Retouch, the full Editing Room"]}
+                media={
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src="/shots/edit-room.jpg" alt="The Camrhia Editing Room" loading="lazy" className={SHOT} />
+                }
+              />
+            </div>
+            <div className="mt-10 sm:mt-14">
+              <Split
+                tone="bg-transparent !p-0 sm:!p-0"
+                flip
+                title="Stop scrolling through duplicates."
+                body="Camri finds your sharpest, best-exposed keepers in minutes. Love Lightroom? Cull here, edit there."
+                items={["Sharpness and exposure", "Closed eyes and smiles", "Duplicates grouped", "Nothing removed until you say so"]}
+                media={
+                  <div className="space-y-4">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="/shots/edit-cull.jpg" alt="Camri ready to cull a shoot" loading="lazy" className={SHOT} />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="/shots/edit-cull2.jpg" alt="Camri going through the photos" loading="lazy" className={SHOT} />
+                  </div>
+                }
+              />
+            </div>
           </div>
         </section>
 
-        {/* 1. BUSINESS */}
+        {/* 2. GALLERY DELIVERY */}
+        <section id="galleries" className="mx-auto max-w-6xl px-6 py-12 sm:py-16">
+          <SectionHead
+            eyebrow="Gallery delivery"
+            title="Deliver galleries your clients brag about."
+            body="Every shoot opens as its own beautiful cover, with your style on it. Design it in minutes, send it with a PIN, and clients heart their favorites and download everything."
+          />
+          <div className="mt-10">
+            <Split
+              tone="bg-transparent !p-0 sm:!p-0"
+              title="What your clients see."
+              body="A cover made for their shoot, not a plain folder of files. They open it, heart their favorites and download it all in one tap."
+              items={["A custom cover for every shoot", "Heart favorites", "One-tap download", "PIN-protected"]}
+              media={
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src="/shots/gallery-clients.jpg" alt="Client galleries, each with its own cover" loading="lazy" className={SHOT} />
+              }
+            />
+          </div>
+          <div className="mt-10 sm:mt-14">
+            <Split
+              tone="bg-transparent !p-0 sm:!p-0"
+              flip
+              title="Design every cover in minutes."
+              body="Pick a cover layout, choose your photo and colors, and see it on desktop and phone before you send. Or ask Camri to restyle it."
+              items={["Cover layouts to choose from", "Photo layouts for the gallery", "Your colors and text", "Desktop and phone preview"]}
+              media={
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src="/shots/gallery-designer.jpg" alt="Styling a gallery in the Camrhia gallery designer" loading="lazy" className={SHOT} />
+              }
+            />
+          </div>
+        </section>
+
+        {/* 3. BUSINESS */}
         <section id="business" className="border-y border-line bg-paper-deep">
           <div className="mx-auto max-w-6xl px-6 py-12 sm:py-16">
             <SectionHead
@@ -202,7 +278,7 @@ export default function Home() {
           </div>
         </section>
 
-        {/* 2. MARKETING */}
+        {/* 4. MARKETING */}
         <section id="website" className="mx-auto max-w-6xl px-6 py-12 sm:py-16">
           <SectionHead
             eyebrow="Marketing"
@@ -251,58 +327,6 @@ export default function Home() {
                   </div>
                 ))}
               </div>
-            </div>
-          </div>
-        </section>
-
-        {/* 3. EDITING ROOM TO GALLERY DELIVERY */}
-        <section id="editing" className="border-y border-line bg-paper-deep">
-          <div className="mx-auto max-w-6xl px-6 py-12 sm:py-16">
-            <SectionHead
-              eyebrow="The Editing Room"
-              title="Hundreds of photos. Hours of culling. Evenings gone."
-              body="Camri does the slow part for you. She picks your keepers, then edits beside you in your own style, and you make every final call."
-            />
-            <div className="mt-10">
-              <Split
-                tone="bg-transparent !p-0 sm:!p-0"
-                title="Use one part, or all of it."
-                body="Just want your keepers picked? Cull only. Want the whole thing? Add Retouch for the full Editing Room."
-                items={["Cull only", "Cull and Retouch, the full Editing Room"]}
-                media={
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src="/shots/edit-room.jpg" alt="The Camrhia Editing Room" loading="lazy" className={SHOT} />
-                }
-              />
-            </div>
-            <div className="mt-10 sm:mt-14">
-              <Split
-                tone="bg-transparent !p-0 sm:!p-0"
-                flip
-                title="Stop scrolling through duplicates."
-                body="Camri finds your sharpest, best-exposed keepers in minutes. Love Lightroom? Cull here, edit there."
-                items={["Sharpness and exposure", "Closed eyes and smiles", "Duplicates grouped", "Nothing removed until you say so"]}
-                media={
-                  <div className="space-y-4">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src="/shots/edit-cull.jpg" alt="Camri ready to cull a shoot" loading="lazy" className={SHOT} />
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src="/shots/edit-cull2.jpg" alt="Camri going through the photos" loading="lazy" className={SHOT} />
-                  </div>
-                }
-              />
-            </div>
-            <div className="mt-10 sm:mt-14">
-              <Split
-                tone="bg-transparent !p-0 sm:!p-0"
-                title="Deliver a gallery your clients brag about."
-                body="Choose a cover photo and a style, or ask Camri to restyle it. Clients open it, heart their favorites and download everything in one tap."
-                items={["Pick a cover photo", "Choose a style", "PIN-protected", "One-tap zip download"]}
-                media={
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src="/shots/edit-gallery.jpg" alt="Styling a gallery with a cover photo" loading="lazy" className={SHOT} />
-                }
-              />
             </div>
           </div>
         </section>
