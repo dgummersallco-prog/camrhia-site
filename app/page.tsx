@@ -105,18 +105,20 @@ export default function Home() {
         <section className="mx-auto max-w-6xl px-6 pt-10 pb-12 sm:pt-14 sm:pb-16">
           <div className="grid items-center gap-10 md:grid-cols-2 md:gap-14">
             <div>
-              <h1 className="mt-4 font-fraunces text-[2.8rem] md:text-6xl font-medium text-ink leading-[1.05]">
-                Less admin. More shooting.
+              <h1 className="font-fraunces text-[3.2rem] md:text-7xl font-medium text-ink leading-[1.02]">
+                Less admin.
+                <span className="block italic text-twilight">More shooting.</span>
               </h1>
-              <p className="mt-6 text-lg text-ink-soft leading-relaxed max-w-xl">
-                The full photography business software: clients, contracts, payments, galleries, your website and editing, all in one place.
+              <p className="mt-6 text-lg sm:text-xl text-ink-soft leading-relaxed max-w-xl">
+                You got into photography to shoot, not to chase signatures and invoices at 11pm. Camrhia runs your clients, contracts, payments, galleries, website and editing, so you can get back to the part you love.
               </p>
               <div className="mt-8">
-                <a href="/try" className={BTN}>Run your studio in one place</a>
+                <a href="/try" className={`${BTN} !px-9 !py-4 !text-base shadow-lg shadow-[#9CC4E4]/60`}>Take the admin off my plate</a>
               </div>
-              <p className="mt-3 text-sm text-ink-soft">Try everything free for 14 days. No card needed.</p>
+              <p className="mt-3 text-sm text-ink-soft">Free for 14 days. Everything turned on. No card needed.</p>
             </div>
-            <div className="rise">
+            <div className="rise relative isolate">
+              <div className="absolute -inset-6 -z-10 rounded-[3rem] bg-gradient-to-br from-twilight/40 via-paper-deep to-[#9CC4E4]/50 blur-2xl" aria-hidden />
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/shots/home.jpg" alt="The Camrhia home screen" className={SHOT} />
             </div>
@@ -142,7 +144,7 @@ export default function Home() {
               ))}
             </div>
             <div className="mt-12 grid grid-cols-3 divide-x divide-twilight/30 border-t border-twilight/30 pt-10 text-center">
-              {[["2026", "Launched this year"], ["14 days", "Free to try"], ["$8.99", "Per month for clients + galleries"]].map(([n, l]) => (
+              {[["2026", "Launched this year"], ["14 days", "Free to try"], ["$8.99", "Per month for sessions + gallery delivery"]].map(([n, l]) => (
                 <div key={n} className="px-2">
                   <p className="font-fraunces text-4xl sm:text-6xl font-medium text-ink">{n}</p>
                   <p className="mt-2 text-xs sm:text-sm uppercase tracking-wider text-ink-soft">{l}</p>
@@ -152,14 +154,14 @@ export default function Home() {
           </div>
           <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[
-              ["Switching sounds like work.", "Be set up in an afternoon. Start with one part and add the rest when you're ready."],
-              ["Another subscription?", "Clients, sessions and galleries from $8.99 a month. Add a website or editing only if you want them. Cancel anytime."],
-              ["I don't trust AI with my edits.", "You make every final call. Edits follow your style, not a preset."],
-              ["I already use Lightroom.", "Keep it. Use Cull to pick your keepers, then edit wherever you like."],
-            ].map(([q, a]) => (
-              <div key={q} className="rounded-2xl border border-line bg-card px-5 py-5">
-                <p className="font-fraunces text-xl font-semibold leading-snug text-ink">{q}</p>
-                <p className="mt-2 text-[0.95rem] leading-relaxed text-ink-soft">{a}</p>
+              ["Another system to learn? Ugh.", "Start with one piece. Add the rest when you feel like it.", "bg-twilight text-white", "text-white/90"],
+              ["Another subscription?", "Sessions, clients and galleries are $8.99 a month. Website and editing are add-ons, only if you want them. Cancel anytime.", "bg-[#2A1F24] text-white", "text-white/80"],
+              ["AI touching my photos? Hard pass.", "Good. You make every final call. It learns your style, not a preset.", "bg-[#9CC4E4] text-[#2A1F24]", "text-[#2A1F24]/80"],
+              ["I'm staying on Lightroom.", "Stay. Let Cull pick your keepers in minutes, then edit wherever you like.", "border border-line bg-card text-ink", "text-ink-soft"],
+            ].map(([q, a, tone, sub]) => (
+              <div key={q} className={`rounded-3xl p-6 ${tone}`}>
+                <p className="font-fraunces text-2xl font-semibold leading-snug">{q}</p>
+                <p className={`mt-3 text-[0.95rem] leading-relaxed ${sub}`}>{a}</p>
               </div>
             ))}
           </div>
