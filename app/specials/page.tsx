@@ -1836,7 +1836,7 @@ export default function SpecialsPage() {
                   <SpecialView preview funnelId={form.id || 'preview'} theme={form.theme} d={toData(form.text, form.photos, form.cta_label, minis)} edit={{ selected: selFree, onSelect: setSelFree, onMove: (i, x, y) => setFree(i, { x: Math.round(x * 10) / 10, y: Math.round(y * 10) / 10 }), onWidth: (i, w) => setFree(i, { w: Math.round(w * 10) / 10 }), onRotate: (i, r) => setFree(i, { rot: r }), onText }} />
                 </div>
                 </div>
-                <div className="mx-auto mt-5 w-[390px] max-w-full">
+                <div onPointerDownCapture={() => setOgFocus(true)} onFocusCapture={() => setOgFocus(true)} className={`mx-auto mt-5 w-[390px] max-w-full transition ${ogFocus ? '' : 'opacity-40'}`}>
                   <p className={`mb-1 font-mono text-xs uppercase tracking-widest ${ogFocus ? 'text-twilight' : 'text-ink-soft/60'}`}>{ogFocus ? 'You are editing: Link preview' : 'Link preview'}</p>
                   <style>{`#og-preview [contenteditable]{cursor:text;outline:none}#og-preview [contenteditable]:hover{outline:1px dashed #A9545F;outline-offset:2px}#og-preview [contenteditable]:focus{outline:1px solid #A9545F;outline-offset:2px}#og-preview [data-ph]:empty::before{content:attr(data-ph);opacity:.4;pointer-events:none}`}</style>
                   <div id="og-preview" className={`overflow-hidden rounded-2xl border bg-card transition ${ogFocus ? 'border-twilight shadow-xl ring-2 ring-twilight' : 'border-line'}`}>
