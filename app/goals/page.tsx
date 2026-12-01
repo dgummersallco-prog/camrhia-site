@@ -7,7 +7,7 @@ import { supabase } from '@/lib/supabase'
 import { DashboardHeader } from '@/app/components/DashboardHeader'
 
 type Pkg = { id: string; name: string; price: string | null; session_type: string | null; is_mini: boolean | null }
-type Wed = { id: string; names: string | null; wedding_date: string | null; session_type: string | null; status: string | null; total_price?: number | null }
+type Wed = { id: string; names: string | null; wedding_date: string | null; session_type: string | null; status: string | null; total_price?: number | null; package_name?: string | null }
 type Blk = { block_date: string; type: string }
 type Pay = { wedding_id: string; amount: number | null; status: string | null }
 type St = 'booked' | 'hold' | 'off' | 'edit' | 'plan'
@@ -104,7 +104,7 @@ export default function GoalSetterPage() {
       setUid(me)
       const [pk, wd, bl, pr] = await Promise.all([
         sb.from('packages').select('id, name, price, session_type, is_mini').eq('owner_id', me),
-        sb.from('weddings').select('id, names, wedding_date, session_type, status, total_price').not('wedding_date', 'is', null),
+        sb.from('weddings').select('id, names, wedding_date, session_type, status, total_price, package_name').not('wedding_date', 'is', null),
         sb.from('availability_blocks').select('block_date, type').eq('owner_id', me),
         sb.from('profiles').select('recurring_blocked_days').eq('id', me).maybeSingle(),
       ])
@@ -254,7 +254,7 @@ export default function GoalSetterPage() {
     for (const p of pays) if (!/cancel|void|refund/i.test(p.status ?? '')) valueByWed[p.wedding_id] = (valueByWed[p.wedding_id] ?? 0) + Number(p.amount || 0)
     let bookedValue = 0
     const editFor: Record<number, number> = {}
-    const bookedList: { name: string; day: string; value: number; edit: number }[] = []
+    const bookedList: { name: string; day: string; value: number; edit: number; d: number; type: string; pkg: string }[] = []
     for (const w of bookedWeds) {
       const d = parseInt((w.wedding_date as string).slice(8, 10), 10)
       cells[d - 1].st = 'booked'
@@ -262,17 +262,21 @@ export default function GoalSetterPage() {
       bookedValue += worth(w)
       const big = /wedding|elopement/i.test(w.session_type ?? '')
       editFor[d] = big ? Math.max(5, editDays) : editDays
-      bookedList.push({ name: (w.names ?? '').trim() || 'Booked session', day: new Date(y, m, d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }), value: worth(w), edit: editFor[d] })
+      bookedList.push({ name: (w.names ?? '').trim() || 'Booked session', day: new Date(y, m, d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }), value: worth(w), edit: editFor[d], d, type: (w.session_type ?? '').replace(/_/g, ' ').replace(/^./, (ch) => ch.toUpperCase()), pkg: (w.package_name ?? '').trim() })
     }
     const bookedCount = bookedWeds.length
 
     const markEdit = (arr: Cell[], from: number, days: number = editDays) => {
       let left = days
+      const got: number[] = []
       for (let j = from + 1; j < dim && left > 0; j++) {
-        if (!arr[j].st) { arr[j].st = 'edit'; left-- }
+        if (!arr[j].st) { arr[j].st = 'edit'; left--; got.push(j) }
       }
+      return got
     }
-    for (let d = 1; d <= dim; d++) if (cells[d - 1].st === 'booked') markEdit(cells, d - 1, editFor[d] ?? editDays)
+    const gotBy: Record<number, number[]> = {}
+    for (let d = 1; d <= dim; d++) if (cells[d - 1].st === 'booked') gotBy[d] = markEdit(cells, d - 1, editFor[d] ?? editDays)
+    for (const b of bookedList) b.edit = (gotBy[b.d] ?? []).filter((j) => !noEdit.includes(keyOf(y, m, j + 1))).length
 
     const weekCount: Record<string, number> = {}
     for (let d = 1; d <= dim; d++) if (cells[d - 1].st === 'booked') { const k = weekKey(y, m, d); weekCount[k] = (weekCount[k] ?? 0) + 1 }
@@ -431,12 +435,12 @@ export default function GoalSetterPage() {
         ) : (
           <>
             <div className="mt-6 flex items-center justify-between">
-              <button type="button" onClick={() => shift(-1)} className="rounded-full border border-line bg-white px-4 py-1.5 text-sm text-ink-soft hover:text-ink">‹ Prev</button>
-              <p className="text-xl font-semibold text-ink">{monthLabel}</p>
-              <button type="button" onClick={() => shift(1)} className="rounded-full border border-line bg-white px-4 py-1.5 text-sm text-ink-soft hover:text-ink">Next ›</button>
+              <button type="button" aria-label="Previous month" onClick={() => shift(-1)} className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-white/70 text-xl text-ink-soft transition hover:text-ink">‹</button>
+              <p className="font-fraunces text-3xl font-semibold text-ink">{monthLabel}</p>
+              <button type="button" aria-label="Next month" onClick={() => shift(1)} className="flex h-10 w-10 items-center justify-center rounded-full border border-line bg-white/70 text-xl text-ink-soft transition hover:text-ink">›</button>
             </div>
 
-            <section className="relative mt-4 rounded-2xl border border-line bg-card p-6">
+            <section className="relative mt-6 rounded-3xl border border-line bg-card p-8">
               <p className="absolute right-6 top-3 text-xs text-ink-soft">{saved}</p>
               <div className="grid gap-4 md:grid-cols-2">
                 <div>
@@ -458,18 +462,18 @@ export default function GoalSetterPage() {
                   <div className="flex items-end justify-between gap-3">
                     <div>
                       <p className={label}>Booked for {monthLabel}</p>
-                      <p className="mt-1 text-2xl font-semibold text-ink">{money(plan.bookedValue)} <span className="text-base font-normal text-ink-soft">booked of {money(plan.goal)}</span></p>
+                      <p className="mt-1 font-fraunces text-5xl font-semibold text-ink">{money(plan.bookedValue)} <span className="text-base font-normal text-ink-soft">booked of {money(plan.goal)}</span></p>
                     </div>
                     <p className="text-sm text-ink-soft">{plan.bookedCount} {plan.bookedCount === 1 ? 'session' : 'sessions'} on the calendar</p>
                   </div>
-                  <div className="mt-3 flex h-2 overflow-hidden rounded-full bg-blush-wash"><div className="h-2 bg-twilight" style={{ width: pct + '%' }} /><div className="h-2" style={{ width: pctPlan + '%', background: '#9CC4E4' }} /></div>
+                  <div className="mt-4 flex h-1.5 overflow-hidden rounded-full bg-blush-wash"><div className="h-1.5 bg-twilight" style={{ width: pct + '%' }} /><div className="h-1.5" style={{ width: pctPlan + '%', background: '#9CC4E4' }} /></div>
                   {plan.plannedNet > 0 && <p className="mt-2 flex items-center gap-2 text-xs text-ink-soft"><span className="h-2 w-2 rounded-full" style={{ background: '#9CC4E4' }} />{money(plan.plannedNet)} planned, not booked yet. {plan.bookedValue + plan.plannedNet >= plan.goal ? 'That covers your goal.' : money(plan.goal - plan.bookedValue - plan.plannedNet) + ' left to plan.'}</p>}
                   {plan.bookedList.length > 0 && (
                     <div className="mt-4 space-y-1.5 border-t border-line pt-3">
                       {plan.bookedList.map((b, i) => (
                         <div key={i} className="flex items-center justify-between gap-3 text-sm">
                           <span className="text-ink">{b.name} <span className="text-ink-soft">· {b.day} · {b.edit} editing {b.edit === 1 ? 'day' : 'days'} saved</span></span>
-                          <span className="text-ink-soft">{money(b.value)}</span>
+                          <span className="text-right text-ink-soft">{[b.type, b.pkg].filter(Boolean).join(' · ')}<span className="ml-3 text-ink">{money(b.value)}</span></span>
                         </div>
                       ))}
                     </div>
@@ -490,24 +494,25 @@ export default function GoalSetterPage() {
               </section>
             ) : (
               <>
-                <section className="mt-6 rounded-2xl border border-line bg-card p-6">
-                  <h2 className="font-fraunces text-lg font-semibold text-ink">Choose your shoot days</h2>
+                <section className="mt-8 rounded-3xl border border-line bg-card p-8">
+                  <h2 className="font-fraunces text-2xl font-semibold text-ink">Choose your shoot days</h2>
                   <p className="mt-1 text-sm text-ink-soft">Tap the open days you want to schedule shoots or minis. Editing days are kept after each one.</p>
-                  <div className="mt-3 flex flex-wrap gap-3 text-xs text-ink-soft">
+                  <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-xs text-ink-soft">
                     {([['booked', 'Booked'], ['plan', 'Your shoot day'], ['edit', 'Editing day'], ['hold', 'On hold'], ['off', 'Off']] as [St, string][]).map(([k, t]) => (
-                      <span key={k} className="inline-flex items-center gap-1.5"><span className="inline-block h-3 w-3 rounded" style={{ background: COLORS[k].bg, border: '1px solid ' + COLORS[k].border }} />{t}</span>
+                      <span key={k} className="inline-flex items-center gap-1.5"><span className="inline-block h-2.5 w-2.5 rounded-full" style={{ background: COLORS[k].bg, border: '1px solid ' + COLORS[k].border }} />{t}</span>
                     ))}
                   </div>
-                  <div className="mt-4 grid grid-cols-7 gap-1.5 text-center">
-                    {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((w) => <span key={w} className="pb-1 text-[11px] uppercase tracking-[0.1em] text-ink-soft">{w}</span>)}
+                  <div className="mt-6 grid grid-cols-7 gap-2 text-center">
+                    {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map((w) => <span key={w} className="pb-2 text-[10px] uppercase tracking-[0.18em] text-ink-soft/70">{w}</span>)}
                     {Array.from({ length: lead }).map((_, i) => <span key={'l' + i} />)}
                     {plan.out.map((c, i) => {
                       const col = c.st ? COLORS[c.st] : null
                       const dk = keyOf(y, m, i + 1)
                       const tappable = (!c.st && dk >= plan.todayKey) || c.st === 'plan' || c.st === 'edit'
                       return (
-                        <div key={i} onClick={tappable ? () => (c.st === 'plan' ? openDay(dk) : setEdDlg({ k: dk, has: c.st === 'edit' })) : undefined} className={'min-h-[56px] rounded-lg p-1.5 text-left' + (tappable ? ' cursor-pointer hover:opacity-80' : '')} style={{ background: col ? col.bg : '#fff', color: col ? col.fg : '#2A1F24', border: '1px solid ' + (col ? col.border : '#EADFD6'), borderStyle: c.st === 'edit' ? 'dashed' : 'solid' }}>
-                          <p className="text-[11px] font-medium">{i + 1}</p>
+                        <div key={i} onClick={tappable ? () => (c.st === 'plan' ? openDay(dk) : setEdDlg({ k: dk, has: c.st === 'edit' })) : undefined} className={'relative min-h-[64px] rounded-xl p-2 text-left transition' + (tappable ? ' cursor-pointer hover:opacity-80' : '')} style={{ background: c.st === 'edit' ? 'repeating-linear-gradient(135deg, #F4F9FD 0 7px, #E8F1F9 7px 14px)' : col ? col.bg : '#FFFDFA', color: col ? col.fg : '#2A1F24', border: '1px solid ' + (c.st === 'edit' ? '#D3E4F2' : col ? col.border : '#F0E8DF') }}>
+                          <p className="text-xs font-medium">{i + 1}</p>
+                          {dk === plan.todayKey && <span className="absolute right-2 top-2 h-1.5 w-1.5 rounded-full bg-twilight" />}
                           {c.label && <p className="mt-0.5 truncate text-[10px] leading-tight">{c.label}</p>}
                           {c.st === 'edit' && <p className="mt-0.5 text-[10px] leading-tight text-ink-soft">Editing</p>}
                         </div>
@@ -520,7 +525,7 @@ export default function GoalSetterPage() {
                   ) : plan.out.some((c) => c.st === 'edit') ? (
                     <button type="button" onClick={() => savePlan(picks, marks, { noEdit: plan.out.flatMap((c, i) => (c.st === 'edit' ? [keyOf(y, m, i + 1)] : [])), editAdd: [] })} className="mt-2 text-xs text-ink-soft underline">Clear all editing days</button>
                   ) : null}
-                  <p className="mt-2 text-xs text-ink-soft">This is a plan, not a promise. It shows what it would take to reach your number. It cannot guarantee what will book.</p>
+                  <p className="mt-6 text-center text-[11px] text-ink-soft/70">This is a plan, not a promise. It shows what it would take to reach your number. It cannot guarantee what will book.</p>
                   {miniMsg && <p className="mt-3 text-sm text-ink-soft">{miniMsg}{miniMsg.includes('Specials') && <> <Link href="/specials" className="underline">Open Specials</Link></>}</p>}
                 </section>
               </>
