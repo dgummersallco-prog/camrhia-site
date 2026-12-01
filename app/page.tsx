@@ -126,8 +126,8 @@ export default function Home() {
         </section>
 
         {/* PROOF + LAUNCH */}
-        <section className="mx-auto max-w-6xl px-6 pb-12 sm:pb-16">
-          <div className="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-twilight/20 via-paper-deep to-[#9CC4E4]/25 px-6 py-8 sm:px-10 sm:py-9">
+        <section className="mx-auto max-w-6xl px-6 pb-14 sm:pb-20">
+          <div className="relative overflow-hidden rounded-[2.5rem] bg-gradient-to-br from-twilight/20 via-paper-deep to-[#9CC4E4]/25 px-6 py-9 sm:px-10 sm:py-11">
             <div className="grid gap-6 md:grid-cols-2 md:gap-12">
               {[
                 ["It will be so nice to have everything in one space and not have to pay for multiple subscriptions for different things.", "Olivia"],
@@ -136,14 +136,14 @@ export default function Home() {
                 <figure key={n}>
                   <span className="block font-fraunces text-5xl leading-[0.7] text-twilight/60" aria-hidden>&ldquo;</span>
                   <blockquote className="mt-2 font-fraunces text-lg sm:text-xl leading-snug text-ink">{q}</blockquote>
-                  <figcaption className="mt-5 flex items-center gap-3">
+                  <figcaption className="mt-6 flex items-center gap-3">
                     <span className="flex h-10 w-10 items-center justify-center rounded-full bg-twilight font-fraunces text-lg text-white" aria-hidden>{n[0]}</span>
                     <span className="text-sm text-ink-soft">{n}, photographer</span>
                   </figcaption>
                 </figure>
               ))}
             </div>
-            <div className="mt-7 grid grid-cols-3 divide-x divide-twilight/30 border-t border-twilight/30 pt-6 text-center">
+            <div className="mt-9 grid grid-cols-3 divide-x divide-twilight/30 border-t border-twilight/30 pt-8 text-center">
               {[["2026", "Launched this year"], ["14 days", "Free to try"], ["$8.99", "Per month for sessions + gallery delivery"]].map(([n, l]) => (
                 <div key={n} className="px-2">
                   <p className="font-fraunces text-3xl sm:text-4xl font-medium text-ink">{n}</p>
@@ -152,14 +152,14 @@ export default function Home() {
               ))}
             </div>
           </div>
-          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {[
-              ["Another system to learn? Ugh.", "Start with one piece. Add the rest when you feel like it.", "bg-twilight text-white", "text-white/90"],
-              ["Another subscription?", "Sessions, clients and galleries are $8.99 a month. Website and editing are add-ons, only if you want them. Cancel anytime.", "bg-[#2A1F24] text-white", "text-white/80"],
-              ["AI touching my photos? Hard pass.", "Good. You make every final call. It learns your style, not a preset.", "bg-[#9CC4E4] text-[#2A1F24]", "text-[#2A1F24]/80"],
-              ["I'm staying on Lightroom.", "Stay. Let Cull pick your keepers in minutes, then edit wherever you like.", "border border-line bg-card text-ink", "text-ink-soft"],
+              ["Another system to learn? Ugh.", "Not this one. Camrhia is simple to set up, easy to learn and fast to use. You can be up and running in an afternoon.", "bg-twilight text-white", "text-white/90"],
+              ["Another subscription?", "It replaces the ones you have. Sessions, clients and galleries are $8.99 a month. Add a website or editing only if you want them. Cancel anytime.", "bg-[#2A1F24] text-white", "text-white/80"],
+              ["AI touching my photos? Hard pass.", "You stay in charge. You make every final call, and it learns your style instead of slapping on a preset.", "bg-[#9CC4E4] text-[#2A1F24]", "text-[#2A1F24]/80"],
+              ["Is this overkill for one person?", "Nope. There's a Solo plan, and you only turn on what you need. It stays simple and fast.", "border border-line bg-card text-ink", "text-ink-soft"],
             ].map(([q, a, tone, sub]) => (
-              <div key={q} className={`rounded-3xl p-6 ${tone}`}>
+              <div key={q} className={`rounded-3xl p-7 ${tone}`}>
                 <p className="font-fraunces text-2xl font-semibold leading-snug">{q}</p>
                 <p className={`mt-3 text-[0.95rem] leading-relaxed ${sub}`}>{a}</p>
               </div>
