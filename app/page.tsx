@@ -152,18 +152,6 @@ export default function Home() {
           </div>
         </section>
 
-        {/* PAIN */}
-        <section className="border-y border-line bg-paper-deep">
-          <div className="mx-auto max-w-3xl px-6 py-12 sm:py-16 text-center">
-            <h2 className="font-fraunces text-4xl md:text-5xl font-medium text-ink leading-[1.08]">
-              3 or 4 systems. Endless texts. Evenings gone.
-            </h2>
-            <p className="mt-5 font-fraunces text-2xl text-twilight leading-snug">
-              Camrhia puts it all in one place, and Camri handles the busywork.
-            </p>
-          </div>
-        </section>
-
         {/* 1. BUSINESS */}
         <section id="business" className="border-y border-line bg-paper-deep">
           <div className="mx-auto max-w-6xl px-6 py-12 sm:py-16">
@@ -172,7 +160,7 @@ export default function Home() {
               title="You became a photographer to shoot, not to chase."
               body="Lost emails. Unsigned contracts. A client who still has not paid. Camrhia puts every session, contract, payment and message in one place, so nothing slips and you stop feeling behind."
             />
-            <div className="mt-14">
+            <div className="mt-10">
               <Split
                 title="Every shoot, in one place."
                 body="The Camrhia app and your desktop dashboard keep everything about every client together, from first inquiry to final gallery."
@@ -192,7 +180,7 @@ export default function Home() {
                 }
               />
             </div>
-            <div className="mt-14 sm:mt-20">
+            <div className="mt-10 sm:mt-14">
               <Split
                 flip
                 tone="bg-sage/15"
@@ -221,8 +209,9 @@ export default function Home() {
             title="Marketing for photographers has never been easier."
             body="Posting and hoping is exhausting. Build a website that books clients for you, and run specials without ever touching it."
           />
-          <div className="mt-14">
+          <div className="mt-10">
             <Split
+              tone="bg-transparent !p-0 sm:!p-0"
               title="A website that books clients for you."
               body="Camri builds it with you in an afternoon, and it goes live at your own web address."
               items={["Pick a look and your fonts", "Arrange your sections", "Add your photos", "Your own web address"]}
@@ -232,7 +221,7 @@ export default function Home() {
               }
             />
           </div>
-          <div className="mt-14 sm:mt-20">
+          <div className="mt-10 sm:mt-14">
             <div className="grid items-center gap-8 md:grid-cols-2 md:gap-14">
               <div>
                 <h3 className="font-fraunces text-3xl sm:text-4xl font-semibold text-ink leading-[1.1]">Need to fill your calendar this month?</h3>
@@ -274,8 +263,9 @@ export default function Home() {
               title="Hundreds of photos. Hours of culling. Evenings gone."
               body="Camri does the slow part for you. She picks your keepers, then edits beside you in your own style, and you make every final call."
             />
-            <div className="mt-14">
+            <div className="mt-10">
               <Split
+                tone="bg-transparent !p-0 sm:!p-0"
                 title="Use one part, or all of it."
                 body="Just want your keepers picked? Cull only. Want the whole thing? Add Retouch for the full Editing Room."
                 items={["Cull only", "Cull and Retouch, the full Editing Room"]}
@@ -285,8 +275,9 @@ export default function Home() {
                 }
               />
             </div>
-            <div className="mt-14 sm:mt-20">
+            <div className="mt-10 sm:mt-14">
               <Split
+                tone="bg-transparent !p-0 sm:!p-0"
                 flip
                 title="Stop scrolling through duplicates."
                 body="Camri finds your sharpest, best-exposed keepers in minutes. Love Lightroom? Cull here, edit there."
@@ -301,21 +292,9 @@ export default function Home() {
                 }
               />
             </div>
-            <div className="mt-14 sm:mt-20">
-              <Split
-                title="Edit like a pro, in your style."
-                body="Ask how a pro would handle the light, and Camri moves the sliders when you say yes."
-                items={["Edits in your own style", "Camri explains every change", "Undo anything", "Cull included"]}
-                media={
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src="/shots/edit-camri.jpg" alt="Asking Camri how to edit a photo" loading="lazy" className={`${SHOT} mx-auto max-w-xs`} />
-                }
-              />
-            </div>
-            <div className="mt-14 sm:mt-20">
+            <div className="mt-10 sm:mt-14">
               <Split
                 tone="bg-transparent !p-0 sm:!p-0"
-                flip
                 title="Deliver a gallery your clients brag about."
                 body="Choose a cover photo and a style, or ask Camri to restyle it. Clients open it, heart their favorites and download everything in one tap."
                 items={["Pick a cover photo", "Choose a style", "PIN-protected", "One-tap zip download"]}
