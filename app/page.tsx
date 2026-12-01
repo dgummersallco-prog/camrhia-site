@@ -305,11 +305,11 @@ export default function Home() {
               body="Run a mini session or a holiday offer on its own quick sign-up page. Your beautiful website stays exactly as it is, and clients book in a tap."
               items={["Its own sign-up page and link", "Quick Specials made in minutes", "Share anywhere", "Your website stays untouched"]}
               media={
-                <div className="mx-auto grid max-w-md grid-cols-2 gap-4">
+                <div className="mx-auto flex max-w-xl flex-col gap-6">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/shots/quickspecials.jpg" alt="Ready-made Quick Specials designs in Camrhia" loading="lazy" className={`${SHOT} col-start-1 row-start-1 w-full self-start`} />
+                  <img src="/shots/quickspecials.jpg" alt="Ready-made Quick Specials designs in Camrhia" loading="lazy" className={`${SHOT} w-[82%] self-start`} />
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/shots/specials.jpg" alt="Designing your own special in Camrhia" loading="lazy" className={`${SHOT} col-start-2 row-start-2 w-full self-end`} />
+                  <img src="/shots/specials.jpg" alt="Designing your own special in Camrhia" loading="lazy" className={`${SHOT} w-[82%] self-end`} />
                 </div>
               }
             />
