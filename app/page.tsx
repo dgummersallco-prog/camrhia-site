@@ -1,12 +1,11 @@
 import type { Metadata } from "next"
 import { Nav, Footer } from "@/app/components/SiteChrome"
 import Wordmark from "@/app/components/Wordmark"
-import CamriAsk from "@/app/components/CamriAsk"
 
 export const metadata: Metadata = {
   title: "Camrhia | Everything a photographer needs, in one place.",
   description:
-    "Run your business, put up a website and specials, and cull and edit with Camri. Start with everything free for 14 days, then keep what you need.",
+    "Run your business, put up a website and specials, and cull and edit in the Editing Room. Start with everything free for 14 days, then keep what you need.",
   openGraph: {
     title: "Camrhia | Everything a photographer needs, in one place.",
     description:
@@ -26,7 +25,7 @@ const FAQ = [
   ["Do I need a credit card to try it?", "No. Start your 14 days with just your name and email. Everything is on. When the 14 days are up, you choose what to keep and only pay for that."],
   ["What happens when the 14 days are up?", "You choose what to keep: Camrhia Shared with gallery delivery, the website and specials, the editing, or all of it. Keep everything and it is $55 a month."],
   ["I already have a website. Why Camrhia?", "Keep it. Specials are their own live pages, so you never have to change the website you worked hard on. Camrhia runs the business behind it."],
-  ["I love Lightroom. Can I still use Camrhia?", "Yes. Use Camri Cull to find your best shots, then edit wherever you like."],
+  ["I love Lightroom. Can I still use Camrhia?", "Yes. Use Cull to find your best shots, then edit wherever you like."],
   ["Is it hard to set up?", "If you can post to Instagram, you can set this up. Most are live in an afternoon."],
   ["Can I cancel anytime?", "Yes. Website and editing plans cancel in Settings. App plans cancel in your Apple ID subscriptions."],
   ["Is it only for weddings?", "No. Weddings, portraits, newborns, families and events."],
@@ -106,17 +105,16 @@ export default function Home() {
         <section className="mx-auto max-w-6xl px-6 pt-10 pb-12 sm:pt-14 sm:pb-16">
           <div className="grid items-center gap-10 md:grid-cols-2 md:gap-14">
             <div>
-              <p className="text-base font-medium text-brass">Meet Camri, your business assistant</p>
               <h1 className="mt-4 font-fraunces text-[2.8rem] md:text-6xl font-medium text-ink leading-[1.05]">
-                Everything a photographer needs, in one place.
+                Less admin. More shooting.
               </h1>
               <p className="mt-6 text-lg text-ink-soft leading-relaxed max-w-xl">
-                Tired of juggling three or four systems and chasing clients? Camrhia puts it all in one place, and Camri handles the busywork.
+                The full photography business software: clients, contracts, payments, galleries, your website and editing, all in one place.
               </p>
               <div className="mt-8">
-                <a href="/try" className={BTN}>Try free for 14 days</a>
+                <a href="/try" className={BTN}>Run your studio in one place</a>
               </div>
-              <p className="mt-3 text-sm text-ink-soft">No card needed. Everything is on for 14 days.</p>
+              <p className="mt-3 text-sm text-ink-soft">Try everything free for 14 days. No card needed.</p>
             </div>
             <div className="rise">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -144,13 +142,26 @@ export default function Home() {
               ))}
             </div>
             <div className="mt-12 grid grid-cols-3 divide-x divide-twilight/30 border-t border-twilight/30 pt-10 text-center">
-              {[["2026", "Launched this year"], ["14 days", "Free to try"], ["$8.99", "Per month to start"]].map(([n, l]) => (
+              {[["2026", "Launched this year"], ["14 days", "Free to try"], ["$8.99", "Per month for clients + galleries"]].map(([n, l]) => (
                 <div key={n} className="px-2">
                   <p className="font-fraunces text-4xl sm:text-6xl font-medium text-ink">{n}</p>
                   <p className="mt-2 text-xs sm:text-sm uppercase tracking-wider text-ink-soft">{l}</p>
                 </div>
               ))}
             </div>
+          </div>
+          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              ["Switching sounds like work.", "Be set up in an afternoon. Start with one part and add the rest when you're ready."],
+              ["Another subscription?", "Clients, sessions and galleries from $8.99 a month. Add a website or editing only if you want them. Cancel anytime."],
+              ["I don't trust AI with my edits.", "You make every final call. Edits follow your style, not a preset."],
+              ["I already use Lightroom.", "Keep it. Use Cull to pick your keepers, then edit wherever you like."],
+            ].map(([q, a]) => (
+              <div key={q} className="rounded-2xl border border-line bg-card px-5 py-5">
+                <p className="font-fraunces text-xl font-semibold leading-snug text-ink">{q}</p>
+                <p className="mt-2 text-[0.95rem] leading-relaxed text-ink-soft">{a}</p>
+              </div>
+            ))}
           </div>
         </section>
 
@@ -160,7 +171,7 @@ export default function Home() {
             <SectionHead
               eyebrow="The Editing Room"
               title="Get your evenings back."
-              body="Camri does the slow part for you. She picks your keepers, then edits beside you in your own style, and you make every final call."
+              body="It picks your keepers, then edits beside you in your own style, and you make every final call."
             />
             <div className="mt-10">
               <Split
@@ -179,14 +190,14 @@ export default function Home() {
                 tone="bg-transparent !p-0 sm:!p-0"
                 flip
                 title="Stop scrolling through duplicates."
-                body="Camri finds your sharpest, best-exposed keepers in minutes. Love Lightroom? Cull here, edit there."
+                body="Finds your sharpest, best-exposed keepers in minutes. Love Lightroom? Cull here, edit there."
                 items={["Sharpness and exposure", "Closed eyes and smiles", "Duplicates grouped", "Nothing removed until you say so"]}
                 media={
                   <div className="space-y-4">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src="/shots/edit-cull.jpg" alt="Camri ready to cull a shoot" loading="lazy" className={SHOT} />
+                    <img src="/shots/edit-cull.jpg" alt="Ready to cull a shoot" loading="lazy" className={SHOT} />
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src="/shots/edit-cull2.jpg" alt="Camri going through the photos" loading="lazy" className={SHOT} />
+                    <img src="/shots/edit-cull2.jpg" alt="Culling through the photos" loading="lazy" className={SHOT} />
                   </div>
                 }
               />
@@ -218,7 +229,7 @@ export default function Home() {
               tone="bg-transparent !p-0 sm:!p-0"
               flip
               title="Design every cover in minutes."
-              body="Pick a cover layout, choose your photo and colors, and see it on desktop and phone before you send. Or ask Camri to restyle it."
+              body="Pick a cover layout, choose your photo and colors, and see it on desktop and phone before you send."
               items={["Cover layouts to choose from", "Photo layouts for the gallery", "Your colors and text", "Desktop and phone preview"]}
               media={
                 // eslint-disable-next-line @next/next/no-img-element
@@ -248,7 +259,6 @@ export default function Home() {
                   "Payments",
                   "Gallery delivery to your clients",
                   "Apple and Google calendar sync",
-                  "Camri, who knows who owes you",
                 ]}
                 media={
                   // eslint-disable-next-line @next/next/no-img-element
@@ -289,11 +299,11 @@ export default function Home() {
             <Split
               tone="bg-transparent !p-0 sm:!p-0"
               title="A website that books clients for you."
-              body="Camri builds it with you in an afternoon, and it goes live at your own web address."
+              body="Build it in an afternoon, and it goes live at your own web address."
               items={["Pick a look and your fonts", "Arrange your sections", "Add your photos", "Your own web address"]}
               media={
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src="/shots/explore.jpg" alt="Building a website with Camri" loading="lazy" className={SHOT} />
+                <img src="/shots/explore.jpg" alt="Building a website in Camrhia" loading="lazy" className={SHOT} />
               }
             />
           </div>
@@ -337,7 +347,6 @@ export default function Home() {
                     "Camrhia Shared: app, dashboard and gallery delivery",
                     "Website and specials",
                     "The full Editing Room: Cull and Retouch",
-                    "Camri on every part",
                   ].map((p) => (
                     <li key={p} className="flex gap-3 leading-snug"><Dot /><span>{p}</span></li>
                   ))}
@@ -366,7 +375,7 @@ export default function Home() {
                     <p className="font-semibold">The Editing Room</p>
                     <div className="mt-2 space-y-2">
                       <div className="flex items-start justify-between gap-4">
-                        <p className="text-sm text-ink-soft">Just cull. Camri finds your keepers.</p>
+                        <p className="text-sm text-ink-soft">Just cull and find your keepers fast.</p>
                         <p className="shrink-0 font-fraunces text-2xl">$11<span className="text-sm text-ink-soft"> /mo</span></p>
                       </div>
                       <div className="flex items-start justify-between gap-4">
@@ -423,8 +432,6 @@ export default function Home() {
         {/* FOUNDER NOTE + FINAL CTA */}
         <section className="bg-paper-deep border-t border-line">
           <div className="mx-auto max-w-2xl px-6 py-12 text-center">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/camri/12_open_arms.png" alt="Camri" className="mx-auto mb-4 h-32 w-auto" />
             <Wordmark className="text-5xl" />
             <p className="mt-8 text-lg text-ink leading-relaxed">
               I built Camrhia so photographers can run their business with less stress. Try it for 14 days. If it
@@ -437,7 +444,6 @@ export default function Home() {
         </section>
       </main>
       <Footer />
-      <CamriAsk />
     </>
   )
 }
