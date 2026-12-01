@@ -44,12 +44,11 @@ function Dot() {
   return <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brass" aria-hidden />
 }
 
-function SectionHead({ eyebrow, title, body }: { eyebrow: string; title: string; body: string }) {
+function SectionHead({ eyebrow, title }: { eyebrow: string; title: string; body?: string }) {
   return (
     <div className="mx-auto max-w-3xl text-center">
       <p className="text-sm font-medium uppercase tracking-wider text-brass">{eyebrow}</p>
       <h2 className="mt-3 font-fraunces text-4xl md:text-5xl font-medium text-ink leading-[1.08]">{title}</h2>
-      <p className="mt-5 text-lg text-ink-soft leading-relaxed">{body}</p>
     </div>
   )
 }
@@ -136,8 +135,8 @@ export default function Home() {
                 ["Right now I have 3-4 systems I have to use for my workflow so it would be great to have it all in one spot.", "Mariah"],
               ].map(([q, n], i) => (
                 <figure key={n} className={i === 1 ? "md:mt-12" : ""}>
-                  <span className="block font-fraunces text-[9rem] leading-[0.8] text-twilight/60" aria-hidden>&ldquo;</span>
-                  <blockquote className="font-fraunces text-4xl lg:text-5xl leading-[1.12] text-ink">{q}</blockquote>
+                  <span className="block font-fraunces text-8xl leading-[0.8] text-twilight/60" aria-hidden>&ldquo;</span>
+                  <blockquote className="mt-2 font-fraunces text-2xl sm:text-3xl leading-snug text-ink">{q}</blockquote>
                   <figcaption className="mt-8 flex items-center gap-3">
                     <span className="flex h-10 w-10 items-center justify-center rounded-full bg-twilight font-fraunces text-lg text-white" aria-hidden>{n[0]}</span>
                     <span className="text-sm text-ink-soft">{n}, photographer</span>
@@ -300,36 +299,21 @@ export default function Home() {
             />
           </div>
           <div className="mt-10 sm:mt-14">
-            <div className="grid items-center gap-8 md:grid-cols-2 md:gap-14">
-              <div>
-                <h3 className="font-fraunces text-3xl sm:text-4xl font-semibold text-ink leading-[1.1]">Need to fill your calendar this month?</h3>
-                <p className="mt-4 text-lg text-ink-soft leading-relaxed">
-                  Run a mini session or a holiday offer on its own quick sign-up page. Your beautiful website stays exactly as it is, and clients book in a tap.
-                </p>
-              </div>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/shots/quickspecials.jpg" alt="Ready-made Quick Specials designs in Camrhia" loading="lazy" className={`${SHOT} w-full`} />
-            </div>
-
-            <div className="mt-10 grid gap-8 md:grid-cols-2 md:gap-14">
-              <div className="flex items-center">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/shots/specials.jpg" alt="Designing your own special in Camrhia" loading="lazy" className={`${SHOT} w-full`} />
-              </div>
-              <div className="grid gap-4 sm:grid-cols-2 sm:grid-rows-2">
-                {[
-                  "Its own sign-up page and link",
-                  "Quick Specials made in minutes",
-                  "Share anywhere",
-                  "Your website stays untouched",
-                ].map((p) => (
-                  <div key={p} className="rounded-3xl border border-line bg-card p-6">
-                    <span className="block h-1 w-8 rounded-full bg-brass" aria-hidden />
-                    <p className="mt-4 font-fraunces text-2xl font-semibold text-ink leading-snug">{p}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
+            <Split
+              flip
+              tone="bg-transparent !p-0 sm:!p-0"
+              title="Need to fill your calendar this month?"
+              body="Run a mini session or a holiday offer on its own quick sign-up page. Your beautiful website stays exactly as it is, and clients book in a tap."
+              items={["Its own sign-up page and link", "Quick Specials made in minutes", "Share anywhere", "Your website stays untouched"]}
+              media={
+                <div className="relative mx-auto max-w-md">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/shots/quickspecials.jpg" alt="Ready-made Quick Specials designs in Camrhia" loading="lazy" className={`${SHOT} w-[82%]`} />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/shots/specials.jpg" alt="Designing your own special in Camrhia" loading="lazy" className={`${SHOT} relative -mt-16 ml-auto w-[68%]`} />
+                </div>
+              }
+            />
           </div>
         </section>
 
