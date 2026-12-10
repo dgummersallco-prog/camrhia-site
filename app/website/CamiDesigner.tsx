@@ -513,6 +513,10 @@ export default function CamiDesigner() {
   useEffect(() => { chatEnd.current?.scrollIntoView({ behavior: 'smooth' }) }, [msgs, tab])
 
   useEffect(() => {
+    setPick(null); setSelPh(null); setSelBtn(null); setSelBox(null); setSelAp(null); setSelAr(null); setSecCur(null)
+    setSelSec(curPage === 'home' ? 'hero' : curPage === 'booking' ? 'booking' : curPage === 'galleries' ? 'galsec' : curPage === 'about' ? 'about' : curPage === 'blog' ? 'blog' : null)
+  }, [curPage])
+  useEffect(() => {
     if (addTab !== 'layers' || !selSec) return
     const ask = () => { try { frameRef.current?.contentWindow?.postMessage({ type: 'camrhia-layers-req', key: selSec }, '*') } catch { /* ignore */ } }
     ask()
@@ -1545,18 +1549,18 @@ export default function CamiDesigner() {
                     {Object.entries((set.boxFx ?? {}) as Record<string, any>).some(([k, v]) => v?.h && (k.startsWith('t:' + selSec + ':') || k.startsWith('r:' + selSec + ':') || k.startsWith('f:' + selSec + ':') || k === 'f:' + selSec)) && (
                       <button type="button" className={btn + ' mt-3'} onClick={() => { void commit((n) => { const x = (n.site_settings = n.site_settings ?? {}); const m: Record<string, any> = { ...(x.boxFx ?? {}) }; for (const k of Object.keys(m)) if (m[k]?.h && (k.startsWith('t:' + selSec + ':') || k.startsWith('r:' + selSec + ':') || k.startsWith('f:' + selSec + ':') || k === 'f:' + selSec)) delete m[k]; x.boxFx = m }) }}>Bring back removed items</button>
                     )}
-                    <p className="mt-5 text-[11px] font-semibold uppercase tracking-wider text-ink-soft">Add to this section</p>
+                    <p className="mt-7 border-t border-black/10 pt-5 text-sm font-semibold text-ink">Add to this section</p>
                     {selAp && <button type="button" className={btn + ' mt-3'} onClick={() => setSlot({ key: 'addon-' + selAp, idx: 0, multi: true })}>Change photo</button>}
-                    <div className="mt-3 grid grid-cols-3 gap-2">
+                    <div className="mt-3 flex gap-1 rounded-full border border-black/10 bg-white p-1">
                       {([['layers', 'Layers'], ['elements', 'Elements'], ['content', 'Content']] as const).map(([k, lb]) => (
-                        <button key={k} type="button" onClick={() => setAddTab(addTab === k ? '' : k)} className={'rounded-xl px-2 py-2.5 text-sm font-medium transition ' + (addTab === k ? 'bg-twilight text-white shadow-sm' : 'border border-line bg-white text-ink hover:border-[#9CC4E4] hover:bg-[#EEF5FB]')}>{lb}</button>
+                        <button key={k} type="button" onClick={() => setAddTab(addTab === k ? '' : k)} className={'flex-1 rounded-full px-3 py-2 text-sm font-medium transition ' + (addTab === k ? 'bg-twilight text-white shadow-sm' : 'text-ink hover:bg-black/5')}>{lb}</button>
                       ))}
                     </div>
                     {addTab === 'layers' && (
-                      <div className="mt-3 space-y-1.5">
+                      <div className="mt-3 max-h-80 divide-y divide-line overflow-y-auto rounded-2xl border border-line bg-white p-1">
                         {layers.length === 0 && <p className="text-xs text-ink-soft">Nothing in this section yet.</p>}
                         {layers.map((l) => (
-                          <div key={l.id + l.ad} className={'flex items-center gap-2 rounded-xl border px-3 py-2 text-sm ' + (selBox === l.id ? 'border-[#9CC4E4] bg-[#EEF5FB]' : 'border-line bg-white') + (l.hidden ? ' opacity-50' : '')}>
+                          <div key={l.id + l.ad} className={'flex items-center gap-2 px-3 py-2.5 text-sm ' + (selBox === l.id ? 'bg-[#EEF5FB]' : 'bg-white') + (l.hidden ? ' opacity-50' : '')}>
                             <button type="button" className="flex min-w-0 flex-1 items-center gap-2 text-left text-ink" onClick={() => { try { frameRef.current?.contentWindow?.postMessage({ type: 'camrhia-pick', key: selSec, id: l.id }, '*') } catch { /* ignore */ } }}>
                               <span className="w-4 shrink-0 text-center text-twilight">{l.kind === 'text' ? 'T' : l.kind === 'photo' ? '\u25A3' : '\u2014'}</span>
                               <span className="truncate">{l.label}</span>
@@ -1571,7 +1575,7 @@ export default function CamiDesigner() {
                       </div>
                     )}
                     {(addTab === 'elements' || addTab === 'content') && (
-                      <div className="mt-3 grid grid-cols-3 gap-2">
+                      <div className="mt-3 grid gap-2" style={{ gridTemplateColumns: "repeat(3, minmax(0, 1fr))" }}>
                         {(addTab === 'elements' ? [['line', 'Line'], ['circle', 'Circle'], ['x', 'X mark'], ['arrow', 'Arrow'], ['rect', 'Rectangle'], ['star', 'Star'], ['heart', 'Heart']] : [['text', 'Text'], ['button', 'Button'], ['photo', 'Photo'], ['badge', 'Badge'], ['quote', 'Quote'], ['social', 'Social']]).map(([t, lb]) => {
                           const ic: Record<string, React.ReactNode> = {
                             line: <path d="M4 12h16" />,

@@ -25,6 +25,7 @@ export type Kit = {
 type Style = { key: string; name: string; blurb: string; bg: string; text: string }
 type Pal = { name: string; accent: string; bg: string; text: string }
 const COLOR_PALS: Pal[] = [
+  { name: 'Camrhia Tan & Sky', bg: '#F1E6DA', text: '#2A1F24', accent: '#9CC4E4' },
   { name: 'Cocoa & Sky', bg: '#F2E8DA', text: '#3B2418', accent: '#9CC4E4' },
   { name: 'Linen & Rose', bg: '#F4EDE6', text: '#214669', accent: '#F275A6' },
   { name: 'Ivory & Gold', bg: '#FBF8F1', text: '#2A1F24', accent: '#B08D57' },
@@ -34,6 +35,8 @@ const COLOR_PALS: Pal[] = [
   { name: 'Noir & Champagne', bg: '#17141A', text: '#F4EEE8', accent: '#E6D3B3' },
   { name: 'Black & White', bg: '#FFFFFF', text: '#111111', accent: '#6B6B6B' },
   { name: 'Cream & Charcoal', bg: '#F6F1EA', text: '#2B2B2B', accent: '#8C7B6B' },
+  { name: 'Olive & Brass', bg: '#F5F2E6', text: '#3A3B22', accent: '#A8842F' },
+  { name: 'Slate & Peach', bg: '#EEF1F3', text: '#26323D', accent: '#F0A38A' },
 ]
 const PAL_GROUPS: { title: string; names: string[] }[] = [
   { title: 'Black & white', names: ['Black & White', 'Cream & Charcoal', 'Noir & Champagne'] },
@@ -340,53 +343,52 @@ function CamriSetupInner({ styles, palettes, typeSets, pages, fam, structure, li
                 <button type="button" onClick={() => setStep(3)} disabled={busy} className="rounded-full border border-black/15 bg-white px-4 py-1.5 text-sm text-ink disabled:opacity-50">← Back</button>
                 <button type="button" onClick={finish} disabled={busy} className="rounded-full bg-twilight px-5 py-1.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-40">{busy ? 'Building your site…' : 'Build my site →'}</button></div></div>
               <div className="mt-3"><Meter at={DESIGN_SECTIONS.length + 1} onGo={(n) => { if (n === 0) { setStep(1); return } try { window.localStorage.setItem('camriDsStep', String(n - 1)) } catch {} setStep(2) }} /></div>
-              <p className="mt-1 text-sm text-ink-soft">Great sites use three colors: a calm main color (most of the page), a deeper second color (text and structure), and one loud accent used sparingly for buttons and highlights.</p>
+              <p className="mt-5 text-sm text-ink-soft">Pick a color set. The background is the page, the text is the words, and the accent is used sparingly on buttons and highlights.</p>
             </div>
-            <div className="mt-4 space-y-5">
+            <div className="mt-6 space-y-8">
               {(() => {
                 const mine: Pal = picked[0] ?? COLOR_PALS[0]
                 const isMine = picked.length > 0 && picked[0].name === 'My colors'
-                return (
-                  <div>
-                    <p className="mb-2 text-xs font-medium uppercase tracking-wider text-ink-soft">Make my own</p>
-                    <div className={'max-w-md overflow-hidden rounded-xl border-2 bg-white ' + (isMine ? ring : 'border-black/10')}>
-                      <div className="flex h-10 w-full">
-                        <div className="h-full" style={{ background: mine.bg, width: '60%' }} />
-                        <div className="h-full" style={{ background: mine.text, width: '30%' }} />
-                        <div className="h-full" style={{ background: mine.accent, width: '10%' }} />
-                      </div>
-                      <div className="flex flex-wrap gap-4 px-3 py-2">
-                        {([['bg', 'Main 60%'], ['text', 'Second 30%'], ['accent', 'Loud 10%']] as const).map(([f, lb]) => (
-                          <label key={f} className="flex items-center gap-1.5 text-xs text-ink">
-                            <input type="color" value={mine[f]} onChange={(e) => setPicked([{ ...mine, name: 'My colors', [f]: e.target.value }])} className="h-7 w-8 cursor-pointer rounded border border-black/10 bg-transparent p-0" />
-                            {lb}
-                          </label>
-                        ))}
-                      </div>
+                const prev = (p: Pal) => (
+                  <div className="flex h-36 flex-col justify-between p-4" style={{ background: p.bg }}>
+                    <div>
+                      <p className="font-fraunces text-xl leading-tight" style={{ color: p.text }}>Your story, beautifully told</p>
+                      <div className="mt-2 h-1.5 w-4/5 rounded-full opacity-40" style={{ background: p.text }} />
+                      <div className="mt-1.5 h-1.5 w-3/5 rounded-full opacity-40" style={{ background: p.text }} />
                     </div>
+                    <span className="inline-block w-fit rounded-full px-3.5 py-1.5 text-[11px] font-semibold" style={{ background: p.accent, color: p.bg }}>Book a session</span>
                   </div>
                 )
+                return (
+                  <>
+                    <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
+                      {COLOR_PALS.map((p) => {
+                        const on = picked.length > 0 && picked[0].accent === p.accent && picked[0].bg === p.bg && picked[0].text === p.text
+                        return (
+                          <button key={p.name} type="button" onClick={() => setPicked([p])} className={'overflow-hidden rounded-2xl border-2 bg-white text-left shadow-sm transition ' + (on ? ring : 'border-black/10 hover:border-black/30')}>
+                            {prev(p)}
+                            <p className="border-t border-black/5 px-4 py-2.5 text-sm font-medium text-ink">{p.name}</p>
+                          </button>
+                        )
+                      })}
+                    </div>
+                    <div>
+                      <p className="mb-3 text-xs font-medium uppercase tracking-wider text-ink-soft">Make my own</p>
+                      <div className={'grid max-w-2xl grid-cols-1 overflow-hidden rounded-2xl border-2 bg-white shadow-sm sm:grid-cols-2 ' + (isMine ? ring : 'border-black/10')}>
+                        {prev(mine)}
+                        <div className="flex flex-col justify-center gap-3 p-4">
+                          {([['bg', 'Background'], ['text', 'Text'], ['accent', 'Accent']] as const).map(([f, lb]) => (
+                            <label key={f} className="flex items-center gap-3 text-sm text-ink">
+                              <input type="color" value={mine[f]} onChange={(e) => setPicked([{ ...mine, name: 'My colors', [f]: e.target.value }])} className="h-9 w-11 cursor-pointer rounded-lg border border-black/10 bg-transparent p-0" />
+                              {lb}
+                            </label>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </>
+                )
               })()}
-              {PAL_GROUPS.map((g) => (
-                <div key={g.title}>
-                  <p className="mb-2 text-xs font-medium uppercase tracking-wider text-ink-soft">{g.title}</p>
-                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-                    {g.names.map((nm) => COLOR_PALS.find((x) => x.name === nm)).filter((x): x is Pal => !!x).map((p) => {
-                      const on = picked.length > 0 && picked[0].accent === p.accent && picked[0].bg === p.bg && picked[0].text === p.text
-                      return (
-                        <button key={p.name} type="button" onClick={() => setPicked([p])} className={'overflow-hidden rounded-xl border-2 bg-white text-left transition ' + (on ? ring : 'border-black/10 hover:border-black/30')}>
-                          <div className="flex h-10 w-full">
-                            <div className="h-full" style={{ background: p.bg, width: '60%' }} />
-                            <div className="h-full" style={{ background: p.text, width: '30%' }} />
-                            <div className="h-full" style={{ background: p.accent, width: '10%' }} />
-                          </div>
-                          <p className="px-2.5 py-1.5 text-xs font-medium text-ink">{p.name}</p>
-                        </button>
-                      )
-                    })}
-                  </div>
-                </div>
-              ))}
             </div>
           </div>
         )}
@@ -621,14 +623,14 @@ function Meter({ at, onGo }: { at: number; onGo: (n: number) => void }) {
   METER_REACHED = Math.max(METER_REACHED, at)
   const labels = ['Hero', ...DESIGN_SECTIONS.map((x) => (x.k === 'nav' ? 'Explore' : x.k === 'contact' ? 'Button' : x.title))]
   return (
-    <div className="flex gap-1.5">
+    <div className="flex gap-1.5 overflow-x-auto pb-1">
       {labels.map((t, n) => {
         const cur = n === at
         const done = n < Math.max(at, METER_REACHED)
         return (
-          <button key={n} type="button" onClick={() => onGo(n)} title={t} className={'flex min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full border px-2 py-1.5 text-xs transition ' + (cur ? 'border-twilight bg-white font-medium text-ink shadow-sm' : done ? 'border-transparent bg-twilight/10 text-ink hover:bg-twilight/20' : 'border-black/10 bg-white/50 text-ink-soft hover:border-twilight hover:bg-white hover:text-ink')}>
+          <button key={n} type="button" onClick={() => onGo(n)} title={t} className={'flex shrink-0 flex-1 cursor-pointer whitespace-nowrap items-center justify-center gap-1.5 rounded-full border px-2 py-1.5 text-xs transition ' + (cur ? 'border-twilight bg-white font-medium text-ink shadow-sm' : done ? 'border-transparent bg-twilight/10 text-ink hover:bg-twilight/20' : 'border-black/10 bg-white/50 text-ink-soft hover:border-twilight hover:bg-white hover:text-ink')}>
             <span className={'flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[9px] font-semibold ' + (cur || done ? 'bg-twilight text-white' : 'bg-black/10 text-ink-soft')}>{done ? String.fromCharCode(10003) : n + 1}</span>
-            <span className="truncate">{t}</span>
+            <span>{t}</span>
           </button>
         )
       })}
