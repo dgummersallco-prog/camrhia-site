@@ -31,7 +31,6 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://camrhia.com"),
-  alternates: { canonical: "https://camrhia.com" },
   title: `${BRAND_NAME} | Your photography website, bookings and client app in one`,
   description:
     "A website builder, bookings, contracts, payments and gallery delivery for photographers. Free for clients. Try it free for 14 days.",

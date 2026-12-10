@@ -3,6 +3,7 @@ import { Nav, Footer } from "@/app/components/SiteChrome"
 import Wordmark from "@/app/components/Wordmark"
 
 export const metadata: Metadata = {
+  alternates: { canonical: "https://camrhia.com" },
   title: "Camrhia | Everything a photographer needs, in one place.",
   description:
     "Run your business, put up a website and specials, and cull and edit in the Editing Room. Start with everything free for 14 days, then keep what you need.",
