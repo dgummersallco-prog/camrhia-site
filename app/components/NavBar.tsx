@@ -81,16 +81,12 @@ export function Nav() {
         </Link>
 
         {/* Desktop */}
-        <div className="hidden items-center gap-7 text-sm font-medium text-ink-soft xl:flex">
+        <div className="hidden items-center gap-9 text-[15px] font-medium text-ink xl:flex">
           {LINKS.map((l) => (
-            <Link key={l.href} href={l.href} className="transition-colors hover:text-ink">{l.label}</Link>
+            <Link key={l.href} href={l.href} className="transition-colors hover:text-twilight">{l.label}</Link>
           ))}
         </div>
-        <div className="hidden items-center gap-5 xl:flex">
-          <Link href="/affiliate/signup" className="text-sm font-medium text-brass transition-colors hover:text-ink">
-            Earn with Camrhia
-          </Link>
-
+        <div className="hidden items-center gap-6 xl:flex">
           {signedIn ? (
             <Link href="/start" className="text-sm font-medium text-ink transition-colors hover:text-twilight">
               Dashboard
@@ -101,7 +97,7 @@ export function Nav() {
                 type="button"
                 onClick={() => setLoginOpen((o) => !o)}
                 aria-expanded={loginOpen}
-                className="text-sm font-medium text-ink-soft transition-colors hover:text-ink"
+                className="text-[15px] font-medium text-ink transition-colors hover:text-twilight"
               >
                 Log in
               </button>
@@ -171,7 +167,7 @@ export function Nav() {
 
           <a
             href={APP_STORE_URL}
-            className="inline-flex items-center rounded-full bg-[#9CC4E4] px-5 py-2.5 text-sm font-semibold text-[#3B2418] transition-colors hover:bg-[#9CC4E4]/90"
+            className="inline-flex items-center rounded-full bg-[#9CC4E4] px-7 py-3 text-[15px] font-semibold text-[#3B2418] shadow-md shadow-[#9CC4E4]/50 transition hover:bg-[#9CC4E4]/90"
           >
             Start free
           </a>
@@ -199,11 +195,6 @@ export function Nav() {
                 <Link href={l.href} onClick={close} className="block py-4 text-lg font-medium text-ink">{l.label}</Link>
               </li>
             ))}
-            <li>
-              <Link href="/affiliate/signup" onClick={close} className="block py-4 text-lg font-medium text-brass">
-                Earn with Camrhia
-              </Link>
-            </li>
             <li>
               <Link href={signedIn ? '/start' : '/login'} onClick={close} className="block py-4 text-lg font-medium text-ink">
                 {signedIn ? 'Dashboard' : 'Log in'}
