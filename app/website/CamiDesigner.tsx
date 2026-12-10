@@ -512,9 +512,13 @@ export default function CamiDesigner() {
 
   useEffect(() => { chatEnd.current?.scrollIntoView({ behavior: 'smooth' }) }, [msgs, tab])
 
+  const [frameBusy, setFrameBusy] = useState(true)
   useEffect(() => {
+    setFrameBusy(true)
+    const bt = setTimeout(() => setFrameBusy(false), 5000)
     setPick(null); setSelPh(null); setSelBtn(null); setSelBox(null); setSelAp(null); setSelAr(null); setSecCur(null)
     setSelSec(curPage === 'home' ? 'hero' : curPage === 'booking' ? 'booking' : curPage === 'galleries' ? 'galsec' : curPage === 'about' ? 'about' : curPage === 'blog' ? 'blog' : null)
+    return () => clearTimeout(bt)
   }, [curPage])
   useEffect(() => {
     if (addTab !== 'layers' || !selSec) return
@@ -1722,7 +1726,8 @@ export default function CamiDesigner() {
         <div ref={boxRef} className="relative min-h-0 flex-1 overflow-hidden rounded-2xl border border-black/10 bg-[#e6e1da] shadow-sm">
           {form.public_token ? (
             <div className="flex h-full justify-center">
-              <iframe ref={frameRef} src={previewSrc} title="Website preview" style={{ width: device === 'phone' ? 390 : '100%', height: '100%', border: 0, background: '#fff' }} />
+              <iframe ref={frameRef} src={previewSrc} title="Website preview" onLoad={() => { setTimeout(() => setFrameBusy(false), 300) }} style={{ width: device === 'phone' ? 390 : '100%', height: '100%', border: 0, background: '#fff', opacity: frameBusy ? 0 : 1, transition: 'opacity 250ms ease' }} />
+              <div className={'pointer-events-none absolute inset-0 flex items-center justify-center transition-opacity duration-200 ' + (frameBusy ? 'opacity-100' : 'opacity-0')}><span className="animate-pulse rounded-full bg-white/80 px-4 py-2 text-sm font-medium text-ink-soft shadow-sm">Loading {pageLabel(curPage)}…</span></div>
             </div>
           ) : (
             <p className="p-8 text-center text-sm text-ink-soft">Your website link isn&apos;t set up yet. Finish setting up your portfolio in the app first.</p>
