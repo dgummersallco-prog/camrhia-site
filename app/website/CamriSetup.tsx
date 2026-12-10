@@ -39,10 +39,11 @@ const COLOR_PALS: Pal[] = [
   { name: 'Slate & Peach', bg: '#EEF1F3', text: '#26323D', accent: '#F0A38A' },
 ]
 const PAL_GROUPS: { title: string; names: string[] }[] = [
-  { title: 'Black & white', names: ['Black & White', 'Cream & Charcoal', 'Noir & Champagne'] },
-  { title: 'Warm neutrals', names: ['Ivory & Gold', 'Cocoa & Sky', 'Sage & Terracotta'] },
-  { title: 'Soft', names: ['Linen & Rose', 'Blush & Plum'] },
-  { title: 'Bold', names: ['Navy & Coral'] },
+  { title: 'Camrhia favorites', names: ['Camrhia Tan & Sky', 'Cocoa & Sky'] },
+  { title: 'Warm neutrals', names: ['Ivory & Gold', 'Cream & Charcoal', 'Olive & Brass', 'Sage & Terracotta'] },
+  { title: 'Soft & romantic', names: ['Linen & Rose', 'Blush & Plum'] },
+  { title: 'Bold & modern', names: ['Navy & Coral', 'Slate & Peach'] },
+  { title: 'Dark & minimal', names: ['Noir & Champagne', 'Black & White'] },
 ]
 
 type TypeSet = { key: string; name: string; head: string; body: string }
@@ -349,28 +350,36 @@ function CamriSetupInner({ styles, palettes, typeSets, pages, fam, structure, li
               {(() => {
                 const mine: Pal = picked[0] ?? COLOR_PALS[0]
                 const isMine = picked.length > 0 && picked[0].name === 'My colors'
+                const lum = (h: string) => { const n = parseInt(h.slice(1), 16); const c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4) }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2] }
+                const cr = (x: string, y: string) => { const p = lum(x) + 0.05; const q = lum(y) + 0.05; return p > q ? p / q : q / p }
                 const prev = (p: Pal) => (
-                  <div className="flex h-36 flex-col justify-between p-4" style={{ background: p.bg }}>
+                  <div className="flex h-32 flex-col justify-between px-5 py-4" style={{ background: p.bg }}>
                     <div>
-                      <p className="font-fraunces text-xl leading-tight" style={{ color: p.text }}>Your story, beautifully told</p>
-                      <div className="mt-2 h-1.5 w-4/5 rounded-full opacity-40" style={{ background: p.text }} />
-                      <div className="mt-1.5 h-1.5 w-3/5 rounded-full opacity-40" style={{ background: p.text }} />
+                      <p className="text-[9px] font-semibold uppercase tracking-[0.22em]" style={{ color: p.accent }}>Wedding photography</p>
+                      <p className="mt-1.5 font-fraunces text-2xl leading-none" style={{ color: p.text }}>Mariah &amp; Tom</p>
                     </div>
-                    <span className="inline-block w-fit rounded-full px-3.5 py-1.5 text-[11px] font-semibold" style={{ background: p.accent, color: p.bg }}>Book a session</span>
+                    <span className="inline-block w-fit rounded-full px-4 py-1.5 text-[11px] font-semibold" style={{ background: p.accent, color: cr(p.accent, p.bg) >= cr(p.accent, p.text) ? p.bg : p.text }}>Book now</span>
                   </div>
                 )
                 return (
                   <>
-                    <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
-                      {COLOR_PALS.map((p) => {
+                    <div className="space-y-9">
+                      {PAL_GROUPS.map((g) => (
+                        <div key={g.title}>
+                          <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-ink-soft">{g.title}</p>
+                          <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-4">
+                      {g.names.map((nm) => COLOR_PALS.find((x) => x.name === nm)).filter((x): x is Pal => !!x).map((p) => {
                         const on = picked.length > 0 && picked[0].accent === p.accent && picked[0].bg === p.bg && picked[0].text === p.text
                         return (
                           <button key={p.name} type="button" onClick={() => setPicked([p])} className={'overflow-hidden rounded-2xl border-2 bg-white text-left shadow-sm transition ' + (on ? ring : 'border-black/10 hover:border-black/30')}>
                             {prev(p)}
-                            <p className="border-t border-black/5 px-4 py-2.5 text-sm font-medium text-ink">{p.name}</p>
+                            <div className="flex items-center justify-between border-t border-black/5 px-4 py-2.5"><p className="text-sm font-medium text-ink">{p.name}</p><span className="flex gap-1">{[p.bg, p.text, p.accent].map((c, i) => <span key={i} className="h-3.5 w-3.5 rounded-full border border-black/15" style={{ background: c }} />)}</span></div>
                           </button>
                         )
                       })}
+                          </div>
+                        </div>
+                      ))}
                     </div>
                     <div>
                       <p className="mb-3 text-xs font-medium uppercase tracking-wider text-ink-soft">Make my own</p>
