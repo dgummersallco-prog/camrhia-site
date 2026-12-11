@@ -286,7 +286,13 @@ export function installPreviewSections(): () => void {
       return '#' + [d[0], d[1], d[2]].map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase()
     } catch { return '' }
   }
-  const padPx = (root: HTMLElement | null, side: 'Top' | 'Bottom'): number => (root ? Math.round(parseFloat((getComputedStyle(root) as any)['padding' + side]) || 0) : 0)
+  const padPx = (root: HTMLElement | null, side: 'Top' | 'Bottom'): number => {
+    if (!root) return 0
+    const k = rootKey(root)
+    const byId = k ? (document.getElementById(k === 'hero' ? 'top' : k) as HTMLElement | null) : null
+    const tgt = byId && (root.contains(byId) || byId.contains(root)) ? byId : root
+    return Math.round(parseFloat((getComputedStyle(tgt) as any)['padding' + side]) || 0)
+  }
   const effBg = (root: HTMLElement | null): string => {
     try {
       const cv = document.createElement('canvas')

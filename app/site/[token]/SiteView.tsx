@@ -213,7 +213,7 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
     const pad = (n: unknown) => (typeof n === 'number' && Number.isFinite(n) && n >= 0 && n <= 800 ? Math.round(n) : null)
     if (pad(v.pt) !== null) rules.push('padding-top:' + pad(v.pt) + 'px !important')
     if (pad(v.pb) !== null) rules.push('padding-bottom:' + pad(v.pb) + 'px !important')
-    let css = rules.length ? '#' + id + ' {' + rules.join(';') + '}' : ''
+    let css = rules.length ? 'html body #' + id + ' {' + rules.join(';') + '}' : ''
     if (hexOk(v.bg) && id !== 'nav') css += '[data-secbg="' + id + '"] section {background:' + hexOk(v.bg) + ' !important}'
     if (famOf(v.titleFont)) css += '#' + id + ' .cr-sech {font-family:' + famOf(v.titleFont) + ' !important}'
     if (hexOk(v.title)) css += '#' + id + ' .cr-sech {color:' + hexOk(v.title) + ' !important}'
@@ -2179,8 +2179,8 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
       <CustomJs code={String((r as any).site_settings?.custom_js ?? '')} />
       <link rel="stylesheet" href={t.fontsHref} />
       {extraFontsHref && <link rel="stylesheet" href={extraFontsHref} />}
-      {secCss && <style dangerouslySetInnerHTML={{ __html: secCss }} />}
       {(() => { const cc = sanitizeCss((r as any).site_settings?.custom_css); return cc ? <style dangerouslySetInnerHTML={{ __html: cc }} /> : null })()}
+      {secCss && <style dangerouslySetInnerHTML={{ __html: secCss }} />}
       <Addons list={(r as any).site_settings?.addons} accent={t.accent} pics={(r as any).site_settings?.slotPics} links={{ instagram: (r as any).instagram_url, facebook: (r as any).facebook_url, tiktok: (r as any).tiktok_url, pinterest: (r as any).pinterest_url }} />
       <style>{`${t.cssVars}html{scroll-behavior:smooth;font-size:var(--text)}.cr-sub{font-size:var(--sub)!important}html,body{background:${pageBg ?? bg}}body{overflow-x:clip}`}</style>
       <PortfolioLightbox />

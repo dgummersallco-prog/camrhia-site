@@ -34,6 +34,7 @@ export function photosIn(root: HTMLElement): HTMLElement[] {
     if (x.closest('[data-bxh]')) return true
     const w = x.offsetWidth || x.clientWidth || 0
     const h = x.offsetHeight || x.clientHeight || 0
+    if (hero && x.closest('[data-name^="Photo "]')) return w >= 40 && h >= 40
     return w >= min && h >= min
   })
 }
@@ -48,7 +49,7 @@ export const photoId = (key: string, idx: number) => (key === 'hero' ? (idx === 
 // A hero that is one picture (or a stacked slideshow) vs. a hero made of several separate pictures (Ivy, etc.).
 export function heroOne(root: HTMLElement): boolean {
   if (rootKey(root) !== 'hero') return false
-  const l = Array.from(root.querySelectorAll<HTMLElement>('img, svg[preserveAspectRatio]')).filter((x) => !x.hasAttribute('data-fxph') && (x.offsetWidth || x.clientWidth || 0) >= 150 && (x.offsetHeight || x.clientHeight || 0) >= 150)
+  const l = Array.from(root.querySelectorAll<HTMLElement>('img, svg[preserveAspectRatio]')).filter((x) => !x.hasAttribute('data-fxph') && (((x.offsetWidth || x.clientWidth || 0) >= 150 && (x.offsetHeight || x.clientHeight || 0) >= 150) || (!!x.closest('[data-name^="Photo "]') && (x.offsetWidth || x.clientWidth || 0) >= 40 && (x.offsetHeight || x.clientHeight || 0) >= 40)))
   if (l.length < 2) return true
   const a = l[0].getBoundingClientRect()
   return l.every((x) => { const b = x.getBoundingClientRect(); return Math.abs(b.left - a.left) < 8 && Math.abs(b.top - a.top) < 8 })
@@ -227,7 +228,7 @@ export function applyBtnFx(map: Record<string, BtnFx> | undefined | null) {
   }
 }
 
-export type BoxFx = { x?: number; y?: number; s?: number; h?: number; w?: number; r?: number; v?: number; c?: string; th?: number }
+export type BoxFx = { x?: number; y?: number; s?: number; h?: number; w?: number; r?: number; v?: number; c?: string; th?: number; z?: number }
 
 export const TXT_SEL = 'h1, [class^="el-"], [class*=" el-"], ' + BTN_SEL
 
@@ -468,7 +469,8 @@ export function setBox(el: HTMLElement, f: BoxFx | undefined) {
   }
   fitInner(el, hasV)
   const hasR = !!f && Math.abs(Number(f.r) || 0) > 0.05
-  const has = hasW || hasV || hasR || !!f && (Math.abs(Number(f.x) || 0) > 0.001 || Math.abs(Number(f.y) || 0) > 0.001 || Math.abs((Number(f.s) || 1) - 1) > 0.001)
+  const hasZ = !!f && Number(f.z) > 0
+  const has = hasW || hasV || hasR || hasZ || !!f && (Math.abs(Number(f.x) || 0) > 0.001 || Math.abs(Number(f.y) || 0) > 0.001 || Math.abs((Number(f.s) || 1) - 1) > 0.001)
   if (!has) {
     if (el.dataset.bxfx !== undefined) {
       st.removeProperty('translate')
@@ -491,7 +493,7 @@ export function setBox(el: HTMLElement, f: BoxFx | undefined) {
   st.setProperty('translate', (Number(f!.x) || 0) + 'vw ' + (Number(f!.y) || 0) + 'vw')
   st.setProperty('scale', String(Number(f!.s) || 1))
   if (hasR) st.setProperty('rotate', Number(f!.r) + 'deg'); else st.removeProperty('rotate')
-  st.zIndex = '20'
+  st.zIndex = hasZ ? String(Math.round(Number(f!.z))) : '20'
   ovOpen(el)
 }
 
@@ -507,7 +509,7 @@ export function applyBoxFx(map: Record<string, BoxFx> | undefined | null) {
     photosIn(root).forEach((p, i) => {
       const fr = frameOf(visualOf(p), root)
       setBox(fr, m['f:' + photoId(key, one ? 0 : i)])
-      if (one && fr.dataset.bxfx !== undefined) fr.style.zIndex = fr.dataset.bxz ?? ''
+      if (one && fr.dataset.bxfx !== undefined && !(Number(m['f:' + photoId(key, 0)]?.z) > 0)) fr.style.zIndex = fr.dataset.bxz ?? ''
     })
   }
 }

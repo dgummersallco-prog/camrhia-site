@@ -544,13 +544,13 @@ export default function CamiDesigner() {
           if (d.action === 'deladdon') { s.addons = (Array.isArray(s.addons) ? s.addons : []).filter((a: any) => a && a.id !== d.id); return }
           if (d.action === 'boxfx') {
             const bf: Record<string, any> = { ...(s.boxFx ?? {}) }
-            bf[d.id] = { ...(bf[d.id]?.c ? { c: bf[d.id].c } : {}), ...(bf[d.id]?.th ? { th: bf[d.id].th } : {}), x: Number(d.x), y: Number(d.y), s: Number(d.s), ...(Number(d.w) > 0 ? { w: Number(d.w) } : {}), ...(Number(d.v) > 0 ? { v: Number(d.v) } : {}), ...(Math.abs(Number(d.r)) > 0.05 ? { r: Number(d.r) } : {}), ...(d.h ? { h: 1 } : {}) }
+            bf[d.id] = { ...(bf[d.id]?.z ? { z: bf[d.id].z } : {}), ...(bf[d.id]?.c ? { c: bf[d.id].c } : {}), ...(bf[d.id]?.th ? { th: bf[d.id].th } : {}), x: Number(d.x), y: Number(d.y), s: Number(d.s), ...(Number(d.w) > 0 ? { w: Number(d.w) } : {}), ...(Number(d.v) > 0 ? { v: Number(d.v) } : {}), ...(Math.abs(Number(d.r)) > 0.05 ? { r: Number(d.r) } : {}), ...(d.h ? { h: 1 } : {}) }
             s.boxFx = bf
             return
           }
           if (d.action === 'boxfxs' && Array.isArray(d.list)) {
             const bf: Record<string, any> = { ...(s.boxFx ?? {}) }
-            for (const q of d.list as any[]) bf[String(q.id)] = { ...(bf[String(q.id)]?.c ? { c: bf[String(q.id)].c } : {}), ...(bf[String(q.id)]?.th ? { th: bf[String(q.id)].th } : {}), x: Number(q.x), y: Number(q.y), s: Number(q.s), ...(Number(q.w) > 0 ? { w: Number(q.w) } : {}), ...(Number(q.v) > 0 ? { v: Number(q.v) } : {}), ...(Math.abs(Number(q.r)) > 0.05 ? { r: Number(q.r) } : {}), ...(q.h ? { h: 1 } : {}) }
+            for (const q of d.list as any[]) bf[String(q.id)] = { ...(bf[String(q.id)]?.z ? { z: bf[String(q.id)].z } : {}), ...(bf[String(q.id)]?.c ? { c: bf[String(q.id)].c } : {}), ...(bf[String(q.id)]?.th ? { th: bf[String(q.id)].th } : {}), x: Number(q.x), y: Number(q.y), s: Number(q.s), ...(Number(q.w) > 0 ? { w: Number(q.w) } : {}), ...(Number(q.v) > 0 ? { v: Number(q.v) } : {}), ...(Math.abs(Number(q.r)) > 0.05 ? { r: Number(q.r) } : {}), ...(q.h ? { h: 1 } : {}) }
             s.boxFx = bf
             return
           }
@@ -1374,10 +1374,20 @@ export default function CamiDesigner() {
                 const liveSecAcc = (key: string, c: string) => liveEdit(secAccMut(key, c))
                 const liveSecBg = (key: string, c: string) => liveEdit(secBgMut(key, c))
                 const boxReset = selBox && (set.boxFx ?? {})[selBox] ? <button type="button" onClick={() => { void commit((n) => { const x = (n.site_settings = n.site_settings ?? {}); const m: Record<string, any> = { ...(x.boxFx ?? {}) }; delete m[selBox]; x.boxFx = m }) }} className="mt-4 rounded-full border border-twilight bg-transparent px-4 py-1.5 text-sm font-medium text-ink transition hover:bg-black/5">Reset position and size</button> : null
+                const bfxAll: Record<string, any> = ((form.site_settings ?? {}) as any).boxFx ?? {}
+                const effZ = (l: { id: string; ad: string }) => { const f = bfxAll[l.id]; if (f && Number(f.z) > 0) return Number(f.z); if (l.ad) return 6; return f && (Number(f.x) || Number(f.y) || (f.s && f.s !== 1)) ? 20 : 0 }
+                const layerOrdered = layers.map((l, i) => ({ l, i })).sort((a, b) => effZ(b.l) - effZ(a.l) || b.i - a.i).map((o) => o.l)
+                const moveZ = (pos: number, dir: number) => {
+                  const j = pos + dir
+                  if (j < 0 || j >= layerOrdered.length) return
+                  const ids = layerOrdered.map((l) => l.id)
+                  const t = ids[pos]; ids[pos] = ids[j]; ids[j] = t
+                  void commit((n) => { const x = (n.site_settings = n.site_settings ?? {}); const m: Record<string, any> = { ...(x.boxFx ?? {}) }; ids.forEach((id, k) => { m[id] = { ...(m[id] ?? {}), z: ids.length - k } }); x.boxFx = m })
+                }
                 const btn = 'rounded-full border border-twilight bg-transparent px-4 py-1.5 text-sm font-medium text-ink transition hover:bg-black/5'
                 const inp = 'mt-3 w-full rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink outline-none focus:border-twilight'
                 const pickSec = (key: string): string | null => key === 'about_text' ? 'about' : key === 'hero_headline' ? 'hero' : key === 'con_msg' ? 'contact' : /^ax\d+$/.test(key) ? ((((form.site_settings ?? {}) as any).addons ?? []) as any[]).find((a) => a && a.k === key)?.sec ?? null : null
-                const addHere = (sec: string | null) => sec ? <button type="button" onClick={() => { setPick(null); setSelPh(null); setSelBtn(null); setSelBox(null); setSelAp(null); setSelAr(null); setSelSec(sec); setAddTab('content') }} className="mt-5 w-full rounded-xl bg-twilight px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:opacity-90">+ Add text, photo or element to this section</button> : null
+                const addHere = (_sec: string | null) => null
                 if (selAp) {
                   const ad = ((((form.site_settings ?? {}) as any).addons ?? []) as any[]).find((a) => a && a.id === selAp)
                   if (ad) {
@@ -1563,12 +1573,17 @@ export default function CamiDesigner() {
                     {addTab === 'layers' && (
                       <div className="mt-3 max-h-80 divide-y divide-line overflow-y-auto rounded-2xl border border-line bg-white p-1">
                         {layers.length === 0 && <p className="text-xs text-ink-soft">Nothing in this section yet.</p>}
-                        {layers.map((l) => (
+                        {layers.length > 1 && <p className="px-3 py-2 text-[11px] text-ink-soft">Top of the list sits in front. Use the arrows to move something in front of or behind the others.</p>}
+                        {layerOrdered.map((l, pos) => (
                           <div key={l.id + l.ad} className={'flex items-center gap-2 px-3 py-2.5 text-sm ' + (selBox === l.id ? 'bg-[#EEF5FB]' : 'bg-white') + (l.hidden ? ' opacity-50' : '')}>
                             <button type="button" className="flex min-w-0 flex-1 items-center gap-2 text-left text-ink" onClick={() => { try { frameRef.current?.contentWindow?.postMessage({ type: 'camrhia-pick', key: selSec, id: l.id }, '*') } catch { /* ignore */ } }}>
                               <span className="w-4 shrink-0 text-center text-twilight">{l.kind === 'text' ? 'T' : l.kind === 'photo' ? '\u25A3' : '\u2014'}</span>
                               <span className="truncate">{l.label}</span>
                             </button>
+                            <span className="flex shrink-0 gap-0.5">
+                              <button type="button" title="Bring forward" disabled={pos === 0} onClick={() => moveZ(pos, -1)} className="rounded-md px-1.5 py-0.5 text-xs text-ink-soft hover:bg-black/5 hover:text-ink disabled:opacity-25">▲</button>
+                              <button type="button" title="Send backward" disabled={pos === layerOrdered.length - 1} onClick={() => moveZ(pos, 1)} className="rounded-md px-1.5 py-0.5 text-xs text-ink-soft hover:bg-black/5 hover:text-ink disabled:opacity-25">▼</button>
+                            </span>
                             {l.ad ? (
                               <button type="button" className="text-xs font-medium text-ink-soft hover:text-ink" onClick={() => { void commit((n) => { const x = (n.site_settings = n.site_settings ?? {}); x.addons = (Array.isArray(x.addons) ? x.addons : []).filter((q: any) => q && q.id !== l.ad) }) }}>Delete</button>
                             ) : (
