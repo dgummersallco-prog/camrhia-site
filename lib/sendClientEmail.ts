@@ -1,7 +1,7 @@
 import { adminDb } from '@/lib/stripeServer'
 import { DEFAULT_EMAIL_TEMPLATES, fillEmail } from '@/lib/emailDefaults'
+import { renderEmail } from '@/lib/emailRender'
 
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const FROM_ADDRESS = process.env.EMAIL_FROM_ADDRESS || 'bookings@camrhia.com'
 
 export async function sendClientEmail(opts: { weddingId: string; key: string }): Promise<{ sent: boolean; reason?: string }> {
@@ -18,7 +18,7 @@ export async function sendClientEmail(opts: { weddingId: string; key: string }):
   if (!w || !w.client_email) return { sent: false, reason: 'no client email' }
 
   const [profR, tplR, userR] = await Promise.all([
-    db.from('profiles').select('studio_name, display_name, accent_color').eq('id', w.owner_id).maybeSingle(),
+    db.from('profiles').select('studio_name, display_name, email_design').eq('id', w.owner_id).maybeSingle(),
     db.from('email_templates').select('subject, body, enabled').eq('owner_id', w.owner_id).eq('key', opts.key).maybeSingle(),
     db.auth.admin.getUserById(w.owner_id),
   ])
@@ -46,20 +46,13 @@ export async function sendClientEmail(opts: { weddingId: string; key: string }):
   const subject = fillEmail(subjectT, vars)
   const bodyText = fillEmail(bodyT, vars)
   const link = 'https://camrhia.com/c/' + w.client_token
-  const accent = /^#[0-9a-fA-F]{6}$/.test(p?.accent_color ?? '') ? p.accent_color : '#2A1F24'
-  const btn = opts.key === 'booking' ? 'Sign, answer & pay' : 'Open my session'
-
-  const paragraphs = bodyText
-    .split(/\n{2,}/)
-    .map((para) => '<p style="margin:0 0 16px;font-size:16px;line-height:1.6">' + esc(para).replace(/\n/g, '<br>') + '</p>')
-    .join('')
-  const html =
-    '<div style="background:#f6f1ec;padding:32px 16px;font-family:Georgia,serif">' +
-    '<div style="max-width:520px;margin:0 auto;background:#ffffff;border-radius:16px;padding:32px;color:#2A1F24">' +
-    '<p style="margin:0 0 20px;font-size:12px;letter-spacing:0.2em;text-transform:uppercase;color:#8a7a72;font-family:Arial,sans-serif">' + esc(studio) + '</p>' +
-    paragraphs +
-    '<p style="margin:28px 0 0"><a href="' + link + '" style="display:inline-block;background:' + accent + ';color:#ffffff;text-decoration:none;padding:14px 28px;border-radius:999px;font-family:Arial,sans-serif;font-size:15px">' + esc(btn) + '</a></p>' +
-    '</div></div>'
+  const { html, text } = renderEmail({
+    studio,
+    bodyText,
+    buttonLabel: opts.key === 'booking' ? 'Sign, answer & pay' : 'Open my session',
+    link,
+    design: p?.email_design ?? null,
+  })
 
   const replyTo: string | undefined = (userR as any)?.data?.user?.email || undefined
   const fromName = studio.replace(/["<>]/g, '')
@@ -72,7 +65,7 @@ export async function sendClientEmail(opts: { weddingId: string; key: string }):
       reply_to: replyTo,
       subject,
       html,
-      text: bodyText + '\n\n' + btn + ': ' + link,
+      text,
     }),
   })
   if (!res.ok) return { sent: false, reason: 'resend ' + res.status }
