@@ -1,4 +1,5 @@
 import { adminDb } from '@/lib/stripeServer'
+import { sendClientEmail } from '@/lib/sendClientEmail'
 import {
   DEFAULT_CONTRACT_TEMPLATE,
   DEFAULT_CONTRACT_TEMPLATES,
@@ -127,6 +128,8 @@ export async function POST(request: Request) {
       body: (pkg?.name ? pkg.name + ' · ' : '') + (note ? note.slice(0, 100) + ' · ' : '') + 'Waiting on their contract, questionnaire and deposit.',
       wedding_id: w.id,
     })
+
+    try { await sendClientEmail({ weddingId: w.id, key: 'booking' }) } catch (e) { console.error('booking email failed', e) }
 
     return Response.json({ ok: true, token: w.client_token })
   } catch (e: any) {
