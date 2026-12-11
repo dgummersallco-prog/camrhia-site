@@ -3822,7 +3822,7 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
           const heading = String((r as any).site_headline ?? '').trim() || 'Weddings,\nPeople, and\nReal Moments'
           const btnT = g('hero_btn', 'Book a session')
           const tag = g('th_tag', 'Real love, honestly photographed')
-          const PLUM = '#430a3b'
+          const PLUM = /^#[0-9a-fA-F]{6}$/.test(String((r as any).site_settings?.secStyle?.top?.accent ?? '')) ? String((r as any).site_settings.secStyle.top.accent) : '#430a3b'
           const CREAM = '#fbf1de'
           const mtn = (bgc: string, fgc: string) => (
             <div className="absolute inset-0" style={{ background: bgc }}>

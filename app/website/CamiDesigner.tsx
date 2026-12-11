@@ -1343,17 +1343,14 @@ export default function CamiDesigner() {
   return (
     <div className="bld fixed inset-0 z-[60] flex bg-[#efeae4] text-ink">
       <aside className={(full ? 'hidden' : 'flex') + ' w-[320px] shrink-0 flex-col border-r border-black/10 bg-white'}>
-        <div className="flex items-center justify-between px-5 pb-2 pt-5">
-          <div className="flex items-center gap-2">
-            <button type="button" aria-label="Back to dashboard" onClick={() => router.push('/dashboard')} className="flex h-9 items-center gap-1 rounded-full px-3 text-sm text-ink-soft transition hover:bg-black/5 hover:text-ink">← Dashboard</button>
-          </div>
+        <p className="px-5 pb-3 pt-6 font-fraunces text-2xl font-semibold text-ink">Design your website</p>
+        <div className="flex gap-2 px-5 pb-4">
+          <button type="button" aria-label="Back to dashboard" onClick={() => router.push('/dashboard')} className="rounded-full border border-black/15 bg-white px-4 py-1.5 text-xs font-medium text-ink transition hover:border-twilight">← Dashboard</button>
+          <button type="button" onClick={() => { setReview(true); setSetupFinished(false) }} className="rounded-full border border-black/15 bg-white px-4 py-1.5 text-xs font-medium text-ink transition hover:border-twilight">← Walkthrough</button>
         </div>
-
-        <p className="px-5 pb-2 font-fraunces text-2xl font-semibold text-ink">Design your website</p>
         {err && <p className="mx-5 mt-3 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{err}</p>}
 
         <div className="flex min-h-0 flex-1 flex-col">
-          <button type="button" onClick={() => { setReview(true); setSetupFinished(false) }} className="mx-5 mb-2 mt-3 self-start rounded-full border border-black/15 bg-white px-4 py-1.5 text-xs font-medium text-ink transition hover:border-twilight">← Back to walkthrough</button>
           {kitNow.done && (
             <div className="min-h-0 flex-1 overflow-y-auto border-b border-black/10 bg-[#f1e9e0] px-5 py-4">
               <div className="inline-flex rounded-full border border-black/10 bg-white p-1">
@@ -1584,11 +1581,6 @@ export default function CamiDesigner() {
                               <button type="button" title="Bring forward" disabled={pos === 0} onClick={() => moveZ(pos, -1)} className="rounded-md px-1.5 py-0.5 text-xs text-ink-soft hover:bg-black/5 hover:text-ink disabled:opacity-25">▲</button>
                               <button type="button" title="Send backward" disabled={pos === layerOrdered.length - 1} onClick={() => moveZ(pos, 1)} className="rounded-md px-1.5 py-0.5 text-xs text-ink-soft hover:bg-black/5 hover:text-ink disabled:opacity-25">▼</button>
                             </span>
-                            {l.ad ? (
-                              <button type="button" className="text-xs font-medium text-ink-soft hover:text-ink" onClick={() => { void commit((n) => { const x = (n.site_settings = n.site_settings ?? {}); x.addons = (Array.isArray(x.addons) ? x.addons : []).filter((q: any) => q && q.id !== l.ad) }) }}>Delete</button>
-                            ) : (
-                              <button type="button" className="text-xs font-medium text-ink-soft hover:text-ink" onClick={() => { void commit((n) => { const x = (n.site_settings = n.site_settings ?? {}); const m: Record<string, any> = { ...(x.boxFx ?? {}) }; const q: Record<string, any> = { ...(m[l.id] ?? {}) }; if (l.hidden) delete q.h; else { q.h = 1; if (q.x === undefined) q.x = 0; if (q.y === undefined) q.y = 0; if (q.s === undefined) q.s = 1 } if (l.hidden && Object.keys(q).every((k2) => ['x', 'y', 's'].includes(k2) && (k2 === 's' ? q[k2] === 1 : q[k2] === 0))) delete m[l.id]; else m[l.id] = q; x.boxFx = m }) }}>{l.hidden ? 'Show' : 'Hide'}</button>
-                            )}
                           </div>
                         ))}
                       </div>
