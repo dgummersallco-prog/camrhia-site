@@ -152,19 +152,22 @@ export function AvailabilityView({ initial, token }: { initial: Record<string, a
       setSent(true)
       return
     }
-    const { error: rpcError } = await supabase.rpc('submit_web_inquiry', {
-      p_photographer_id: r.photographer_id,
-      p_name: name,
-      p_email: email,
-      p_phone: phone || null,
-      p_session_type: sessionType || null,
-      p_preferred_date: date || null,
-      p_message: [city ? `Location: ${city}` : '', message].filter(Boolean).join('\n\n') || null,
-      p_website: website || null,
-      p_package_id: packageId || null,
-    })
+    let bk: { ok: boolean; j: any } = { ok: false, j: {} }
+    try {
+      const res = await fetch('/api/book', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          photographerId: r.photographer_id, name, email, phone: phone || null,
+          sessionType: sessionType || null, date: date || null, packageId: packageId || null,
+          city: city || null, message: message || null, website: website || null,
+        }),
+      })
+      bk = { ok: res.ok, j: await res.json().catch(() => ({})) }
+    } catch {}
     setSending(false)
-    if (rpcError) { setError(rpcError.message); return }
+    if (!bk.ok) { setError(bk.j.error || 'Something went wrong. Please try again.'); return }
+    if (bk.j.token && !isPreview) { window.location.href = 'https://camrhia.com/c/' + bk.j.token; return }
     setSent(true)
   }
 
