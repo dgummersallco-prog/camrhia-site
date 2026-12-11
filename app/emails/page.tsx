@@ -92,14 +92,14 @@ export default function EmailsPage() {
 
   useEffect(() => {
     (async () => {
-      const { data: { user } } = await supabase.auth.getUser()
+      const { data: { user } } = await supabase!.auth.getUser()
       if (!user) { router.push('/login'); return }
       setUid(user.id)
-      const { data: p } = await supabase.from('profiles').select('studio_name, display_name, email_design').eq('id', user.id).maybeSingle()
+      const { data: p } = await supabase!.from('profiles').select('studio_name, display_name, email_design').eq('id', user.id).maybeSingle()
       if (p?.studio_name) setStudio(p.studio_name)
       if (p?.display_name) setPerson(p.display_name)
       if (p?.email_design) setDesign(p.email_design as EmailDesign)
-      const { data: rows } = await supabase.from('email_templates').select('*').eq('owner_id', user.id)
+      const { data: rows } = await supabase!.from('email_templates').select('*').eq('owner_id', user.id)
       const merged = defs.map((d) => {
         const r: any = (rows || []).find((x: any) => x.key === d.key)
         return r ? { ...d, subject: r.subject, body: r.body, days: r.days, enabled: r.enabled } : d
@@ -115,7 +115,7 @@ export default function EmailsPage() {
 
   async function saveTemplate(t: EmailTemplate) {
     if (!uid) return
-    const { error } = await supabase.from('email_templates').upsert({
+    const { error } = await supabase!.from('email_templates').upsert({
       owner_id: uid, key: t.key, trigger: t.trigger, days: t.days ?? null, subject: t.subject, body: t.body, enabled: t.enabled, updated_at: new Date().toISOString(),
     }, { onConflict: 'owner_id,key' })
     setNote((n) => ({ ...n, [t.key]: error ? 'Could not save' : 'Saved' }))
@@ -128,7 +128,7 @@ export default function EmailsPage() {
 
   async function saveDesign() {
     if (!uid) return
-    const { error } = await supabase.from('profiles').update({ email_design: design }).eq('id', uid)
+    const { error } = await supabase!.from('profiles').update({ email_design: design }).eq('id', uid)
     setDesignNote(error ? 'Could not save' : 'Saved')
   }
 
