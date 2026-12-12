@@ -104,6 +104,7 @@ export default function SessionsPage() {
         .from('weddings')
         .select('id, names, wedding_date, session_type, status, city, state, venue, package_name, gallery_url, paid_in_full, delivered, shoot_completed_at, couple_user_id, parent_session_id, timeline_approved, timeline_shared_at, payments_seeded, client_invited_at')
         .is('canceled_at', null)
+        .or('client_email.is.null,booking_email_sent_at.not.is.null,status.neq.pending')
         .order('wedding_date', { ascending: false, nullsFirst: false })
       if (e) { setError(e.message); return }
       setRows((data ?? []) as Session[])

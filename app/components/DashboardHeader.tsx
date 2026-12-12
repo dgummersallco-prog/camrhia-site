@@ -10,7 +10,7 @@ import { fetchUnreadCount } from '@/lib/unreadMessages'
 import { DASH_BG_KEY, applyDashBg } from '@/lib/dashBg'
 import DashScenes from '@/app/components/DashScenes'
 
-type Tab = 'dashboard' | 'messages' | 'sessions' | 'contracts' | 'payments' | 'calendar' | 'storage' | 'galleries' | 'portfolio' | 'website' | 'reminders' | 'billing' | 'settings' | 'team' | 'clients' | 'edit' | 'insights' | 'minis' | 'help' | 'packages' | 'questionnaires' | 'specials' | 'domains' | 'goals' | 'emails'
+type Tab = 'dashboard' | 'messages' | 'sessions' | 'contracts' | 'payments' | 'calendar' | 'storage' | 'galleries' | 'portfolio' | 'website' | 'reminders' | 'billing' | 'settings' | 'team' | 'clients' | 'edit' | 'insights' | 'minis' | 'help' | 'packages' | 'questionnaires' | 'specials' | 'domains' | 'goals' | 'emails' | 'requests'
 
 const ICONS: Record<string, string> = {
   domains: 'M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7 M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7',
@@ -49,6 +49,7 @@ const COVERS: Record<string, string[]> = {
 
 const ITEMS: { tab: Tab | 'affiliate'; href: string; label: string }[] = [
   { tab: 'dashboard', href: '/dashboard', label: 'Home' },
+  { tab: 'requests', href: '/requests', label: 'Booking requests' },
   { tab: 'clients', href: '/clients', label: 'Clients' },
   { tab: 'galleries', href: '/galleries', label: 'Galleries' },
   { tab: 'edit', href: '/edit', label: 'Editing Room' },
@@ -92,6 +93,7 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
   const [open, setOpen] = useState(false)
   const [unread, setUnread] = useState(0)
   const [newLeads, setNewLeads] = useState(0)
+  const [newReqs, setNewReqs] = useState(0)
   const [blocked, setBlocked] = useState(false)
   const [trialLeft, setTrialLeft] = useState<number | null>(null)
   const [showTeam, setShowTeam] = useState(false)
@@ -169,6 +171,8 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
       if (!sb) return
       const { data } = await sb.auth.getSession()
       if (!data.session) return
+      const { count: rc } = await sb.from('weddings').select('id', { count: 'exact', head: true }).eq('owner_id', data.session.user.id).eq('status', 'pending').not('client_email', 'is', null).is('booking_email_sent_at', null).is('canceled_at', null)
+      if (!off) setNewReqs(rc ?? 0)
       const { data: fp } = await sb.from('funnel_pages').select('id').eq('owner_id', data.session.user.id)
       const ids = ((fp ?? []) as { id: string }[]).map((x) => x.id)
       if (!ids.length) { if (!off) setNewLeads(0); return }
@@ -177,8 +181,8 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
     }
     run().catch(() => {})
     const t = setInterval(() => { run().catch(() => {}) }, 30000)
-    window.addEventListener('camrhia-leads', run)
-    return () => { off = true; clearInterval(t); window.removeEventListener('camrhia-leads', run) }
+    window.addEventListener('camrhia-leads', run); window.addEventListener('camrhia-requests', run)
+    return () => { off = true; clearInterval(t); window.removeEventListener('camrhia-leads', run); window.removeEventListener('camrhia-requests', run) }
   }, [])
   useEffect(() => {
     const root = document.documentElement
@@ -279,18 +283,19 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
         {it.tab === 'messages' && unread > 0 && (
           <span className="ml-auto rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-[#A5646A]">{unread > 9 ? '9+' : unread}</span>
         )}
-        {it.tab === 'clients' && newLeads > 0 && (
-          <span className="ml-auto rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-[#A5646A]">{newLeads > 9 ? '9+' : newLeads}</span>
+        {it.tab === 'requests' && newLeads + newReqs > 0 && (
+          <span className="ml-auto rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-[#A5646A]">{newLeads + newReqs > 9 ? '9+' : newLeads + newReqs}</span>
         )}
       </Link>
     )
   }
 
   const GROUPS: { label: string | null; tabs: string[] }[] = [
-    { label: null, tabs: ['dashboard', 'galleries', 'edit'] },
-    { label: 'Clients', tabs: ['clients', 'messages', 'sessions', 'calendar'] },
-    { label: 'Work', tabs: ['goals', 'packages', 'questionnaires', 'contracts', 'emails', 'payments', 'team'] },
-    { label: 'Your brand', tabs: ['website', 'domains', 'specials'] },
+    { label: null, tabs: ['dashboard', 'sessions', 'edit', 'galleries'] },
+    { label: 'Clients', tabs: ['requests', 'clients', 'messages', 'calendar'] },
+    { label: 'Work', tabs: ['packages', 'contracts', 'questionnaires', 'team'] },
+    { label: 'Money', tabs: ['payments', 'goals'] },
+    { label: 'Marketing', tabs: ['website', 'domains', 'emails', 'specials'] },
     { label: 'Account', tabs: ['settings', 'help'] },
   ]
   const groupedNav = GROUPS.map((g, gi) => (
