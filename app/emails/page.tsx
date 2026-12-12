@@ -229,14 +229,21 @@ export default function EmailsPage() {
                 <Section title="Banner">
                   <ColorRow label="Banner color" value={design.banner_color || '#B59882'} onChange={(v) => setD({ banner_color: v })} />
                   <FontPicker label="Banner font" value={design.banner_font || ''} onChange={(k) => setD({ banner_font: k })} />
+                  <label className="mt-3 block"><span className="text-sm font-medium text-ink">Name size</span><input type="range" min={14} max={48} step={1} value={design.banner_size || 26} onChange={(e) => setD({ banner_size: Number(e.target.value) })} className="mt-1 w-full accent-twilight" /></label>
                   <div className="mt-3">
                     <p className="text-sm font-medium text-ink">Logo</p>
-                    <p className="mt-1 text-xs text-ink-soft">Shows at the top instead of your studio name. A PNG with a clear background looks best.</p>
+                    <p className="mt-1 text-xs text-ink-soft">Shows at the top of your emails. A PNG with a clear background looks best.</p>
                     <div className="mt-2 flex flex-wrap items-center gap-3">
                       {design.logo_url && <img src={design.logo_url} alt="" className="h-12 max-w-[160px] rounded-lg object-contain" style={{ background: design.banner_color || '#B59882' }} />}
                       <button type="button" disabled={logoBusy} onClick={() => logoInput.current?.click()} className="rounded-xl border border-white/70 bg-white/60 px-4 py-2 text-sm font-medium text-ink transition hover:border-ink disabled:opacity-60">{logoBusy ? 'Uploading...' : design.logo_url ? 'Change logo' : 'Upload logo'}</button>
                       {design.logo_url && <button type="button" onClick={() => setD({ logo_url: '' })} className="text-xs font-medium text-ink-soft transition hover:text-red-700">Remove</button>}
                     </div>
+                    {design.logo_url && (
+                      <div className="mt-3 space-y-3">
+                        <label className="block"><span className="text-sm font-medium text-ink">Logo size</span><input type="range" min={60} max={320} step={10} value={design.logo_size || 200} onChange={(e) => setD({ logo_size: Number(e.target.value) })} className="mt-1 w-full accent-twilight" /></label>
+                        <label className="flex items-center gap-2 text-sm text-ink"><input type="checkbox" className="accent-twilight" checked={!!design.show_name} onChange={(e) => setD({ show_name: e.target.checked })} />Show my studio name under the logo</label>
+                      </div>
+                    )}
                     <input ref={logoInput} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) uploadLogo(f) }} />
                   </div>
                 </Section>

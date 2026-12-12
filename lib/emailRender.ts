@@ -16,6 +16,9 @@ export type EmailDesign = {
   pinterest?: string
   button_labels?: Record<string, string>
   logo_url?: string
+  logo_size?: number
+  banner_size?: number
+  show_name?: boolean
 }
 
 const OPTS = FONT_OPTIONS as Record<string, { label: string; family: string; cat: string; gf: string }>
@@ -80,6 +83,12 @@ export function renderEmail(opts: { studio: string; bodyText: string; buttonLabe
   const bodyFont = fontStack(d.body_font)
   const link = safeUrl(opts.link)
   const logoUrl = d.logo_url ? safeUrl(d.logo_url) : ''
+  const nameSize = Math.min(48, Math.max(14, Number(d.banner_size) || 26))
+  const logoW = Math.min(320, Math.max(60, Number(d.logo_size) || 200))
+  const nameHtml = esc(opts.studio)
+  const bannerInner = logoUrl
+    ? '<img src="' + esc(logoUrl) + '" alt="' + esc(opts.studio) + '" width="' + logoW + '" style="display:block;margin:0 auto;width:' + logoW + 'px;max-width:100%;height:auto;border:0;">' + (d.show_name ? '<div style="margin-top:12px;">' + nameHtml + '</div>' : '')
+    : nameHtml
   const paras = String(opts.bodyText || '').split(/\n\s*\n/).map((p) => '<p style="margin:0 0 16px 0;">' + esc(p).replace(/\n/g, '<br>') + '</p>').join('')
 
   const site = siteUrl(d.website || '')
@@ -109,7 +118,7 @@ export function renderEmail(opts: { studio: string; bodyText: string; buttonLabe
     '</head><body style="margin:0;padding:0;background:' + bodyBg + ';">' +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:' + bodyBg + ';"><tr><td align="center" style="padding:0;">' +
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:' + bodyBg + ';">' +
-    '<tr><td style="background:' + banner + ';padding:32px 24px;text-align:center;font-family:' + bannerFont + ';font-size:26px;line-height:1.3;color:' + bannerInk + ';">' + (logoUrl ? '<img src="' + esc(logoUrl) + '" alt="' + esc(opts.studio) + '" style="display:block;margin:0 auto;max-width:240px;max-height:90px;width:auto;height:auto;border:0;">' : esc(opts.studio)) + '</td></tr>' +
+    '<tr><td style="background:' + banner + ';padding:32px 24px;text-align:center;font-family:' + bannerFont + ';font-size:' + nameSize + 'px;line-height:1.3;color:' + bannerInk + ';">' + bannerInner + '</td></tr>' +
     '<tr><td style="padding:32px 32px 8px 32px;font-family:' + bodyFont + ';font-size:16px;line-height:1.65;color:' + bodyInk + ';">' + paras + '</td></tr>' +
     (opts.link ? '<tr><td align="center" style="padding:8px 32px 32px 32px;"><a href="' + esc(link) + '" style="display:inline-block;background:' + btn + ';color:' + btnInk + ';font-family:' + bodyFont + ';font-size:16px;font-weight:bold;text-decoration:none;padding:14px 28px;border-radius:8px;">' + esc(opts.buttonLabel) + '</a></td></tr>' : '<tr><td style="padding:0 0 24px 0;"></td></tr>') +
     footer +
