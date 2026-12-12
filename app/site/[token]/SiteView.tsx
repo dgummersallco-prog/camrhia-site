@@ -170,7 +170,7 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
   const on = (k: string) => r.site_sections?.[k] !== false
   const showMap: Record<string, boolean> = {
     about: on('about') && (isPreview || !!(t.text.about || r.bio || aboutPhoto)),
-    portfolio: page === 'galleries' ? (isPreview || galleries.length > 0) : on('portfolio') && galleries.length > 0,
+    portfolio: page === 'galleries' ? true : on('portfolio') && galleries.length > 0,
     galsec: on('galsec') && (isPreview || galleries.length > 0),
     pricesec: on('pricesec') && sitePkgs.length > 0,
     investment: on('investment') && sitePkgs.length > 0,
@@ -187,15 +187,15 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
 
   for (const e of t.extraPages) hrefs[e.id] = `${base}/p/${e.id}${qs}`
   hrefs.blog = `${base}/blog${qs}`
-  const blogOn = blogPosts((r as any).site_settings).length > 0 || (isPreview && !!(r as any).site_settings?.structure && !t.pagesOff.includes('blog'))
+  const blogOn = blogPosts((r as any).site_settings).length > 0 || (!!(r as any).site_settings?.structure && !t.pagesOff.includes('blog'))
   const navItems = ([...['home', 'galleries', 'about', 'book'], ...(blogOn ? ['blog'] : []), ...t.extraPages.map((e) => e.id)] as string[])
-    .filter((k) => !(t.menu.hidden as string[]).includes(k) && !t.pagesOff.includes(k) && !(k === 'galleries' && galleries.length === 0))
+    .filter((k) => !(t.menu.hidden as string[]).includes(k) && !t.pagesOff.includes(k))
     .map((k) => ({ key: k, href: hrefs[k], label: (t.menu.labels as Record<string, string | undefined>)[k]?.trim() || (NAV_DEFAULTS as Record<string, string>)[k] || t.extraPages.find((e) => e.id === k)?.label || k, active: k === page }))
 
   const ex = ((r as any).site_settings?.explore ?? {}) as { show?: boolean; layout?: string; heading?: string; lines?: Record<string, string>; titles?: Record<string, string> }
   const exLayout = ['lines', 'tiles', 'list', 'cards', 'stack', 'outline', 'free', 'birch', 'willow', 'aspen', 'alder', 'maple', 'elm', 'hawthorn', 'linden', 'rowan', 'beech', 'sorrel', 'tansy'].includes(String(ex.layout)) ? String(ex.layout) : 'lines'
   const doors = [
-    ...(galleries.length > 0 ? [{ k: 'galleries', href: hrefs.galleries, t: ex.titles?.galleries?.trim() || t.menu.labels.galleries?.trim() || NAV_DEFAULTS.galleries, s: ex.lines?.galleries?.trim() || 'See my work' }] : []),
+    ...(true ? [{ k: 'galleries', href: hrefs.galleries, t: ex.titles?.galleries?.trim() || t.menu.labels.galleries?.trim() || NAV_DEFAULTS.galleries, s: ex.lines?.galleries?.trim() || 'See my work' }] : []),
     { k: 'about', href: hrefs.about, t: ex.titles?.about?.trim() || t.menu.labels.about?.trim() || NAV_DEFAULTS.about, s: ex.lines?.about?.trim() || 'Get to know me' },
     { k: 'book', href: hrefs.book, t: ex.titles?.book?.trim() || t.menu.labels.book?.trim() || NAV_DEFAULTS.book, s: ex.lines?.book?.trim() || 'Check my dates' },
   ]

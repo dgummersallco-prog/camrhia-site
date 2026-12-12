@@ -64,7 +64,7 @@ export function BlogView({ initial, token, slug }: { initial: Record<string, any
   const sty = { head, ink, soft, accent, line, bg }
   const navPairs: [string, string][] = [['home', `${homeHref}${qs}`], ['galleries', `${base}/galleries${qs}`], ['about', `${base}/about${qs}`], ['book', `${base}/availability${qs}`], ['blog', `${base}/blog${qs}`], ...t.extraPages.map((e) => [e.id, `${base}/p/${e.id}${qs}`] as [string, string])]
   const items = navPairs
-    .filter(([k]) => !t.menu.hidden.includes(k) && !(t.pagesOff as string[]).includes(k) && !(k === 'galleries' && !isPreview && !(((r as any).site_galleries ?? []) as any[]).some((g) => (g.photos ?? []).length > 0)) && !(k === 'blog' && !isPreview && realPosts.length === 0))
+    .filter(([k]) => !t.menu.hidden.includes(k) && !(t.pagesOff as string[]).includes(k) && !(k === 'galleries' && false && !(((r as any).site_galleries ?? []) as any[]).some((g) => (g.photos ?? []).length > 0)) && !(k === 'blog' && !isPreview && realPosts.length === 0))
     .map(([k, h]) => ({ key: k, href: h, label: (t.menu.labels as Record<string, string | undefined>)[k]?.trim() || (NAV_DEFAULTS as Record<string, string>)[k] || t.extraPages.find((e) => e.id === k)?.label || k, active: k === 'blog' }))
 
   return (
