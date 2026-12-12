@@ -34,6 +34,7 @@ const btnGhost = 'rounded-full border border-line px-5 py-2.5 text-sm text-ink h
 const tile = 'flex flex-col gap-1 rounded-3xl border border-white/70 bg-white/60 p-6 text-left backdrop-blur-xl shadow-[0_1px_2px_rgba(0,0,0,0.04),0_14px_34px_-18px_rgba(0,0,0,0.12)] transition hover:-translate-y-0.5 hover:border-twilight hover:shadow-lg'
 
 import InfoTip from '@/app/components/InfoTip'
+import GetTheApp from '@/app/components/GetTheApp'
 
 export default function DashboardPage() {
   const router = useRouter()
@@ -440,6 +441,7 @@ export default function DashboardPage() {
 
           </>
         )}
+        <div className="mt-8"><GetTheApp /></div>
       </main>
     </div>
   )
