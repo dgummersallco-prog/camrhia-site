@@ -65,7 +65,7 @@ export default function DesignGroup({
     <details
       data-group
       data-title={title}
-      className="group rounded-2xl border border-line bg-card p-5"
+      className="group rounded-2xl border border-line bg-card px-5 py-4"
       style={{ overflowAnchor: 'none' }}
     >
       {fancy ? (
@@ -81,7 +81,7 @@ export default function DesignGroup({
       ) : (
         <summary onClick={toggle} className="cursor-pointer font-fraunces text-lg font-semibold text-ink">{title}</summary>
       )}
-      <div className="mt-4 space-y-4">{children}</div>
+      <div className="mt-3 space-y-4">{children}</div>
     </details>
   )
 }

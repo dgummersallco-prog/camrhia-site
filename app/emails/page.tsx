@@ -1,4 +1,5 @@
 'use client'
+import DesignGroup from '@/app/components/DesignGroup'
 
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -60,13 +61,8 @@ function FontPicker({ label, value, onChange }: { label: string; value: string; 
   )
 }
 
-function Section({ title, children, open }: { title: string; children: React.ReactNode; open?: boolean }) {
-  return (
-    <details open={open} className="rounded-xl border border-line bg-paper">
-      <summary className="cursor-pointer select-none px-4 py-3 text-sm font-medium text-ink">{title}</summary>
-      <div className="space-y-4 px-4 pb-4">{children}</div>
-    </details>
-  )
+function Section({ title, children }: { title: string; children: React.ReactNode; open?: boolean }) {
+  return <DesignGroup title={title} stay>{children}</DesignGroup>
 }
 
 const SOCIALS = [['instagram', 'Instagram'], ['facebook', 'Facebook'], ['tiktok', 'TikTok'], ['youtube', 'YouTube'], ['pinterest', 'Pinterest']] as const
