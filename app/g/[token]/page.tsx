@@ -92,6 +92,7 @@ export default function GalleryViewPage() {
   const [selecting, setSelecting] = useState(false)
   const [picked, setPicked] = useState<Set<string>>(new Set())
   const [readyFiles, setReadyFiles] = useState<File[] | null>(null)
+  const [fullReady, setFullReady] = useState<string | null>(null)
   const [zip, setZip] = useState<{ busy: boolean; done: number; total: number; error: string | null }>({ busy: false, done: 0, total: 0, error: null })
 
   const load = useCallback(async (pinValue?: string) => {
@@ -1297,7 +1298,7 @@ export default function GalleryViewPage() {
     )
   }
   function selectBar() {
-    if (!selecting) return null
+    if (!selecting) return <style>{'img{-webkit-touch-callout:none}img.lb-full{-webkit-touch-callout:default}'}</style>
     const n = picked.size
     const css = '[data-gk="photos"]::before{content:"";position:absolute;top:8px;left:8px;width:26px;height:26px;box-sizing:border-box;border-radius:9999px;border:2px solid #fff;background:rgba(0,0,0,.3);z-index:6;pointer-events:none}' +
       '[data-gk="photos"]:has(img[data-sel="1"])::before{background:#fff}' +
@@ -2053,6 +2054,17 @@ coverSub ? bx('brand', { x: 450.5, y: 433.8, fs: 7.9, maxW: 147, track: 0.77, te
               onClick={(e) => e.stopPropagation()}
               className="max-h-full max-w-full object-contain"
             />
+            {data.allowDownloads && (
+              <img
+                key={current.id}
+                src={`/api/gallery/download?access=${encodeURIComponent(data.access)}&photo=${current.id}`}
+                alt=""
+                onLoad={() => setFullReady(current.id)}
+                onClick={(e) => e.stopPropagation()}
+                className="lb-full absolute left-2 top-0 h-[calc(100%-1rem)] w-[calc(100%-1rem)] object-contain"
+                style={{ opacity: fullReady === current.id ? 1 : 0 }}
+              />
+            )}
             {openIndex < list.length - 1 && (
               <button
                 onClick={(e) => { e.stopPropagation(); setOpenIndex(openIndex + 1) }}

@@ -55,6 +55,7 @@ export async function uploadPhotos(args: {
   const base = existing.reduce((m, p) => Math.max(m, p.sort_order), -1) + 1
   const failed: File[] = []
   let done = 0
+  let small = 0
   let next = 0
 
   async function uploadOne(file: File, order: number) {
@@ -93,6 +94,7 @@ export async function uploadPhotos(args: {
           extra_bytes: v.web.blob.size + v.thumb.blob.size + (v.full ? v.full.size : 0), sort_order: order,
         })
         if (error) throw error
+        if (Math.max(v.width, v.height) < 3000) small++
         return
       } catch {
         /* retry */
@@ -112,5 +114,6 @@ export async function uploadPhotos(args: {
   }
   onProgress(0, files.length)
   await Promise.all(Array.from({ length: CONCURRENCY }, () => worker()))
+  if (small > 0) notes.push(`${small} ${small === 1 ? 'photo is' : 'photos are'} smaller than full size (under 3000 px). Clients will download ${small === 1 ? 'it' : 'them'} at this size.`)
   return { added: files.length - failed.length, failed, message: notes.join(' · ') || null }
 }
