@@ -106,9 +106,9 @@ export function renderEmail(opts: { studio: string; bodyText: string; buttonLabe
   const html =
     '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
     fontLink([d.banner_font, d.body_font]) +
-    '</head><body style="margin:0;padding:0;background:#F4F0EC;">' +
-    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F4F0EC;"><tr><td align="center" style="padding:24px 12px;">' +
-    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:' + bodyBg + ';border-radius:12px;overflow:hidden;">' +
+    '</head><body style="margin:0;padding:0;background:' + bodyBg + ';">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:' + bodyBg + ';"><tr><td align="center" style="padding:0;">' +
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:' + bodyBg + ';">' +
     '<tr><td style="background:' + banner + ';padding:32px 24px;text-align:center;font-family:' + bannerFont + ';font-size:26px;line-height:1.3;color:' + bannerInk + ';">' + (logoUrl ? '<img src="' + esc(logoUrl) + '" alt="' + esc(opts.studio) + '" style="display:block;margin:0 auto;max-width:240px;max-height:90px;width:auto;height:auto;border:0;">' : esc(opts.studio)) + '</td></tr>' +
     '<tr><td style="padding:32px 32px 8px 32px;font-family:' + bodyFont + ';font-size:16px;line-height:1.65;color:' + bodyInk + ';">' + paras + '</td></tr>' +
     (opts.link ? '<tr><td align="center" style="padding:8px 32px 32px 32px;"><a href="' + esc(link) + '" style="display:inline-block;background:' + btn + ';color:' + btnInk + ';font-family:' + bodyFont + ';font-size:16px;font-weight:bold;text-decoration:none;padding:14px 28px;border-radius:8px;">' + esc(opts.buttonLabel) + '</a></td></tr>' : '<tr><td style="padding:0 0 24px 0;"></td></tr>') +

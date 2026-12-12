@@ -119,20 +119,20 @@ export default function ColorInput({ label, value, onChange, swatches = DEFAULT_
   return (
     <div ref={boxRef} className={float ? 'relative' : undefined}>
       <span className={lux ? 'block text-[11px] font-medium uppercase leading-4 tracking-[0.18em] text-[#8C6B3F]' : 'text-sm font-medium text-ink'}>{label}</span>
-      <div style={lux ? LUX_PILL : undefined} className={lux ? 'mt-1 flex h-[41px] w-full items-center gap-2 rounded-xl px-3.5' : 'mt-1 flex w-full items-center gap-2 rounded-xl border border-line bg-card px-3 py-2'}>
+      <div style={lux ? LUX_PILL : undefined} className={lux ? 'mt-1 flex h-[41px] w-full items-center gap-2 rounded-xl px-3.5' : 'mt-1 flex w-full max-w-xs items-center gap-2 rounded-xl border border-line bg-card px-3 py-2'}>
         <button type="button" onClick={() => setOpen(!open)} aria-label="Open color picker" className={'h-5 w-5 shrink-0 rounded ' + (lux ? 'border border-[#D9C6A3]' : 'border border-line')} style={{ background: value || 'transparent' }} />
         <HexBox value={value} onChange={onChange} onCommit={remember} className={'min-w-0 flex-1 bg-transparent text-sm uppercase tracking-wide outline-none ' + (lux ? '[font-family:ui-sans-serif,system-ui,sans-serif] tabular-nums text-[#3a2d22]' : 'text-ink')} />
         <button type="button" onClick={() => setOpen(!open)} aria-label="Toggle color picker" className={'px-1 ' + (lux ? 'text-[#8C6B3F]' : 'text-ink-soft')}>{open ? '▴' : '▾'}</button>
       </div>
       {open && (
-        <div style={lux ? LUX_CARD : undefined} className={'mt-2 p-3 ' + (lux ? 'rounded-2xl' : 'rounded-xl border border-line bg-card') + (float ? (lux ? ' absolute left-0 top-full z-40 w-64' : ' absolute left-0 top-full z-40 w-64 shadow-xl') : '')}>
+        <div style={lux ? LUX_CARD : undefined} className={'mt-2 p-3 ' + (lux ? 'rounded-2xl' : 'rounded-xl border border-line bg-card') + (float ? (lux ? ' absolute left-0 top-full z-40 w-64' : ' absolute left-0 top-full z-40 w-64 shadow-xl') : ' w-64')}>
           <div className="mb-3 flex flex-wrap gap-2">
             {circles.map((h) => (
               <button key={h} type="button" title={h} onClick={() => pick(h)} className={'h-7 w-7 rounded-full border ' + (lux ? 'border-[#D9C6A3]' : 'border-line')} style={{ background: h, boxShadow: shown === h ? (lux ? '0 0 0 2px #FFFDF9, 0 0 0 3.5px #B08D57' : '0 0 0 2px #fff, 0 0 0 4px #2A1F24') : undefined }} />
             ))}
           </div>
           <div onPointerUp={() => remember(valRef.current)}>
-            <HexColorPicker color={value || '#FFFFFF'} onChange={onChange} style={{ width: '100%', height: 160 }} />
+            <HexColorPicker color={value || '#FFFFFF'} onChange={onChange} style={{ width: '100%', height: 110 }} />
           </div>
           <HexBox value={value} onChange={onChange} onCommit={remember} className={'mt-3 w-full rounded-lg border px-3 py-2 text-sm uppercase tracking-wide outline-none ' + (lux ? 'border-[#E4D3B6] bg-[#FFFDF9] font-fraunces text-[#3a2d22] focus:border-[#B08D57]' : 'border-line bg-paper text-ink focus:border-twilight')} />
           <div className="mt-3 flex items-center justify-between gap-2">
