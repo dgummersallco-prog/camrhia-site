@@ -53,6 +53,8 @@ const PH_QUOTES = [
   { text: 'This is where your testimonials will show. Add one in the app and it replaces this.', who: 'Client name', img: PH_AVATAR as string | null },
   { text: 'A kind word from a happy client goes here.', who: 'Another client', img: PH_AVATAR as string | null },
   { text: 'Short and sweet works best.', who: 'Third client', img: PH_AVATAR as string | null },
+  { text: 'Every detail was captured so beautifully.', who: 'Fourth client', img: PH_AVATAR as string | null },
+  { text: 'We will treasure these photos forever.', who: 'Fifth client', img: PH_AVATAR as string | null },
 ]
 const PH_PKGS = [
   { id: 'ph1', title: 'Package one', price: '$0000', description: 'What is included\nAnother thing included' },
@@ -158,7 +160,9 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
   const siteFaq = (r as any).site_settings?.faq
   const realFaq = (Array.isArray(siteFaq) ? siteFaq : (r.faq ?? [])) as any[]
   const faq = isPreview && realFaq.length === 0 ? (PH_FAQ as any[]) : realFaq
-  const quotesShown = quotes.length >= 3 ? quotes : [...quotes, ...PH_QUOTES.slice(quotes.length)]
+  const tesOv = ((r as any).site_settings?.tesText ?? {}) as Record<string, { text?: string; who?: string }>
+  const phTarget = isPreview ? 5 : 3
+  const quotesShown = (quotes.length >= phTarget ? quotes : [...quotes, ...PH_QUOTES.slice(quotes.length, phTarget)]).map((q, i) => ({ ...q, text: tesOv['q' + i]?.text?.trim() || q.text, who: tesOv['q' + i]?.who?.trim() || q.who }))
   React.useEffect(() => {
     if (isPreview && typeof window !== 'undefined') window.parent?.postMessage({ type: 'camrhia-studio', name }, '*')
   }, [isPreview, name])
@@ -1534,7 +1538,7 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
               </div>
               <TestiSlider mode="wool" list={quotesShown.slice(0, 12)} headStyle={headStyle} ink={ink} soft={soft} accent={accent} card={cardBg} /></div>)
           if (td === 'cotton') return out(
-            <div className="mx-auto grid max-w-6xl items-center gap-6 md:grid-cols-[26%_1fr] md:gap-0">
+            <div className="mx-auto grid max-w-6xl items-start gap-6 md:grid-cols-[26%_1fr] md:gap-0">
               <span aria-hidden="true" style={{ ...headStyle, color: accent, fontSize: 'clamp(7rem, 24vw, 22rem)', lineHeight: 0.8, display: 'block', height: '0.55em', paddingLeft: '2%' }}>&ldquo;</span>
               <div className="grid sm:grid-cols-2" style={{ columnGap: '6%', rowGap: 'clamp(16px, 2.4vw, 32px)' }}>{list.slice(0, 4).map((q, i) => (
                 <figure key={i} id={'tm-' + i} style={{ margin: 0, paddingBottom: i < 2 ? 'clamp(14px, 2.6vw, 36px)' : 0, borderBottom: i < 2 ? `1px solid ${accent}` : undefined }}>

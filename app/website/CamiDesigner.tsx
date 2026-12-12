@@ -1450,6 +1450,30 @@ export default function CamiDesigner() {
                   return (
                     <div className="mt-4">
                       <p className="font-fraunces text-lg font-semibold text-ink">{nm}</p>
+                      {(pick.key === 'tes_quote' || pick.key === 'tes_name') && (() => {
+                        const ts: any = form.site_settings ?? {}
+                        const NT: Record<string, number> = { lace: 3, cotton: 4, wool: 5, tweed: 5, linen: 3, velvet: 3, satin: 3, silk: 1, mohair: 1, chiffon: 1 }
+                        const N = NT[ts.testiDesign ?? ''] ?? 5
+                        const PHT = ['This is where your testimonials will show.', 'A kind word from a happy client goes here.', 'Short and sweet works best.', 'Every detail was captured so beautifully.', 'We will treasure these photos forever.']
+                        const put = (i: number, k: 'text' | 'who', v: string) => commit((n: any) => { const ss: any = n.site_settings ?? (n.site_settings = {}); const tt: any = { ...(ss.tesText ?? {}) }; tt['q' + i] = { ...(tt['q' + i] ?? {}), [k]: v }; ss.tesText = tt })
+                        return (
+                          <div className="mt-3">
+                            <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-soft">Cards</p>
+                            <div className="mt-2 space-y-3">
+                              {Array.from({ length: N }, (_, i) => {
+                                const cq: string = ts.tesText?.['q' + i]?.text ?? ''
+                                const cw: string = ts.tesText?.['q' + i]?.who ?? ''
+                                return (
+                                  <div key={'tc' + i + '|' + cq + '|' + cw} className="space-y-1.5 rounded-xl border border-line bg-white p-2.5">
+                                    <textarea rows={3} defaultValue={cq} placeholder={PHT[i % 5]} onBlur={(e) => { if (e.target.value !== cq) put(i, 'text', e.target.value) }} className="w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink outline-none focus:border-twilight" />
+                                    <input defaultValue={cw} placeholder="Client name" onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur() }} onBlur={(e) => { if (e.target.value !== cw) put(i, 'who', e.target.value) }} className="w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink outline-none focus:border-twilight" />
+                                  </div>
+                                )
+                              })}
+                            </div>
+                          </div>
+                        )
+                      })()}
                       {pick.key === 'gal_name' && (() => {
                         const gs: any = form.site_settings ?? {}
                         const lay: string | undefined = gs.galindex?.layout
@@ -1801,7 +1825,31 @@ export default function CamiDesigner() {
                 <p className="font-fraunces text-lg font-semibold text-ink">{PICK_LABELS[pick.key] ?? 'Text'}</p>
                 <button type="button" aria-label="Close" onClick={() => { applyText(); setPick(null) }} className="rounded-lg px-2 text-lg text-ink-soft hover:text-ink">×</button>
               </div>
-              {pick.key === 'gal_name' && (() => {
+              {(pick.key === 'tes_quote' || pick.key === 'tes_name') && (() => {
+                        const ts: any = form.site_settings ?? {}
+                        const NT: Record<string, number> = { lace: 3, cotton: 4, wool: 5, tweed: 5, linen: 3, velvet: 3, satin: 3, silk: 1, mohair: 1, chiffon: 1 }
+                        const N = NT[ts.testiDesign ?? ''] ?? 5
+                        const PHT = ['This is where your testimonials will show.', 'A kind word from a happy client goes here.', 'Short and sweet works best.', 'Every detail was captured so beautifully.', 'We will treasure these photos forever.']
+                        const put = (i: number, k: 'text' | 'who', v: string) => commit((n: any) => { const ss: any = n.site_settings ?? (n.site_settings = {}); const tt: any = { ...(ss.tesText ?? {}) }; tt['q' + i] = { ...(tt['q' + i] ?? {}), [k]: v }; ss.tesText = tt })
+                        return (
+                          <div className="mt-3">
+                            <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-soft">Cards</p>
+                            <div className="mt-2 space-y-3">
+                              {Array.from({ length: N }, (_, i) => {
+                                const cq: string = ts.tesText?.['q' + i]?.text ?? ''
+                                const cw: string = ts.tesText?.['q' + i]?.who ?? ''
+                                return (
+                                  <div key={'tc' + i + '|' + cq + '|' + cw} className="space-y-1.5 rounded-xl border border-line bg-white p-2.5">
+                                    <textarea rows={3} defaultValue={cq} placeholder={PHT[i % 5]} onBlur={(e) => { if (e.target.value !== cq) put(i, 'text', e.target.value) }} className="w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink outline-none focus:border-twilight" />
+                                    <input defaultValue={cw} placeholder="Client name" onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur() }} onBlur={(e) => { if (e.target.value !== cw) put(i, 'who', e.target.value) }} className="w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink outline-none focus:border-twilight" />
+                                  </div>
+                                )
+                              })}
+                            </div>
+                          </div>
+                        )
+                      })()}
+                      {pick.key === 'gal_name' && (() => {
                         const gs: any = form.site_settings ?? {}
                         const lay: string | undefined = gs.galindex?.layout
                         const N = phCountFor(lay)
