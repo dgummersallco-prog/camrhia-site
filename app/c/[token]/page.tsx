@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useParams } from 'next/navigation'
 import { ContractText } from '@/app/components/ContractText'
 
@@ -16,17 +16,34 @@ type Data = {
   contract: Con | null; questions: Q[]; answers: Record<string, string>; payments: Pay[]; canPay: boolean
 }
 
+const APP_STORE_URL = process.env.NEXT_PUBLIC_APP_STORE_URL || 'https://apps.apple.com/app/id6800011162'
+const LABEL: Record<string, string> = { sign: 'Contract', pay: 'Deposit', questions: 'Questions' }
+const OPEN_LABEL: Record<string, string> = { sign: 'Sign your contract', pay: 'Pay your deposit', questions: 'Finish the questionnaire' }
+
 const money = (n: number) => Number(n).toLocaleString('en-US', { style: 'currency', currency: 'USD' })
 const fmt = (d: string | null) => (d ? new Date(d).toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }) : '')
 const fmtDay = (d: string | null) => (d ? new Date(d + 'T00:00:00').toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' }) : '')
 
-function Step({ n, title, done, children }: { n: number; title: string; done: boolean; children: React.ReactNode }) {
+function analyze(d: Data, answers: Record<string, string>) {
+  const con = d.contract
+  const signed = con?.status === 'signed'
+  const dep = d.payments.find((p) => p.sort_order === 0 && Number(p.amount) > 0) ?? null
+  const bal = d.payments.find((p) => p.sort_order === 1 && Number(p.amount) > 0) ?? null
+  const depPaid = dep?.status === 'paid'
+  const qs = d.questions
+  const answered = qs.filter((q) => (answers[q.id] ?? '').trim()).length
+  const order: string[] = []
+  const done: Record<string, boolean> = {}
+  if (con) { order.push('sign'); done.sign = signed }
+  if (dep) { order.push('pay'); done.pay = depPaid }
+  if (qs.length > 0) { order.push('questions'); done.questions = answered === qs.length }
+  return { con, signed, dep, bal, depPaid, qs, answered, order, done, allDone: order.every((k) => done[k]) }
+}
+
+function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="mt-5 rounded-2xl border border-line bg-card p-5">
-      <div className="flex items-center gap-3">
-        <span className={'flex h-7 w-7 items-center justify-center rounded-full text-sm font-semibold ' + (done ? 'bg-twilight text-white' : 'border border-line text-ink-soft')}>{done ? '✓' : n}</span>
-        <h2 className="font-fraunces text-lg font-semibold text-ink">{title}</h2>
-      </div>
+      <h2 className="font-fraunces text-xl font-semibold text-ink">{title}</h2>
       <div className="mt-4">{children}</div>
     </section>
   )
@@ -44,6 +61,8 @@ export default function ClientSessionPage() {
   const [error, setError] = useState<string | null>(null)
   const [saveNote, setSaveNote] = useState<string | null>(null)
   const [justPaid, setJustPaid] = useState(false)
+  const [cur, setCur] = useState<string | null>(null)
+  const tries = useRef(0)
 
   const load = useCallback(async () => {
     const r = await fetch('/api/client/' + token, { cache: 'no-store' })
@@ -58,6 +77,30 @@ export default function ClientSessionPage() {
     try { setJustPaid(new URLSearchParams(window.location.search).get('paid') === '1') } catch {}
   }, [load])
 
+  // Start on the first step that still needs doing.
+  useEffect(() => {
+    if (!data || cur !== null) return
+    const a = analyze(data, answers)
+    setCur(a.order.find((k) => !a.done[k]) ?? 'done')
+  }, [data, cur, answers])
+
+  // After paying, check a few times for the payment to show up.
+  useEffect(() => {
+    if (!justPaid || !data) return
+    const a = analyze(data, {})
+    if (!a.dep || a.depPaid) return
+    if (tries.current >= 10) return
+    const id = setInterval(() => { tries.current += 1; load() }, 3000)
+    return () => clearInterval(id)
+  }, [justPaid, data, load])
+
+  // Once the payment shows up, move on.
+  useEffect(() => {
+    if (!data || cur !== 'pay' || !justPaid) return
+    const a = analyze(data, {})
+    if (a.depPaid) setCur(a.order[a.order.indexOf('pay') + 1] ?? 'done')
+  }, [data, cur, justPaid])
+
   async function post(body: Record<string, unknown>) {
     const r = await fetch('/api/client/' + token, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
     const j = await r.json().catch(() => ({}))
@@ -71,25 +114,6 @@ export default function ClientSessionPage() {
     if (ok) setTimeout(() => setSaveNote((s) => (s === 'Saved' ? null : s)), 1500)
   }
 
-  async function sign() {
-    if (!name.trim() || !agree || signing) return
-    setSigning(true)
-    setError(null)
-    const { ok, j } = await post({ action: 'sign', name: name.trim(), agree: true })
-    setSigning(false)
-    if (!ok) { setError(j.error || 'Could not sign.'); return }
-    await load()
-  }
-
-  async function pay() {
-    if (payBusy) return
-    setPayBusy(true)
-    setError(null)
-    const { ok, j } = await post({ action: 'pay' })
-    if (!ok || !j.url) { setPayBusy(false); setError(j.error || 'Could not start the payment.'); return }
-    window.location.href = j.url
-  }
-
   if (missing) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-paper px-6 text-center">
@@ -100,19 +124,15 @@ export default function ClientSessionPage() {
       </div>
     )
   }
-  if (!data) return <div className="flex min-h-screen items-center justify-center bg-paper text-sm text-ink-soft">Loading…</div>
+  if (!data || cur === null) return <div className="flex min-h-screen items-center justify-center bg-paper text-sm text-ink-soft">Loading…</div>
 
-  const con = data.contract
-  const signed = con?.status === 'signed'
-  const qs = data.questions
-  const answered = qs.filter((q) => (answers[q.id] ?? '').trim()).length
-  const dep = data.payments.find((p) => p.sort_order === 0 && Number(p.amount) > 0) ?? null
-  const bal = data.payments.find((p) => p.sort_order === 1 && Number(p.amount) > 0) ?? null
-  const depPaid = dep?.status === 'paid'
-  const contractDone = !con || signed
-  const qDone = qs.length === 0 || answered === qs.length
-  const payDone = !dep || depPaid
-  const allDone = contractDone && qDone && payDone
+  const a = analyze(data, answers)
+  const { con, signed, dep, bal, depPaid, qs, answered, order } = a
+  const idx = order.indexOf(cur)
+  const nextKey = idx >= 0 ? order[idx + 1] ?? 'done' : 'done'
+  const prevKey = idx > 0 ? order[idx - 1] : null
+  const doneCount = order.filter((k) => a.done[k]).length
+  const pct = order.length ? Math.round((doneCount / order.length) * 100) : 100
   const first = (data.clientName || '').split(' ')[0]
   const kind = (data.sessionType || 'session').replace(/_/g, ' ')
   const sections: { name: string; items: Q[] }[] = []
@@ -122,7 +142,40 @@ export default function ClientSessionPage() {
     if (last && last.name === nm) last.items.push(q)
     else sections.push({ name: nm, items: [q] })
   })
-  let n = 0
+
+  const sign = async () => {
+    if (!name.trim() || !agree || signing) return
+    setSigning(true)
+    setError(null)
+    const { ok, j } = await post({ action: 'sign', name: name.trim(), agree: true })
+    setSigning(false)
+    if (!ok) { setError(j.error || 'Could not sign.'); return }
+    await load()
+    setCur(nextKey)
+  }
+
+  const pay = async () => {
+    if (payBusy) return
+    setPayBusy(true)
+    setError(null)
+    const { ok, j } = await post({ action: 'pay' })
+    if (!ok || !j.url) { setPayBusy(false); setError(j.error || 'Could not start the payment.'); return }
+    window.location.href = j.url
+  }
+
+  const finishQuestions = async () => {
+    setError(null)
+    setSaveNote('Saving…')
+    const todo = qs.filter((q) => (answers[q.id] ?? '') !== (data.answers[q.id] ?? ''))
+    const results = await Promise.all(todo.map((q) => post({ action: 'answer', questionId: q.id, answer: answers[q.id] ?? '' })))
+    if (results.some((r) => !r.ok)) { setSaveNote(null); setError('Could not save your answers. Please try again.'); return }
+    await load()
+    setSaveNote(null)
+    setCur('done')
+  }
+
+  const primary = 'mt-4 w-full rounded-full bg-twilight px-6 py-3 text-sm font-semibold text-white disabled:opacity-40'
+  const linkBtn = 'text-sm text-ink-soft underline'
 
   return (
     <div className="min-h-screen bg-paper">
@@ -135,19 +188,33 @@ export default function ClientSessionPage() {
             A few quick steps to lock in your {kind} session{data.date ? ' on ' + fmtDay(data.date) : ''}.
             {data.packageName ? ' (' + data.packageName + ')' : ''}
           </p>
+          {order.length > 0 && (
+            <div className="mt-5">
+              <div className="flex flex-wrap items-center gap-2">
+                {order.map((k, i) => (
+                  <button
+                    key={k}
+                    type="button"
+                    onClick={() => setCur(k)}
+                    className={'flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition ' + (cur === k ? 'border-twilight bg-twilight/10 text-twilight' : 'border-line text-ink-soft')}
+                  >
+                    <span className={'flex h-5 w-5 items-center justify-center rounded-full text-[11px] ' + (a.done[k] ? 'bg-twilight text-white' : 'border border-line')}>{a.done[k] ? '✓' : i + 1}</span>
+                    {LABEL[k]}
+                  </button>
+                ))}
+              </div>
+              <div className="mt-3 h-1.5 w-full rounded-full bg-line">
+                <div className="h-1.5 rounded-full bg-twilight transition-all" style={{ width: pct + '%' }} />
+              </div>
+              <p className="mt-2 text-xs text-ink-soft">{cur === 'done' ? doneCount + ' of ' + order.length + ' steps done' : 'Step ' + (idx + 1) + ' of ' + order.length}</p>
+            </div>
+          )}
         </div>
       </header>
 
       <main className="mx-auto max-w-2xl px-5 pb-16 pt-1">
-        {allDone && (
-          <div className="mt-5 rounded-2xl border border-line bg-card p-5 text-center">
-            <p className="font-fraunces text-lg font-semibold text-ink">You&apos;re all set.</p>
-            <p className="mt-1 text-sm text-ink-soft">{data.studio} has everything they need. You&apos;ll get a reminder before your session.</p>
-          </div>
-        )}
-
-        {con && (
-          <Step n={++n} title="Sign your contract" done={signed}>
+        {cur === 'sign' && con && (
+          <Card title="Sign your contract">
             <article className="max-h-[50vh] overflow-y-auto whitespace-pre-wrap rounded-xl border border-line bg-paper p-4 text-sm leading-relaxed text-ink">
               <ContractText
                 body={con.body ?? ''}
@@ -156,7 +223,10 @@ export default function ClientSessionPage() {
               />
             </article>
             {signed ? (
-              <p className="mt-3 text-sm text-ink-soft">Signed by {con.signer_name} on {fmt(con.signed_at)}.</p>
+              <>
+                <p className="mt-3 text-sm text-ink-soft">Signed by {con.signer_name} on {fmt(con.signed_at)}.</p>
+                <button onClick={() => setCur(nextKey)} className={primary}>Continue</button>
+              </>
             ) : (
               <>
                 <label className="mt-4 block text-sm text-ink-soft">Type your full name</label>
@@ -166,17 +236,41 @@ export default function ClientSessionPage() {
                   <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 h-5 w-5" />
                   I have read this contract and agree to its terms.
                 </label>
-                <button onClick={sign} disabled={!name.trim() || !agree || signing} className="mt-4 w-full rounded-full bg-twilight px-6 py-3 text-sm font-semibold text-white disabled:opacity-40">
+                <button onClick={sign} disabled={!name.trim() || !agree || signing} className={primary}>
                   {signing ? 'Signing…' : 'Sign contract'}
                 </button>
               </>
             )}
-          </Step>
+          </Card>
         )}
 
-        {qs.length > 0 && (
-          <Step n={++n} title="Tell us about your session" done={qDone}>
-            <p className="text-sm text-ink-soft">{saveNote ?? answered + ' of ' + qs.length + ' answered. Everything saves as you go.'}</p>
+        {cur === 'pay' && dep && (
+          <Card title="Pay your deposit">
+            {depPaid ? (
+              <>
+                <p className="text-sm text-ink-soft">Your {money(dep.amount)} deposit is paid. Thank you!</p>
+                <button onClick={() => setCur(nextKey)} className={primary}>Continue</button>
+              </>
+            ) : data.canPay ? (
+              <>
+                <p className="text-sm text-ink-soft">Your {money(dep.amount)} deposit holds your date.{bal ? ' The remaining ' + money(bal.amount) + (bal.due_date ? ' is due ' + fmtDay(bal.due_date) : ' is due later') + '.' : ''}</p>
+                {justPaid && <p className="mt-2 text-sm text-ink-soft">Thanks! Your payment can take a moment to show up here.</p>}
+                <button onClick={pay} disabled={payBusy} className={primary}>
+                  {payBusy ? 'Opening secure checkout…' : 'Pay ' + money(dep.amount) + ' deposit'}
+                </button>
+              </>
+            ) : (
+              <>
+                <p className="text-sm text-ink-soft">{data.studio} will send you payment details for your {money(dep.amount)} deposit.</p>
+                <button onClick={() => setCur(nextKey)} className={primary}>Continue</button>
+              </>
+            )}
+          </Card>
+        )}
+
+        {cur === 'questions' && qs.length > 0 && (
+          <Card title="Tell us about your session">
+            <p className="text-sm text-ink-soft">{saveNote ?? answered + ' of ' + qs.length + ' answered. Everything saves as you go, and you can come back anytime from your email.'}</p>
             {sections.map((sec) => (
               <div key={sec.name} className="mt-5">
                 <h3 className="font-mono text-xs uppercase tracking-widest text-brass">{sec.name}</h3>
@@ -188,7 +282,7 @@ export default function ClientSessionPage() {
                       <textarea
                         rows={3}
                         value={answers[q.id] ?? ''}
-                        onChange={(e) => setAnswers((a) => ({ ...a, [q.id]: e.target.value }))}
+                        onChange={(e) => setAnswers((x) => ({ ...x, [q.id]: e.target.value }))}
                         onBlur={(e) => saveAnswer(q.id, e.target.value)}
                         className="mt-2 w-full rounded-xl border border-line bg-paper px-4 py-2.5 text-sm text-ink focus:border-twilight focus:outline-none focus:ring-2 focus:ring-twilight/25"
                       />
@@ -197,28 +291,39 @@ export default function ClientSessionPage() {
                 </div>
               </div>
             ))}
-          </Step>
+            <button onClick={finishQuestions} className={primary}>Save and finish</button>
+          </Card>
         )}
 
-        {dep && (
-          <Step n={++n} title="Pay your deposit" done={payDone}>
-            {depPaid ? (
-              <p className="text-sm text-ink-soft">Your {money(dep.amount)} deposit is paid. Thank you!</p>
-            ) : data.canPay ? (
-              <>
-                <p className="text-sm text-ink-soft">Your {money(dep.amount)} deposit holds your date.{bal ? ' The remaining ' + money(bal.amount) + (bal.due_date ? ' is due ' + fmtDay(bal.due_date) : ' is due later') + '.' : ''}</p>
-                {justPaid && <p className="mt-2 text-sm text-ink-soft">Thanks! Your payment can take a moment to show up here.</p>}
-                <button onClick={pay} disabled={payBusy} className="mt-4 w-full rounded-full bg-twilight px-6 py-3 text-sm font-semibold text-white disabled:opacity-40">
-                  {payBusy ? 'Opening secure checkout…' : 'Pay ' + money(dep.amount) + ' deposit'}
-                </button>
-              </>
-            ) : (
-              <p className="text-sm text-ink-soft">{data.studio} will send you payment details for your {money(dep.amount)} deposit.</p>
-            )}
-          </Step>
+        {cur === 'done' && (
+          <>
+            <Card title={a.allDone ? "You're all set." : 'Almost there.'}>
+              <p className="text-sm text-ink-soft">
+                {a.allDone ? data.studio + ' has everything they need for your session.' : 'A few things are still open. You can finish them anytime from the link in your email.'}
+              </p>
+              {!a.allDone && (
+                <div className="mt-4 space-y-2">
+                  {order.filter((k) => !a.done[k]).map((k) => (
+                    <button key={k} onClick={() => setCur(k)} className="block w-full rounded-full border border-line px-5 py-3 text-left text-sm font-medium text-ink">{OPEN_LABEL[k]}</button>
+                  ))}
+                </div>
+              )}
+            </Card>
+            <Card title="Download the Camrhia app">
+              <p className="text-sm text-ink-soft">This is where your gallery will be delivered and where you can manage your session.</p>
+              <a href={APP_STORE_URL} className="mt-4 block w-full rounded-full bg-twilight px-6 py-3 text-center text-sm font-semibold text-white">Get the Camrhia app</a>
+            </Card>
+          </>
         )}
 
         {error && <p className="mt-4 text-center text-sm text-red-600">{error}</p>}
+
+        {cur !== 'done' && (
+          <div className="mt-4 flex items-center justify-between">
+            {prevKey ? <button onClick={() => setCur(prevKey)} className={linkBtn}>← Back</button> : <span />}
+            {!a.done[cur] && <button onClick={() => setCur(nextKey)} className={linkBtn}>Skip for now</button>}
+          </div>
+        )}
       </main>
     </div>
   )
