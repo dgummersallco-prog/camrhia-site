@@ -1821,7 +1821,7 @@ export default function CamiDesigner() {
                                       if (!v || v === cur) return
                                       void commit((n) => { const x = (n.site_settings = n.site_settings ?? {}); const gt: Record<string, any> = { ...(x.galtext ?? {}) }; gt['ph' + i] = { ...(gt['ph' + i] ?? {}), name: v }; x.galtext = gt })
                                     }}
-                                    className={inp}
+                                    className="w-full rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink outline-none focus:border-twilight"
                                   />
                                 )
                               })}
