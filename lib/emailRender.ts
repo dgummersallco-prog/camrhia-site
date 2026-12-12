@@ -19,6 +19,8 @@ export type EmailDesign = {
   logo_size?: number
   banner_size?: number
   show_name?: boolean
+  banner_title?: string
+  banner_text_color?: string
 }
 
 const OPTS = FONT_OPTIONS as Record<string, { label: string; family: string; cat: string; gf: string }>
@@ -75,7 +77,7 @@ export function renderEmail(opts: { studio: string; bodyText: string; buttonLabe
   const bodyBg = hex(d.body_color, '#FFFFFF')
   const btn = hex(d.button_color, '#2A1F24')
   const footBg = hex(d.footer_color, '#F4F0EC')
-  const bannerInk = textOn(banner)
+  const bannerInk = hex(d.banner_text_color, textOn(banner))
   const bodyInk = textOn(bodyBg)
   const btnInk = textOn(btn)
   const footInk = textOn(footBg)
@@ -85,7 +87,7 @@ export function renderEmail(opts: { studio: string; bodyText: string; buttonLabe
   const logoUrl = d.logo_url ? safeUrl(d.logo_url) : ''
   const nameSize = Math.min(48, Math.max(14, Number(d.banner_size) || 26))
   const logoW = Math.min(320, Math.max(60, Number(d.logo_size) || 200))
-  const nameHtml = esc(opts.studio)
+  const nameHtml = esc((d.banner_title || '').trim() || opts.studio)
   const bannerInner = logoUrl
     ? '<img src="' + esc(logoUrl) + '" alt="' + esc(opts.studio) + '" width="' + logoW + '" style="display:block;margin:0 auto;width:' + logoW + 'px;max-width:100%;height:auto;border:0;">' + (d.show_name ? '<div style="margin-top:12px;">' + nameHtml + '</div>' : '')
     : nameHtml

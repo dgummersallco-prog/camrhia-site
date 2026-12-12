@@ -228,8 +228,18 @@ export default function EmailsPage() {
               <div className="mt-4 space-y-3">
                 <Section title="Banner">
                   <ColorRow label="Banner color" value={design.banner_color || '#B59882'} onChange={(v) => setD({ banner_color: v })} />
-                  <FontPicker label="Banner font" value={design.banner_font || ''} onChange={(k) => setD({ banner_font: k })} />
-                  <label className="mt-3 block"><span className="text-sm font-medium text-ink">Name size</span><input type="range" min={14} max={48} step={1} value={design.banner_size || 26} onChange={(e) => setD({ banner_size: Number(e.target.value) })} className="mt-1 w-full accent-twilight" /></label>
+                  <label className="mt-3 block"><Label>Banner title</Label><input className={inputCls} placeholder="Your studio name" value={design.banner_title ?? ''} onChange={(e) => setD({ banner_title: e.target.value })} /></label>
+                  <FontPicker label="Title font" value={design.banner_font || ''} onChange={(k) => setD({ banner_font: k })} />
+                  <ColorRow label="Title color" value={design.banner_text_color || '#FFFFFF'} onChange={(v) => setD({ banner_text_color: v })} />
+                  <div className="mt-3">
+                    <Label>Title size</Label>
+                    <div className="flex items-center gap-2">
+                      <input type="number" min={14} max={48} className={inputCls + ' !w-20 text-center'} value={design.banner_size || 26} onChange={(e) => setD({ banner_size: Math.min(48, Math.max(14, Number(e.target.value) || 26)) })} />
+                      <button type="button" onClick={() => setD({ banner_size: Math.max(14, (design.banner_size || 26) - 1) })} className="h-10 w-10 rounded-full border border-line text-ink-soft transition hover:border-ink">-</button>
+                      <button type="button" onClick={() => setD({ banner_size: Math.min(48, (design.banner_size || 26) + 1) })} className="h-10 w-10 rounded-full border border-line text-ink-soft transition hover:border-ink">+</button>
+                      <span className="text-sm text-ink-soft">px</span>
+                    </div>
+                  </div>
                   <div className="mt-3">
                     <p className="text-sm font-medium text-ink">Logo</p>
                     <p className="mt-1 text-xs text-ink-soft">Shows at the top of your emails. A PNG with a clear background looks best.</p>
