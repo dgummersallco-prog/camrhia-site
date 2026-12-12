@@ -282,32 +282,26 @@ export default function EmailsPage() {
               <h2 className="font-fraunces text-xl text-ink">2 Write your emails</h2>
               <div className="mt-4 space-y-4">
                 {(list || []).map((t) => (
-                  <div key={t.key} className={`cursor-pointer rounded-xl border p-4 ${previewKey === t.key ? 'border-twilight' : 'border-line'}`} onClick={() => setPreviewKey(t.key)}>
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-2 text-base font-medium text-ink">
-                        <svg viewBox="0 0 24 24" className={'h-4 w-4 shrink-0 text-ink-soft transition ' + (previewKey === t.key ? 'rotate-90' : '')} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg>
-                        {(EMAIL_TITLES as any)[t.key] ?? t.key}
-                      </div>
-                      <label className="flex items-center gap-2 text-sm text-ink-soft">
-                        <input type="checkbox" className="accent-twilight" checked={!!t.enabled} onChange={(e) => patch(t.key, { enabled: e.target.checked })} /> On
-                      </label>
-                    </div>
+                  <DesignGroup key={t.key} title={(EMAIL_TITLES as any)[t.key] ?? t.key} stay onOpen={() => setPreviewKey(t.key)}>
+                    <label className="flex items-center gap-2 text-sm text-ink">
+                      <input type="checkbox" className="accent-twilight" checked={!!t.enabled} onChange={(e) => patch(t.key, { enabled: e.target.checked })} /> Send this email
+                    </label>
                     {t.trigger === 'before_session' && (
-                      <label className="mt-3 flex items-center gap-2 text-sm text-ink">
+                      <label className="flex items-center gap-2 text-sm text-ink">
                         Send
                         <input type="number" min={1} max={60} value={t.days ?? 7} onChange={(e) => patch(t.key, { days: Number(e.target.value) })} className="w-20 rounded-xl border border-line bg-paper px-3 py-1.5 text-sm" />
                         days before the session
                       </label>
                     )}
-                    <label className={'mt-3 ' + (previewKey === t.key ? 'block' : 'hidden')}><Label>Subject</Label><input className={inputCls} value={t.subject} onChange={(e) => patch(t.key, { subject: e.target.value })} /></label>
-                    <label className={'mt-3 ' + (previewKey === t.key ? 'block' : 'hidden')}><Label>Message</Label><textarea rows={8} className={inputCls} value={t.body} onChange={(e) => patch(t.key, { body: e.target.value })} /></label>
-                    <p className={'mt-2 text-xs text-ink-soft ' + (previewKey === t.key ? '' : 'hidden')}>Fill-ins: {String(EMAIL_FIELDS)}</p>
-                    <div className={'mt-3 items-center gap-3 ' + (previewKey === t.key ? 'flex' : 'hidden')}>
+                    <label className="block"><Label>Subject</Label><input className={inputCls} value={t.subject} onChange={(e) => patch(t.key, { subject: e.target.value })} /></label>
+                    <label className="block"><Label>Message</Label><textarea rows={8} className={inputCls} value={t.body} onChange={(e) => patch(t.key, { body: e.target.value })} /></label>
+                    <p className="text-xs text-ink-soft">Fill-ins: {String(EMAIL_FIELDS)}</p>
+                    <div className="flex items-center gap-3">
                       <button type="button" onClick={() => saveTemplate(t)} className="rounded-full bg-twilight px-5 py-2 text-sm font-medium text-white">Save</button>
                       <button type="button" onClick={() => resetTemplate(t)} className="text-sm text-ink-soft underline">Reset to default</button>
                       {note[t.key] && <span className="text-sm text-ink-soft">{note[t.key]}</span>}
                     </div>
-                  </div>
+                  </DesignGroup>
                 ))}
               </div>
             </div>

@@ -1250,16 +1250,16 @@ export default function SpecialsPage() {
 
                                 
 
-            <div className="relative mb-6 mt-16 rounded-2xl border border-[#E8DDD0] bg-white/90 p-5 shadow-sm">
+            <div className="relative mb-6 mt-2 rounded-2xl border border-[#E8DDD0] bg-white/90 px-4 py-3 shadow-sm">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/camri/02_sitting_waving.png" alt="" className="pointer-events-none absolute -top-[61px] right-6 h-[80px] w-auto" />
+              
               <div className="flex items-center gap-2">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/camri/13_face_avatar.png" alt="" className="h-8 w-8 rounded-full" />
-                <p className="font-fraunces text-lg font-semibold text-ink">Design with Camri</p>
+                <img src="/camri/13_face_avatar.png" alt="" className="h-6 w-6 rounded-full" />
+                <p className="font-fraunces text-base font-semibold text-ink">Design with Camri</p>
               </div>
-              <div className="mt-3 space-y-2">
-                {spMsgs.slice(-4).map((m, i) => (
+              <div className="mt-2 space-y-2">
+                {spMsgs.slice(-2).map((m, i) => (
                   <div key={i} className={'max-w-[88%] rounded-2xl px-3 py-2 text-sm ' + (m.from === 'you' ? 'ml-auto bg-twilight text-white' : 'bg-[#EBDDCF] text-ink')}>{m.text}</div>
                 ))}
                 {spBusy && (
@@ -1270,7 +1270,7 @@ export default function SpecialsPage() {
                 )}
               </div>
               <div className="mt-3 flex flex-wrap gap-1.5">
-                {spTour === null && <button type="button" className={spChip} onClick={() => { spSay(SP_Q[0]); setSpTour(0) }}>Walk me through it</button>}
+                {spTour === null && <button type="button" className="px-1 text-xs text-ink-soft underline" onClick={() => { spSay(SP_Q[0]); setSpTour(0) }}>Walk me through it</button>}
                 {spTour === 0 && EXAMPLES.map((ex) => <button key={ex.name} type="button" className={spChip} onClick={() => { spMe(ex.name); setSpUndo(form); makeItForMe(ex.name); spSay(SP_Q[1]); setSpTour(1) }}>{DECOR_EMOJI[ex.theme.decor ?? 'none']} {ex.name}</button>)}
                 {spTour === 1 && SP_PALS.map((pl) => <button key={pl.name} type="button" className={spChip} onClick={() => spPatch(pl.name, (f) => ({ ...f, theme: { ...f.theme, ...pl.theme } }), 2)}>{pl.name}</button>)}
                 {spTour === 2 && (['square', 'rounded', 'pill'] as const).map((k) => <button key={k} type="button" className={spChip} onClick={() => spPatch(k === 'square' ? 'Square' : k === 'rounded' ? 'Soft' : 'Pill', (f) => ({ ...f, theme: { ...f.theme, shape: k } }), 3)}>{k === 'square' ? 'Square' : k === 'rounded' ? 'Soft' : 'Pill'}</button>)}

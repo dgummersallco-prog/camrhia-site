@@ -20,6 +20,9 @@ const labelCls = 'mb-1.5 block text-xs font-medium text-ink'
 const primary = 'rounded-full bg-twilight px-6 py-3 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-50'
 const ghost = 'rounded-full border border-line px-5 py-3 text-sm text-ink-soft transition hover:border-twilight hover:text-twilight disabled:opacity-50'
 
+const PRESET_SUBJECT = 'Let us book your next session'
+const PRESET_BODY = 'Hi {client_first_name},\n\nIt was such a joy working with you, and I would love to photograph you again. I have a few openings coming up and I would be happy to save a spot for you.\n\nTap the button below to see my availability and send me a request.\n\nTalk soon,\n{photographer_name}'
+
 async function api(path: string, body: unknown) {
   const { data } = await supabase!.auth.getSession()
   const res = await fetch(path, {
@@ -40,8 +43,8 @@ export default function CampaignsPage() {
   const [people, setPeople] = useState<Person[]>([])
   const [excluded, setExcluded] = useState<string[]>([])
   const [q, setQ] = useState('')
-  const [subject, setSubject] = useState('')
-  const [body, setBody] = useState('')
+  const [subject, setSubject] = useState(PRESET_SUBJECT)
+  const [body, setBody] = useState(PRESET_BODY)
   const [btnLabel, setBtnLabel] = useState('Book again')
   const [btnLink, setBtnLink] = useState('')
   const [when, setWhen] = useState<'now' | 'later'>('now')
@@ -50,6 +53,9 @@ export default function CampaignsPage() {
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState('')
+  const [extra, setExtra] = useState<string[]>([])
+  const [addText, setAddText] = useState('')
+  const [addMsg, setAddMsg] = useState('')
   const [camps, setCamps] = useState<Camp[]>([])
   const [sentN, setSentN] = useState<Record<string, number>>({})
 
@@ -94,6 +100,16 @@ export default function CampaignsPage() {
   const selected = people.filter((p) => !exl.has(p.email))
   const shownPeople = people.filter((p) => !q.trim() || (p.name + ' ' + p.email).toLowerCase().includes(q.trim().toLowerCase()))
   const toggle = (e: string) => setExcluded((x) => (x.includes(e) ? x.filter((y) => y !== e) : [...x, e]))
+  const extraNew = extra.filter((e) => !people.some((p) => p.email === e))
+  const total = selected.length + extraNew.length
+  function addEmails() {
+    const parts = addText.split(/[\s,;]+/).map((x) => x.trim().toLowerCase()).filter(Boolean)
+    const ok = parts.filter((x) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x))
+    const bad = parts.length - ok.length
+    setExtra((cur) => Array.from(new Set([...cur, ...ok])))
+    setAddText('')
+    setAddMsg(bad > 0 ? bad + ' did not look like an email and was skipped.' : '')
+  }
   const design: EmailDesign = { ...baseDesign, ...ov }
   const setO = (k: keyof EmailDesign, v: string) =>
     setOv((o) => {
@@ -117,7 +133,7 @@ export default function CampaignsPage() {
     return r.html.includes('</body>') ? r.html.replace('</body>', foot + '</body>') : r.html + foot
   }, [studio, body, btnLabel, btnLink, baseDesign, ov])
 
-  const formOk = subject.trim() && body.trim() && selected.length > 0 && (when === 'now' || at)
+  const formOk = subject.trim() && body.trim() && total > 0 && (when === 'now' || at)
 
   async function sendTest() {
     setNote('')
@@ -133,7 +149,7 @@ export default function CampaignsPage() {
     setConfirming(false)
     const { ok, j } = await api('/api/campaigns/send', {
       subject, body, buttonLabel: btnLabel, buttonLink: btnLink, design: ov,
-      audience: { exclude: excluded },
+      audience: { exclude: excluded, include: extra },
       scheduleAt: when === 'later' && at ? new Date(at).toISOString() : null,
     })
     if (!ok) { setNote(j.error || 'Could not send.'); setBusy(false); return }
@@ -149,7 +165,7 @@ export default function CampaignsPage() {
       }
       setNote(rem > 0 ? 'Sending will finish in the next few minutes.' : 'Sent.')
     }
-    setSubject(''); setBody(''); setWhen('now'); setAt('')
+    setSubject(PRESET_SUBJECT); setBody(PRESET_BODY); setExtra([]); setWhen('now'); setAt('')
     setBusy(false)
     await loadCamps()
   }
@@ -170,32 +186,6 @@ export default function CampaignsPage() {
         ) : (
           <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
             <div className="space-y-4">
-              <div className={card}>
-                <h2 className="font-fraunces text-xl text-ink">Your email</h2>
-                <div className="mt-3 space-y-4">
-                  <div>
-                    <label className={labelCls}>Subject</label>
-                    <input className={inputCls} value={subject} onChange={(e) => setSubject(e.target.value)} />
-                  </div>
-                  <div>
-                    <label className={labelCls}>Message</label>
-                    <textarea rows={7} className={inputCls} value={body} onChange={(e) => setBody(e.target.value)} />
-                    <p className="mt-1.5 text-xs text-ink-soft">Fill-ins: {'{client_first_name}'} {'{studio_name}'} {'{photographer_name}'}</p>
-                  </div>
-                  <div className="grid gap-4 sm:grid-cols-2">
-                    <div>
-                      <label className={labelCls}>Button text</label>
-                      <input className={inputCls} value={btnLabel} onChange={(e) => setBtnLabel(e.target.value)} />
-                    </div>
-                    <div>
-                      <label className={labelCls}>Button link (your booking page by default)</label>
-                      <input className={inputCls} value={btnLink} onChange={(e) => setBtnLink(e.target.value)} />
-                    </div>
-                  </div>
-                  <p className="text-xs text-ink-soft">Clients who tap the button book through your site, and the request shows up in Booking requests.</p>
-                </div>
-              </div>
-
               <div className="rounded-2xl border border-line bg-card p-4">
                 <div className="mb-2 flex items-center justify-between gap-3">
                   <h2 className="font-fraunces text-xl text-ink">Design your email</h2>
@@ -229,6 +219,32 @@ export default function CampaignsPage() {
               </div>
 
               <div className={card}>
+                <h2 className="font-fraunces text-xl text-ink">Your email</h2>
+                <div className="mt-3 space-y-4">
+                  <div>
+                    <label className={labelCls}>Subject</label>
+                    <input className={inputCls} value={subject} onChange={(e) => setSubject(e.target.value)} />
+                  </div>
+                  <div>
+                    <label className={labelCls}>Message</label>
+                    <textarea rows={7} className={inputCls} value={body} onChange={(e) => setBody(e.target.value)} />
+                    <p className="mt-1.5 text-xs text-ink-soft">Fill-ins: {'{client_first_name}'} {'{studio_name}'} {'{photographer_name}'}</p>
+                  </div>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div>
+                      <label className={labelCls}>Button text</label>
+                      <input className={inputCls} value={btnLabel} onChange={(e) => setBtnLabel(e.target.value)} />
+                    </div>
+                    <div>
+                      <label className={labelCls}>Button link (your booking page by default)</label>
+                      <input className={inputCls} value={btnLink} onChange={(e) => setBtnLink(e.target.value)} />
+                    </div>
+                  </div>
+                  <p className="text-xs text-ink-soft">Clients who tap the button book through your site, and the request shows up in Booking requests.</p>
+                </div>
+              </div>
+
+              <div className={card}>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <h2 className="font-fraunces text-xl text-ink">Who gets it</h2>
                   <p className="text-sm text-ink-soft">{selected.length} of {people.length} selected</p>
@@ -254,22 +270,46 @@ export default function CampaignsPage() {
                     ))
                   )}
                 </div>
+                <div className="mt-4 border-t border-line pt-4">
+                  <label className={labelCls}>Add emails you already have</label>
+                  <p className="mb-2 text-xs text-ink-soft">Paste or type email addresses, separated by commas, spaces or new lines.</p>
+                  <textarea rows={2} className={inputCls} placeholder="name@example.com, another@example.com" value={addText} onChange={(e) => setAddText(e.target.value)} />
+                  <div className="mt-2 flex items-center gap-3">
+                    <button type="button" disabled={!addText.trim()} onClick={addEmails} className={ghost + ' !py-2'}>Add</button>
+                    {addMsg && <span className="text-xs text-ink-soft">{addMsg}</span>}
+                  </div>
+                  {extraNew.length > 0 && (
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {extraNew.map((e) => (
+                        <span key={e} className="flex items-center gap-2 rounded-full border border-line bg-paper px-3 py-1 text-xs text-ink">
+                          {e}
+                          <button type="button" aria-label="Remove" onClick={() => setExtra((c) => c.filter((x) => x !== e))} className="text-ink-soft hover:text-red-700">×</button>
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
 
               <div className={card}>
-                <div className="flex flex-wrap items-center gap-3">
-                  <div className="flex gap-1">
-                    <button type="button" onClick={() => setWhen('now')} className={'rounded-full border px-3 py-1 text-xs ' + (when === 'now' ? 'border-twilight text-twilight' : 'border-line text-ink-soft')}>Send now</button>
-                    <button type="button" onClick={() => setWhen('later')} className={'rounded-full border px-3 py-1 text-xs ' + (when === 'later' ? 'border-twilight text-twilight' : 'border-line text-ink-soft')}>Pick a time</button>
-                  </div>
-                  {when === 'later' && <input type="datetime-local" className={inputCls + ' max-w-xs'} value={at} onChange={(e) => setAt(e.target.value)} />}
+                <h2 className="font-fraunces text-xl text-ink">When to send</h2>
+                <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                  <button type="button" onClick={() => setWhen('now')} className={'rounded-2xl border p-4 text-left transition ' + (when === 'now' ? 'border-twilight bg-twilight/10' : 'border-line bg-paper hover:border-twilight/60')}>
+                    <span className="block text-base font-medium text-ink">Send now</span>
+                    <span className="mt-0.5 block text-xs text-ink-soft">Goes out right away</span>
+                  </button>
+                  <button type="button" onClick={() => setWhen('later')} className={'rounded-2xl border p-4 text-left transition ' + (when === 'later' ? 'border-twilight bg-twilight/10' : 'border-line bg-paper hover:border-twilight/60')}>
+                    <span className="block text-base font-medium text-ink">Pick a time</span>
+                    <span className="mt-0.5 block text-xs text-ink-soft">Choose a date and time</span>
+                  </button>
                 </div>
-                <div className="mt-4 flex flex-wrap items-center gap-3">
+                {when === 'later' && <input type="datetime-local" className={inputCls + ' mt-3 max-w-xs'} value={at} onChange={(e) => setAt(e.target.value)} />}
+                <div className="mt-5 flex flex-wrap items-center gap-3">
                   {!confirming ? (
                     <button type="button" disabled={busy || !formOk} onClick={() => setConfirming(true)} className={primary}>{when === 'later' ? 'Schedule' : 'Send'}</button>
                   ) : (
                     <>
-                      <span className="text-sm text-ink">Send to {selected.length} {selected.length === 1 ? 'person' : 'people'}{when === 'later' ? ' at the time you picked' : ' now'}?</span>
+                      <span className="text-sm text-ink">Send to {total} {total === 1 ? 'person' : 'people'}{when === 'later' ? ' at the time you picked' : ' now'}?</span>
                       <button type="button" onClick={doSend} className={primary}>Yes, send</button>
                       <button type="button" onClick={() => setConfirming(false)} className={ghost}>Cancel</button>
                     </>

@@ -6,7 +6,7 @@ import { renderEmail, esc } from '@/lib/emailRender'
 export const FROM_ADDRESS = process.env.EMAIL_FROM_ADDRESS || 'bookings@camrhia.com'
 const SITE = 'https://camrhia.com'
 
-export type Audience = { exclude?: string[] }
+export type Audience = { exclude?: string[]; include?: string[] }
 export type Person = { email: string; first: string; name: string; type: string }
 
 export async function authUser(req: Request): Promise<{ id: string; email?: string } | null> {
@@ -17,7 +17,8 @@ export async function authUser(req: Request): Promise<{ id: string; email?: stri
 
 export function cleanAudience(a: any): Audience {
   const ex = Array.isArray(a?.exclude) ? a.exclude.filter((t: unknown) => typeof t === 'string').slice(0, 20000) : []
-  return { exclude: ex.map((e: string) => e.toLowerCase()) }
+  const inc = Array.isArray(a?.include) ? a.include.filter((t: unknown) => typeof t === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(t).trim())).slice(0, 5000) : []
+  return { exclude: ex.map((e: string) => e.toLowerCase()), include: inc.map((e: string) => e.trim().toLowerCase()) }
 }
 
 const DESIGN_KEYS = ['banner_color', 'banner_font', 'body_color', 'body_font', 'button_color']
@@ -86,6 +87,12 @@ export async function buildAudience(db: any, ownerId: string, aud: Audience): Pr
     seen.add(e)
     const name = String(r.names || '').trim()
     out.push({ email: e, first: name.split(' ')[0] || '', name, type: String(r.session_type || '') })
+  }
+  for (const raw of aud.include ?? []) {
+    const e = String(raw || '').trim().toLowerCase()
+    if (!e || !e.includes('@') || off.has(e) || seen.has(e)) continue
+    seen.add(e)
+    out.push({ email: e, first: '', name: '', type: '' })
   }
   return out
 }
