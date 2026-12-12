@@ -1374,7 +1374,38 @@ export default function CamiDesigner() {
                   </div>
                 )
               })()}
-              {leftTab === 'design' && (() => {
+              {leftTab === 'design' && curPage === 'gpages' && (() => {
+          const gp: any = (set as any)?.gpbg ?? {}
+          const gpSet = (patch: any) => commit((n: any) => { const ss = n.site_settings ?? (n.site_settings = {}); ss.gpbg = { ...(ss.gpbg ?? {}), ...patch } })
+          const okHx = (v: any) => (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? v : null)
+          const c1 = okHx(gp.color) ?? okHx(bg) ?? '#ffffff'
+          const c2 = okHx(gp.c2) ?? c1
+          return (
+            <div className="mt-4 rounded-2xl border border-white/80 bg-white/60 p-3">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-soft">Page background</p>
+              <div className="mt-2 flex items-center gap-2">
+                <input type="color" value={c1} onChange={(e) => gpSet({ color: e.target.value })} className="h-9 w-12 cursor-pointer rounded-lg border border-line bg-white" />
+                <input value={gp.color ?? c1} onChange={(e) => { const v = e.target.value.trim(); if (/^#[0-9a-fA-F]{6}$/.test(v)) gpSet({ color: v }) }} maxLength={7} className="w-24 rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink" />
+              </div>
+              <label className="mt-3 flex items-center gap-2 text-sm text-ink"><input type="checkbox" checked={!!gp.grad} onChange={(e) => gpSet({ grad: e.target.checked })} />Gradient</label>
+              {gp.grad ? (
+                <div className="mt-2 flex items-center gap-2">
+                  <input type="color" value={c2} onChange={(e) => gpSet({ c2: e.target.value })} className="h-9 w-12 cursor-pointer rounded-lg border border-line bg-white" />
+                  <input type="range" min={0} max={360} value={Number(gp.ang) || 180} onChange={(e) => gpSet({ ang: Number(e.target.value) })} className="flex-1" />
+                  <span className="w-10 text-xs text-ink-soft">{Number(gp.ang) || 180}°</span>
+                </div>
+              ) : null}
+              <p className="mt-3 text-[11px] font-semibold uppercase tracking-wider text-ink-soft">Texture</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {([['', 'None'], ['paper', 'Paper'], ['dots', 'Dots'], ['grid', 'Grid'], ['noise', 'Noise']] as const).map(([k, l]) => (
+                  <button key={k} type="button" onClick={() => gpSet({ tex: k })} className={'rounded-lg border px-3 py-1.5 text-sm text-ink ' + ((gp.tex ?? '') === k ? 'border-ink bg-white' : 'border-line bg-white/70')}>{l}</button>
+                ))}
+              </div>
+              <button type="button" onClick={() => commit((n: any) => { const ss = n.site_settings ?? (n.site_settings = {}); delete ss.gpbg })} className="mt-3 text-xs text-ink-soft underline">Reset background</button>
+            </div>
+          )
+        })()}
+        {leftTab === 'design' && (() => {
                 const SEC_NAME: Record<string, string> = { blog: 'Blog page', booking: 'Booking page', 'book-faq-sec': 'FAQ section', hero: 'Hero', stories: 'Love Stories', follow: 'Follow along', featured: 'Featured work', explore: 'Explore section', portfolio: 'Gallery section', galsec: 'Gallery section', about: 'About section', testimonials: 'Testimonials section', investment: 'Pricing section', pricesec: 'Pricing section', faq: 'FAQ section', contact: 'Booking section', social: 'Social links', aboutcta: 'About button' }
                 const ss: Record<string, any> = set.secStyle ?? {}
                 const okHex = (c: any) => typeof c === 'string' && /^#[0-9a-fA-F]{6}$/.test(c)

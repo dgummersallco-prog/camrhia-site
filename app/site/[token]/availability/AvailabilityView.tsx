@@ -86,7 +86,7 @@ export function AvailabilityView({ initial, token }: { initial: Record<string, a
   const qs = isPreview ? '?preview=1' : ''
   const base = useSiteBase(token)
   const homeHref = base || '/'
-  const logo = r.logo_path ? STORAGE_BASE + r.logo_path : null
+  const logo: string | null = null
   const photoPath: string | null = t.hero.photos[0] ?? ((Array.isArray(r.cover_paths) && r.cover_paths[0]) || r.cover_path || null)
   const photo = photoPath ? STORAGE_BASE + photoPath : null
   const L = t.availability.layout

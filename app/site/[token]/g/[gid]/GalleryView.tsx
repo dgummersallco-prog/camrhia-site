@@ -48,7 +48,7 @@ export function GalleryView({ initial, token, gid }: { initial: Record<string, a
   const t = resolveTheme(r)
   const { accent, bg, ink, soft, line } = t
   const name: string = r.studio_name ?? r.display_name ?? 'Studio'
-  const logo = photoUrl(r.logo_path)
+  const logo: string | null = null
   const head = { fontFamily: t.head, fontWeight: 500, letterSpacing: '0.01em' } as const
 
   const galleries = ((r.site_galleries ?? []) as any[]).filter((g) => (g.photos ?? []).length > 0)
@@ -66,11 +66,25 @@ export function GalleryView({ initial, token, gid }: { initial: Record<string, a
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isPreview, galleries.length])
 
+  const gpb: any = (r.site_settings as any)?.gpbg ?? {}
+  const gpHx = (v: any): string | null => (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? v : null)
+  const gpC1 = gpHx(gpb.color) ?? (layout0 === 'plover' ? '#14110f' : bg)
+  const GP_TEX: Record<string, string> = {
+    paper: 'repeating-linear-gradient(0deg, rgba(0,0,0,.03) 0 1px, transparent 1px 3px)',
+    dots: 'radial-gradient(rgba(0,0,0,.14) 1px, transparent 1.5px) 0 0 / 14px 14px',
+    grid: 'linear-gradient(rgba(0,0,0,.07) 1px, transparent 1px) 0 0 / 28px 28px, linear-gradient(90deg, rgba(0,0,0,.07) 1px, transparent 1px) 0 0 / 28px 28px',
+    noise: `url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2'/><feColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .1 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>")`,
+  }
+  const gpLayers: string[] = []
+  if (GP_TEX[String(gpb.tex ?? '')]) gpLayers.push(GP_TEX[String(gpb.tex)])
+  gpLayers.push(gpb.grad ? `linear-gradient(${Math.round(Number(gpb.ang) || 180)}deg, ${gpC1}, ${gpHx(gpb.c2) ?? gpC1})` : gpC1)
+  const gpBg = gpLayers.join(', ')
+
   const shell = (inner: React.ReactNode) => (
     <>
       <link rel="stylesheet" href={t.fontsHref} />
-      <style>{`${t.cssVars}html{font-size:var(--text)}html,body{background:${bg}}`}</style>
-      <div style={{ background: layout0 === 'plover' ? '#14110f' : bg, color: layout0 === 'plover' ? '#f3ead8' : ink, fontFamily: t.body, minHeight: '100vh' }}>{inner}</div>
+      <style>{`${t.cssVars}html{font-size:var(--text)}html,body{background:${gpBg}}`}</style>
+      <div style={{ background: gpBg, color: layout0 === 'plover' ? '#f3ead8' : ink, fontFamily: t.body, minHeight: '100vh' }}>{inner}</div>
     </>
   )
 

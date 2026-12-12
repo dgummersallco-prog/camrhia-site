@@ -52,7 +52,7 @@ export function BlogView({ initial, token, slug }: { initial: Record<string, any
   const qs = isPreview ? '?preview=1' : ''
   const base = useSiteBase(token)
   const homeHref = base || '/'
-  const logo = r.logo_path ? STORAGE_BASE + r.logo_path : null
+  const logo: string | null = null
   const ss = (r.site_settings ?? {}) as Record<string, any>
   const realPosts = blogPosts(ss)
   const SAMPLE_BODY = 'Share the story behind a session here. Tell people how it came together, what you loved about it, and what you hope they take away.\n\nAdd more paragraphs, tips and photos as you go.'
