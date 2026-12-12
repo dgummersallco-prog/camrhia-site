@@ -33,6 +33,7 @@ export function AvailabilityView({ initial, token }: { initial: Record<string, a
   const [isPreview, setIsPreview] = useState(false)
   const [sending, setSending] = useState(false)
   const [sent, setSent] = useState(false)
+  const [instant, setInstant] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -112,7 +113,7 @@ export function AvailabilityView({ initial, token }: { initial: Record<string, a
   const bookCss = (okHex(bkSt.bg) ? `#booking{background:${okHex(bkSt.bg)} !important}` : '') + (okHex(bkSt.text) ? `#booking{color:${okHex(bkSt.text)} !important}` : '')
 
   useEffect(() => {
-    if (!sent || isClient || isPreview || !t.availability.redirect) return
+    if (true as boolean) return
     if (count <= 0) { window.location.href = APP_STORE_URL; return }
     const id = setTimeout(() => setCount((c) => c - 1), 1000)
     return () => clearTimeout(id)
@@ -167,7 +168,7 @@ export function AvailabilityView({ initial, token }: { initial: Record<string, a
     } catch {}
     setSending(false)
     if (!bk.ok) { setError(bk.j.error || 'Something went wrong. Please try again.'); return }
-    if (bk.j.token && !isPreview) { window.location.href = 'https://camrhia.com/c/' + bk.j.token; return }
+    setInstant(bk.j.instant === true)
     setSent(true)
   }
 
@@ -202,25 +203,19 @@ export function AvailabilityView({ initial, token }: { initial: Record<string, a
     <div id="book-sent" className="rounded-2xl p-6" style={{ background: '#fff', border: `1px solid ${line}`, lineHeight: 1.6 }}>
       <h2 style={{ ...head, fontSize: 28 }}>Thank you{name ? `, ${name.split(' ')[0]}` : ''}.</h2>
       <p className="mt-3 whitespace-pre-line text-[15px]" style={{ color: soft }}>
-        {t.availability.success ?? `${studio} has your request and will reach out soon.`}
+        {!isClient
+          ? (instant
+            ? `We just emailed ${email} with a link to sign your agreement, answer a few questions and pay your deposit. Check your inbox, and your spam folder if you do not see it.`
+            : `${studio} has your request and will email you at ${email} soon to confirm your date and send the next steps.`)
+          : (t.availability.success ?? `${studio} has your request and will reach out soon.`)}
       </p>
-      {!isClient && (
-        <div className="mt-5 text-[15px]" style={{ color: soft }}>
-          <p><strong style={{ color: ink }}>One more step</strong> to get your request to {studio}:</p>
-          <ol className="mt-3 grid gap-2 pl-5" style={{ listStyle: 'decimal' }}>
-            <li>Download the free Camrhia app and create your account.</li>
-            <li>Sign up with this exact email: <strong style={{ color: ink }}>{email}</strong></li>
-            <li>The moment your account is ready, your message is sent to {studio} automatically.</li>
-          </ol>
-        </div>
-      )}
-      {!isClient && t.availability.redirect && count > 0 && (
+      {false && (
         <p className="mt-5 text-[13px]" style={{ color: soft }}>Taking you to the app in {count}…</p>
       )}
       {inquiryId && (
         <a href={`/my/inquiry/${inquiryId}?s=${encodeURIComponent(studio)}`} className="mt-6 block text-center" style={primary}>Open your conversation</a>
       )}
-      <a href={APP_STORE_URL} className="mt-4 block text-center" style={primary}>{isClient ? 'Get the Camrhia app' : 'Download the app and create your account'}</a>
+      {isClient && <a href={APP_STORE_URL} className="mt-4 block text-center" style={primary}>Get the Camrhia app</a>}
     </div>
   )
 

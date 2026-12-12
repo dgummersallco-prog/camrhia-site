@@ -399,6 +399,30 @@ export default function SessionDetailPage() {
   return (
     <div className="min-h-screen bg-paper xl:pl-60">
       <DashboardHeader active="sessions" />
+      {(w as any)?.status === 'pending' && (w as any)?.client_email && !(w as any)?.booking_email_sent_at && (
+        <div className="mx-auto max-w-5xl px-4 pt-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-card p-4">
+            <div className="text-sm text-ink"><strong>New booking request.</strong> {(w as any).client_email} is waiting. Send the booking email when you are ready.</div>
+            <button
+              type="button"
+              onClick={async () => {
+                const { supabase: s } = await import('@/lib/supabase')
+                const { data: ss } = await s!.auth.getSession()
+                const res = await fetch('/api/book/approve', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (ss.session?.access_token ?? '') },
+                  body: JSON.stringify({ weddingId: (w as any).id }),
+                })
+                if (res.ok) window.location.reload()
+                else alert('Could not send the booking email. Please try again.')
+              }}
+              className="rounded-full bg-twilight px-5 py-2 text-sm font-medium text-white"
+            >
+              Send booking email
+            </button>
+          </div>
+        </div>
+      )}
       <main className="mx-auto max-w-5xl px-6 py-10">
         <Link href="/sessions" className="text-sm text-ink-soft hover:text-ink">← All sessions</Link>
         {error && <p className="mt-4 text-sm text-red-600">{error}</p>}

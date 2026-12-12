@@ -69,5 +69,6 @@ export async function sendClientEmail(opts: { weddingId: string; key: string }):
     }),
   })
   if (!res.ok) return { sent: false, reason: 'resend ' + res.status }
+  if (opts.key === 'booking') await db.from('weddings').update({ booking_email_sent_at: new Date().toISOString() }).eq('id', opts.weddingId)
   return { sent: true }
 }

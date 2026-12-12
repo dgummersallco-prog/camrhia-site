@@ -35,7 +35,7 @@ export async function POST(request: Request) {
     const db = adminDb()
     const { data: prof } = await db
       .from('profiles')
-      .select('id, account_type, studio_name, display_name, payout_business_name, contract_template, business_state, business_county, contracts_enabled, auto_send_contract')
+      .select('id, account_type, studio_name, display_name, payout_business_name, contract_template, business_state, business_county, contracts_enabled, auto_send_contract, auto_send_booking_email')
       .eq('id', photographerId)
       .maybeSingle()
     const p: any = prof
@@ -129,9 +129,12 @@ export async function POST(request: Request) {
       wedding_id: w.id,
     })
 
-    try { await sendClientEmail({ weddingId: w.id, key: 'booking' }) } catch (e) { console.error('booking email failed', e) }
+    const instant = (p as any).auto_send_booking_email === true
+    if (instant) {
+      try { await sendClientEmail({ weddingId: w.id, key: 'booking' }) } catch (e) { console.error('booking email failed', e) }
+    }
 
-    return Response.json({ ok: true, token: w.client_token })
+    return Response.json({ ok: true, token: w.client_token, instant })
   } catch (e: any) {
     return fail('Something went wrong. Please try again.', 500, String(e?.message ?? e))
   }

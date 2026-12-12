@@ -85,6 +85,7 @@ export default function EmailsPage() {
   const [note, setNote] = useState<Record<string, string>>({})
   const [design, setDesign] = useState<EmailDesign>({})
   const [designNote, setDesignNote] = useState('')
+  const [autoSend, setAutoSend] = useState(false)
   const [studio, setStudio] = useState('Your Studio')
   const [person, setPerson] = useState('Your Name')
   const [previewKey, setPreviewKey] = useState('booking')
@@ -97,10 +98,11 @@ export default function EmailsPage() {
       const { data: { user } } = await supabase!.auth.getUser()
       if (!user) { router.push('/login'); return }
       setUid(user.id)
-      const { data: p } = await supabase!.from('profiles').select('studio_name, display_name, email_design').eq('id', user.id).maybeSingle()
+      const { data: p } = await supabase!.from('profiles').select('studio_name, display_name, email_design, auto_send_booking_email').eq('id', user.id).maybeSingle()
       if (p?.studio_name) setStudio(p.studio_name)
       if (p?.display_name) setPerson(p.display_name)
       if (p?.email_design) setDesign(p.email_design as EmailDesign)
+      setAutoSend((p as any)?.auto_send_booking_email === true)
       const { data: rows } = await supabase!.from('email_templates').select('*').eq('owner_id', user.id)
       const merged = defs.map((d) => {
         const r: any = (rows || []).find((x: any) => x.key === d.key)
@@ -134,6 +136,12 @@ export default function EmailsPage() {
     setDesignNote(error ? 'Could not save' : 'Saved')
   }
 
+  async function chooseAutoSend(v: boolean) {
+    setAutoSend(v)
+    if (!uid) return
+    await supabase!.from('profiles').update({ auto_send_booking_email: v }).eq('id', uid)
+  }
+
   const setD = (c: Partial<EmailDesign>) => { setDesign((d) => ({ ...d, ...c })); setDesignNote('') }
 
   const cur = (list || []).find((t) => t.key === previewKey) || (list || [])[0]
@@ -160,6 +168,19 @@ export default function EmailsPage() {
 
         <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
           <div className="space-y-6">
+            <div className="rounded-2xl border border-line bg-card p-5">
+              <h2 className="font-fraunces text-xl text-ink">When someone books</h2>
+              <div className="mt-3 space-y-3">
+                <label className="flex items-start gap-3 text-sm text-ink">
+                  <input type="radio" name="autosend" checked={!autoSend} onChange={() => chooseAutoSend(false)} className="mt-1" />
+                  <span><strong>Let me review first.</strong> The request shows up on the session page, and the booking email goes out when you press Send.</span>
+                </label>
+                <label className="flex items-start gap-3 text-sm text-ink">
+                  <input type="radio" name="autosend" checked={autoSend} onChange={() => chooseAutoSend(true)} className="mt-1" />
+                  <span><strong>Send the booking email right away.</strong> Best for mini sessions and quick bookings.</span>
+                </label>
+              </div>
+            </div>
             <div className="rounded-2xl border border-line bg-card p-5">
               <h2 className="font-fraunces text-xl text-ink">1 Design your email</h2>
               <div className="mt-4 space-y-3">
