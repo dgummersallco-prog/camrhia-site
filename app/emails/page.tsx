@@ -4,6 +4,9 @@ import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import { FONT_OPTIONS } from '@/lib/siteTheme'
+import ColorInput from '@/app/components/ColorInput'
+
+const EMAIL_SWATCHES = ['#FFFFFF', '#F4F0EC', '#FAF7F2', '#B59882', '#2A1F24', '#111111', '#9CC4E4', '#A9545F', '#1F3A2E', '#2F6DB5']
 import { DashboardHeader } from '@/app/components/DashboardHeader'
 import { DEFAULT_EMAIL_TEMPLATES, EMAIL_FIELDS, EMAIL_TITLES, fillEmail, type EmailTemplate } from '@/lib/emailDefaults'
 import { renderEmail, type EmailDesign } from '@/lib/emailRender'
@@ -16,15 +19,7 @@ function Label({ children }: { children: React.ReactNode }) {
 }
 
 function ColorRow({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
-  return (
-    <div>
-      <Label>{label}</Label>
-      <div className="mt-1 flex items-center gap-3">
-        <input type="color" value={value} onChange={(e) => onChange(e.target.value)} className="h-10 w-14 cursor-pointer rounded-lg border border-line bg-card p-1" />
-        <input value={value} onChange={(e) => onChange(e.target.value)} className="w-28 rounded-xl border border-line bg-paper px-3 py-2 text-sm text-ink" />
-      </div>
-    </div>
-  )
+  return <ColorInput label={label} value={value} onChange={onChange} swatches={EMAIL_SWATCHES} />
 }
 
 function FontPicker({ label, value, onChange }: { label: string; value: string; onChange: (k: string) => void }) {
@@ -216,15 +211,16 @@ export default function EmailsPage() {
           <div className="space-y-6">
             <div className="rounded-2xl border border-line bg-card p-5">
               <h2 className="font-fraunces text-xl text-ink">When someone books</h2>
-              <div className="mt-3 space-y-3">
-                <label className="flex items-start gap-3 text-sm text-ink">
-                  <input type="radio" name="autosend" checked={!autoSend} onChange={() => chooseAutoSend(false)} className="mt-1" />
-                  <span><strong>Let me review first.</strong> The request shows up on the session page, and the booking email goes out when you press Send.</span>
-                </label>
-                <label className="flex items-start gap-3 text-sm text-ink">
-                  <input type="radio" name="autosend" checked={autoSend} onChange={() => chooseAutoSend(true)} className="mt-1" />
-                  <span><strong>Send the booking email right away.</strong> Best for mini sessions and quick bookings.</span>
-                </label>
+              <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                {([[false, 'Let me review first', 'The request lands in Booking requests, and the booking email goes out when you press Accept.'], [true, 'Send the booking email right away', 'Best for mini sessions and quick bookings.']] as [boolean, string, string][]).map(([v, title, text]) => (
+                  <button key={title} type="button" onClick={() => chooseAutoSend(v)} className={'rounded-xl border p-4 text-left transition ' + (autoSend === v ? 'border-twilight bg-twilight/10' : 'border-line bg-card hover:border-twilight/60')}>
+                    <span className="flex items-center gap-2 text-sm font-semibold text-ink">
+                      <span className={'flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ' + (autoSend === v ? 'border-twilight bg-twilight' : 'border-line')}>{autoSend === v && <span className="h-1.5 w-1.5 rounded-full bg-white" />}</span>
+                      {title}
+                    </span>
+                    <span className="mt-1 block text-xs text-ink-soft">{text}</span>
+                  </button>
+                ))}
               </div>
             </div>
             <div className="rounded-2xl border border-line bg-card p-5">
@@ -273,11 +269,14 @@ export default function EmailsPage() {
               <h2 className="font-fraunces text-xl text-ink">2 Write your emails</h2>
               <div className="mt-4 space-y-4">
                 {(list || []).map((t) => (
-                  <div key={t.key} className={`rounded-xl border p-4 ${previewKey === t.key ? 'border-twilight' : 'border-line'}`} onClick={() => setPreviewKey(t.key)}>
+                  <div key={t.key} className={`cursor-pointer rounded-xl border p-4 ${previewKey === t.key ? 'border-twilight' : 'border-line'}`} onClick={() => setPreviewKey(t.key)}>
                     <div className="flex items-center justify-between gap-3">
-                      <div className="text-base font-medium text-ink">{(EMAIL_TITLES as any)[t.key] ?? t.key}</div>
+                      <div className="flex items-center gap-2 text-base font-medium text-ink">
+                        <svg viewBox="0 0 24 24" className={'h-4 w-4 shrink-0 text-ink-soft transition ' + (previewKey === t.key ? 'rotate-90' : '')} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg>
+                        {(EMAIL_TITLES as any)[t.key] ?? t.key}
+                      </div>
                       <label className="flex items-center gap-2 text-sm text-ink-soft">
-                        <input type="checkbox" checked={!!t.enabled} onChange={(e) => patch(t.key, { enabled: e.target.checked })} /> On
+                        <input type="checkbox" className="accent-twilight" checked={!!t.enabled} onChange={(e) => patch(t.key, { enabled: e.target.checked })} /> On
                       </label>
                     </div>
                     {t.trigger === 'before_session' && (
@@ -287,10 +286,10 @@ export default function EmailsPage() {
                         days before the session
                       </label>
                     )}
-                    <label className="mt-3 block"><Label>Subject</Label><input className={inputCls} value={t.subject} onChange={(e) => patch(t.key, { subject: e.target.value })} /></label>
-                    <label className="mt-3 block"><Label>Message</Label><textarea rows={8} className={inputCls} value={t.body} onChange={(e) => patch(t.key, { body: e.target.value })} /></label>
-                    <p className="mt-2 text-xs text-ink-soft">Fill-ins: {String(EMAIL_FIELDS)}</p>
-                    <div className="mt-3 flex items-center gap-3">
+                    <label className={'mt-3 ' + (previewKey === t.key ? 'block' : 'hidden')}><Label>Subject</Label><input className={inputCls} value={t.subject} onChange={(e) => patch(t.key, { subject: e.target.value })} /></label>
+                    <label className={'mt-3 ' + (previewKey === t.key ? 'block' : 'hidden')}><Label>Message</Label><textarea rows={8} className={inputCls} value={t.body} onChange={(e) => patch(t.key, { body: e.target.value })} /></label>
+                    <p className={'mt-2 text-xs text-ink-soft ' + (previewKey === t.key ? '' : 'hidden')}>Fill-ins: {String(EMAIL_FIELDS)}</p>
+                    <div className={'mt-3 items-center gap-3 ' + (previewKey === t.key ? 'flex' : 'hidden')}>
                       <button type="button" onClick={() => saveTemplate(t)} className="rounded-full bg-twilight px-5 py-2 text-sm font-medium text-white">Save</button>
                       <button type="button" onClick={() => resetTemplate(t)} className="text-sm text-ink-soft underline">Reset to default</button>
                       {note[t.key] && <span className="text-sm text-ink-soft">{note[t.key]}</span>}

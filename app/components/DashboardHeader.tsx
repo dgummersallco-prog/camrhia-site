@@ -60,6 +60,7 @@ const ITEMS: { tab: Tab | 'affiliate'; href: string; label: string }[] = [
   { tab: 'sessions', href: '/sessions', label: 'Sessions' },
   { tab: 'contracts', href: '/contracts', label: 'Contracts' },
   { tab: 'emails', href: '/emails', label: 'Emails' },
+  { tab: 'reminders', href: '/reminders', label: 'Reminders' },
   { tab: 'payments', href: '/payments', label: 'Money' },
   { tab: 'insights', href: '/insights', label: 'Insights' },
   { tab: 'minis', href: '/minis', label: 'Mini-sessions' },
@@ -95,6 +96,13 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
   const [unread, setUnread] = useState(0)
   const [newLeads, setNewLeads] = useState(0)
   const [newReqs, setNewReqs] = useState(0)
+  const [openG, setOpenG] = useState<Record<string, boolean>>({})
+  useEffect(() => {
+    try {
+      const v = localStorage.getItem('camrhia-nav-open')
+      if (v) setOpenG(JSON.parse(v))
+    } catch {}
+  }, [])
   const [blocked, setBlocked] = useState(false)
   const [trialLeft, setTrialLeft] = useState<number | null>(null)
   const [showTeam, setShowTeam] = useState(false)
@@ -294,20 +302,32 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
   const GROUPS: { label: string | null; tabs: string[] }[] = [
     { label: null, tabs: ['dashboard', 'sessions', 'edit', 'galleries'] },
     { label: 'Clients', tabs: ['requests', 'clients', 'messages', 'calendar'] },
-    { label: 'Work', tabs: ['packages', 'contracts', 'questionnaires', 'team'] },
+    { label: 'Work', tabs: ['packages', 'contracts', 'questionnaires', 'reminders', 'team'] },
     { label: 'Money', tabs: ['payments', 'goals'] },
     { label: 'Marketing', tabs: ['website', 'domains', 'emails', 'specials'] },
     { label: 'Account', tabs: ['settings', 'help'] },
   ]
+  const isOpen = (g: { label: string | null; tabs: string[] }) =>
+    g.label === null || (openG[g.label] ?? g.tabs.some((t) => t === active || (COVERS[t] ?? []).includes(active as string)))
+  const grpBadge = (g: { label: string | null; tabs: string[] }) =>
+    g.tabs.reduce((n, t) => n + (t === 'requests' ? newLeads + newReqs : t === 'messages' ? unread : 0), 0)
+  const toggleG = (g: { label: string | null; tabs: string[] }) => {
+    if (!g.label) return
+    const n = { ...openG, [g.label]: !isOpen(g) }
+    setOpenG(n)
+    try { localStorage.setItem('camrhia-nav-open', JSON.stringify(n)) } catch {}
+  }
   const groupedNav = GROUPS.map((g, gi) => (
     <div key={gi} className={gi === 0 ? '' : 'mt-6'}>
       {g.label && (
-        <div className="mb-2 flex items-center gap-3 px-3">
+        <div role="button" tabIndex={0} onClick={() => toggleG(g)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') toggleG(g) }} className="mb-2 flex cursor-pointer items-center gap-3 px-3">
           <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-[#FFFFFF]">{g.label}</p>
+          {!isOpen(g) && grpBadge(g) > 0 && <span className="rounded-full bg-white px-1.5 py-0.5 text-[10px] font-semibold text-[#A5646A]">{grpBadge(g) > 9 ? '9+' : grpBadge(g)}</span>}
           <span className="h-px flex-1 bg-[#FFFFFF]/40" />
+          <svg viewBox="0 0 24 24" className={'h-3.5 w-3.5 shrink-0 text-white transition ' + (isOpen(g) ? 'rotate-90' : '')} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg>
         </div>
       )}
-      <div className="flex flex-col gap-1">
+      <div className={'flex flex-col gap-1 ' + (isOpen(g) ? '' : 'hidden')}>
         {g.tabs.filter((t) => t !== 'team' || showTeam || active === 'team').map((t) => item(ITEMS.find((i) => i.tab === t)!))}
         {g.label === 'Account' && item(isAffiliate ? { tab: 'affiliate', href: '/affiliate/dashboard', label: 'Affiliate dashboard' } : { tab: 'affiliate', href: '/affiliate/signup', label: 'Earn with Camrhia' }, true)}
       </div>

@@ -1,12 +1,10 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import { DashboardHeader } from '@/app/components/DashboardHeader'
 import { SubTabs } from '@/app/components/SubTabs'
-import { DashboardBackground } from '@/app/components/DashboardBackground'
 
 type St = { connected: boolean; ready: boolean; enabled?: boolean; payoutsEnabled?: boolean; dashboardUrl?: string | null; bank?: { name: string | null; last4: string | null } | null }
 
@@ -36,6 +34,9 @@ export default function SettingsPage() {
   const [pwMsg, setPwMsg] = useState<{ ok: boolean; text: string } | null>(null)
   const [pwBusy, setPwBusy] = useState(false)
   const [uid, setUid] = useState('')
+  const [pf, setPf] = useState({ first: '', last: '', phone: '', studio: '', display: '' })
+  const [pfMsg, setPfMsg] = useState<{ ok: boolean; text: string } | null>(null)
+  const [pfBusy, setPfBusy] = useState(false)
   const [reviewUrl, setReviewUrl] = useState('')
   const [autoPay, setAutoPay] = useState(true)
   const [autoReview, setAutoReview] = useState(true)
@@ -64,9 +65,11 @@ export default function SettingsPage() {
       if (!data.session) { router.push('/login'); return }
       setEmail(data.session.user.email ?? '')
       setUid(data.session.user.id)
-      const { data: prof } = await supabase.from('profiles').select('google_review_url, automation_settings, auto_payment_reminders').eq('id', data.session.user.id).maybeSingle()
+      const { data: prof } = await supabase.from('profiles').select('google_review_url, automation_settings, auto_payment_reminders, first_name, last_name, phone, studio_name, display_name').eq('id', data.session.user.id).maybeSingle()
       if (prof) {
         setReviewUrl(prof.google_review_url ?? '')
+        const pr = prof as any
+        setPf({ first: pr.first_name ?? '', last: pr.last_name ?? '', phone: pr.phone ?? '', studio: pr.studio_name ?? '', display: pr.display_name ?? '' })
         const a = (prof.automation_settings ?? {}) as Record<string, boolean>
         setAutoPay((prof as any).auto_payment_reminders === true)
         setAutoReview(a.review_request !== false)
@@ -98,6 +101,22 @@ export default function SettingsPage() {
     setPwMsg({ ok: true, text: 'Password updated.' })
   }
 
+  async function saveProfile(e: React.FormEvent) {
+    e.preventDefault()
+    setPfMsg(null)
+    if (!supabase || !uid) return
+    setPfBusy(true)
+    const { error } = await supabase.from('profiles').update({
+      first_name: pf.first.trim() || null,
+      last_name: pf.last.trim() || null,
+      phone: pf.phone.trim() || null,
+      studio_name: pf.studio.trim() || null,
+      display_name: pf.display.trim() || null,
+    }).eq('id', uid)
+    setPfBusy(false)
+    setPfMsg(error ? { ok: false, text: 'Could not save. Please try again.' } : { ok: true, text: 'Saved.' })
+  }
+
   async function saveAutomation(e: React.FormEvent) {
     e.preventDefault()
     setAutoMsg(null)
@@ -124,6 +143,35 @@ export default function SettingsPage() {
           <p className="mt-8 text-sm text-ink-soft">Loading…</p>
         ) : (
           <div className="mt-8 space-y-6">
+            <Card title="Profile" hint="Your details, and how you appear to clients and in your emails.">
+              <form onSubmit={saveProfile} className="space-y-4">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-1.5 block text-xs font-medium text-ink">First name</label>
+                    <input className={input} autoComplete="given-name" value={pf.first} onChange={(e) => setPf((p) => ({ ...p, first: e.target.value }))} />
+                  </div>
+                  <div>
+                    <label className="mb-1.5 block text-xs font-medium text-ink">Last name</label>
+                    <input className={input} autoComplete="family-name" value={pf.last} onChange={(e) => setPf((p) => ({ ...p, last: e.target.value }))} />
+                  </div>
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium text-ink">Phone</label>
+                  <input className={input} type="tel" autoComplete="tel" value={pf.phone} onChange={(e) => setPf((p) => ({ ...p, phone: e.target.value }))} />
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium text-ink">Studio name</label>
+                  <input className={input} value={pf.studio} onChange={(e) => setPf((p) => ({ ...p, studio: e.target.value }))} />
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium text-ink">Your name as clients see it</label>
+                  <input className={input} value={pf.display} onChange={(e) => setPf((p) => ({ ...p, display: e.target.value }))} />
+                </div>
+                {pfMsg && <p className={'text-sm ' + (pfMsg.ok ? 'text-emerald-700' : 'text-red-700')}>{pfMsg.text}</p>}
+                <button type="submit" className={btn} disabled={pfBusy}>{pfBusy ? 'Saving…' : 'Save profile'}</button>
+              </form>
+            </Card>
+
             <Card title="Account" hint="The email you sign in with.">
               <div>
                 <label className="mb-1.5 block text-xs font-medium text-ink">Email</label>
@@ -135,14 +183,6 @@ export default function SettingsPage() {
               <button type="button" onClick={openBilling} disabled={billBusy} className={btnGhost}>{billBusy ? 'Opening…' : 'Manage or cancel my plan'}</button>
               {billMsg && <p className="mt-3 text-sm text-ink-soft">{billMsg}</p>}
               <p className="mt-3 text-xs text-ink-soft">Plans bought in the iPhone app are cancelled in iPhone Settings, under your name, then Subscriptions.</p>
-            </Card>
-
-            <Card title="Dashboard background" hint="Pick a look, or upload your own photo to sit behind your dashboard.">
-        <DashboardBackground />
-      </Card>
-
-      <Card title="Client reminders" hint="Choose which automatic reminders your clients get and edit the wording.">
-              <Link href="/reminders" className={btnGhost}>Manage reminders</Link>
             </Card>
 
             <Card title="Password">
