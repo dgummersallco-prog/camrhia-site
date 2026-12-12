@@ -37,6 +37,7 @@ const PH_AVATAR = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="h
 const PH_ABOUT = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000"><rect width="800" height="1000" fill="#EFECE7"/><g fill=\"none\" stroke=\"#BDB7AD\" stroke-width=\"14\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><circle cx="560" cy="430" r="55"/><path d="M170 700 L340 500 L450 630 L520 550 L630 700 Z"/></g></svg>')
 const PH_ABOUT_W = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900"><rect width="1600" height="900" fill="#EFECE7"/><g fill=\"none\" stroke=\"#BDB7AD\" stroke-width=\"14\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><circle cx="930" cy="330" r="60"/><path d="M600 610 L780 400 L890 530 L960 450 L1080 610 Z"/></g></svg>')
 const PH_SCENES: string[] = [PH_ABOUT, PH_ABOUT, PH_ABOUT, PH_ABOUT, PH_ABOUT, PH_ABOUT]
+const galN = (g: any) => (/^ph\d+$/.test(String(g?.id)) ? 'el-gal_n' + String(g.id).slice(2) + ' ' : '')
 const PH_GALLERIES = ['Wedding day', 'Engagement', 'Family'].map((title, gi) => ({
   id: 'ph' + gi,
   title,
@@ -160,9 +161,10 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
   const siteFaq = (r as any).site_settings?.faq
   const realFaq = (Array.isArray(siteFaq) ? siteFaq : (r.faq ?? [])) as any[]
   const faq = isPreview && realFaq.length === 0 ? (PH_FAQ as any[]) : realFaq
-  const tesOv = ((r as any).site_settings?.tesText ?? {}) as Record<string, { text?: string; who?: string }>
+  const tesT = ((r as any).site_settings?.text ?? {}) as Record<string, string>
+  const tesClean = (v?: string) => String(v ?? '').replace(/^[\s\u201c"]+|[\s\u201d"]+$/g, '').trim()
   const phTarget = isPreview ? 5 : 3
-  const quotesShown = (quotes.length >= phTarget ? quotes : [...quotes, ...PH_QUOTES.slice(quotes.length, phTarget)]).map((q, i) => ({ ...q, text: tesOv['q' + i]?.text?.trim() || q.text, who: tesOv['q' + i]?.who?.trim() || q.who }))
+  const quotesShown = (quotes.length >= phTarget ? quotes : [...quotes, ...PH_QUOTES.slice(quotes.length, phTarget)]).map((q, i) => ({ ...q, idx: i, text: tesClean(tesT['tes_q' + i]) || q.text, who: tesClean(tesT['tes_n' + i]) || q.who }))
   React.useEffect(() => {
     if (isPreview && typeof window !== 'undefined') window.parent?.postMessage({ type: 'camrhia-studio', name }, '*')
   }, [isPreview, name])
@@ -1016,7 +1018,7 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
               <a key={g.id} id={'fw-' + g.id} href={href} className={`group block ${cls}`} style={rest}>
                 <div className="relative overflow-hidden" style={{ aspectRatio, minHeight, background: '#E5E1DB', borderRadius: rad }}>{img}</div>
                 <div className="pt-4 text-center">
-                  <p className="el-gal_name" style={{ ...headStyle, fontSize: fsr('fs-cover', big ? 2.25 : 1.5), lineHeight: 1.15 }}>{g.title}</p>
+                  <p className={galN(g) + "el-gal_name"} style={{ ...headStyle, fontSize: fsr('fs-cover', big ? 2.25 : 1.5), lineHeight: 1.15 }}>{g.title}</p>
                   {g.line && <p className="el-gal_count mt-1 text-[11px] uppercase tracking-[0.22em]" style={{ color: soft }}>{g.line}</p>}
                 </div>
               </a>
@@ -1028,7 +1030,7 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
               {img}
               <div className={'absolute inset-0 transition duration-500' + hov} style={{ background: 'linear-gradient(transparent 55%, rgba(0,0,0,0.62))' }} />
               <div className={'absolute inset-x-0 bottom-0 p-6 text-white transition duration-500' + hov}>
-                <p className="el-gal_name" style={{ ...headStyle, fontSize: fsr('fs-cover', big ? 2.25 : 1.875), lineHeight: 1.15 }}>{g.title}</p>
+                <p className={galN(g) + "el-gal_name"} style={{ ...headStyle, fontSize: fsr('fs-cover', big ? 2.25 : 1.875), lineHeight: 1.15 }}>{g.title}</p>
                 {g.line && <p className="el-gal_count mt-1 text-[11px] uppercase tracking-[0.22em] opacity-90">{g.line}</p>}
               </div>
             </a>
@@ -1053,12 +1055,12 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
                       <h1 data-name="Page title" className="el-gp_title text-center" style={{ ...headStyle, fontSize: 'clamp(2.4rem, 5vw, 4.4rem)', lineHeight: 1.1, margin: '0 0 clamp(14px, 2.6vw, 34px)' }}>{String((r as any).site_settings?.text?.gp_title ?? 'Galleries')}</h1>
                       {list[0] && (() => { const c = gc(list[0]); return (
                         <div className="[--ja:16/9] sm:[--ja:3.02/1]">
-                          <a href={c.href} className="group relative block overflow-hidden" style={{ aspectRatio: 'var(--ja)', background: '#E5E1DB' }}>{c.u ? gim(c.u) : mt}<div className="absolute inset-0" style={{ background: 'linear-gradient(to top right, rgba(30,22,15,.62), transparent 58%)' }} /><p data-name="Gallery name" className="el-gal_name absolute text-white" style={{ ...headStyle, left: '2.9%', bottom: '8%', fontSize: 'clamp(1.5rem, 3.6vw, 3.2rem)', lineHeight: 1.1, margin: 0 }}>{list[0].title}</p></a>
+                          <a href={c.href} className="group relative block overflow-hidden" style={{ aspectRatio: 'var(--ja)', background: '#E5E1DB' }}>{c.u ? gim(c.u) : mt}<div className="absolute inset-0" style={{ background: 'linear-gradient(to top right, rgba(30,22,15,.62), transparent 58%)' }} /><p data-name="Gallery name" className={galN(g) + "el-gal_name absolute text-white"} style={{ ...headStyle, left: '2.9%', bottom: '8%', fontSize: 'clamp(1.5rem, 3.6vw, 3.2rem)', lineHeight: 1.1, margin: 0 }}>{list[0].title}</p></a>
                         </div>
                       ) })()}
                       <div className="grid grid-cols-1 sm:grid-cols-2" style={{ columnGap: '2.1%', rowGap: 'clamp(14px, 2.6vw, 34px)', marginTop: 'clamp(14px, 2.9vw, 36px)' }}>
                         {list.slice(1).map((g) => { const c = gc(g); return (
-                          <a key={g.id} href={c.href} className="group block"><div className="relative overflow-hidden" style={{ aspectRatio: '2.3/1', background: '#E5E1DB' }}>{c.u ? gim(c.u) : mt}</div><p data-name="Gallery name" className="el-gal_name" style={{ ...headStyle, fontSize: 'clamp(1.1rem, 2.1vw, 1.8rem)', lineHeight: 1.2, margin: 0, paddingTop: 'clamp(4px, 0.5vw, 8px)', paddingLeft: '0.3%' }}>{g.title}</p></a>
+                          <a key={g.id} href={c.href} className="group block"><div className="relative overflow-hidden" style={{ aspectRatio: '2.3/1', background: '#E5E1DB' }}>{c.u ? gim(c.u) : mt}</div><p data-name="Gallery name" className={galN(g) + "el-gal_name"} style={{ ...headStyle, fontSize: 'clamp(1.1rem, 2.1vw, 1.8rem)', lineHeight: 1.2, margin: 0, paddingTop: 'clamp(4px, 0.5vw, 8px)', paddingLeft: '0.3%' }}>{g.title}</p></a>
                         ) })}
                       </div>
                     </div>
@@ -1076,13 +1078,13 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
                       <h1 data-name="Page title" className="el-gp_title text-center" style={{ ...headStyle, color: '#f6f1e8', fontSize: 'clamp(2.4rem, 5vw, 4.6rem)', lineHeight: 1.1, margin: '0 0 clamp(14px, 2.6vw, 34px)' }}>{String((r as any).site_settings?.text?.gp_title ?? 'Galleries')}</h1>
                       {list[0] && (() => { const c = gc(list[0]); return (
                         <div className="[--jr:16/9] sm:[--jr:2.365/1]">
-                          <a href={c.href} className="group relative block overflow-hidden" style={{ aspectRatio: 'var(--jr)', background: '#2b241f' }}>{c.u ? gim(c.u) : mt}{ov}<p data-name="Gallery name" className="el-gal_name absolute text-white" style={{ ...headStyle, left: '3%', bottom: '8%', fontSize: 'clamp(1.5rem, 3.6vw, 3.2rem)', lineHeight: 1.1, margin: 0 }}>{list[0].title}</p></a>
+                          <a href={c.href} className="group relative block overflow-hidden" style={{ aspectRatio: 'var(--jr)', background: '#2b241f' }}>{c.u ? gim(c.u) : mt}{ov}<p data-name="Gallery name" className={galN(g) + "el-gal_name absolute text-white"} style={{ ...headStyle, left: '3%', bottom: '8%', fontSize: 'clamp(1.5rem, 3.6vw, 3.2rem)', lineHeight: 1.1, margin: 0 }}>{list[0].title}</p></a>
                         </div>
                       ) })()}
                       {rows.map((row, ri) => { const pt = PAT[ri % 3]; return (
                         <div key={ri} className="flex flex-col sm:flex-row sm:[aspect-ratio:var(--r)]" style={{ ['--r' as any]: pt[2], gap: 'clamp(8px, 1.4vw, 16px)', marginTop: 'clamp(8px, 1.4vw, 16px)' }}>
                           {row.map((g: any, gi: number) => { const c = gc(g); return (
-                            <a key={g.id} href={c.href} className="group relative block aspect-[4/3] overflow-hidden sm:aspect-auto" style={{ flex: `${pt[gi]} 1 0`, background: '#2b241f' }}>{c.u ? gim(c.u) : mt}{ov}<p data-name="Gallery name" className="el-gal_name absolute text-white" style={{ ...headStyle, left: '5%', bottom: '8%', fontSize: 'clamp(1.15rem, 2.7vw, 2.4rem)', lineHeight: 1.1, margin: 0 }}>{g.title}</p></a>
+                            <a key={g.id} href={c.href} className="group relative block aspect-[4/3] overflow-hidden sm:aspect-auto" style={{ flex: `${pt[gi]} 1 0`, background: '#2b241f' }}>{c.u ? gim(c.u) : mt}{ov}<p data-name="Gallery name" className={galN(g) + "el-gal_name absolute text-white"} style={{ ...headStyle, left: '5%', bottom: '8%', fontSize: 'clamp(1.15rem, 2.7vw, 2.4rem)', lineHeight: 1.1, margin: 0 }}>{g.title}</p></a>
                           ) })}
                         </div>
                       ) })}
@@ -1101,7 +1103,7 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
                           <a href={c.href} className={'group relative block overflow-hidden ' + (odd ? 'md:order-2' : '')} style={{ aspectRatio: AR[i % 3], background: '#E5E1DB' }}>{c.u ? gim(c.u) : mt}</a>
                           <div className={odd ? 'md:order-1' : ''} style={{ padding: odd ? '18px 0 0 6%' : '18px 0 0 5%' }}>
                             <div style={{ width: 'clamp(30px, 5.5vw, 70px)', height: 1, background: ink, marginBottom: 'clamp(14px, 3.4vw, 44px)' }} />
-                            <p data-name="Gallery name" className="el-gal_name" style={{ ...headStyle, color: ink, fontSize: 'clamp(1.8rem, 4.6vw, 4.2rem)', lineHeight: 1.1, margin: 0 }}>{g.title}</p>
+                            <p data-name="Gallery name" className={galN(g) + "el-gal_name"} style={{ ...headStyle, color: ink, fontSize: 'clamp(1.8rem, 4.6vw, 4.2rem)', lineHeight: 1.1, margin: 0 }}>{g.title}</p>
                             {g.line && <p data-name="Gallery count" className="el-gal_count" style={{ color: soft, fontSize: 'clamp(0.65rem, 1.5vw, 1.2rem)', letterSpacing: '0.3em', textTransform: 'uppercase', margin: 'clamp(8px, 1.4vw, 18px) 0 0' }}>{g.line}</p>}
                             <a data-name="View button" href={c.href} className="el-gal_link inline-block" style={{ marginTop: 'clamp(14px, 3vw, 40px)', border: `1px solid ${ink}`, color: ink, fontSize: 'clamp(0.6rem, 1.2vw, 1rem)', letterSpacing: '0.3em', textTransform: 'uppercase', padding: 'clamp(8px, 1vw, 14px) clamp(26px, 5vw, 70px)' }}>View</a>
                           </div>
@@ -1117,7 +1119,7 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
                       <h1 data-name="Page title" className="el-gp_title text-center" style={{ ...headStyle, fontStyle: 'italic', color: ink, fontSize: 'clamp(2.6rem, 5.6vw, 5rem)', lineHeight: 1.1, margin: '0 0 clamp(20px, 5vw, 62px)' }}>{String((r as any).site_settings?.text?.gp_title ?? 'Galleries')}</h1>
                       <div className="mx-auto grid grid-cols-1 sm:grid-cols-3" style={{ width: '88%', columnGap: '3.2%', rowGap: 'clamp(20px, 3.4vw, 44px)' }}>
                         {list.map((g) => { const c = gc(g); return (
-                          <a key={g.id} href={c.href} className="group block"><div className="relative overflow-hidden" style={{ aspectRatio: '1.03/1', background: '#E5E1DB' }}>{c.u ? gim(c.u) : mt}</div><p data-name="Gallery name" className="el-gal_name text-center" style={{ ...headStyle, color: ink, fontSize: 'clamp(0.75rem, 1.5vw, 1.3rem)', letterSpacing: '0.2em', textTransform: 'uppercase', lineHeight: 1.2, margin: 0, paddingTop: 'clamp(8px, 1.4vw, 18px)' }}>{g.title}</p></a>
+                          <a key={g.id} href={c.href} className="group block"><div className="relative overflow-hidden" style={{ aspectRatio: '1.03/1', background: '#E5E1DB' }}>{c.u ? gim(c.u) : mt}</div><p data-name="Gallery name" className={galN(g) + "el-gal_name text-center"} style={{ ...headStyle, color: ink, fontSize: 'clamp(0.75rem, 1.5vw, 1.3rem)', letterSpacing: '0.2em', textTransform: 'uppercase', lineHeight: 1.2, margin: 0, paddingTop: 'clamp(8px, 1.4vw, 18px)' }}>{g.title}</p></a>
                         ) })}
                       </div>
                     </div>
@@ -1132,7 +1134,7 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
                       <div style={{ width: 'clamp(60px, 9.5vw, 120px)', height: 1, background: ink, margin: 'clamp(8px, 1.6vw, 22px) auto clamp(14px, 2.6vw, 34px)' }} />
                       <div className="flex flex-col" style={{ gap: '1.3vw' }}>
                         {list.map((g, i) => { const c = gc(g); return (
-                          <a key={g.id} href={c.href} className="group relative flex items-center overflow-hidden" style={{ aspectRatio: BR[i % 4], minHeight: 150, background: '#E5E1DB' }}>{c.u ? gim(c.u) : mt}<div className="absolute inset-0" style={{ background: 'linear-gradient(to right, rgba(0,0,0,.4), rgba(0,0,0,.08) 62%)' }} /><p data-name="Gallery name" className="el-gal_name relative text-white" style={{ ...headStyle, fontSize: 'clamp(2.2rem, 8.4vw, 7.4rem)', lineHeight: 1, margin: 0, paddingLeft: '6%' }}>{g.title}</p></a>
+                          <a key={g.id} href={c.href} className="group relative flex items-center overflow-hidden" style={{ aspectRatio: BR[i % 4], minHeight: 150, background: '#E5E1DB' }}>{c.u ? gim(c.u) : mt}<div className="absolute inset-0" style={{ background: 'linear-gradient(to right, rgba(0,0,0,.4), rgba(0,0,0,.08) 62%)' }} /><p data-name="Gallery name" className={galN(g) + "el-gal_name relative text-white"} style={{ ...headStyle, fontSize: 'clamp(2.2rem, 8.4vw, 7.4rem)', lineHeight: 1, margin: 0, paddingLeft: '6%' }}>{g.title}</p></a>
                         ) })}
                       </div>
                     </div>
@@ -1145,7 +1147,7 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
                   const card = (g: any, i: number) => { const c = gc(g); return (
                     <a key={g.id} href={c.href} className="group block hover:[--rot:0deg]" style={{ ['--rot' as any]: ROT[i % 6] + 'deg', transform: 'rotate(var(--rot))', transition: 'transform .3s', background: '#f4f1ec', padding: '4.2% 4.2% 0', boxShadow: '0 8px 22px rgba(60,45,30,.25)', marginBottom: '-1.5%', position: 'relative' }}>
                       <div className="relative overflow-hidden" style={{ aspectRatio: '1.17/1', background: '#E5E1DB' }}>{c.u ? gim(c.u) : mt}</div>
-                      <p data-name="Gallery name" className="el-gal_name text-center" style={{ fontFamily: script, color: '#1f1812', fontSize: 'clamp(1.3rem, 4.4vw, 4rem)', lineHeight: 1.1, margin: 0, padding: 'clamp(8px, 1.8vw, 26px) 0 clamp(8px, 1.8vw, 24px)' }}>{g.title}</p>
+                      <p data-name="Gallery name" className={galN(g) + "el-gal_name text-center"} style={{ fontFamily: script, color: '#1f1812', fontSize: 'clamp(1.3rem, 4.4vw, 4rem)', lineHeight: 1.1, margin: 0, padding: 'clamp(8px, 1.8vw, 26px) 0 clamp(8px, 1.8vw, 24px)' }}>{g.title}</p>
                     </a>
                   ) }
                   return (
@@ -1176,7 +1178,7 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
                         {list.map((g) => { const c = gc(g); const yr = g.line || ((g as any).created_at ? String(new Date((g as any).created_at).getFullYear()) : ''); return (
                           <a key={g.id} href={c.href} className="group block text-center">
                             <div className="relative overflow-hidden" style={{ aspectRatio: '2/3', borderRadius: '9999px 9999px 0 0', background: '#E5E1DB' }}>{c.u ? gim(c.u) : mt}</div>
-                            <p data-name="Gallery name" className="el-gal_name" style={{ ...headStyle, color: accent, fontSize: 'clamp(1.1rem, 2.8vw, 2.4rem)', letterSpacing: '0.2em', textTransform: 'uppercase', lineHeight: 1.15, margin: 0, paddingTop: 'clamp(10px, 3.2vw, 40px)' }}>{g.title}</p>
+                            <p data-name="Gallery name" className={galN(g) + "el-gal_name"} style={{ ...headStyle, color: accent, fontSize: 'clamp(1.1rem, 2.8vw, 2.4rem)', letterSpacing: '0.2em', textTransform: 'uppercase', lineHeight: 1.15, margin: 0, paddingTop: 'clamp(10px, 3.2vw, 40px)' }}>{g.title}</p>
                             {yr && <div className="flex items-center justify-center" style={{ gap: '1.8%', marginTop: 'clamp(8px, 1.6vw, 22px)' }}><span style={{ width: '20%', height: 1, background: accent }} /><span data-name="Gallery count" className="el-gal_count" style={{ ...headStyle, color: accent, fontSize: 'clamp(0.65rem, 1.5vw, 1.2rem)', letterSpacing: '0.25em' }}>{yr}</span><span style={{ width: '20%', height: 1, background: accent }} /></div>}
                           </a>
                         ) })}
@@ -1194,7 +1196,7 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
                         {list.map((g) => { const c = gc(g); return (
                           <a key={g.id} href={c.href} className="group block">
                             <div className="relative overflow-hidden" style={{ aspectRatio: '0.76/1', background: '#E5E1DB' }}>{c.u ? gim(c.u) : mt}</div>
-                            <p data-name="Gallery name" className="el-gal_name text-center" style={{ ...headStyle, background: '#5a4a3f', color: '#f3ece2', fontSize: 'clamp(0.85rem, 2.2vw, 1.9rem)', letterSpacing: '0.12em', textTransform: 'uppercase', lineHeight: 1.2, margin: 0, padding: 'clamp(8px, 1.5vw, 20px) 4px' }}>{g.title}</p>
+                            <p data-name="Gallery name" className={galN(g) + "el-gal_name text-center"} style={{ ...headStyle, background: '#5a4a3f', color: '#f3ece2', fontSize: 'clamp(0.85rem, 2.2vw, 1.9rem)', letterSpacing: '0.12em', textTransform: 'uppercase', lineHeight: 1.2, margin: 0, padding: 'clamp(8px, 1.5vw, 20px) 4px' }}>{g.title}</p>
                           </a>
                         ) })}
                       </div>
@@ -1205,7 +1207,7 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
                   const mt = (<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full"><rect width="400" height="300" fill="#d8cfc4" /><circle cx="300" cy="80" r="20" fill="#b8aa98" opacity="0.55" /><path d="M0 300 L110 120 L180 210 L260 100 L400 300 Z" fill="#b8aa98" opacity="0.8" /></svg>)
                   const PR = [1.056, 1.069, 1.15, 1.284]
                   const LR = [1.95, 2.65, 2.7, 2.5]
-                  const nameEl = (g: any, k: number) => (<span data-name="Gallery name" className="el-gal_name" style={{ ...headStyle, fontStyle: 'italic', color: ink, fontSize: 'clamp(1.5rem, 4.4vw, 3.8rem)', lineHeight: 1.1 }}>{g.title}</span>)
+                  const nameEl = (g: any, k: number) => (<span data-name="Gallery name" className={galN(g) + "el-gal_name"} style={{ ...headStyle, fontStyle: 'italic', color: ink, fontSize: 'clamp(1.5rem, 4.4vw, 3.8rem)', lineHeight: 1.1 }}>{g.title}</span>)
                   const photo = (g: any, k: number) => { const c = gc(g); return (
                     <a key={g.id + 'p'} href={c.href} className="group relative block overflow-hidden" style={{ aspectRatio: String(PR[k % 4]) + '/1', background: '#E5E1DB' }}>{c.u ? gim(c.u) : mt}</a>
                   ) }
@@ -1249,7 +1251,7 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
                     )
                     const textTile = (
                       <a key={g.id + 't'} href={href} className="flex aspect-square items-center justify-center p-4 text-center" style={{ background: (r as any).site_settings?.galindex?.tileBg ?? 'transparent' }}>
-                        <span className="cr-h el-gal_name" style={{ ...headStyle, textTransform: 'uppercase', letterSpacing: '0.02em', lineHeight: 1, fontSize: 'calc(clamp(1.4rem, 4.2vw, 3.6rem) * var(--fs-cover, 1))' }}>{g.title}</span>
+                        <span className={galN(g) + "cr-h el-gal_name"} style={{ ...headStyle, textTransform: 'uppercase', letterSpacing: '0.02em', lineHeight: 1, fontSize: 'calc(clamp(1.4rem, 4.2vw, 3.6rem) * var(--fs-cover, 1))' }}>{g.title}</span>
                       </a>
                     )
                     return i % 2 === 0 ? [photoTile, textTile] : [textTile, photoTile]
@@ -1270,7 +1272,7 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
                       </a>
                       <div className={`flex flex-col items-center justify-center px-6 py-10 text-center ${odd ? 'md:order-1' : ''}`}>
                         <span className="text-sm tracking-[0.2em]" style={{ color: accent }}>{String(i + 1).padStart(2, '0')}</span>
-                        <a href={href} className="el-gal_name mt-3" style={{ ...headStyle, fontSize: 'calc(clamp(2.25rem, 4vw, 3rem) * var(--fs-cover, 1))', lineHeight: 1.15 }}>{g.title}</a>
+                        <a href={href} className={galN(g) + "el-gal_name mt-3"} style={{ ...headStyle, fontSize: 'calc(clamp(2.25rem, 4vw, 3rem) * var(--fs-cover, 1))', lineHeight: 1.15 }}>{g.title}</a>
                         {g.line && <p className="el-gal_count mt-3 text-[11px] uppercase tracking-[0.22em]" style={{ color: soft }}>{g.line}</p>}
                         
                         <a href={href} className="mt-6 text-[11px] uppercase tracking-[0.22em]" style={{ color: accent }}>View gallery →</a>
@@ -1438,8 +1440,8 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
               <h2 data-name="Title" className="el-tes_title" style={{ ...headStyle, fontWeight: 400, fontSize: 'clamp(3.2rem, 10vw, 9.5rem)', lineHeight: 0.92, letterSpacing: '-0.02em', margin: 0, color: ink, whiteSpace: 'pre-line' }}>{String((r as any).site_settings?.text?.tes_title ?? 'Kind\nwords.')}</h2>
               <div>{list.slice(0, 3).map((q, i) => (
                 <figure key={i} id={'tm-' + i} style={{ margin: 0, padding: 'clamp(16px, 2.8vw, 38px) 0', borderTop: i > 0 ? `1px solid ${accent}` : undefined }}>
-                  <blockquote data-name="Quote" className="el-tes_quote" style={{ ...headStyle, fontWeight: 400, fontSize: 'clamp(1.2rem, 2.7vw, 2.6rem)', lineHeight: 1.2, margin: 0, color: ink, paddingLeft: '0.6em', textIndent: '-0.6em' }}>&ldquo;{q.text}&rdquo;</blockquote>
-                  {q.who && <p data-name="Name" className="el-tes_name" style={{ color: ink, fontSize: 'clamp(0.65rem, 1.3vw, 1.2rem)', letterSpacing: '0.3em', textTransform: 'uppercase', margin: 'clamp(10px, 1.8vw, 24px) 0 0 0.6em' }}>{q.who}</p>}
+                  <blockquote data-name="Quote" className={'el-tes_q' + ((q as any)?.idx ?? 0) + ' el-tes_quote'} style={{ ...headStyle, fontWeight: 400, fontSize: 'clamp(1.2rem, 2.7vw, 2.6rem)', lineHeight: 1.2, margin: 0, color: ink, paddingLeft: '0.6em', textIndent: '-0.6em' }}>&ldquo;{q.text}&rdquo;</blockquote>
+                  {q.who && <p data-name="Name" className={'el-tes_n' + ((q as any)?.idx ?? 0) + ' el-tes_name'} style={{ color: ink, fontSize: 'clamp(0.65rem, 1.3vw, 1.2rem)', letterSpacing: '0.3em', textTransform: 'uppercase', margin: 'clamp(10px, 1.8vw, 24px) 0 0 0.6em' }}>{q.who}</p>}
                 </figure>
               ))}</div>
             </div>)
@@ -1457,9 +1459,9 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
                     <div style={{ width: '50%', aspectRatio: '1 / 1', margin: '0 auto', borderRadius: '50%', overflow: 'hidden', background: tint }}>
                       {im ? <img src={typeof im === 'string' ? im : (im.u ?? im)} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} /> : <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" style={{ width: '100%', height: '100%', display: 'block' }}><rect width="100" height="100" fill="#e4e2de" /><path d="M0 78 L28 42 L44 62 L62 30 L100 78 Z" fill="#c9c6c1" /><circle cx="74" cy="26" r="7" fill="#d3d0cb" /></svg>}
                     </div>
-                    <blockquote data-name="Quote" className="el-tes_quote" style={{ ...headStyle, fontWeight: 400, fontSize: 'clamp(1.15rem, 2.2vw, 2.1rem)', lineHeight: 1.22, margin: 'clamp(14px, 2.4vw, 32px) 0 0', color: ink }}>&ldquo;{q.text}&rdquo;</blockquote>
+                    <blockquote data-name="Quote" className={'el-tes_q' + ((q as any)?.idx ?? 0) + ' el-tes_quote'} style={{ ...headStyle, fontWeight: 400, fontSize: 'clamp(1.15rem, 2.2vw, 2.1rem)', lineHeight: 1.22, margin: 'clamp(14px, 2.4vw, 32px) 0 0', color: ink }}>&ldquo;{q.text}&rdquo;</blockquote>
                     <div style={{ width: '30%', height: 1, background: accent, margin: 'clamp(16px, 2.6vw, 36px) auto' }} />
-                    {q.who && <p data-name="Name" className="el-tes_name" style={{ color: ink, fontSize: 'clamp(0.65rem, 1.3vw, 1.2rem)', letterSpacing: '0.3em', textTransform: 'uppercase', margin: 0 }}>{q.who}</p>}
+                    {q.who && <p data-name="Name" className={'el-tes_n' + ((q as any)?.idx ?? 0) + ' el-tes_name'} style={{ color: ink, fontSize: 'clamp(0.65rem, 1.3vw, 1.2rem)', letterSpacing: '0.3em', textTransform: 'uppercase', margin: 0 }}>{q.who}</p>}
                   </figure>
                 )
               })}</div>
@@ -1468,9 +1470,9 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
             <figure id="tm-0" className="mx-auto grid max-w-6xl items-center gap-8 md:grid-cols-[1fr_40%] md:gap-[6%]" style={{ margin: 0 }}>
               <div>
                 <span aria-hidden="true" style={{ ...headStyle, color: accent, fontSize: 'clamp(6rem, 15vw, 14rem)', lineHeight: 1, display: 'block', height: '0.5em', fontWeight: 700 }}>&ldquo;</span>
-                <blockquote data-name="Quote" className="el-tes_quote" style={{ ...headStyle, fontWeight: 400, fontSize: 'clamp(1.7rem, 4.6vw, 4.4rem)', lineHeight: 1.12, margin: 'clamp(12px, 2vw, 28px) 0 0', color: ink }}>{q.text}&rdquo;</blockquote>
+                <blockquote data-name="Quote" className={'el-tes_q' + ((q as any)?.idx ?? 0) + ' el-tes_quote'} style={{ ...headStyle, fontWeight: 400, fontSize: 'clamp(1.7rem, 4.6vw, 4.4rem)', lineHeight: 1.12, margin: 'clamp(12px, 2vw, 28px) 0 0', color: ink }}>{q.text}&rdquo;</blockquote>
                 <div style={{ width: 'clamp(50px, 8vw, 140px)', height: 1, background: accent, margin: 'clamp(18px, 3.2vw, 46px) 0' }} />
-                {q.who && <p data-name="Name" className="el-tes_name" style={{ color: ink, fontSize: 'clamp(0.7rem, 1.5vw, 1.4rem)', letterSpacing: '0.3em', textTransform: 'uppercase', margin: 0 }}>{q.who}</p>}
+                {q.who && <p data-name="Name" className={'el-tes_n' + ((q as any)?.idx ?? 0) + ' el-tes_name'} style={{ color: ink, fontSize: 'clamp(0.7rem, 1.5vw, 1.4rem)', letterSpacing: '0.3em', textTransform: 'uppercase', margin: 0 }}>{q.who}</p>}
               </div>
               <div style={{ aspectRatio: '0.86 / 1', width: '100%', overflow: 'hidden', background: tint }}>
                 {im ? <img src={typeof im === 'string' ? im : (im.u ?? im)} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} /> : <svg viewBox="0 0 100 80" preserveAspectRatio="xMidYMid slice" style={{ width: '100%', height: '100%', display: 'block' }}><rect width="100" height="80" fill="#e4e2de" /><path d="M0 62 L28 30 L44 48 L62 22 L100 62 Z" fill="#c9c6c1" /><circle cx="76" cy="20" r="6" fill="#d3d0cb" /></svg>}
@@ -1495,19 +1497,19 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
                 const fg = dark ? '#ffffff' : ink
                 return (
                   <figure key={i} id={'tm-' + i} className="break-inside-avoid" style={{ margin: 0, marginBottom: 'clamp(12px, 2.4vw, 34px)', padding: 'clamp(20px, 3.4vw, 46px) clamp(20px, 3.6vw, 50px)', borderRadius: 'clamp(12px, 1.8vw, 24px)', background: dark ? `color-mix(in srgb, ${accent} 78%, #4a3322)` : cardBg, color: fg }}>
-                    <blockquote data-name="Quote" className="el-tes_quote" style={{ ...headStyle, fontStyle: 'italic', fontWeight: 400, fontSize: 'clamp(1.2rem, 2.4vw, 2.3rem)', lineHeight: 1.2, margin: 0, color: fg }}>&ldquo;{q.text}&rdquo;</blockquote>
+                    <blockquote data-name="Quote" className={'el-tes_q' + ((q as any)?.idx ?? 0) + ' el-tes_quote'} style={{ ...headStyle, fontStyle: 'italic', fontWeight: 400, fontSize: 'clamp(1.2rem, 2.4vw, 2.3rem)', lineHeight: 1.2, margin: 0, color: fg }}>&ldquo;{q.text}&rdquo;</blockquote>
                     <div style={{ width: 'clamp(36px, 5vw, 84px)', height: 1, background: fg, opacity: 0.8, margin: 'clamp(14px, 2.2vw, 30px) 0' }} />
-                    {q.who && <p data-name="Name" className="el-tes_name" style={{ color: fg, fontSize: 'clamp(0.65rem, 1.3vw, 1.2rem)', letterSpacing: '0.3em', textTransform: 'uppercase', margin: 0 }}>{q.who}</p>}
+                    {q.who && <p data-name="Name" className={'el-tes_n' + ((q as any)?.idx ?? 0) + ' el-tes_name'} style={{ color: fg, fontSize: 'clamp(0.65rem, 1.3vw, 1.2rem)', letterSpacing: '0.3em', textTransform: 'uppercase', margin: 0 }}>{q.who}</p>}
                   </figure>
                 )
               })}</div>
             </div>)
           if (td === 'mohair') { const q = list[0]; if (!q) return null; return out(
             <figure id="tm-0" className="mx-auto max-w-6xl" style={{ margin: 0 }}>
-              <blockquote data-name="Quote" className="el-tes_quote" style={{ ...headStyle, fontWeight: 400, fontSize: 'clamp(1.7rem, 5.6vw, 5.4rem)', lineHeight: 1.12, margin: 0, color: ink, textAlign: 'center' }}>&ldquo;{String(q.text).split(/\*([^*]+)\*/).map((seg, k) => k % 2 ? <em key={k}>{seg}</em> : seg)}&rdquo;</blockquote>
+              <blockquote data-name="Quote" className={'el-tes_q' + ((q as any)?.idx ?? 0) + ' el-tes_quote'} style={{ ...headStyle, fontWeight: 400, fontSize: 'clamp(1.7rem, 5.6vw, 5.4rem)', lineHeight: 1.12, margin: 0, color: ink, textAlign: 'center' }}>&ldquo;{String(q.text).split(/\*([^*]+)\*/).map((seg, k) => k % 2 ? <em key={k}>{seg}</em> : seg)}&rdquo;</blockquote>
               {q.who && <div className="flex items-center justify-end gap-[2%]" style={{ marginTop: 'clamp(24px, 6vw, 80px)' }}>
                 <span style={{ height: 1, width: 'clamp(40px, 9vw, 150px)', background: ink }} />
-                <p data-name="Name" className="el-tes_name" style={{ color: ink, fontSize: 'clamp(0.7rem, 1.5vw, 1.4rem)', letterSpacing: '0.3em', textTransform: 'uppercase', margin: 0 }}>{q.who}</p>
+                <p data-name="Name" className={'el-tes_n' + ((q as any)?.idx ?? 0) + ' el-tes_name'} style={{ color: ink, fontSize: 'clamp(0.7rem, 1.5vw, 1.4rem)', letterSpacing: '0.3em', textTransform: 'uppercase', margin: 0 }}>{q.who}</p>
               </div>}
             </figure>) }
           if (td === 'lace') return out(
@@ -1524,9 +1526,9 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
                     <div style={{ aspectRatio: '1.2 / 1', width: '100%', overflow: 'hidden', background: tint }}>
                       {im ? <img src={typeof im === 'string' ? im : (im.u ?? im)} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} /> : <svg viewBox="0 0 100 80" preserveAspectRatio="xMidYMid slice" style={{ width: '100%', height: '100%', display: 'block' }}><rect width="100" height="80" fill="#e4e2de" /><path d="M0 62 L28 30 L44 48 L62 22 L100 62 Z" fill="#c9c6c1" /><circle cx="76" cy="20" r="6" fill="#d3d0cb" /></svg>}
                     </div>
-                    <blockquote data-name="Quote" className="el-tes_quote" style={{ ...headStyle, fontStyle: 'italic', fontWeight: 400, fontSize: 'clamp(1.2rem, 2.3vw, 2.2rem)', lineHeight: 1.25, margin: 'clamp(16px, 2.6vw, 34px) 4% 0', color: ink }}>&ldquo;{q.text}&rdquo;</blockquote>
+                    <blockquote data-name="Quote" className={'el-tes_q' + ((q as any)?.idx ?? 0) + ' el-tes_quote'} style={{ ...headStyle, fontStyle: 'italic', fontWeight: 400, fontSize: 'clamp(1.2rem, 2.3vw, 2.2rem)', lineHeight: 1.25, margin: 'clamp(16px, 2.6vw, 34px) 4% 0', color: ink }}>&ldquo;{q.text}&rdquo;</blockquote>
                     <div style={{ width: '26%', height: 1, background: accent, margin: 'clamp(14px, 2.4vw, 32px) auto' }} />
-                    {q.who && <p data-name="Name" className="el-tes_name" style={{ color: ink, fontSize: 'clamp(0.7rem, 1.4vw, 1.3rem)', letterSpacing: '0.35em', textTransform: 'uppercase', margin: 0 }}>{q.who}</p>}
+                    {q.who && <p data-name="Name" className={'el-tes_n' + ((q as any)?.idx ?? 0) + ' el-tes_name'} style={{ color: ink, fontSize: 'clamp(0.7rem, 1.4vw, 1.3rem)', letterSpacing: '0.35em', textTransform: 'uppercase', margin: 0 }}>{q.who}</p>}
                   </figure>
                 )
               })}</div>
@@ -1542,8 +1544,8 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
               <span aria-hidden="true" style={{ ...headStyle, color: accent, fontSize: 'clamp(7rem, 24vw, 22rem)', lineHeight: 0.8, display: 'block', height: '0.55em', paddingLeft: '2%' }}>&ldquo;</span>
               <div className="grid sm:grid-cols-2" style={{ columnGap: '6%', rowGap: 'clamp(16px, 2.4vw, 32px)' }}>{list.slice(0, 4).map((q, i) => (
                 <figure key={i} id={'tm-' + i} style={{ margin: 0, paddingBottom: i < 2 ? 'clamp(14px, 2.6vw, 36px)' : 0, borderBottom: i < 2 ? `1px solid ${accent}` : undefined }}>
-                  <blockquote data-name="Quote" className="el-tes_quote" style={{ ...headStyle, fontWeight: 400, fontSize: 'clamp(1.25rem, 3vw, 2.8rem)', lineHeight: 1.2, margin: 0, color: ink }}>&ldquo;{q.text}&rdquo;</blockquote>
-                  {q.who && <p data-name="Name" className="el-tes_name" style={{ color: ink, fontSize: 'clamp(0.65rem, 1.4vw, 1.3rem)', letterSpacing: '0.3em', textTransform: 'uppercase', margin: 'clamp(10px, 2vw, 26px) 0 0 2%' }}>{q.who}</p>}
+                  <blockquote data-name="Quote" className={'el-tes_q' + ((q as any)?.idx ?? 0) + ' el-tes_quote'} style={{ ...headStyle, fontWeight: 400, fontSize: 'clamp(1.25rem, 3vw, 2.8rem)', lineHeight: 1.2, margin: 0, color: ink }}>&ldquo;{q.text}&rdquo;</blockquote>
+                  {q.who && <p data-name="Name" className={'el-tes_n' + ((q as any)?.idx ?? 0) + ' el-tes_name'} style={{ color: ink, fontSize: 'clamp(0.65rem, 1.4vw, 1.3rem)', letterSpacing: '0.3em', textTransform: 'uppercase', margin: 'clamp(10px, 2vw, 26px) 0 0 2%' }}>{q.who}</p>}
                 </figure>
               ))}</div>
             </div>)
@@ -1557,9 +1559,9 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
                 </div>
               </div>
               <div className="md:absolute md:[left:44%] md:[top:9%] md:[width:53%]">
-                <blockquote data-name="Quote" className="el-tes_quote" style={{ fontFamily: script, fontSize: 'clamp(1.5rem, 4.2vw, 3.9rem)', lineHeight: 1.4, color: ink, margin: 0 }}>&ldquo;{q?.text}&rdquo;</blockquote>
+                <blockquote data-name="Quote" className={'el-tes_q' + ((q as any)?.idx ?? 0) + ' el-tes_quote'} style={{ fontFamily: script, fontSize: 'clamp(1.5rem, 4.2vw, 3.9rem)', lineHeight: 1.4, color: ink, margin: 0 }}>&ldquo;{q?.text}&rdquo;</blockquote>
                 <svg viewBox="0 0 320 12" fill="none" stroke={ink} strokeWidth="2.4" strokeLinecap="round" style={{ width: '33%', marginLeft: '11%', marginTop: 'clamp(12px, 3.4vw, 60px)', display: 'block' }}><path d="M2 10 C 90 5, 200 3, 318 2" /></svg>
-                <p data-name="Name" className="el-tes_name" style={{ fontFamily: script, fontSize: 'clamp(1.5rem, 4.2vw, 3.9rem)', lineHeight: 1.2, color: ink, margin: 'clamp(8px, 1.6vw, 28px) 0 0 8%' }}>{q?.who}</p>
+                <p data-name="Name" className={'el-tes_n' + ((q as any)?.idx ?? 0) + ' el-tes_name'} style={{ fontFamily: script, fontSize: 'clamp(1.5rem, 4.2vw, 3.9rem)', lineHeight: 1.2, color: ink, margin: 'clamp(8px, 1.6vw, 28px) 0 0 8%' }}>{q?.who}</p>
               </div>
             </div>) }
         }
