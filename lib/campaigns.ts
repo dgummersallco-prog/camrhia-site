@@ -21,13 +21,19 @@ export function cleanAudience(a: any): Audience {
   return { exclude: ex.map((e: string) => e.toLowerCase()), include: inc.map((e: string) => e.trim().toLowerCase()) }
 }
 
-const DESIGN_KEYS = ['banner_color', 'banner_font', 'body_color', 'body_font', 'button_color']
-export function cleanDesign(d: any): Record<string, string> {
-  const out: Record<string, string> = {}
+const DESIGN_KEYS = ['banner_color', 'banner_font', 'body_color', 'body_font', 'button_color', 'banner_text_color', 'banner_title']
+export function cleanDesign(d: any): Record<string, any> {
+  const out: Record<string, any> = {}
   for (const k of DESIGN_KEYS) {
     const v = d?.[k]
-    if (typeof v === 'string' && v && v.length <= 60) out[k] = v
+    if (typeof v === 'string' && v && v.length <= 120) out[k] = v
   }
+  if (typeof d?.logo_url === 'string' && (d.logo_url === '' || (/^https?:\/\//.test(d.logo_url) && d.logo_url.length <= 500))) out.logo_url = d.logo_url
+  for (const k of ['banner_size', 'logo_size']) {
+    const n = Number(d?.[k])
+    if (Number.isFinite(n) && n > 0 && n < 1000) out[k] = n
+  }
+  if (typeof d?.show_name === 'boolean') out.show_name = d.show_name
   return out
 }
 

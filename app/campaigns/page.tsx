@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import { DashboardHeader } from '@/app/components/DashboardHeader'
 import ColorInput from '@/app/components/ColorInput'
+import { BannerFields, BodyFields, FONT_HREF, uploadEmailLogo } from '@/app/components/EmailDesignFields'
 import { renderEmail, esc, type EmailDesign } from '@/lib/emailRender'
 import { fillEmail } from '@/lib/emailDefaults'
 import { FONT_OPTIONS } from '@/lib/siteTheme'
@@ -53,6 +54,8 @@ export default function CampaignsPage() {
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState('')
+  const [uid, setUid] = useState('')
+  const [logoBusy, setLogoBusy] = useState(false)
   const [extra, setExtra] = useState<string[]>([])
   const [addText, setAddText] = useState('')
   const [addMsg, setAddMsg] = useState('')
@@ -81,6 +84,7 @@ export default function CampaignsPage() {
       const { data: sess } = await sb.auth.getSession()
       if (!sess.session) { router.replace('/login?next=/campaigns'); return }
       const uid = sess.session.user.id
+      setUid(uid)
       const { data: p } = await sb.from('profiles').select('studio_name, display_name, email_design').eq('id', uid).maybeSingle()
       const pr = p as { studio_name?: string | null; display_name?: string | null; email_design?: EmailDesign | null } | null
       setStudio(pr?.studio_name || pr?.display_name || 'Your studio')
@@ -111,6 +115,12 @@ export default function CampaignsPage() {
     setAddMsg(bad > 0 ? bad + ' did not look like an email and was skipped.' : '')
   }
   const design: EmailDesign = { ...baseDesign, ...ov }
+  const setD = (p: Partial<EmailDesign>) => setOv((o) => ({ ...o, ...p }))
+  async function onLogo(file: File) {
+    setLogoBusy(true)
+    try { setD({ logo_url: await uploadEmailLogo(supabase, uid, file) }) } catch (e) { setNote(e instanceof Error ? e.message : 'Could not upload that logo.') }
+    setLogoBusy(false)
+  }
   const setO = (k: keyof EmailDesign, v: string) =>
     setOv((o) => {
       const n: any = { ...o }
@@ -178,6 +188,7 @@ export default function CampaignsPage() {
     <div className="min-h-screen bg-paper xl:pl-60">
       <DashboardHeader active="campaigns" />
       <main className="mx-auto max-w-6xl px-6 py-10">
+        <link rel="stylesheet" href={FONT_HREF} />
         <h1 className="font-fraunces text-3xl font-semibold text-ink">Email campaigns</h1>
         <p className="mt-2 max-w-xl text-ink-soft">Send an email to your clients. It starts from your Booking emails design, you can change anything for this campaign, and everyone gets an unsubscribe link.</p>
 
@@ -186,34 +197,20 @@ export default function CampaignsPage() {
         ) : (
           <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
             <div className="space-y-4">
-              <div className="rounded-2xl border border-line bg-card p-4">
+              <div className="rounded-2xl border border-line bg-card p-5">
                 <div className="mb-2 flex items-center justify-between gap-3">
                   <h2 className="font-fraunces text-xl text-ink">Design your email</h2>
                   {Object.keys(ov).length > 0 && <button type="button" onClick={() => setOv({})} className="text-xs text-ink-soft underline hover:text-ink">Back to my Booking emails design</button>}
                 </div>
                 <div className="space-y-2">
                   <DesignGroup title="Banner" stay>
-                    <div className="grid gap-3 sm:grid-cols-2">
-                      <ColorInput float label="Banner color" value={design.banner_color || '#B59882'} onChange={(v) => setO('banner_color', v)} />
-                      <div>
-                        <label className={labelCls}>Banner font</label>
-                        <select className={inputCls} value={design.banner_font || ''} onChange={(e) => setO('banner_font', e.target.value)}><option value="">Default (Georgia)</option>{Object.entries(FONTS).map(([k, f]) => <option key={k} value={k}>{f.label}</option>)}</select>
-                      </div>
-                    </div>
+                    <BannerFields design={design} setD={setD} logoBusy={logoBusy} onLogoFile={onLogo} />
                   </DesignGroup>
                   <DesignGroup title="Body" stay>
-                    <div className="grid gap-3 sm:grid-cols-2">
-                      <ColorInput float label="Body color" value={design.body_color || '#FFFFFF'} onChange={(v) => setO('body_color', v)} />
-                      <div>
-                        <label className={labelCls}>Body font</label>
-                        <select className={inputCls} value={design.body_font || ''} onChange={(e) => setO('body_font', e.target.value)}><option value="">Default (Georgia)</option>{Object.entries(FONTS).map(([k, f]) => <option key={k} value={k}>{f.label}</option>)}</select>
-                      </div>
-                    </div>
+                    <BodyFields design={design} setD={setD} />
                   </DesignGroup>
                   <DesignGroup title="Button" stay>
-                    <div className="px-4 pb-3 sm:max-w-[50%]">
-                      <ColorInput float label="Button color" value={design.button_color || '#2A1F24'} onChange={(v) => setO('button_color', v)} />
-                    </div>
+                    <ColorInput label="Button color" value={design.button_color || '#2A1F24'} onChange={(v) => setD({ button_color: v })} />
                   </DesignGroup>
                 </div>
               </div>

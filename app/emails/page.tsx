@@ -1,4 +1,5 @@
 'use client'
+import { FontPicker, BannerFields, BodyFields } from '@/app/components/EmailDesignFields'
 import DesignGroup from '@/app/components/DesignGroup'
 
 import { useEffect, useRef, useState } from 'react'
@@ -23,43 +24,6 @@ function ColorRow({ label, value, onChange }: { label: string; value: string; on
   return <ColorInput label={label} value={value} onChange={onChange} swatches={EMAIL_SWATCHES} />
 }
 
-function FontPicker({ label, value, onChange }: { label: string; value: string; onChange: (k: string) => void }) {
-  const [open, setOpen] = useState(false)
-  const [cat, setCat] = useState('all')
-  const box = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    if (!open) return
-    const h = (e: MouseEvent) => { if (box.current && !box.current.contains(e.target as Node)) setOpen(false) }
-    document.addEventListener('mousedown', h)
-    return () => document.removeEventListener('mousedown', h)
-  }, [open])
-  const cats = Array.from(new Set(Object.values(FONTS).map((f) => f.cat)))
-  const list = Object.entries(FONTS).filter(([, f]) => cat === 'all' || f.cat === cat)
-  const cur = FONTS[value]
-  return (
-    <div ref={box}>
-      <Label>{label}</Label>
-      <button type="button" onClick={() => setOpen(!open)} className="mt-1 block w-full rounded-xl border border-line bg-card px-3 py-2 text-left text-lg text-ink" style={{ fontFamily: cur?.family }}>
-        {cur?.label ?? 'Default (Georgia)'}
-      </button>
-      {open && (
-        <div className="mt-2 rounded-xl border border-line bg-card p-3">
-          <div className="mb-2 flex flex-wrap items-center gap-2">
-            {['all', ...cats].map((c) => (
-              <button key={c} type="button" onClick={() => setCat(c)} className={`rounded-full border px-3 py-1 text-xs capitalize ${cat === c ? 'border-twilight bg-twilight/10 text-twilight' : 'border-line text-ink-soft'}`}>{c}</button>
-            ))}
-            <button type="button" onClick={() => setOpen(false)} className="ml-auto rounded-full bg-twilight px-4 py-1 text-xs font-medium text-white">Done</button>
-          </div>
-          <div className="max-h-64 overflow-y-auto">
-            {list.map(([k, f]) => (
-              <button key={k} type="button" onClick={() => onChange(k)} className={`block w-full rounded-lg px-3 py-2 text-left text-xl hover:bg-paper ${k === value ? 'bg-paper' : ''}`} style={{ fontFamily: f.family }}>{f.label}</button>
-            ))}
-          </div>
-        </div>
-      )}
-    </div>
-  )
-}
 
 function Section({ title, children }: { title: string; children: React.ReactNode; open?: boolean }) {
   return <DesignGroup title={title} stay>{children}</DesignGroup>
@@ -223,39 +187,11 @@ export default function EmailsPage() {
               <h2 className="font-fraunces text-xl text-ink">1 Design your email</h2>
               <div className="mt-4 space-y-3">
                 <Section title="Banner">
-                  <ColorRow label="Banner color" value={design.banner_color || '#B59882'} onChange={(v) => setD({ banner_color: v })} />
-                  <label className="mt-3 block"><Label>Banner title</Label><input className={inputCls} placeholder="Your studio name" value={design.banner_title ?? ''} onChange={(e) => setD({ banner_title: e.target.value })} /></label>
-                  <FontPicker label="Title font" value={design.banner_font || ''} onChange={(k) => setD({ banner_font: k })} />
-                  <ColorRow label="Title color" value={design.banner_text_color || '#FFFFFF'} onChange={(v) => setD({ banner_text_color: v })} />
-                  <div className="mt-3">
-                    <Label>Title size</Label>
-                    <div className="flex items-center gap-2">
-                      <input type="number" min={14} max={48} className={inputCls + ' !w-20 text-center'} value={design.banner_size || 26} onChange={(e) => setD({ banner_size: Math.min(48, Math.max(14, Number(e.target.value) || 26)) })} />
-                      <button type="button" onClick={() => setD({ banner_size: Math.max(14, (design.banner_size || 26) - 1) })} className="h-10 w-10 rounded-full border border-line text-ink-soft transition hover:border-ink">-</button>
-                      <button type="button" onClick={() => setD({ banner_size: Math.min(48, (design.banner_size || 26) + 1) })} className="h-10 w-10 rounded-full border border-line text-ink-soft transition hover:border-ink">+</button>
-                      <span className="text-sm text-ink-soft">px</span>
-                    </div>
-                  </div>
-                  <div className="mt-3">
-                    <p className="text-sm font-medium text-ink">Logo</p>
-                    <p className="mt-1 text-xs text-ink-soft">Shows at the top of your emails. A PNG with a clear background looks best.</p>
-                    <div className="mt-2 flex flex-wrap items-center gap-3">
-                      {design.logo_url && <img src={design.logo_url} alt="" className="h-12 max-w-[160px] rounded-lg object-contain" style={{ background: design.banner_color || '#B59882' }} />}
-                      <button type="button" disabled={logoBusy} onClick={() => logoInput.current?.click()} className="rounded-xl border border-white/70 bg-white/60 px-4 py-2 text-sm font-medium text-ink transition hover:border-ink disabled:opacity-60">{logoBusy ? 'Uploading...' : design.logo_url ? 'Change logo' : 'Upload logo'}</button>
-                      {design.logo_url && <button type="button" onClick={() => setD({ logo_url: '' })} className="text-xs font-medium text-ink-soft transition hover:text-red-700">Remove</button>}
-                    </div>
-                    {design.logo_url && (
-                      <div className="mt-3 space-y-3">
-                        <label className="block"><span className="text-sm font-medium text-ink">Logo size</span><input type="range" min={60} max={320} step={10} value={design.logo_size || 200} onChange={(e) => setD({ logo_size: Number(e.target.value) })} className="mt-1 w-full accent-twilight" /></label>
-                        <label className="flex items-center gap-2 text-sm text-ink"><input type="checkbox" className="accent-twilight" checked={!!design.show_name} onChange={(e) => setD({ show_name: e.target.checked })} />Show my studio name under the logo</label>
-                      </div>
-                    )}
-                    <input ref={logoInput} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) uploadLogo(f) }} />
-                  </div>
+                  <BannerFields design={design} setD={setD} swatches={EMAIL_SWATCHES} logoBusy={logoBusy} onLogoFile={uploadLogo} />
                 </Section>
                 <Section title="Body">
-                  <ColorRow label="Body color" value={design.body_color || '#FFFFFF'} onChange={(v) => setD({ body_color: v })} />
-                  <FontPicker label="Body font" value={design.body_font || ''} onChange={(k) => setD({ body_font: k })} />
+                  <BodyFields design={design} setD={setD} swatches={EMAIL_SWATCHES} />
+                  
                 </Section>
                 <Section title="Button">
                   <ColorRow label="Button color" value={design.button_color || '#2A1F24'} onChange={(v) => setD({ button_color: v })} />
