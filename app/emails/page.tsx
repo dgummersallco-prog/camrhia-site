@@ -312,11 +312,13 @@ export default function EmailsPage() {
               </div>
               {cur && <div className="mb-2 truncate text-xs text-ink-soft">Subject: {fillEmail(cur.subject, vars)}</div>}
               {preview && (
+                <>
                 <div className="mb-3 flex items-center justify-center gap-3">
                   <button type="button" disabled={testBusy} onClick={sendTest} className="rounded-full border border-line px-3 py-1 text-xs text-ink-soft transition hover:border-twilight hover:text-twilight disabled:opacity-60">{testBusy ? 'Sending...' : 'Send me a test'}</button>
                   {testNote && <span className="text-xs text-ink-soft">{testNote}</span>}
                 </div>
                 <iframe title="Email preview" srcDoc={preview.html} className="mx-auto block rounded-lg border border-line bg-white" style={{ width: phone ? 320 : '100%', maxWidth: '100%', height: 640 }} />
+                </>
               )}
             </div>
           </div>
