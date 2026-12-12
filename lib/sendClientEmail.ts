@@ -4,14 +4,14 @@ import { renderEmail } from '@/lib/emailRender'
 
 const FROM_ADDRESS = process.env.EMAIL_FROM_ADDRESS || 'bookings@camrhia.com'
 
-export async function sendClientEmail(opts: { weddingId: string; key: string }): Promise<{ sent: boolean; reason?: string }> {
+export async function sendClientEmail(opts: { weddingId: string; key: string; lineId?: string }): Promise<{ sent: boolean; reason?: string }> {
   const apiKey = process.env.RESEND_API_KEY
   if (!apiKey) return { sent: false, reason: 'no api key' }
   const db = adminDb()
 
   const { data: wd } = await db
     .from('weddings')
-    .select('owner_id, names, wedding_date, session_type, client_email, client_token')
+    .select('owner_id, names, wedding_date, session_type, client_email, client_token, gallery_url, gallery_password')
     .eq('id', opts.weddingId)
     .maybeSingle()
   const w: any = wd
@@ -43,13 +43,22 @@ export async function sendClientEmail(opts: { weddingId: string; key: string }):
     session_type: String(w.session_type || 'photo').replace(/_/g, ' '),
     session_date: dateStr,
   }
+  if (opts.key === 'balance' && opts.lineId) {
+    const { data: ln } = await db.from('payment_schedule').select('amount, due_date').eq('id', opts.lineId).maybeSingle()
+    const l: any = ln
+    if (l) {
+      vars.balance_amount = Number(l.amount).toLocaleString('en-US', { style: 'currency', currency: 'USD' })
+      vars.balance_due = l.due_date ? new Date(l.due_date + 'T00:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : 'soon'
+    }
+  }
   const subject = fillEmail(subjectT, vars)
-  const bodyText = fillEmail(bodyT, vars)
-  const link = opts.key === 'declined' ? '' : 'https://camrhia.com/c/' + w.client_token
+  let bodyText = fillEmail(bodyT, vars)
+  if (opts.key === 'gallery' && w.gallery_password) bodyText += '\n\nYour gallery PIN: ' + w.gallery_password
+  const link = opts.key === 'declined' ? '' : opts.key === 'gallery' && w.gallery_url ? w.gallery_url : 'https://camrhia.com/c/' + w.client_token
   const { html, text } = renderEmail({
     studio,
     bodyText,
-    buttonLabel: (p as any)?.email_design?.button_labels?.[opts.key] || (opts.key === 'booking' ? 'Sign, answer & pay' : opts.key === 'nudge' ? 'Finish my booking' : 'Open my session'),
+    buttonLabel: (p as any)?.email_design?.button_labels?.[opts.key] || (opts.key === 'booking' ? 'Sign, answer & pay' : opts.key === 'nudge' ? 'Finish my booking' : opts.key === 'balance' ? 'Pay my balance' : opts.key === 'gallery' ? 'View my gallery' : 'Open my session'),
     link,
     design: p?.email_design ?? null,
   })

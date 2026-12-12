@@ -24,6 +24,15 @@ export async function sendGalleryToClient(
     })
     .eq('id', o.weddingId)
   if (error) return error.message
+  if (!o.alreadySent) {
+    try {
+      const { data: sess } = await sb.auth.getSession()
+      const tk = sess.session?.access_token
+      if (tk) await fetch('/api/gallery/email-client', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tk }, body: JSON.stringify({ weddingId: o.weddingId }) })
+    } catch {
+      // the email is a bonus; delivery already succeeded
+    }
+  }
   if (o.coupleUserId) {
     await sb.from('notifications').insert({
       user_id: o.coupleUserId,

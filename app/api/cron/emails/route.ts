@@ -14,7 +14,7 @@ async function run(req: Request) {
   const now = Date.now()
   const todayStr = new Date(now).toISOString().slice(0, 10)
   const todayMs = Date.parse(todayStr + 'T00:00:00Z')
-  const out = { reminders: 0, nudges: 0, skipped: 0 }
+  const out = { reminders: 0, nudges: 0, balances: 0, skipped: 0 }
 
   const base = () =>
     db
@@ -91,6 +91,44 @@ async function run(req: Request) {
     } catch (e) {
       console.error('nudge failed', e)
       out.skipped++
+    }
+  }
+
+  const { data: balRows } = await db
+    .from('payment_schedule')
+    .select('id, wedding_id, amount, due_date, status')
+    .gte('sort_order', 1)
+    .neq('status', 'paid')
+    .gt('amount', 0)
+    .is('reminder_sent_at', null)
+    .gte('due_date', todayStr)
+    .lte('due_date', new Date(todayMs + 7 * DAY).toISOString().slice(0, 10))
+    .limit(200)
+  const bl: any[] = (balRows ?? []) as any[]
+  if (bl.length) {
+    const wIds = Array.from(new Set(bl.map((l) => l.wedding_id as string)))
+    const { data: wd } = await db.from('weddings').select('id, owner_id').in('id', wIds).not('client_email', 'is', null).not('booking_email_sent_at', 'is', null).is('canceled_at', null)
+    const okW: Record<string, string> = {}
+    for (const w of (wd ?? []) as any[]) okW[w.id] = w.owner_id
+    const ownerIds = Array.from(new Set(Object.values(okW)))
+    const off = new Set<string>()
+    if (ownerIds.length) {
+      const { data: bts } = await db.from('email_templates').select('owner_id, enabled').in('owner_id', ownerIds).eq('key', 'balance')
+      for (const t of (bts ?? []) as any[]) if (t.enabled === false) off.add(t.owner_id)
+    }
+    for (const l of bl) {
+      const owner = okW[l.wedding_id]
+      if (!owner || off.has(owner)) continue
+      try {
+        const r = await sendClientEmail({ weddingId: l.wedding_id, key: 'balance', lineId: l.id })
+        if (r.sent) {
+          await db.from('payment_schedule').update({ reminder_sent_at: new Date().toISOString() }).eq('id', l.id)
+          out.balances++
+        } else out.skipped++
+      } catch (e) {
+        console.error('balance failed', e)
+        out.skipped++
+      }
     }
   }
 

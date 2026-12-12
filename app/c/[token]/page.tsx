@@ -163,6 +163,15 @@ export default function ClientSessionPage() {
     window.location.href = j.url
   }
 
+  const payBalance = async (lineId: string) => {
+    if (payBusy) return
+    setPayBusy(true)
+    setError(null)
+    const { ok, j } = await post({ action: 'pay', lineId })
+    if (!ok || !j.url) { setPayBusy(false); setError(j.error || 'Could not start the payment.'); return }
+    window.location.href = j.url
+  }
+
   const finishQuestions = async () => {
     setError(null)
     setSaveNote('Saving…')
@@ -309,6 +318,12 @@ export default function ClientSessionPage() {
                 </div>
               )}
             </Card>
+            {a.depPaid && bal && bal.status !== 'paid' && (
+              <Card title="Your remaining balance">
+                <p className="text-sm text-ink-soft">{money(bal.amount)} is due {bal.due_date ? fmtDay(bal.due_date) : 'before your session'}. You can pay it now or any time from the link in your email.</p>
+                <button onClick={() => payBalance(bal.id)} disabled={payBusy} className={primary}>{payBusy ? 'Opening secure checkout…' : 'Pay ' + money(bal.amount)}</button>
+              </Card>
+            )}
             <Card title="Download the Camrhia app">
               <p className="text-sm text-ink-soft">This is where your gallery will be delivered and where you can manage your session.</p>
               <a href={APP_STORE_URL} className="mt-4 block w-full rounded-full bg-twilight px-6 py-3 text-center text-sm font-semibold text-white">Get the Camrhia app</a>

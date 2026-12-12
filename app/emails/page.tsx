@@ -92,6 +92,8 @@ export default function EmailsPage() {
   const [phone, setPhone] = useState(false)
   const logoInput = useRef<HTMLInputElement>(null)
   const [logoBusy, setLogoBusy] = useState(false)
+  const [testBusy, setTestBusy] = useState(false)
+  const [testNote, setTestNote] = useState('')
 
   const defs: EmailTemplate[] = Object.entries(DEFAULT_EMAIL_TEMPLATES as any).map(([k, v]: [string, any]) => ({ ...v, key: v.key ?? k }))
 
@@ -173,6 +175,22 @@ export default function EmailsPage() {
   }
 
   const cur = (list || []).find((t) => t.key === previewKey) || (list || [])[0]
+  async function sendTest() {
+    const sb = supabase
+    if (!sb || !cur) return
+    setTestBusy(true)
+    setTestNote('')
+    try {
+      const { data: sess } = await sb.auth.getSession()
+      const token = sess.session?.access_token
+      const res = await fetch('/api/emails/test', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ key: cur.key, subject: cur.subject, body: cur.body, design }) })
+      const j = await res.json().catch(() => ({}))
+      setTestNote(res.ok && j.ok ? 'Sent to ' + (j.to ?? 'your email') + '.' : (j.error ?? 'Could not send the test.'))
+    } catch {
+      setTestNote('Could not send the test.')
+    }
+    setTestBusy(false)
+  }
   const vars: Record<string, string> = {
     client_first_name: 'Sam', studio_name: studio, photographer_name: person, session_type: 'family', session_date: 'June 14, 2027',
   }
@@ -294,6 +312,10 @@ export default function EmailsPage() {
               </div>
               {cur && <div className="mb-2 truncate text-xs text-ink-soft">Subject: {fillEmail(cur.subject, vars)}</div>}
               {preview && (
+                <div className="mb-3 flex items-center justify-center gap-3">
+                  <button type="button" disabled={testBusy} onClick={sendTest} className="rounded-full border border-line px-3 py-1 text-xs text-ink-soft transition hover:border-twilight hover:text-twilight disabled:opacity-60">{testBusy ? 'Sending...' : 'Send me a test'}</button>
+                  {testNote && <span className="text-xs text-ink-soft">{testNote}</span>}
+                </div>
                 <iframe title="Email preview" srcDoc={preview.html} className="mx-auto block rounded-lg border border-line bg-white" style={{ width: phone ? 320 : '100%', maxWidth: '100%', height: 640 }} />
               )}
             </div>

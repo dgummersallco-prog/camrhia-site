@@ -14,9 +14,11 @@ export const EMAIL_TITLES: Record<string, string> = {
   reminder: 'Session reminder',
   declined: 'Decline email',
   nudge: 'Finish your booking reminder',
+  balance: 'Balance due reminder',
+  gallery: 'Gallery ready email',
 }
 
-export const EMAIL_FIELDS = ['{client_first_name}', '{studio_name}', '{photographer_name}', '{session_type}', '{session_date}']
+export const EMAIL_FIELDS = ['{client_first_name}', '{studio_name}', '{photographer_name}', '{session_type}', '{session_date}', '{balance_amount}', '{balance_due}']
 
 export const DEFAULT_EMAIL_TEMPLATES: EmailTemplate[] = [
   {
@@ -66,6 +68,30 @@ export const DEFAULT_EMAIL_TEMPLATES: EmailTemplate[] = [
       'Just a friendly nudge from {studio_name}. To lock in your {session_type} session on {session_date}, there are still a couple of things left to finish: your contract, your questionnaire, or your deposit.\n\n' +
       'It only takes a couple of minutes using the button below.\n\n' +
       'Talk soon,\n{photographer_name}',
+  },
+  {
+    key: 'balance',
+    trigger: 'on_booking',
+    days: null,
+    enabled: true,
+    subject: 'Your remaining balance is due soon, {client_first_name}',
+    body:
+      'Hi {client_first_name},\n\n' +
+      'A friendly reminder that your remaining balance of {balance_amount} for your {session_type} session with {studio_name} is due on {balance_due}.\n\n' +
+      'You can pay securely any time using the button below.\n\n' +
+      'Thank you,\n{photographer_name}',
+  },
+  {
+    key: 'gallery',
+    trigger: 'after_gallery',
+    days: null,
+    enabled: true,
+    subject: 'Your gallery is ready, {client_first_name}!',
+    body:
+      'Hi {client_first_name},\n\n' +
+      'Your {session_type} gallery from {studio_name} is ready! I cannot wait for you to see it.\n\n' +
+      'Use the button below to view, favorite and download your photos.\n\n' +
+      'With gratitude,\n{photographer_name}',
   },
 ]
 
