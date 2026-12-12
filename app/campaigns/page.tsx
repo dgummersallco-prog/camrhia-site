@@ -195,31 +195,38 @@ export default function CampaignsPage() {
                 </div>
               </div>
 
-              <div className={card}>
-                <div className="flex items-center justify-between gap-3">
-                  <h2 className="font-fraunces text-xl text-ink">Look and feel</h2>
+              <div className="rounded-2xl border border-line bg-card p-4">
+                <div className="mb-2 flex items-center justify-between gap-3">
+                  <h2 className="font-fraunces text-lg text-ink">Design your email</h2>
                   {Object.keys(ov).length > 0 && <button type="button" onClick={() => setOv({})} className="text-xs text-ink-soft underline hover:text-ink">Back to my Booking emails design</button>}
                 </div>
-                <div className="mt-3 grid gap-4 sm:grid-cols-3">
-                  <ColorInput float label="Banner color" value={design.banner_color || '#B59882'} onChange={(v) => setO('banner_color', v)} />
-                  <ColorInput float label="Body color" value={design.body_color || '#FFFFFF'} onChange={(v) => setO('body_color', v)} />
-                  <ColorInput float label="Button color" value={design.button_color || '#2A1F24'} onChange={(v) => setO('button_color', v)} />
-                </div>
-                <div className="mt-4 grid gap-4 sm:grid-cols-2">
-                  <div>
-                    <label className={labelCls}>Banner font</label>
-                    <select className={inputCls} value={design.banner_font || ''} onChange={(e) => setO('banner_font', e.target.value)}>
-                      <option value="">Default (Georgia)</option>
-                      {Object.entries(FONTS).map(([k, f]) => <option key={k} value={k}>{f.label}</option>)}
-                    </select>
-                  </div>
-                  <div>
-                    <label className={labelCls}>Body font</label>
-                    <select className={inputCls} value={design.body_font || ''} onChange={(e) => setO('body_font', e.target.value)}>
-                      <option value="">Default (Georgia)</option>
-                      {Object.entries(FONTS).map(([k, f]) => <option key={k} value={k}>{f.label}</option>)}
-                    </select>
-                  </div>
+                <div className="space-y-2">
+                  <details className="group rounded-xl border border-line bg-paper">
+                    <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-2 text-sm text-ink [&::-webkit-details-marker]:hidden"><span className="text-[10px] transition group-open:rotate-90">▶</span>Banner</summary>
+                    <div className="grid gap-3 px-4 pb-3 sm:grid-cols-2">
+                      <ColorInput float label="Banner color" value={design.banner_color || '#B59882'} onChange={(v) => setO('banner_color', v)} />
+                      <div>
+                        <label className={labelCls}>Banner font</label>
+                        <select className={inputCls} value={design.banner_font || ''} onChange={(e) => setO('banner_font', e.target.value)}><option value="">Default (Georgia)</option>{Object.entries(FONTS).map(([k, f]) => <option key={k} value={k}>{f.label}</option>)}</select>
+                      </div>
+                    </div>
+                  </details>
+                  <details className="group rounded-xl border border-line bg-paper">
+                    <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-2 text-sm text-ink [&::-webkit-details-marker]:hidden"><span className="text-[10px] transition group-open:rotate-90">▶</span>Body</summary>
+                    <div className="grid gap-3 px-4 pb-3 sm:grid-cols-2">
+                      <ColorInput float label="Body color" value={design.body_color || '#FFFFFF'} onChange={(v) => setO('body_color', v)} />
+                      <div>
+                        <label className={labelCls}>Body font</label>
+                        <select className={inputCls} value={design.body_font || ''} onChange={(e) => setO('body_font', e.target.value)}><option value="">Default (Georgia)</option>{Object.entries(FONTS).map(([k, f]) => <option key={k} value={k}>{f.label}</option>)}</select>
+                      </div>
+                    </div>
+                  </details>
+                  <details className="group rounded-xl border border-line bg-paper">
+                    <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-2 text-sm text-ink [&::-webkit-details-marker]:hidden"><span className="text-[10px] transition group-open:rotate-90">▶</span>Button</summary>
+                    <div className="px-4 pb-3 sm:max-w-[50%]">
+                      <ColorInput float label="Button color" value={design.button_color || '#2A1F24'} onChange={(v) => setO('button_color', v)} />
+                    </div>
+                  </details>
                 </div>
               </div>
 
