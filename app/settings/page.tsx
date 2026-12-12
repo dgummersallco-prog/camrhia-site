@@ -37,6 +37,11 @@ export default function SettingsPage() {
   const [pf, setPf] = useState({ first: '', last: '', phone: '', studio: '', display: '' })
   const [pfMsg, setPfMsg] = useState<{ ok: boolean; text: string } | null>(null)
   const [pfBusy, setPfBusy] = useState(false)
+  const [isAff, setIsAff] = useState(false)
+  useEffect(() => {
+    if (!supabase || !uid) return
+    supabase.from('affiliates').select('id').eq('id', uid).maybeSingle().then(({ data }) => setIsAff(!!data))
+  }, [uid])
   const [reviewUrl, setReviewUrl] = useState('')
   const [autoPay, setAutoPay] = useState(true)
   const [autoReview, setAutoReview] = useState(true)
@@ -170,6 +175,13 @@ export default function SettingsPage() {
                 {pfMsg && <p className={'text-sm ' + (pfMsg.ok ? 'text-emerald-700' : 'text-red-700')}>{pfMsg.text}</p>}
                 <button type="submit" className={btn} disabled={pfBusy}>{pfBusy ? 'Saving…' : 'Save profile'}</button>
               </form>
+            </Card>
+
+            <Card title="Help and extras" hint="Get answers, or earn by sharing Camrhia.">
+              <div className="space-y-2">
+                <a href="/help" className="flex items-center justify-between rounded-xl border border-line px-4 py-3 text-sm text-ink transition hover:border-twilight">Help<span className="text-ink-soft">›</span></a>
+                <a href={isAff ? '/affiliate/dashboard' : '/affiliate/signup'} className="flex items-center justify-between rounded-xl border border-line px-4 py-3 text-sm text-ink transition hover:border-twilight">{isAff ? 'Affiliate dashboard' : 'Earn with Camrhia'}<span className="text-ink-soft">›</span></a>
+              </div>
             </Card>
 
             <Card title="Account" hint="The email you sign in with.">

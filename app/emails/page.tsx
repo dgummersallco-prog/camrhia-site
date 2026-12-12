@@ -204,7 +204,7 @@ export default function EmailsPage() {
       <link rel="stylesheet" href={FONT_HREF} />
       <DashboardHeader active="emails" />
       <main className="mx-auto max-w-6xl px-4 py-8">
-        <h1 className="font-fraunces text-3xl text-ink">Emails</h1>
+        <h1 className="font-fraunces text-3xl text-ink">Client emails</h1>
         <p className="mt-1 text-sm text-ink-soft">What your clients get, from your studio name. They never need an account or the app.</p>
 
         <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">

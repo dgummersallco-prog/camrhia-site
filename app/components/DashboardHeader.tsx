@@ -10,10 +10,11 @@ import { fetchUnreadCount } from '@/lib/unreadMessages'
 import { DASH_BG_KEY, applyDashBg } from '@/lib/dashBg'
 import DashScenes from '@/app/components/DashScenes'
 
-type Tab = 'dashboard' | 'messages' | 'sessions' | 'contracts' | 'payments' | 'calendar' | 'storage' | 'galleries' | 'portfolio' | 'website' | 'reminders' | 'billing' | 'settings' | 'team' | 'clients' | 'edit' | 'insights' | 'minis' | 'help' | 'packages' | 'questionnaires' | 'specials' | 'domains' | 'goals' | 'emails' | 'requests'
+type Tab = 'dashboard' | 'messages' | 'sessions' | 'contracts' | 'payments' | 'calendar' | 'storage' | 'galleries' | 'portfolio' | 'website' | 'reminders' | 'billing' | 'settings' | 'team' | 'clients' | 'edit' | 'insights' | 'minis' | 'help' | 'packages' | 'questionnaires' | 'specials' | 'domains' | 'goals' | 'emails' | 'requests' | 'campaigns'
 
 const ICONS: Record<string, string> = {
   requests: 'M22 12h-6l-2 3h-4l-2-3H2M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z',
+  campaigns: 'M22 2 11 13 M22 2l-7 20-4-9-9-4 20-7z',
   domains: 'M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7 M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7',
   specials: 'M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z',
   dashboard: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
@@ -59,8 +60,8 @@ const ITEMS: { tab: Tab | 'affiliate'; href: string; label: string }[] = [
   { tab: 'questionnaires', href: '/questionnaires', label: 'Questionnaires' },
   { tab: 'sessions', href: '/sessions', label: 'Sessions' },
   { tab: 'contracts', href: '/contracts', label: 'Contracts' },
-  { tab: 'emails', href: '/emails', label: 'Emails' },
-  { tab: 'reminders', href: '/reminders', label: 'Reminders' },
+  { tab: 'emails', href: '/emails', label: 'Client emails' },
+  { tab: 'reminders', href: '/reminders', label: 'App notifications' },
   { tab: 'payments', href: '/payments', label: 'Money' },
   { tab: 'insights', href: '/insights', label: 'Insights' },
   { tab: 'minis', href: '/minis', label: 'Mini-sessions' },
@@ -69,7 +70,8 @@ const ITEMS: { tab: Tab | 'affiliate'; href: string; label: string }[] = [
   { tab: 'calendar', href: '/calendar', label: 'Calendar' },
   { tab: 'website', href: '/website', label: 'Your website' },
   { tab: 'domains', href: '/domains', label: 'Domains' },
-  { tab: 'specials', href: '/specials', label: 'Specials' },
+  { tab: 'specials', href: '/specials', label: 'Ad Specials' },
+  { tab: 'campaigns', href: '/campaigns', label: 'Email campaigns' },
   { tab: 'billing', href: '/billing', label: 'Billing' },
   { tab: 'settings', href: '/settings', label: 'Settings' },
   { tab: 'help', href: '/help', label: 'Help' },
@@ -303,9 +305,9 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
   const GROUPS: { label: string | null; tabs: string[] }[] = [
     { label: null, tabs: ['dashboard', 'sessions', 'edit', 'galleries'] },
     { label: 'Clients', tabs: ['requests', 'clients', 'messages', 'calendar'] },
-    { label: 'Work', tabs: ['packages', 'contracts', 'questionnaires', 'reminders', 'team'] },
+    { label: 'Marketing', tabs: ['website', 'specials', 'campaigns', 'domains'] },
     { label: 'Money', tabs: ['payments', 'goals'] },
-    { label: 'Marketing', tabs: ['website', 'domains', 'emails', 'specials'] },
+    { label: 'Work', tabs: ['packages', 'contracts', 'questionnaires', 'emails', 'reminders', 'team'] },
   ]
   const isOpen = (_g: { label: string | null; tabs: string[] }) => true
   const grpBadge = (g: { label: string | null; tabs: string[] }) =>
@@ -335,19 +337,12 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
   const footer = (
     <div className="relative flex items-center justify-between">
       <button onClick={signOut} className="rounded-xl px-3 py-2.5 text-left text-sm text-[#FFFFFF] transition hover:bg-white/5 hover:text-white">Sign out</button>
-      <button onClick={() => setGear((g) => !g)} aria-label="Settings and help" className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-white transition hover:bg-white/10">
+      <Link href="/settings" onClick={() => setOpen(false)} aria-label="Settings" className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-white transition hover:bg-white/10">
         <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
           <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" />
           <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
         </svg>
-      </button>
-      {gear && (
-        <div onClick={() => setGear(false)} className="absolute bottom-full right-0 mb-2 w-56 rounded-2xl border border-white/30 bg-[#B59882] p-2 shadow-xl">
-          {item(ITEMS.find((i) => i.tab === 'settings')!)}
-          {item(ITEMS.find((i) => i.tab === 'help')!)}
-          {item(isAffiliate ? { tab: 'affiliate', href: '/affiliate/dashboard', label: 'Affiliate dashboard' } : { tab: 'affiliate', href: '/affiliate/signup', label: 'Earn with Camrhia' }, true)}
-        </div>
-      )}
+      </Link>
     </div>
   )
 

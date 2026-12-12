@@ -33,6 +33,7 @@ export default function RemindersPage() {
   const [sent, setSent] = useState<Record<string, number>>({})
   const [ready, setReady] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
+  const [openKey, setOpenKey] = useState<string | null>(null)
 
   useEffect(() => {
     async function load() {
@@ -94,71 +95,83 @@ export default function RemindersPage() {
 
   return (
     <div className="min-h-screen bg-paper xl:pl-60">
-      <DashboardHeader active="dashboard" />
+      <DashboardHeader active="reminders" />
       <main className="mx-auto max-w-3xl px-6 py-10">
-        <Link href="/dashboard" className="mb-4 inline-block text-sm text-ink-soft hover:text-twilight">← Home</Link>
-        <p className="mb-2 font-mono text-xs uppercase tracking-widest text-brass">Studio</p>
-        <h1 className="font-fraunces text-3xl font-semibold text-ink">Client reminders</h1>
+        <h1 className="font-fraunces text-3xl font-semibold text-ink">App notifications</h1>
         <p className="mt-2 max-w-xl text-ink-soft">
-          Camrhia keeps in touch with your clients for you, and brings past clients back to book again. Turn each reminder on or off and make the wording yours.
+          Notifications your clients get on their phone from the Camrhia app. Turn each one on or off and make the wording yours.
           Use <code className="rounded bg-line px-1">{'{studio}'}</code> for your studio name and <code className="rounded bg-line px-1">{'{date}'}</code> for the date.
         </p>
         <p className="mt-3 rounded-xl bg-brass/10 px-4 py-3 text-sm text-ink">
-          Reminders go to clients who have joined their session in the Camrhia app. They start sending with the next app update.
+          These go to clients who have joined their session in the Camrhia app. Emails are set up on the <Link href="/emails" className="underline hover:text-twilight">Emails page</Link>.
         </p>
         {message && <p className="mt-4 text-sm text-twilight">{message}</p>}
 
         {!ready ? (
           <p className="mt-8 text-sm text-ink-soft">Loading…</p>
         ) : (
-          <div className="mt-8 space-y-4">
+          <div className="mt-8 space-y-3">
             {KINDS.map((k) => {
               const st = settings[k.key] ?? { enabled: true, custom: '' }
               const draft = drafts[k.key] ?? ''
               const shown = st.custom.trim() ? st.custom : k.body
+              const isOpen = openKey === k.key
               return (
                 <section key={k.key} className={`${card} ${st.enabled ? '' : 'opacity-70'}`}>
                   <div className="flex items-start justify-between gap-4">
-                    <div>
-                      <p className="font-fraunces text-lg font-semibold text-ink">{k.label}</p>
-                      <p className="text-xs text-ink-soft">{k.when}</p>
-                    </div>
+                    <button type="button" onClick={() => setOpenKey((o) => (o === k.key ? null : k.key))} className="flex min-w-0 flex-1 items-start gap-3 text-left">
+                      <svg viewBox="0 0 24 24" className={'mt-1.5 h-3.5 w-3.5 shrink-0 text-ink-soft transition ' + (isOpen ? 'rotate-90' : '')} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg>
+                      <span className="min-w-0">
+                        <span className="block font-fraunces text-lg font-semibold text-ink">{k.label}</span>
+                        <span className="block text-xs text-ink-soft">{k.when}</span>
+                      </span>
+                    </button>
                     <label className="flex shrink-0 items-center gap-2 text-sm text-ink">
                       <input
                         type="checkbox"
                         checked={st.enabled}
                         onChange={(e) => persist(k.key, { enabled: e.target.checked })}
-                        className="h-5 w-5"
+                        className="h-5 w-5 accent-twilight"
                       />
                       {st.enabled ? 'On' : 'Off'}
                     </label>
                   </div>
 
-                  <div className="mt-4 rounded-xl bg-paper-deep p-4">
-                    <p className="mb-1 text-[11px] uppercase tracking-wider text-ink-soft">What your client sees</p>
-                    <p className="text-sm text-ink">{fill(shown)}</p>
-                  </div>
+                  {!isOpen && <p className="mt-2 truncate pl-6 text-sm text-ink-soft">{fill(shown)}</p>}
 
-                  <textarea
-                    rows={2}
-                    value={draft}
-                    onChange={(e) => setDrafts((d) => ({ ...d, [k.key]: e.target.value }))}
-                    onBlur={() => { if (draft !== st.custom) persist(k.key, { custom: draft }) }}
-                    maxLength={160}
-                    placeholder="Write your own wording (optional)"
-                    className="mt-3 w-full rounded-xl border border-line bg-paper px-4 py-2.5 text-sm text-ink placeholder:text-ink-soft/50 focus:border-twilight focus:outline-none focus:ring-2 focus:ring-twilight/25"
-                  />
-                  <div className="mt-2 flex items-center justify-between text-xs text-ink-soft">
-                    <span>Sent {sent[k.key] ?? 0} time{(sent[k.key] ?? 0) === 1 ? '' : 's'} in the last 90 days{draft ? ` · ${draft.length}/160` : ''}</span>
-                    {st.custom.trim() && (
-                      <button
-                        onClick={() => { setDrafts((d) => ({ ...d, [k.key]: '' })); persist(k.key, { custom: '' }) }}
-                        className="underline hover:text-ink"
-                      >
-                        Reset to default
-                      </button>
-                    )}
-                  </div>
+                  {isOpen && (
+                    <div className="pl-6">
+                      <p className="mb-2 mt-4 text-[11px] uppercase tracking-wider text-ink-soft">How it looks on your client's phone</p>
+                      <div className="max-w-sm rounded-2xl bg-white p-3 shadow-sm ring-1 ring-line">
+                        <div className="mb-1 flex items-center justify-between text-[11px] text-ink-soft">
+                          <span className="font-medium uppercase tracking-wider">Camrhia</span>
+                          <span>now</span>
+                        </div>
+                        <p className="text-sm text-ink">{fill(shown)}</p>
+                      </div>
+
+                      <textarea
+                        rows={2}
+                        value={draft}
+                        onChange={(e) => setDrafts((d) => ({ ...d, [k.key]: e.target.value }))}
+                        onBlur={() => { if (draft !== st.custom) persist(k.key, { custom: draft }) }}
+                        maxLength={160}
+                        placeholder="Write your own wording (optional)"
+                        className="mt-3 w-full rounded-xl border border-line bg-paper px-4 py-2.5 text-sm text-ink placeholder:text-ink-soft/50 focus:border-twilight focus:outline-none focus:ring-2 focus:ring-twilight/25"
+                      />
+                      <div className="mt-2 flex items-center justify-between text-xs text-ink-soft">
+                        <span>Sent {sent[k.key] ?? 0} time{(sent[k.key] ?? 0) === 1 ? '' : 's'} in the last 90 days{draft ? ` · ${draft.length}/160` : ''}</span>
+                        {st.custom.trim() && (
+                          <button
+                            onClick={() => { setDrafts((d) => ({ ...d, [k.key]: '' })); persist(k.key, { custom: '' }) }}
+                            className="underline hover:text-ink"
+                          >
+                            Reset to default
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  )}
                 </section>
               )
             })}
