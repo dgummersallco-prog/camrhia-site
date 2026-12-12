@@ -9,6 +9,7 @@ import { resolveTheme, NAV_DEFAULTS } from '@/lib/siteTheme'
 import { SiteNav } from '../../SiteNav'
 import { installPreviewGlow } from '@/lib/previewGlow'
 import { phCountFor, phNameFor } from '@/lib/phGalleryNames'
+import { installPreviewPick } from '@/lib/previewPick'
 import { AboutCanvas } from '../../AboutCanvas'
 import { galleryPhotosStarter } from '@/lib/aboutCanvas'
 
@@ -27,6 +28,7 @@ export function GalleryView({ initial, token, gid }: { initial: Record<string, a
   const [isPreview, setIsPreview] = useState(false)
 
   useEffect(() => installPreviewGlow(), [])
+  useEffect(() => installPreviewPick(), [])
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get('preview') !== '1') return
@@ -76,7 +78,13 @@ export function GalleryView({ initial, token, gid }: { initial: Record<string, a
     <SiteNav t={t} logo={logo} name={name} homeHref={`${homeHref}${qs}`} headStyle={head} back={{ href: `${base}/galleries${qs}`, label: t.backText.galleries ?? '← Galleries', key: 'galleries' }} items={([['home', `${homeHref}${qs}`], ['galleries', `${base}/galleries${qs}`], ['about', `${base}/about${qs}`], ['book', `${base}/availability${qs}`], ...((blogPosts((r as any).site_settings).length || ((r as any).site_settings)?.structure) ? [['blog', `${base}/blog${qs}`]] : []), ...t.extraPages.map((e) => [e.id, `${base}/p/${e.id}${qs}`] as [string, string])] as [string, string][]).filter(([k]) => !t.menu.hidden.includes(k) && !(t.pagesOff as string[]).includes(k)).map(([k, h]) => ({ key: k, href: h, label: (t.menu.labels as Record<string, string | undefined>)[k]?.trim() || (NAV_DEFAULTS as Record<string, string>)[k] || t.extraPages.find((e) => e.id === k)?.label || k, active: k === 'galleries' }))} />
   )
 
-  const phBar = phIdx >= 0 ? (
+  const gpgT = (phIdx >= 0 ? 'el-gal_n' + phIdx + ' ' : '') + 'el-gpg_title'
+  const gtx: any = (r.site_settings as any)?.text ?? {}
+  const gpgDateTxt = String(gtx.gpg_date ?? (phIdx >= 0 ? 'June 21, 2024' : '')).trim()
+  const gpgDate = gpgDateTxt ? <p className="el-gpg_date mt-3 text-[11px] uppercase tracking-[0.25em]" style={{ color: soft }}>{gpgDateTxt}</p> : null
+  const gpgLine = <div className="el-gpg_line mx-auto mt-6" style={{ height: 1, width: 'clamp(60px, 9vw, 120px)', background: 'currentColor', color: layout0 === 'plover' ? '#f3ead8' : ink, opacity: 0.45 }} />
+  const gpgBack = String(gtx.gpg_back ?? '\u2190 Back to galleries')
+  const phBar = phIdx >= 0 && false ? (
     <div style={{ position: 'sticky', top: 0, zIndex: 50, background: 'rgba(255,255,255,0.96)', borderBottom: '1px solid #e5e0d8', padding: '8px 12px', display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', fontFamily: 'system-ui', fontSize: 12, color: '#2A1F24' }}>
       <span style={{ opacity: 0.6, marginRight: 4 }}>Gallery page</span>
       {Array.from({ length: phCountFor(phLayout) }, (_, i) => (
@@ -136,8 +144,8 @@ export function GalleryView({ initial, token, gid }: { initial: Record<string, a
       <PortfolioLightbox />{phBar}
       {nav}
       {layout !== 'custom' && layout !== 'egret' && (<header className="px-6 pb-10 pt-8 text-center">
-        <h1 style={{ ...head, fontSize: 'var(--gal-h)', lineHeight: 1.05, color: layout === 'plover' ? '#f3ead8' : undefined }}>{gal.title}</h1>
-        {t.galpage.showCount && <p className="mt-3 text-[11px] uppercase tracking-[0.25em]" style={{ color: soft }}>{photos.length} photos</p>}
+        <h1 className={gpgT} style={{ ...head, fontSize: 'var(--gal-h)', lineHeight: 1.05, color: layout === 'plover' ? '#f3ead8' : undefined }}>{gal.title}</h1>
+        {gpgDate}{gpgLine}{t.galpage.showCount && <p className="el-gpg_count mt-3 text-[11px] uppercase tracking-[0.25em]" style={{ color: soft }}>{photos.length} photos</p>}
       </header>)}
 
       <main id="gal-main" className={NEWL.includes(layout) ? 'mx-auto max-w-[1600px] px-4 pb-16 sm:px-8' : 'mx-auto max-w-6xl px-6 pb-16'}>
@@ -157,9 +165,9 @@ export function GalleryView({ initial, token, gid }: { initial: Record<string, a
           />) : (<div className={layout === 'egret' ? 'md:grid md:grid-cols-[260px_1fr] md:gap-12' : 'flex flex-col gap-14'}>
           {layout === 'egret' && (
             <aside className="mb-10 md:sticky md:top-24 md:mb-0 md:self-start">
-              <h1 style={{ ...head, fontSize: 'var(--gal-h)', lineHeight: 1.05 }}>{gal.title}</h1>
-              {t.galpage.showCount && <p className="mt-3 text-[11px] uppercase tracking-[0.25em]" style={{ color: soft }}>{photos.length} photos</p>}
-              <Link href={`${base}/galleries${qs}`} className="mt-6 inline-block text-xs uppercase tracking-[0.2em]" style={{ color: accent }}>← Back to galleries</Link>
+              <h1 className={gpgT} style={{ ...head, fontSize: 'var(--gal-h)', lineHeight: 1.05 }}>{gal.title}</h1>
+              {gpgDate}{gpgLine}{t.galpage.showCount && <p className="el-gpg_count mt-3 text-[11px] uppercase tracking-[0.25em]" style={{ color: soft }}>{photos.length} photos</p>}
+              <Link href={`${base}/galleries${qs}`} className="el-gpg_back mt-6 inline-block text-xs uppercase tracking-[0.2em]" style={{ color: accent }}>{gpgBack}</Link>
             </aside>
           )}
           <div className="flex flex-col gap-14">
