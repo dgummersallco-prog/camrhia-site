@@ -1055,7 +1055,7 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
                       <h1 data-name="Page title" className="el-gp_title text-center" style={{ ...headStyle, fontSize: 'clamp(2.4rem, 5vw, 4.4rem)', lineHeight: 1.1, margin: '0 0 clamp(14px, 2.6vw, 34px)' }}>{String((r as any).site_settings?.text?.gp_title ?? 'Galleries')}</h1>
                       {list[0] && (() => { const c = gc(list[0]); return (
                         <div className="[--ja:16/9] sm:[--ja:3.02/1]">
-                          <a href={c.href} className="group relative block overflow-hidden" style={{ aspectRatio: 'var(--ja)', background: '#E5E1DB' }}>{c.u ? gim(c.u) : mt}<div className="absolute inset-0" style={{ background: 'linear-gradient(to top right, rgba(30,22,15,.62), transparent 58%)' }} /><p data-name="Gallery name" className={galN(g) + "el-gal_name absolute text-white"} style={{ ...headStyle, left: '2.9%', bottom: '8%', fontSize: 'clamp(1.5rem, 3.6vw, 3.2rem)', lineHeight: 1.1, margin: 0 }}>{list[0].title}</p></a>
+                          <a href={c.href} className="group relative block overflow-hidden" style={{ aspectRatio: 'var(--ja)', background: '#E5E1DB' }}>{c.u ? gim(c.u) : mt}<div className="absolute inset-0" style={{ background: 'linear-gradient(to top right, rgba(30,22,15,.62), transparent 58%)' }} /><p data-name="Gallery name" className={galN(list[0]) + "el-gal_name absolute text-white"} style={{ ...headStyle, left: '2.9%', bottom: '8%', fontSize: 'clamp(1.5rem, 3.6vw, 3.2rem)', lineHeight: 1.1, margin: 0 }}>{list[0].title}</p></a>
                         </div>
                       ) })()}
                       <div className="grid grid-cols-1 sm:grid-cols-2" style={{ columnGap: '2.1%', rowGap: 'clamp(14px, 2.6vw, 34px)', marginTop: 'clamp(14px, 2.9vw, 36px)' }}>
@@ -1078,7 +1078,7 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
                       <h1 data-name="Page title" className="el-gp_title text-center" style={{ ...headStyle, color: '#f6f1e8', fontSize: 'clamp(2.4rem, 5vw, 4.6rem)', lineHeight: 1.1, margin: '0 0 clamp(14px, 2.6vw, 34px)' }}>{String((r as any).site_settings?.text?.gp_title ?? 'Galleries')}</h1>
                       {list[0] && (() => { const c = gc(list[0]); return (
                         <div className="[--jr:16/9] sm:[--jr:2.365/1]">
-                          <a href={c.href} className="group relative block overflow-hidden" style={{ aspectRatio: 'var(--jr)', background: '#2b241f' }}>{c.u ? gim(c.u) : mt}{ov}<p data-name="Gallery name" className={galN(g) + "el-gal_name absolute text-white"} style={{ ...headStyle, left: '3%', bottom: '8%', fontSize: 'clamp(1.5rem, 3.6vw, 3.2rem)', lineHeight: 1.1, margin: 0 }}>{list[0].title}</p></a>
+                          <a href={c.href} className="group relative block overflow-hidden" style={{ aspectRatio: 'var(--jr)', background: '#2b241f' }}>{c.u ? gim(c.u) : mt}{ov}<p data-name="Gallery name" className={galN(list[0]) + "el-gal_name absolute text-white"} style={{ ...headStyle, left: '3%', bottom: '8%', fontSize: 'clamp(1.5rem, 3.6vw, 3.2rem)', lineHeight: 1.1, margin: 0 }}>{list[0].title}</p></a>
                         </div>
                       ) })()}
                       {rows.map((row, ri) => { const pt = PAT[ri % 3]; return (

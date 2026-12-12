@@ -473,6 +473,7 @@ export default function CamiDesigner() {
   const chatEnd = useRef<HTMLDivElement>(null)
   const [view, setView] = useState<'pages' | 'design' | 'settings'>('pages')
   const [curPage, setCurPage] = useState('home')
+  const [gpIdx, setGpIdx] = useState(0)
   const [showSet, setShowSet] = useState(false)
   const [confirmRestart, setConfirmRestart] = useState(false)
   const [sub, setSub] = useState<Tab | null>(null)
@@ -1321,14 +1322,14 @@ export default function CamiDesigner() {
     )
   }
 
-  const PAGE_LABEL: Record<string, string> = { home: 'Home', booking: 'Booking', galleries: 'Galleries', about: 'About', blog: 'Blog', pricing: 'Pricing', faq: 'FAQ' }
+  const PAGE_LABEL: Record<string, string> = { home: 'Home', booking: 'Booking', galleries: 'Galleries', about: 'About', blog: 'Blog', gpages: 'Gallery pages', pricing: 'Pricing', faq: 'FAQ' }
   const kitNow = ((form.site_settings as any)?.kit ?? {}) as Record<string, any>
   const stNow = structureOf(form as any)
-  const chosenPages: string[] = ['home', 'booking', ...(stNow.off.includes('galleries') ? [] : ['galleries']), ...(stNow.off.includes('about') ? [] : ['about']), ...stNow.extra.map((e) => e.id), ...(((form.site_settings ?? {}) as any).structure && !stNow.off.includes('blog') ? ['blog'] : [])]
+  const chosenPages: string[] = ['home', ...(stNow.off.includes('about') ? [] : ['about']), ...stNow.extra.map((e) => e.id), ...(((form.site_settings ?? {}) as any).structure && !stNow.off.includes('blog') ? ['blog'] : []), 'booking', ...(stNow.off.includes('galleries') ? [] : ['galleries', 'gpages'])]
   const pageLabel = (k: string) => PAGE_LABEL[k] ?? stNow.extra.find((e) => e.id === k)?.label ?? (k.charAt(0).toUpperCase() + k.slice(1))
   const PAGE_PATH: Record<string, string> = { home: '', about: '/about', galleries: '/galleries', booking: '/availability', blog: '/blog' }
   const previewBase = process.env.NODE_ENV === 'production' ? 'https://sites.camrhia.com' : ''
-  const previewSrc = previewBase + '/site/' + form.public_token + (PAGE_PATH[curPage] ?? (curPage && curPage !== 'home' ? '/p/' + curPage : '')) + '?preview=1'
+  const previewSrc = previewBase + '/site/' + form.public_token + (curPage === 'gpages' ? '/g/ph' + gpIdx : PAGE_PATH[curPage] ?? (curPage && curPage !== 'home' ? '/p/' + curPage : '')) + '?preview=1'
   const ACC = 'bg-[color-mix(in_srgb,rgb(var(--scene-a,204_138_140))_65%,#e6e6e6)]'
   const tabsDef: { k: 'pages' | 'design' | 'settings'; label: string; icon: string }[] = [
     { k: 'pages', label: 'Pages', icon: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z M14 3v5h5' },
@@ -1360,6 +1361,19 @@ export default function CamiDesigner() {
                   <button key={k} type="button" onClick={() => setLeftTab(k)} className={'rounded-full px-4 py-1.5 text-sm transition ' + (leftTab === k ? 'bg-twilight font-medium text-white' : 'text-ink hover:bg-black/5')}>{t}</button>
                 ))}
               </div>
+              {leftTab === 'design' && curPage === 'gpages' && (() => {
+                const NG = phCountFor(String(((form.site_settings ?? {}) as any).galindex?.layout ?? ''))
+                return (
+                  <div className="mb-4">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-soft">Gallery pages</p>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {Array.from({ length: NG }, (_, i) => (
+                        <button key={i} type="button" onClick={() => setGpIdx(i)} className={'h-9 w-9 rounded-full border text-sm transition ' + (gpIdx === i ? 'border-twilight bg-twilight text-white' : 'border-black/10 bg-white text-ink hover:border-ink')}>{i + 1}</button>
+                      ))}
+                    </div>
+                  </div>
+                )
+              })()}
               {leftTab === 'design' && (() => {
                 const SEC_NAME: Record<string, string> = { blog: 'Blog page', booking: 'Booking page', 'book-faq-sec': 'FAQ section', hero: 'Hero', stories: 'Love Stories', follow: 'Follow along', featured: 'Featured work', explore: 'Explore section', portfolio: 'Gallery section', galsec: 'Gallery section', about: 'About section', testimonials: 'Testimonials section', investment: 'Pricing section', pricesec: 'Pricing section', faq: 'FAQ section', contact: 'Booking section', social: 'Social links', aboutcta: 'About button' }
                 const ss: Record<string, any> = set.secStyle ?? {}
@@ -1718,9 +1732,8 @@ export default function CamiDesigner() {
         </div>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            {!full && chosenPages.map((k) => (
-              <button key={k} type="button" onClick={() => setCurPage(k)} className={'rounded-full px-4 py-1.5 text-sm font-medium transition ' + (curPage === k ? ACC + ' text-white' : 'bg-white text-ink-soft hover:text-ink')}>{pageLabel(k)}</button>
-            ))}
+            {!full && chosenPages.flatMap((k) => [...(k === 'gpages' ? [<span key="gpdiv" className="mx-1 h-6 w-px bg-black/20" />] : []), (
+              <button key={k} type="button" onClick={() => setCurPage(k)} className={'rounded-full px-4 py-1.5 text-sm font-medium transition ' + (curPage === k ? ACC + ' text-white' : 'bg-white text-ink-soft hover:text-ink')}>{pageLabel(k)}</button>)])}
           </div>
           <div className="flex items-center gap-2">
             {!full && siteUrl && <button type="button" onClick={() => { try { void navigator.clipboard.writeText('https://' + siteUrl) } catch { /* ignore */ } setPubMsg('Link copied.'); setTimeout(() => setPubMsg(''), 2000) }} className="rounded-full bg-white px-4 py-1.5 text-sm font-medium text-ink-soft transition hover:text-ink">Copy link</button>}
