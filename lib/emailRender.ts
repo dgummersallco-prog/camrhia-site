@@ -6,12 +6,26 @@ export type EmailDesign = {
   body_color?: string
   body_font?: string
   button_color?: string
+  footer_color?: string
   footer_line?: string
   website?: string
   instagram?: string
+  facebook?: string
+  tiktok?: string
+  youtube?: string
+  pinterest?: string
+  button_labels?: Record<string, string>
 }
 
 const OPTS = FONT_OPTIONS as Record<string, { label: string; family: string; cat: string; gf: string }>
+
+const SOCIALS: [keyof EmailDesign, string, string][] = [
+  ['instagram', 'Instagram', 'https://instagram.com/'],
+  ['facebook', 'Facebook', 'https://facebook.com/'],
+  ['tiktok', 'TikTok', 'https://tiktok.com/@'],
+  ['youtube', 'YouTube', 'https://youtube.com/@'],
+  ['pinterest', 'Pinterest', 'https://pinterest.com/'],
+]
 
 export function esc(s: string) {
   return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -27,11 +41,11 @@ function siteUrl(u: string) {
   if (!t) return ''
   return /^https?:\/\//i.test(t) ? t : 'https://' + t
 }
-function igUrl(u: string) {
-  const t = u.trim()
+function socialUrl(base: string, v: string) {
+  const t = v.trim()
   if (!t) return ''
   if (/^https?:\/\//i.test(t)) return t
-  return 'https://instagram.com/' + t.replace(/^@/, '').replace(/^instagram\.com\//i, '')
+  return base + t.replace(/^@/, '').replace(/^(www\.)?[a-z]+\.com\/@?/i, '')
 }
 export function textOn(bg: string) {
   const h = bg.replace('#', '')
@@ -56,24 +70,35 @@ export function renderEmail(opts: { studio: string; bodyText: string; buttonLabe
   const banner = hex(d.banner_color, '#B59882')
   const bodyBg = hex(d.body_color, '#FFFFFF')
   const btn = hex(d.button_color, '#2A1F24')
+  const footBg = hex(d.footer_color, '#F4F0EC')
   const bannerInk = textOn(banner)
   const bodyInk = textOn(bodyBg)
   const btnInk = textOn(btn)
+  const footInk = textOn(footBg)
   const bannerFont = fontStack(d.banner_font)
   const bodyFont = fontStack(d.body_font)
   const link = safeUrl(opts.link)
   const paras = String(opts.bodyText || '').split(/\n\s*\n/).map((p) => '<p style="margin:0 0 16px 0;">' + esc(p).replace(/\n/g, '<br>') + '</p>').join('')
 
   const site = siteUrl(d.website || '')
-  const ig = igUrl(d.instagram || '')
+  const links: string[] = []
+  const textLinks: string[] = []
+  if (site) {
+    links.push('<a href="' + esc(site) + '" style="color:' + footInk + ';">' + esc(site.replace(/^https?:\/\//, '')) + '</a>')
+    textLinks.push(site)
+  }
+  for (const [k, name, base] of SOCIALS) {
+    const u = socialUrl(base, String(d[k] || ''))
+    if (u && /^https?:\/\//i.test(u)) {
+      links.push('<a href="' + esc(u) + '" style="color:' + footInk + ';">' + name + '</a>')
+      textLinks.push(u)
+    }
+  }
   const footBits: string[] = []
   if (d.footer_line) footBits.push(esc(d.footer_line))
-  const links: string[] = []
-  if (site) links.push('<a href="' + esc(site) + '" style="color:' + bodyInk + ';">' + esc(site.replace(/^https?:\/\//, '')) + '</a>')
-  if (ig) links.push('<a href="' + esc(ig) + '" style="color:' + bodyInk + ';">Instagram</a>')
   if (links.length) footBits.push(links.join(' &nbsp;·&nbsp; '))
   const footer = footBits.length
-    ? '<tr><td style="padding:0 32px 28px 32px;font-family:' + bodyFont + ';font-size:13px;line-height:1.6;color:' + bodyInk + ';opacity:0.75;text-align:center;">' + footBits.join('<br>') + '</td></tr>'
+    ? '<tr><td style="background:' + footBg + ';padding:24px 32px;font-family:' + bodyFont + ';font-size:13px;line-height:1.8;color:' + footInk + ';text-align:center;">' + footBits.join('<br>') + '</td></tr>'
     : ''
 
   const html =
@@ -90,7 +115,6 @@ export function renderEmail(opts: { studio: string; bodyText: string; buttonLabe
 
   const textParts = [String(opts.bodyText || ''), opts.buttonLabel + ': ' + opts.link]
   if (d.footer_line) textParts.push(d.footer_line)
-  if (site) textParts.push(site)
-  if (ig) textParts.push(ig)
+  if (textLinks.length) textParts.push(textLinks.join('\n'))
   return { html, text: textParts.join('\n\n') }
 }

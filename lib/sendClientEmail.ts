@@ -49,7 +49,7 @@ export async function sendClientEmail(opts: { weddingId: string; key: string }):
   const { html, text } = renderEmail({
     studio,
     bodyText,
-    buttonLabel: opts.key === 'booking' ? 'Sign, answer & pay' : 'Open my session',
+    buttonLabel: (p as any)?.email_design?.button_labels?.[opts.key] || (opts.key === 'booking' ? 'Sign, answer & pay' : 'Open my session'),
     link,
     design: p?.email_design ?? null,
   })

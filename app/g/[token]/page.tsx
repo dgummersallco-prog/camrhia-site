@@ -89,6 +89,9 @@ export default function GalleryViewPage() {
   const textRef = useRef<Record<string, string>>({})
   const [coverOverride, setCoverOverride] = useState<string | null>(null)
   const [dlPrompt, setDlPrompt] = useState(false)
+  const [selecting, setSelecting] = useState(false)
+  const [picked, setPicked] = useState<Set<string>>(new Set())
+  const [readyFiles, setReadyFiles] = useState<File[] | null>(null)
   const [zip, setZip] = useState<{ busy: boolean; done: number; total: number; error: string | null }>({ busy: false, done: 0, total: 0, error: null })
 
   const load = useCallback(async (pinValue?: string) => {
@@ -182,7 +185,7 @@ export default function GalleryViewPage() {
   }
 
   // Builds the zip in the browser so big galleries never hit a server time limit.
-  async function downloadAll() {
+  async function downloadAll(ids?: Set<string>) {
     if (!data || zip.busy) return
     const w = window as unknown as {
       showSaveFilePicker?: (o: unknown) => Promise<{ createWritable: () => Promise<WritableStream> }>
@@ -218,7 +221,7 @@ export default function GalleryViewPage() {
         throw new Error(res.status === 403 ? 'Downloads are turned off for this gallery.' : 'Could not prepare your download. Please try again.')
       }
       const j = (await res.json()) as { title: string; files: ZipFile[] }
-      const files = onlyFavs ? j.files.filter((f) => favs.has(f.id)) : j.files
+      const files = ids ? j.files.filter((f) => ids.has(f.id)) : onlyFavs ? j.files.filter((f) => favs.has(f.id)) : j.files
       if (files.length === 0) throw new Error('No photos to download.')
       const safe = (j.title || 'Gallery').replace(/[\\/:*?"<>|]+/g, '').trim() || 'Gallery'
       setZip({ busy: true, done: 0, total: files.length, error: null })
@@ -253,7 +256,7 @@ export default function GalleryViewPage() {
           await new Promise((r) => setTimeout(r, 800))
         }
       }
-      if (!onlyFavs) {
+      if (!onlyFavs && !ids) {
         let bearer2 = ''
         try { const { data: ss } = (await supabase?.auth.getSession()) ?? { data: null }; bearer2 = ss?.session?.access_token ?? '' } catch {}
         fetch('/api/gallery/downloaded', {
@@ -1243,6 +1246,85 @@ export default function GalleryViewPage() {
     }
     window.location.href = url
   }
+  function tapPhoto(i: number, id: string) {
+    if (!selecting) { setOpenIndex(i); return }
+    setPicked((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n })
+  }
+  function endSelect() {
+    setSelecting(false)
+    setPicked(new Set())
+    setReadyFiles(null)
+  }
+  async function downloadPicked() {
+    if (!data || picked.size === 0 || zip.busy) return
+    const ids = new Set(picked)
+    const canShareMany = isTouch && typeof navigator !== 'undefined' && !!navigator.canShare && ids.size <= 20
+    if (!canShareMany) { await downloadAll(ids); return }
+    setZip({ busy: true, done: 0, total: ids.size, error: null })
+    try {
+      const files: File[] = []
+      for (const p of data.photos) {
+        if (!ids.has(p.id)) continue
+        const res = await fetch(`/api/gallery/download?access=${encodeURIComponent(data.access)}&photo=${p.id}`)
+        if (!res.ok) throw new Error('Could not prepare your photos. Please try again.')
+        const blob = await res.blob()
+        const type = blob.type || 'image/jpeg'
+        let name = p.filename || 'photo.jpg'
+        if (type === 'image/jpeg' && !/\.jpe?g$/i.test(name)) name = name.replace(/\.[^.]+$/, '') + '.jpg'
+        files.push(new File([blob], name, { type }))
+        setZip((z) => ({ ...z, done: files.length }))
+      }
+      setZip({ busy: false, done: 0, total: 0, error: null })
+      if (navigator.canShare({ files })) setReadyFiles(files)
+      else await downloadAll(ids)
+    } catch (e) {
+      setZip({ busy: false, done: 0, total: 0, error: e instanceof Error ? e.message : 'Download failed. Please try again.' })
+    }
+  }
+  async function shareReady() {
+    if (!readyFiles) return
+    try {
+      await navigator.share({ files: readyFiles })
+      endSelect()
+    } catch (e) {
+      if ((e as { name?: string })?.name !== 'AbortError') setZip({ busy: false, done: 0, total: 0, error: 'Could not open the save menu. Please try again.' })
+    }
+  }
+  function selectBtn() {
+    if (!data || !data.allowDownloads || list.length === 0 || selecting) return null
+    return (
+      <button onClick={() => setSelecting(true)} className="rounded-full px-4 py-1.5 transition" style={pill(false)}>Select</button>
+    )
+  }
+  function selectBar() {
+    if (!selecting) return null
+    const n = picked.size
+    const css = '[data-gk="photos"]::before{content:"";position:absolute;top:8px;left:8px;width:26px;height:26px;box-sizing:border-box;border-radius:9999px;border:2px solid #fff;background:rgba(0,0,0,.3);z-index:6;pointer-events:none}' +
+      '[data-gk="photos"]:has(img[data-sel="1"])::before{background:#fff}' +
+      '[data-gk="photos"]:has(img[data-sel="1"])::after{content:"✓";position:absolute;top:8px;left:8px;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#111;z-index:7;pointer-events:none}' +
+      '[data-gk="photos"]:has(img[data-sel="1"]) img{filter:brightness(.72)}'
+    return (
+      <div className="fixed inset-x-0 bottom-0 z-40 flex flex-wrap items-center justify-center gap-2 px-4 py-3 text-sm backdrop-blur" style={{ background: `${pal.bg}F2`, borderTop: `1px solid ${pal.line}`, color: pal.ink }}>
+        <style>{css}</style>
+        {readyFiles ? (
+          <>
+            <span>{readyFiles.length} {readyFiles.length === 1 ? 'photo' : 'photos'} ready</span>
+            <button onClick={shareReady} className="rounded-full bg-black px-5 py-2 font-medium text-white">Save to Photos</button>
+            <button onClick={endSelect} className="rounded-full px-4 py-2" style={pill(false)}>Cancel</button>
+          </>
+        ) : (
+          <>
+            <span>{n} selected</span>
+            <button onClick={() => setPicked(new Set(list.map((p) => p.id)))} className="rounded-full px-4 py-2" style={pill(false)}>Select all</button>
+            <button onClick={downloadPicked} disabled={n === 0 || zip.busy} className="rounded-full bg-black px-5 py-2 font-medium text-white disabled:opacity-40">
+              {zip.busy ? (zip.total ? `Preparing ${zip.done}/${zip.total}` : 'Preparing…') : 'Download selected'}
+            </button>
+            <button onClick={endSelect} className="rounded-full px-4 py-2" style={pill(false)}>Cancel</button>
+          </>
+        )}
+      </div>
+    )
+  }
   const heart = brand?.accent || '#fb7185'
   const wmCfg = (designPreview ?? data.design ?? null)?.watermark
   const wmText = wmCfg?.on ? String(wmCfg.text ?? '').trim() : ''
@@ -1297,7 +1379,7 @@ export default function GalleryViewPage() {
             alt={p.filename ?? ''}
             data-pid={p.id}
             loading="lazy"
-            onClick={() => setOpenIndex(i)}
+            onClick={() => tapPhoto(i, p.id)} data-sel={picked.has(p.id) ? '1' : undefined}
             className={uniform ? 'aspect-[5/6] w-full cursor-zoom-in object-cover' : 'w-full cursor-zoom-in'}
             style={{ ...(!uniform && p.width && p.height ? { aspectRatio: `${p.width} / ${p.height}` } : {}), ...(uniform && fpos(p.id) ? { objectPosition: fpos(p.id) } : {}) }}
           />
@@ -1342,7 +1424,7 @@ export default function GalleryViewPage() {
               alt={p.filename ?? ''}
               data-pid={p.id}
               loading="lazy"
-              onClick={() => setOpenIndex(i)}
+              onClick={() => tapPhoto(i, p.id)} data-sel={picked.has(p.id) ? '1' : undefined}
               className={fill ? 'absolute inset-0 h-full w-full cursor-zoom-in object-cover' : 'block w-full cursor-zoom-in'}
               style={{ ...(!fill && p.width && p.height ? { aspectRatio: `${p.width} / ${p.height}` } : {}), ...(fill && fpos(p.id) ? { objectPosition: fpos(p.id) } : {}) }}
             />
@@ -1438,7 +1520,7 @@ export default function GalleryViewPage() {
                       <div key={wi} data-gk={p ? 'photos' : undefined} className="group absolute z-10 overflow-hidden" style={{ left: `${w[0]}%`, top: `${(w[1] / end) * 100}%`, width: `${w[2]}%`, height: `${(w[3] / end) * 100}%`, transform: `rotate(${w[4]}deg)`, background: pal.line }}>
                         {p && p.thumb && (
                           // eslint-disable-next-line @next/next/no-img-element
-                          <img src={p.thumb} alt={p.filename ?? ''} loading="lazy" onClick={() => setOpenIndex(ci * 20 + wi)} className="absolute inset-0 h-full w-full cursor-zoom-in object-cover" />
+                          <img src={p.thumb} alt={p.filename ?? ''} loading="lazy" onClick={() => tapPhoto(ci * 20 + wi, p.id)} data-sel={picked.has(p.id) ? '1' : undefined} className="absolute inset-0 h-full w-full cursor-zoom-in object-cover" />
                         )}
                         {p && heartBtn(p)}
                       </div>
@@ -1886,13 +1968,14 @@ coverSub ? bx('brand', { x: 450.5, y: 433.8, fs: 7.9, maxW: 147, track: 0.77, te
         )}
         <div className="flex items-center gap-2 text-sm">
           {data.allowDownloads && list.length > 0 && (
-            <button data-gk="download" onClick={downloadAll} disabled={zip.busy} className="rounded-full px-4 py-1.5 transition disabled:opacity-60" style={pill(false)}>
+            <button data-gk="download" onClick={() => downloadAll()} disabled={zip.busy} className="rounded-full px-4 py-1.5 transition disabled:opacity-60" style={pill(false)}>
               {zip.busy ? (zip.total ? `Zipping ${zip.done}/${zip.total}` : 'Preparing…') : onlyFavs ? 'Download favorites' : 'Download all'}
             </button>
           )}
           {data.photos.some((p) => p.tags && p.tags.length > 0) && (
             <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search photos" className="w-36 rounded-full px-4 py-1.5 text-sm outline-none sm:w-48" style={{ ...pill(false), cursor: 'text' }} />
           )}
+          {selectBtn()}
           <button data-gk="all" onClick={() => setOnlyFavs(false)} className="rounded-full px-4 py-1.5 transition" style={pill(!onlyFavs)}>All</button>
           <button data-gk="favs" onClick={() => setOnlyFavs(true)} className="flex items-center gap-1.5 rounded-full px-4 py-1.5 transition" style={pill(onlyFavs)}>
             <Heart filled={onlyFavs} className="h-4 w-4" /> {favs.size}
@@ -1900,6 +1983,7 @@ coverSub ? bx('brand', { x: 450.5, y: 433.8, fs: 7.9, maxW: 147, track: 0.77, te
         </div>
       </div>
 
+      {selectBar()}
       {zip.busy && zip.total > 0 && (
         <p className="px-6 pt-3 text-center text-sm" style={{ color: pal.soft }}>Keep this tab open until your download finishes.</p>
       )}

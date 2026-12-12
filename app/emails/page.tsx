@@ -74,6 +74,8 @@ function Section({ title, children, open }: { title: string; children: React.Rea
   )
 }
 
+const SOCIALS = [['instagram', 'Instagram'], ['facebook', 'Facebook'], ['tiktok', 'TikTok'], ['youtube', 'YouTube'], ['pinterest', 'Pinterest']] as const
+
 const FONT_HREF = 'https://fonts.googleapis.com/css2?' + Object.values(FONTS).map((f) => 'family=' + String(f.gf).split(':')[0]).join('&') + '&display=swap'
 
 export default function EmailsPage() {
@@ -142,7 +144,7 @@ export default function EmailsPage() {
     ? renderEmail({
         studio,
         bodyText: fillEmail(cur.body, vars),
-        buttonLabel: cur.key === 'booking' ? 'Sign, answer & pay' : 'Open my session',
+        buttonLabel: design.button_labels?.[cur.key] || (cur.key === 'booking' ? 'Sign, answer & pay' : 'Open my session'),
         link: 'https://camrhia.com/c/preview',
         design,
       })
@@ -161,7 +163,7 @@ export default function EmailsPage() {
             <div className="rounded-2xl border border-line bg-card p-5">
               <h2 className="font-fraunces text-xl text-ink">1 Design your email</h2>
               <div className="mt-4 space-y-3">
-                <Section title="Banner" open>
+                <Section title="Banner">
                   <ColorRow label="Banner color" value={design.banner_color || '#B59882'} onChange={(v) => setD({ banner_color: v })} />
                   <FontPicker label="Banner font" value={design.banner_font || ''} onChange={(k) => setD({ banner_font: k })} />
                 </Section>
@@ -171,10 +173,16 @@ export default function EmailsPage() {
                 </Section>
                 <Section title="Button">
                   <ColorRow label="Button color" value={design.button_color || '#2A1F24'} onChange={(v) => setD({ button_color: v })} />
+                  {defs.map((t) => (
+                    <label key={t.key} className="block"><Label>Button wording: {(EMAIL_TITLES as any)[t.key] ?? t.key}</Label><input className={inputCls} value={design.button_labels?.[t.key] ?? (t.key === 'booking' ? 'Sign, answer & pay' : 'Open my session')} onChange={(e) => setD({ button_labels: { ...(design.button_labels || {}), [t.key]: e.target.value } })} /></label>
+                  ))}
                 </Section>
                 <Section title="Footer">
+                  <ColorRow label="Footer color" value={design.footer_color || '#F4F0EC'} onChange={(v) => setD({ footer_color: v })} />
                   <label className="block"><Label>Website</Label><input className={inputCls} value={design.website || ''} onChange={(e) => setD({ website: e.target.value })} placeholder="yourstudio.com" /></label>
-                  <label className="block"><Label>Instagram</Label><input className={inputCls} value={design.instagram || ''} onChange={(e) => setD({ instagram: e.target.value })} placeholder="@yourstudio" /></label>
+                  {SOCIALS.map(([k, name]) => (
+                    <label key={k} className="block"><Label>{name}</Label><input className={inputCls} value={design[k] || ''} onChange={(e) => setD({ [k]: e.target.value } as Partial<EmailDesign>)} placeholder="handle or link" /></label>
+                  ))}
                   <label className="block"><Label>Footer line</Label><input className={inputCls} value={design.footer_line || ''} onChange={(e) => setD({ footer_line: e.target.value })} placeholder="Serving Idaho and beyond" /></label>
                 </Section>
               </div>
@@ -227,7 +235,7 @@ export default function EmailsPage() {
               </div>
               {cur && <div className="mb-2 truncate text-xs text-ink-soft">Subject: {fillEmail(cur.subject, vars)}</div>}
               {preview && (
-                <iframe title="Email preview" srcDoc={preview.html} className="mx-auto block rounded-lg border border-line bg-white" style={{ width: phone ? 375 : '100%', height: 640 }} />
+                <iframe title="Email preview" srcDoc={preview.html} className="mx-auto block rounded-lg border border-line bg-white" style={{ width: phone ? 320 : '100%', maxWidth: '100%', height: 640 }} />
               )}
             </div>
           </div>
