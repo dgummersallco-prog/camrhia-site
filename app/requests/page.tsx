@@ -72,16 +72,24 @@ export default function RequestsPage() {
     setBusy(null)
   }
 
-  async function decline(r: Req) {
+  async function decline(r: Req, notify: boolean) {
     const sb = supabase
     if (!sb) return
     setBusy(r.id); setErr(null); setMsg(null)
-    const { error } = await sb.from('weddings').update({ canceled_at: new Date().toISOString() }).eq('id', r.id)
-    if (error) { setErr('Could not decline that request. Try again.'); setBusy(null); return }
-    setReqs((rs) => (rs ?? []).filter((x) => x.id !== r.id))
-    setConfirmId(null)
+    try {
+      const { data: sess } = await sb.auth.getSession()
+      const token = sess.session?.access_token
+      const res = await fetch('/api/book/decline', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ weddingId: r.id, notify }) })
+      const j = await res.json().catch(() => ({}))
+      if (!res.ok || !j.ok) { setErr(j.error ?? 'Could not decline that request. Try again.'); setBusy(null); return }
+      setReqs((rs) => (rs ?? []).filter((x) => x.id !== r.id))
+      setConfirmId(null)
+      setMsg(notify ? (j.emailed ? 'Declined. A polite note went to ' + (r.client_email ?? 'your client') + '.' : 'Declined. The email could not be sent, so you may want to reply yourself.') : 'Declined.')
+      window.dispatchEvent(new Event('camrhia-requests'))
+    } catch {
+      setErr('Could not decline that request. Try again.')
+    }
     setBusy(null)
-    window.dispatchEvent(new Event('camrhia-requests'))
   }
 
   async function handled(l: LeadRow) {
@@ -135,7 +143,8 @@ export default function RequestsPage() {
                         <button type="button" disabled={busy === r.id} onClick={() => accept(r)} className={'rounded-2xl px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-60 ' + BTN}>{busy === r.id ? 'Sending...' : 'Accept and send booking email'}</button>
                         {confirmId === r.id ? (
                           <span className="flex items-center gap-3 text-xs">
-                            <button type="button" onClick={() => decline(r)} className="font-semibold text-red-700 transition hover:underline">Yes, decline</button>
+                            <button type="button" disabled={busy === r.id} onClick={() => decline(r, true)} className="font-semibold text-red-700 transition hover:underline">Decline and email them</button>
+                            <button type="button" disabled={busy === r.id} onClick={() => decline(r, false)} className="font-semibold text-red-700 transition hover:underline">Decline quietly</button>
                             <button type="button" onClick={() => setConfirmId(null)} className="text-ink-soft transition hover:text-ink">Cancel</button>
                           </span>
                         ) : (

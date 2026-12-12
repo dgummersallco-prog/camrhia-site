@@ -15,5 +15,6 @@ export async function POST(req: Request) {
   await db.rpc('reseed_payment_schedule', { p_wedding_id: weddingId })
   const r = await sendClientEmail({ weddingId, key: 'booking' })
   if (!r.sent) return Response.json({ error: 'Could not send: ' + (r.reason || 'unknown') }, { status: 500 })
+  try { await db.rpc('claim_web_session', { p_wedding_id: weddingId }) } catch (e) { console.error('claim failed', e) }
   return Response.json({ ok: true })
 }

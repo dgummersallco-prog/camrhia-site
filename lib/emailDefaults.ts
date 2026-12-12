@@ -12,6 +12,8 @@ export type EmailTemplate = {
 export const EMAIL_TITLES: Record<string, string> = {
   booking: 'Booking confirmation',
   reminder: 'Session reminder',
+  declined: 'Decline email',
+  nudge: 'Finish your booking reminder',
 }
 
 export const EMAIL_FIELDS = ['{client_first_name}', '{studio_name}', '{photographer_name}', '{session_type}', '{session_date}']
@@ -40,6 +42,30 @@ export const DEFAULT_EMAIL_TEMPLATES: EmailTemplate[] = [
       'Your {session_type} session with {studio_name} is coming up on {session_date}.\n\n' +
       "If you haven't finished your questionnaire, contract or payment yet, you can do it any time with the button below.\n\n" +
       'See you soon,\n{photographer_name}',
+  },
+  {
+    key: 'declined',
+    trigger: 'on_booking',
+    days: null,
+    enabled: true,
+    subject: 'Thank you for reaching out, {client_first_name}',
+    body:
+      'Hi {client_first_name},\n\n' +
+      'Thank you so much for thinking of {studio_name} for your {session_type} session. Unfortunately I am not able to take on your {session_date} date.\n\n' +
+      'I wish you all the best and hope our paths cross again.\n\n' +
+      'Warmly,\n{photographer_name}',
+  },
+  {
+    key: 'nudge',
+    trigger: 'on_booking',
+    days: null,
+    enabled: true,
+    subject: 'Quick reminder to finish your booking, {client_first_name}',
+    body:
+      'Hi {client_first_name},\n\n' +
+      'Just a friendly nudge from {studio_name}. To lock in your {session_type} session on {session_date}, there are still a couple of things left to finish: your contract, your questionnaire, or your deposit.\n\n' +
+      'It only takes a couple of minutes using the button below.\n\n' +
+      'Talk soon,\n{photographer_name}',
   },
 ]
 

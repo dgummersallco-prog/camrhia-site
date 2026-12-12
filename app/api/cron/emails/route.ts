@@ -1,0 +1,101 @@
+import { adminDb } from '@/lib/stripeServer'
+import { sendClientEmail } from '@/lib/sendClientEmail'
+
+export const dynamic = 'force-dynamic'
+
+const DAY = 86400000
+
+async function run(req: Request) {
+  const secret = process.env.CRON_SECRET
+  if (!secret || req.headers.get('authorization') !== 'Bearer ' + secret) {
+    return Response.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+  const db = adminDb()
+  const now = Date.now()
+  const todayStr = new Date(now).toISOString().slice(0, 10)
+  const todayMs = Date.parse(todayStr + 'T00:00:00Z')
+  const out = { reminders: 0, nudges: 0, skipped: 0 }
+
+  const base = () =>
+    db
+      .from('weddings')
+      .select('id, owner_id, wedding_date, status, booking_email_sent_at')
+      .not('client_email', 'is', null)
+      .not('booking_email_sent_at', 'is', null)
+      .is('canceled_at', null)
+      .is('shoot_completed_at', null)
+
+  const { data: remRows } = await base()
+    .is('reminder_sent_at', null)
+    .gte('wedding_date', todayStr)
+    .lte('wedding_date', new Date(todayMs + 30 * DAY).toISOString().slice(0, 10))
+    .limit(200)
+  const { data: nudgeRows } = await base()
+    .is('nudge_sent_at', null)
+    .lte('booking_email_sent_at', new Date(now - 2 * DAY).toISOString())
+    .gte('booking_email_sent_at', new Date(now - 14 * DAY).toISOString())
+    .limit(200)
+  const rem: any[] = (remRows ?? []) as any[]
+  const nud: any[] = (nudgeRows ?? []) as any[]
+
+  const owners = Array.from(new Set([...rem, ...nud].map((r) => r.owner_id as string)))
+  const tpl: Record<string, { enabled: boolean; days: number | null }> = {}
+  if (owners.length) {
+    const { data: ts } = await db.from('email_templates').select('owner_id, key, enabled, days').in('owner_id', owners).in('key', ['reminder', 'nudge'])
+    for (const t of (ts ?? []) as any[]) tpl[t.owner_id + ':' + t.key] = { enabled: t.enabled !== false, days: t.days ?? null }
+  }
+
+  for (const w of rem) {
+    const t = tpl[w.owner_id + ':reminder']
+    if (t && !t.enabled) continue
+    const days = t?.days ?? 7
+    const until = Math.round((Date.parse(w.wedding_date + 'T00:00:00Z') - todayMs) / DAY)
+    if (until < 1 || until > days) continue
+    if (Date.parse(w.booking_email_sent_at) > now - 2 * DAY) continue
+    try {
+      const r = await sendClientEmail({ weddingId: w.id, key: 'reminder' })
+      if (r.sent) {
+        await db.from('weddings').update({ reminder_sent_at: new Date().toISOString() }).eq('id', w.id)
+        out.reminders++
+      } else out.skipped++
+    } catch (e) {
+      console.error('reminder failed', e)
+      out.skipped++
+    }
+  }
+
+  const ids = nud.map((w) => w.id as string)
+  const hasContract = new Set<string>()
+  const signed = new Set<string>()
+  const owes = new Set<string>()
+  if (ids.length) {
+    const { data: cs } = await db.from('contracts').select('wedding_id, status').in('wedding_id', ids)
+    for (const c of (cs ?? []) as any[]) {
+      hasContract.add(c.wedding_id)
+      if (c.status === 'signed') signed.add(c.wedding_id)
+    }
+    const { data: ps } = await db.from('payment_schedule').select('wedding_id, amount, status').in('wedding_id', ids).eq('sort_order', 0)
+    for (const p of (ps ?? []) as any[]) if (Number(p.amount) > 0 && p.status !== 'paid') owes.add(p.wedding_id)
+  }
+  for (const w of nud) {
+    const t = tpl[w.owner_id + ':nudge']
+    if (t && !t.enabled) continue
+    const unfinished = owes.has(w.id) || (hasContract.has(w.id) && !signed.has(w.id))
+    if (!unfinished) continue
+    try {
+      const r = await sendClientEmail({ weddingId: w.id, key: 'nudge' })
+      if (r.sent) {
+        await db.from('weddings').update({ nudge_sent_at: new Date().toISOString() }).eq('id', w.id)
+        out.nudges++
+      } else out.skipped++
+    } catch (e) {
+      console.error('nudge failed', e)
+      out.skipped++
+    }
+  }
+
+  return Response.json({ ok: true, ...out })
+}
+
+export async function GET(req: Request) { return run(req) }
+export async function POST(req: Request) { return run(req) }

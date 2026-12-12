@@ -90,6 +90,8 @@ export default function EmailsPage() {
   const [person, setPerson] = useState('Your Name')
   const [previewKey, setPreviewKey] = useState('booking')
   const [phone, setPhone] = useState(false)
+  const logoInput = useRef<HTMLInputElement>(null)
+  const [logoBusy, setLogoBusy] = useState(false)
 
   const defs: EmailTemplate[] = Object.entries(DEFAULT_EMAIL_TEMPLATES as any).map(([k, v]: [string, any]) => ({ ...v, key: v.key ?? k }))
 
@@ -143,6 +145,32 @@ export default function EmailsPage() {
   }
 
   const setD = (c: Partial<EmailDesign>) => { setDesign((d) => ({ ...d, ...c })); setDesignNote('') }
+  async function uploadLogo(file: File) {
+    const sb = supabase
+    if (!sb || !uid) return
+    setLogoBusy(true)
+    try {
+      const bmp = await createImageBitmap(file)
+      const scale = Math.min(1, 640 / bmp.width, 240 / bmp.height)
+      const w = Math.max(1, Math.round(bmp.width * scale))
+      const h = Math.max(1, Math.round(bmp.height * scale))
+      const cv = document.createElement('canvas')
+      cv.width = w
+      cv.height = h
+      const ctx = cv.getContext('2d')
+      if (!ctx) throw new Error('Could not read that image.')
+      ctx.drawImage(bmp, 0, 0, w, h)
+      const blob: Blob | null = await new Promise((res) => cv.toBlob(res, 'image/png'))
+      if (!blob) throw new Error('Could not read that image.')
+      const path = uid + '/email_logo_' + Date.now() + '.png'
+      const up = await sb.storage.from('portfolio').upload(path, blob, { contentType: 'image/png', upsert: true })
+      if (up.error) throw up.error
+      setD({ logo_url: (process.env.NEXT_PUBLIC_SUPABASE_URL ?? '') + '/storage/v1/object/public/portfolio/' + path })
+    } catch (e) {
+      setDesignNote(e instanceof Error ? e.message : 'Could not upload that logo.')
+    }
+    setLogoBusy(false)
+  }
 
   const cur = (list || []).find((t) => t.key === previewKey) || (list || [])[0]
   const vars: Record<string, string> = {
@@ -187,6 +215,16 @@ export default function EmailsPage() {
                 <Section title="Banner">
                   <ColorRow label="Banner color" value={design.banner_color || '#B59882'} onChange={(v) => setD({ banner_color: v })} />
                   <FontPicker label="Banner font" value={design.banner_font || ''} onChange={(k) => setD({ banner_font: k })} />
+                  <div className="mt-3">
+                    <p className="text-sm font-medium text-ink">Logo</p>
+                    <p className="mt-1 text-xs text-ink-soft">Shows at the top instead of your studio name. A PNG with a clear background looks best.</p>
+                    <div className="mt-2 flex flex-wrap items-center gap-3">
+                      {design.logo_url && <img src={design.logo_url} alt="" className="h-12 max-w-[160px] rounded-lg object-contain" style={{ background: design.banner_color || '#B59882' }} />}
+                      <button type="button" disabled={logoBusy} onClick={() => logoInput.current?.click()} className="rounded-xl border border-white/70 bg-white/60 px-4 py-2 text-sm font-medium text-ink transition hover:border-ink disabled:opacity-60">{logoBusy ? 'Uploading...' : design.logo_url ? 'Change logo' : 'Upload logo'}</button>
+                      {design.logo_url && <button type="button" onClick={() => setD({ logo_url: '' })} className="text-xs font-medium text-ink-soft transition hover:text-red-700">Remove</button>}
+                    </div>
+                    <input ref={logoInput} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) uploadLogo(f) }} />
+                  </div>
                 </Section>
                 <Section title="Body">
                   <ColorRow label="Body color" value={design.body_color || '#FFFFFF'} onChange={(v) => setD({ body_color: v })} />

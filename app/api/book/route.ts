@@ -1,5 +1,6 @@
 import { adminDb } from '@/lib/stripeServer'
 import { sendClientEmail } from '@/lib/sendClientEmail'
+import { notifyOwnerOfBooking } from '@/lib/sendOwnerEmail'
 import {
   DEFAULT_CONTRACT_TEMPLATE,
   DEFAULT_CONTRACT_TEMPLATES,
@@ -134,6 +135,8 @@ export async function POST(request: Request) {
       try { await sendClientEmail({ weddingId: w.id, key: 'booking' }) } catch (e) { console.error('booking email failed', e) }
     }
 
+    try { await db.rpc('claim_web_session', { p_wedding_id: w.id }) } catch (e) { console.error('claim failed', e) }
+    try { await notifyOwnerOfBooking({ weddingId: w.id, instant }) } catch (e) { console.error('owner email failed', e) }
     return Response.json({ ok: true, token: w.client_token, instant })
   } catch (e: any) {
     return fail('Something went wrong. Please try again.', 500, String(e?.message ?? e))

@@ -45,11 +45,11 @@ export async function sendClientEmail(opts: { weddingId: string; key: string }):
   }
   const subject = fillEmail(subjectT, vars)
   const bodyText = fillEmail(bodyT, vars)
-  const link = 'https://camrhia.com/c/' + w.client_token
+  const link = opts.key === 'declined' ? '' : 'https://camrhia.com/c/' + w.client_token
   const { html, text } = renderEmail({
     studio,
     bodyText,
-    buttonLabel: (p as any)?.email_design?.button_labels?.[opts.key] || (opts.key === 'booking' ? 'Sign, answer & pay' : 'Open my session'),
+    buttonLabel: (p as any)?.email_design?.button_labels?.[opts.key] || (opts.key === 'booking' ? 'Sign, answer & pay' : opts.key === 'nudge' ? 'Finish my booking' : 'Open my session'),
     link,
     design: p?.email_design ?? null,
   })

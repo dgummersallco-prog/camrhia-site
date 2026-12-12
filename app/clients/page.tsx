@@ -378,7 +378,7 @@ export default function ClientsPage() {
   const [mode, setMode] = useState<'clients' | 'leads'>('clients')
   const [leadsNew, setLeadsNew] = useState(0)
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get('tab') === 'leads') setMode('leads')
+    if (new URLSearchParams(window.location.search).get('tab') === 'leads') window.location.replace('/requests')
   }, [])
   const [open, setOpen] = useState<string | null>(null)
   const [fams, setFams] = useState<Fam[]>([])
@@ -596,7 +596,7 @@ export default function ClientsPage() {
           <div>
             <h1 className="font-fraunces text-4xl font-bold text-ink">{mode === 'leads' ? 'Leads' : 'Clients'}</h1>
             <p className="mt-1 h-5 text-sm text-ink-soft">{mode === 'leads' ? leadsNew + ' new ' + (leadsNew === 1 ? 'lead' : 'leads') : !loading ? clients.length + ' ' + (clients.length === 1 ? 'client' : 'clients') : ''}</p>
-            <div className="mt-3 flex w-fit overflow-hidden rounded-xl border border-white/70 bg-white/60 text-sm">
+            <div className="mt-3 hidden w-fit overflow-hidden rounded-xl border border-white/70 bg-white/60 text-sm">
               {(['clients', 'leads'] as const).map((m) => (
                 <button key={m} type="button" onClick={() => setMode(m)} className={'px-4 py-2 font-medium transition ' + (mode === m ? 'bg-[color-mix(in_srgb,rgb(var(--scene-a,201_133_136))_65%,#e6e6e6)] text-white' : 'text-ink-soft hover:text-ink')}>
                   {m === 'clients' ? 'Clients' : 'Leads'}{m === 'leads' && leadsNew > 0 ? ' (' + leadsNew + ')' : ''}
