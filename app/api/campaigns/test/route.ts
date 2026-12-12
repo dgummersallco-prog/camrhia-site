@@ -1,5 +1,5 @@
 import { adminDb } from '@/lib/stripeServer'
-import { authUser, FROM_ADDRESS, ownerContext, renderCampaign, unsubUrl } from '@/lib/campaigns'
+import { authUser, cleanDesign, FROM_ADDRESS, ownerContext, renderCampaign, unsubUrl } from '@/lib/campaigns'
 
 export async function POST(req: Request) {
   const user = await authUser(req)
@@ -12,7 +12,7 @@ export async function POST(req: Request) {
   if (!ctx.email) return Response.json({ error: 'No email on your account.' }, { status: 400 })
   const m = renderCampaign({
     studio: ctx.studio,
-    design: ctx.design,
+    design: { ...(ctx.design || {}), ...cleanDesign(b.design) },
     subject: String(b.subject || ''),
     body: String(b.body || ''),
     buttonLabel: String(b.buttonLabel || ''),

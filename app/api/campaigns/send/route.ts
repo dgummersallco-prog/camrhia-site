@@ -1,5 +1,5 @@
 import { adminDb } from '@/lib/stripeServer'
-import { authUser, buildAudience, cleanAudience, fixLink, sendBatch, snapshotRecipients } from '@/lib/campaigns'
+import { authUser, buildAudience, cleanAudience, cleanDesign, fixLink, sendBatch, snapshotRecipients } from '@/lib/campaigns'
 
 export async function POST(req: Request) {
   const user = await authUser(req)
@@ -11,7 +11,7 @@ export async function POST(req: Request) {
   const audience = cleanAudience(b.audience)
   const db: any = adminDb()
   const list = await buildAudience(db, user.id, audience)
-  if (!list.length) return Response.json({ error: 'No one matches that audience.' }, { status: 400 })
+  if (!list.length) return Response.json({ error: 'No one is selected.' }, { status: 400 })
 
   let scheduledAt: string | null = null
   if (b.scheduleAt) {
@@ -27,6 +27,7 @@ export async function POST(req: Request) {
       button_label: String(b.buttonLabel || '').trim() || null,
       button_link: fixLink(String(b.buttonLink || '')) || null,
       audience,
+      design: cleanDesign(b.design),
       status: scheduledAt ? 'scheduled' : 'sending',
       scheduled_at: scheduledAt,
       started_at: scheduledAt ? null : new Date().toISOString(),

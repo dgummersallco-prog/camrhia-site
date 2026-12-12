@@ -6,7 +6,8 @@ import { renderEmail, esc } from '@/lib/emailRender'
 export const FROM_ADDRESS = process.env.EMAIL_FROM_ADDRESS || 'bookings@camrhia.com'
 const SITE = 'https://camrhia.com'
 
-export type Audience = { types?: string[]; years?: number | null }
+export type Audience = { exclude?: string[] }
+export type Person = { email: string; first: string; name: string; type: string }
 
 export async function authUser(req: Request): Promise<{ id: string; email?: string } | null> {
   const auth: any = await (userFromRequest as any)(req)
@@ -15,9 +16,18 @@ export async function authUser(req: Request): Promise<{ id: string; email?: stri
 }
 
 export function cleanAudience(a: any): Audience {
-  const types = Array.isArray(a?.types) ? a.types.filter((t: unknown) => typeof t === 'string').slice(0, 40) : []
-  const y = Number(a?.years)
-  return { types, years: y >= 1 && y <= 10 ? Math.floor(y) : null }
+  const ex = Array.isArray(a?.exclude) ? a.exclude.filter((t: unknown) => typeof t === 'string').slice(0, 20000) : []
+  return { exclude: ex.map((e: string) => e.toLowerCase()) }
+}
+
+const DESIGN_KEYS = ['banner_color', 'banner_font', 'body_color', 'body_font', 'button_color']
+export function cleanDesign(d: any): Record<string, string> {
+  const out: Record<string, string> = {}
+  for (const k of DESIGN_KEYS) {
+    const v = d?.[k]
+    if (typeof v === 'string' && v && v.length <= 60) out[k] = v
+  }
+  return out
 }
 
 function sigKey() {
@@ -56,28 +66,26 @@ export async function ownerContext(db: any, ownerId: string) {
   }
 }
 
-export async function buildAudience(db: any, ownerId: string, aud: Audience): Promise<{ email: string; first: string }[]> {
+export async function buildAudience(db: any, ownerId: string, aud: Audience): Promise<Person[]> {
   const { data } = await db
     .from('weddings')
-    .select('names, client_email, session_type, wedding_date, status, booking_email_sent_at')
+    .select('names, client_email, session_type, status, booking_email_sent_at')
     .eq('owner_id', ownerId)
     .not('client_email', 'is', null)
     .is('canceled_at', null)
     .limit(20000)
   const { data: un } = await db.from('email_unsubscribes').select('email').eq('owner_id', ownerId).limit(20000)
   const off = new Set(((un ?? []) as any[]).map((r) => String(r.email).toLowerCase()))
-  const types = Array.isArray(aud.types) ? aud.types : []
-  const cutoff = aud.years ? new Date(Date.now() - aud.years * 365.25 * 86400000).toISOString().slice(0, 10) : null
+  const ex = new Set((aud.exclude ?? []).map((e) => String(e).toLowerCase()))
   const seen = new Set<string>()
-  const out: { email: string; first: string }[] = []
+  const out: Person[] = []
   for (const r of (data ?? []) as any[]) {
     const e = String(r.client_email || '').trim().toLowerCase()
-    if (!e || !e.includes('@') || off.has(e) || seen.has(e)) continue
+    if (!e || !e.includes('@') || off.has(e) || ex.has(e) || seen.has(e)) continue
     if (r.status === 'pending' && !r.booking_email_sent_at) continue
-    if (types.length && !types.includes(String(r.session_type || ''))) continue
-    if (cutoff && !(r.wedding_date && String(r.wedding_date) >= cutoff)) continue
     seen.add(e)
-    out.push({ email: e, first: String(r.names || '').trim().split(' ')[0] || '' })
+    const name = String(r.names || '').trim()
+    out.push({ email: e, first: name.split(' ')[0] || '', name, type: String(r.session_type || '') })
   }
   return out
 }
@@ -112,6 +120,7 @@ export async function sendBatch(db: any, c: any, limit: number): Promise<{ sent:
   const off = new Set(((unR.data ?? []) as any[]).map((r) => String(r.email).toLowerCase()))
   const rows = (pendR.data ?? []) as any[]
   const fromName = ctx.studio.replace(/["<>]/g, '')
+  const design = { ...(ctx.design || {}), ...(c.design || {}) }
   const todo: any[] = []
   const payload: any[] = []
   let skipped = 0
@@ -124,7 +133,7 @@ export async function sendBatch(db: any, c: any, limit: number): Promise<{ sent:
     const url = unsubUrl(c.owner_id, r.email)
     const m = renderCampaign({
       studio: ctx.studio,
-      design: ctx.design,
+      design,
       subject: c.subject,
       body: c.body,
       buttonLabel: c.button_label || '',
