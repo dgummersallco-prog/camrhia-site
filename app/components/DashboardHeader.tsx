@@ -93,6 +93,7 @@ function Icon({ name }: { name: string }) {
 function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: boolean }) {
   const router = useRouter()
   const [open, setOpen] = useState(false)
+  const [gear, setGear] = useState(false)
   const [unread, setUnread] = useState(0)
   const [newLeads, setNewLeads] = useState(0)
   const [newReqs, setNewReqs] = useState(0)
@@ -305,10 +306,8 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
     { label: 'Work', tabs: ['packages', 'contracts', 'questionnaires', 'reminders', 'team'] },
     { label: 'Money', tabs: ['payments', 'goals'] },
     { label: 'Marketing', tabs: ['website', 'domains', 'emails', 'specials'] },
-    { label: 'Account', tabs: ['settings', 'help'] },
   ]
-  const isOpen = (g: { label: string | null; tabs: string[] }) =>
-    g.label === null || (openG[g.label] ?? g.tabs.some((t) => t === active || (COVERS[t] ?? []).includes(active as string)))
+  const isOpen = (_g: { label: string | null; tabs: string[] }) => true
   const grpBadge = (g: { label: string | null; tabs: string[] }) =>
     g.tabs.reduce((n, t) => n + (t === 'requests' ? newLeads + newReqs : t === 'messages' ? unread : 0), 0)
   const toggleG = (g: { label: string | null; tabs: string[] }) => {
@@ -320,19 +319,37 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
   const groupedNav = GROUPS.map((g, gi) => (
     <div key={gi} className={gi === 0 ? '' : 'mt-6'}>
       {g.label && (
-        <div role="button" tabIndex={0} onClick={() => toggleG(g)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') toggleG(g) }} className="mb-2 flex cursor-pointer items-center gap-3 px-3">
+        <div className="mb-2 flex items-center gap-3 px-3">
           <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-[#FFFFFF]">{g.label}</p>
-          {!isOpen(g) && grpBadge(g) > 0 && <span className="rounded-full bg-white px-1.5 py-0.5 text-[10px] font-semibold text-[#A5646A]">{grpBadge(g) > 9 ? '9+' : grpBadge(g)}</span>}
+          
           <span className="h-px flex-1 bg-[#FFFFFF]/40" />
-          <svg viewBox="0 0 24 24" className={'h-3.5 w-3.5 shrink-0 text-white transition ' + (isOpen(g) ? 'rotate-90' : '')} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg>
+          
         </div>
       )}
       <div className={'flex flex-col gap-1 ' + (isOpen(g) ? '' : 'hidden')}>
         {g.tabs.filter((t) => t !== 'team' || showTeam || active === 'team').map((t) => item(ITEMS.find((i) => i.tab === t)!))}
-        {g.label === 'Account' && item(isAffiliate ? { tab: 'affiliate', href: '/affiliate/dashboard', label: 'Affiliate dashboard' } : { tab: 'affiliate', href: '/affiliate/signup', label: 'Earn with Camrhia' }, true)}
       </div>
     </div>
   ))
+
+  const footer = (
+    <div className="relative flex items-center justify-between">
+      <button onClick={signOut} className="rounded-xl px-3 py-2.5 text-left text-sm text-[#FFFFFF] transition hover:bg-white/5 hover:text-white">Sign out</button>
+      <button onClick={() => setGear((g) => !g)} aria-label="Settings and help" className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-white transition hover:bg-white/10">
+        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={1.5} strokeLinecap="round" strokeLinejoin="round">
+          <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </svg>
+      </button>
+      {gear && (
+        <div onClick={() => setGear(false)} className="absolute bottom-full right-0 mb-2 w-56 rounded-2xl border border-white/30 bg-[#B59882] p-2 shadow-xl">
+          {item(ITEMS.find((i) => i.tab === 'settings')!)}
+          {item(ITEMS.find((i) => i.tab === 'help')!)}
+          {item(isAffiliate ? { tab: 'affiliate', href: '/affiliate/dashboard', label: 'Affiliate dashboard' } : { tab: 'affiliate', href: '/affiliate/signup', label: 'Earn with Camrhia' }, true)}
+        </div>
+      )}
+    </div>
+  )
 
   return (
     <>
@@ -343,9 +360,7 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
         <nav className="flex min-h-0 flex-1 flex-col overflow-y-auto [scrollbar-color:rgba(232,214,196,0.7)_transparent] [scrollbar-width:thin]">
           {groupedNav}
         </nav>
-        <button onClick={signOut} className="rounded-xl px-3 py-2.5 text-left text-sm text-[#FFFFFF] transition hover:bg-white/5 hover:text-white">
-          Sign out
-        </button>
+        {footer}
       </aside>
 
       {/* Mobile top bar */}
@@ -365,7 +380,7 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
         {open && (
           <nav className="flex flex-col border-t border-[#FFFFFF]/30 px-4 pb-4 pt-3">
             {groupedNav}
-            <button onClick={signOut} className="rounded-xl px-3 py-2.5 text-left text-sm text-[#FFFFFF]">Sign out</button>
+            <div className="mt-4">{footer}</div>
           </nav>
         )}
       </header>
