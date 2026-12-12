@@ -12,6 +12,7 @@ export async function POST(req: Request) {
   const { data: w } = await db.from('weddings').select('id, owner_id, client_email').eq('id', weddingId).maybeSingle()
   if (!w || w.owner_id !== user.id) return Response.json({ error: 'Not found' }, { status: 404 })
   if (!w.client_email) return Response.json({ error: 'No client email on this session' }, { status: 400 })
+  await db.rpc('reseed_payment_schedule', { p_wedding_id: weddingId })
   const r = await sendClientEmail({ weddingId, key: 'booking' })
   if (!r.sent) return Response.json({ error: 'Could not send: ' + (r.reason || 'unknown') }, { status: 500 })
   return Response.json({ ok: true })

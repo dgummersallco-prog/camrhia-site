@@ -87,7 +87,7 @@ export async function POST(request: Request) {
 
     const typeCfg = await db.from('session_types').select('has_contract').eq('key', sessionType).maybeSingle()
     const hasContract = (typeCfg.data as any)?.has_contract ?? true
-    if (hasContract && p.contracts_enabled !== false && p.auto_send_contract !== false) {
+    if (hasContract && p.contracts_enabled !== false) {
       const m = await db.from('contract_templates').select('template')
         .eq('owner_id', photographerId).eq('session_type', MASTER_KEY).maybeSingle()
       const base = (m.data as any)?.template || DEFAULT_CONTRACT_TEMPLATES[sessionType] || p.contract_template || DEFAULT_CONTRACT_TEMPLATE
