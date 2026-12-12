@@ -8,6 +8,7 @@ import { PortfolioLightbox } from '../../../../p/[token]/PortfolioLightbox'
 import { resolveTheme, NAV_DEFAULTS } from '@/lib/siteTheme'
 import { SiteNav } from '../../SiteNav'
 import { installPreviewGlow } from '@/lib/previewGlow'
+import { phCountFor, phNameFor } from '@/lib/phGalleryNames'
 import { AboutCanvas } from '../../AboutCanvas'
 import { galleryPhotosStarter } from '@/lib/aboutCanvas'
 
@@ -15,8 +16,11 @@ const STORAGE_BASE = process.env.NEXT_PUBLIC_SUPABASE_URL
   ? `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/portfolio/`
   : ''
 function photoUrl(path: string | null | undefined): string | null {
-  return path ? (path.startsWith('/') ? path : `${STORAGE_BASE}${path}`) : null
+  return path ? ((path.startsWith('/') || path.startsWith('data:')) ? path : `${STORAGE_BASE}${path}`) : null
 }
+
+const PH_DIMS: [number, number][] = [[1200, 800], [800, 1000], [1000, 1000], [1200, 800], [800, 1200], [1200, 900]]
+const phSvg = (w: number, h: number) => 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="#EFECE7"/><g fill="none" stroke="#BDB7AD" stroke-width="${Math.round(w / 110)}" stroke-linejoin="round" stroke-linecap="round"><circle cx="${w * 0.58}" cy="${h * 0.37}" r="${w * 0.04}"/><path d="M${w * 0.35} ${h * 0.68} L${w * 0.48} ${h * 0.45} L${w * 0.56} ${h * 0.58} L${w * 0.61} ${h * 0.5} L${w * 0.7} ${h * 0.68} Z"/></g></svg>`)
 
 export function GalleryView({ initial, token, gid }: { initial: Record<string, any>; token: string; gid: string }) {
   const [r, setR] = useState<Record<string, any>>(initial)
@@ -46,7 +50,10 @@ export function GalleryView({ initial, token, gid }: { initial: Record<string, a
   const head = { fontFamily: t.head, fontWeight: 500, letterSpacing: '0.01em' } as const
 
   const galleries = ((r.site_galleries ?? []) as any[]).filter((g) => (g.photos ?? []).length > 0)
-  const gal = galleries.find((g) => g.id === gid)
+  const phIdx = isPreview && galleries.length === 0 && /^ph\d+$/.test(gid) ? Number(gid.slice(2)) : -1
+  const phLayout = String((r.site_settings as any)?.galindex?.layout ?? '')
+  const phGal = phIdx >= 0 ? { id: gid, title: String((t as any).galText?.[gid]?.name ?? '').trim() || phNameFor(phLayout, phIdx), cover_photo_id: null, sections: [] as any[], photos: Array.from({ length: 12 }, (_, k) => ({ id: gid + '-' + k, storage_path: phSvg(PH_DIMS[k % 6][0], PH_DIMS[k % 6][1]), sort_order: k })) } : undefined
+  const gal = galleries.find((g) => g.id === gid) ?? phGal
   const GP_OK = ['masonry', 'grid', 'single', 'tall', 'editorial', 'lark', 'wren', 'finch', 'heron', 'swift', 'plover', 'egret', 'kestrel', 'osprey', 'sparrow']
   const ownL = (((r.site_settings as any)?.galpage?.byName ?? {}) as Record<string, string>)[String(gal?.title ?? '').trim().toLowerCase()]
   const layout0 = (GP_OK.includes(ownL) ? ownL : t.galpage.layout) as typeof t.galpage.layout
@@ -68,6 +75,15 @@ export function GalleryView({ initial, token, gid }: { initial: Record<string, a
   const nav = (
     <SiteNav t={t} logo={logo} name={name} homeHref={`${homeHref}${qs}`} headStyle={head} back={{ href: `${base}/galleries${qs}`, label: t.backText.galleries ?? '← Galleries', key: 'galleries' }} items={([['home', `${homeHref}${qs}`], ['galleries', `${base}/galleries${qs}`], ['about', `${base}/about${qs}`], ['book', `${base}/availability${qs}`], ...(blogPosts((r as any).site_settings).length ? [['blog', `${base}/blog${qs}`]] : []), ...t.extraPages.map((e) => [e.id, `${base}/p/${e.id}${qs}`] as [string, string])] as [string, string][]).filter(([k]) => !t.menu.hidden.includes(k) && !(t.pagesOff as string[]).includes(k)).map(([k, h]) => ({ key: k, href: h, label: (t.menu.labels as Record<string, string | undefined>)[k]?.trim() || (NAV_DEFAULTS as Record<string, string>)[k] || t.extraPages.find((e) => e.id === k)?.label || k, active: k === 'galleries' }))} />
   )
+
+  const phBar = phIdx >= 0 ? (
+    <div style={{ position: 'sticky', top: 0, zIndex: 50, background: 'rgba(255,255,255,0.96)', borderBottom: '1px solid #e5e0d8', padding: '8px 12px', display: 'flex', gap: 6, flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', fontFamily: 'system-ui', fontSize: 12, color: '#2A1F24' }}>
+      <span style={{ opacity: 0.6, marginRight: 4 }}>Gallery page</span>
+      {Array.from({ length: phCountFor(phLayout) }, (_, i) => (
+        <a key={i} href={`${base}/g/ph${i}${qs}`} style={{ width: 26, height: 26, borderRadius: 13, display: 'flex', alignItems: 'center', justifyContent: 'center', textDecoration: 'none', border: '1px solid #d9d2c7', background: i === phIdx ? '#2A1F24' : '#fff', color: i === phIdx ? '#fff' : '#2A1F24' }}>{i + 1}</a>
+      ))}
+    </div>
+  ) : null
 
   if (!gal) {
     return shell(
@@ -117,7 +133,7 @@ export function GalleryView({ initial, token, gid }: { initial: Record<string, a
 
   return shell(
     <>
-      <PortfolioLightbox />
+      <PortfolioLightbox />{phBar}
       {nav}
       {layout !== 'custom' && layout !== 'egret' && (<header className="px-6 pb-10 pt-8 text-center">
         <h1 style={{ ...head, fontSize: 'var(--gal-h)', lineHeight: 1.05, color: layout === 'plover' ? '#f3ead8' : undefined }}>{gal.title}</h1>
