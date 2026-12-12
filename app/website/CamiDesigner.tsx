@@ -1,4 +1,5 @@
 'use client'
+import { phCountFor, phNameFor } from '@/lib/phGalleryNames'
 
 import { structureOf } from '@/lib/siteTheme'
 import CamriTyping from '@/app/components/CamriTyping'
@@ -1449,6 +1450,34 @@ export default function CamiDesigner() {
                   return (
                     <div className="mt-4">
                       <p className="font-fraunces text-lg font-semibold text-ink">{nm}</p>
+                      {pick.key === 'gal_name' && (() => {
+                        const gs: any = form.site_settings ?? {}
+                        const lay: string | undefined = gs.galindex?.layout
+                        const N = phCountFor(lay)
+                        return (
+                          <div className="mt-3">
+                            <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-soft">Names</p>
+                            <div className="mt-2 space-y-2">
+                              {Array.from({ length: N }, (_, i) => {
+                                const cur: string = gs.galtext?.['ph' + i]?.name ?? phNameFor(lay, i)
+                                return (
+                                  <input
+                                    key={'gn' + i + '|' + cur}
+                                    defaultValue={cur}
+                                    onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur() }}
+                                    onBlur={(e) => {
+                                      const v = e.target.value.trim()
+                                      if (!v || v === cur) return
+                                      void commit((n) => { const x = (n.site_settings = n.site_settings ?? {}); const gt: Record<string, any> = { ...(x.galtext ?? {}) }; gt['ph' + i] = { ...(gt['ph' + i] ?? {}), name: v }; x.galtext = gt })
+                                    }}
+                                    className={inp}
+                                  />
+                                )
+                              })}
+                            </div>
+                          </div>
+                        )
+                      })()}
                       {TEXT_KEYS.includes(pick.key) && (LONG_TEXT.includes(pick.key)
                         ? <textarea value={ptext} onChange={(e) => setPtext(e.target.value)} onBlur={applyText} rows={4} className={inp} />
                         : <input value={ptext} onChange={(e) => setPtext(e.target.value)} onBlur={applyText} className={inp} />)}

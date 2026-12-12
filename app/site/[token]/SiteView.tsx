@@ -1,4 +1,5 @@
 'use client'
+import { PH_NAMES } from '@/lib/phGalleryNames'
 import { sitePackagesOf, groupBySession } from '@/lib/sitePackages'
 import CustomJs from '@/app/site/CustomJs'
 import { sanitizeCss } from '@/lib/safeCss'
@@ -42,6 +43,12 @@ const PH_GALLERIES = ['Wedding day', 'Engagement', 'Family'].map((title, gi) => 
   cover_photo_id: null as string | null,
   photos: [0, 1, 2, 3].map((k) => ({ id: 'ph' + gi + '-' + k, storage_path: PH_SCENES[(gi * 4 + k) % 6], sort_order: k })) as any[],
 }))
+const phGallery = (gi: number, title: string) => ({
+  id: 'ph' + gi,
+  title,
+  cover_photo_id: null as string | null,
+  photos: [0, 1, 2, 3].map((k) => ({ id: 'ph' + gi + '-' + k, storage_path: PH_SCENES[(gi * 4 + k) % 6], sort_order: k })) as any[],
+})
 const PH_QUOTES = [
   { text: 'This is where your testimonials will show. Add one in the app and it replaces this.', who: 'Client name', img: PH_AVATAR as string | null },
   { text: 'A kind word from a happy client goes here.', who: 'Another client', img: PH_AVATAR as string | null },
@@ -137,7 +144,7 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
       photos: [...(g.photos ?? [])].sort((x: any, y: any) => (x.sort_order ?? 0) - (y.sort_order ?? 0)) as any[],
     }))
     .filter((g) => g.photos.length > 0)
-  const galleries = isPreview && realGalleries.length === 0 ? (PH_GALLERIES as typeof realGalleries) : realGalleries
+  const galleries = isPreview && realGalleries.length === 0 ? (PH_GALLERIES.map((p0) => ({ ...p0, title: t.galText[p0.id]?.name?.trim() || p0.title })) as typeof realGalleries) : realGalleries
   const ownPkgs = sitePackagesOf(r)
   const realPkgs = ((ownPkgs.length > 0 ? ownPkgs : (r.site_packages ?? [])) as { id: string; title: string; price: string | null; description: string | null; session_type?: string | null }[]).map((pk) => {
     const o = (r.site_settings?.pkgOver ?? {})[pk.id] ?? {}
@@ -968,7 +975,9 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
       case 'portfolio': {
         const rawGal = (r as any).site_settings?.galindex?.layout
         const L: string = page === 'galleries' ? (['checker', 'rows', 'custom', 'jade', 'jasper', 'amber', 'pearl', 'ruby', 'topaz', 'garnet', 'agate', 'quartz', 'moonstone'].includes(rawGal) ? rawGal : t.galindex.layout) : t.portfolio.layout
-        const list = page === 'home' ? galleries.slice(0, 6) : galleries
+        const phCount = isPreview && realGalleries.length === 0 && page === 'galleries' ? (PH_NAMES[L]?.length ?? 0) : 0
+        const phNames = PH_NAMES[L] ?? []
+        const list = page === 'home' ? galleries.slice(0, 6) : phCount ? Array.from({ length: phCount }, (_, i) => { const gg = phGallery(i, phNames[i] || PH_GALLERIES[i % 3].title); return { ...gg, title: t.galText[gg.id]?.name?.trim() || gg.title, line: (t.galText[gg.id]?.line ?? '').trim() } }) as typeof galleries : galleries
         const gsd = String((r as any).site_settings?.galSection || (r as any).site_settings?.kit?.designAlts?.galleries_section?.items?.[0]?.key || '')
         if (page === 'home' && GALSEC.includes(gsd) && list.length > 0) {
           const items = list.map((g: any) => {
