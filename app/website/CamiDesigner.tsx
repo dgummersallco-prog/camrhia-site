@@ -1452,8 +1452,8 @@ export default function CamiDesigner() {
                   const gpMut = (patch: any) => (n: any) => { const ss = n.site_settings ?? (n.site_settings = {}); const g = ss.gpbg ?? (ss.gpbg = {}); const pg = g.pages ?? (g.pages = {}); pg[pgk] = { ...(pg[pgk] ?? {}), ...patch } }
                   const setGp = (patch: any) => { void commit(gpMut(patch)) }
                   const liveGp = (patch: any) => liveEdit(gpMut(patch))
-                  const dflt = String((set as any).galpage?.layout ?? '') === 'plover' ? '#14110f' : (okHex((set as any).colors?.bg) ?? '#ffffff')
-                  const c1 = okHex(gp.color) ?? dflt
+                  const dflt: string = String((set as any).galpage?.layout ?? '') === 'plover' ? '#14110f' : (/^#[0-9a-fA-F]{6}$/.test(String((set as any).colors?.bg ?? '')) ? String((set as any).colors?.bg) : '#ffffff')
+                  const c1: string = /^#[0-9a-fA-F]{6}$/.test(String(gp.color ?? '')) ? String(gp.color) : dflt
                   return (
                     <div className="mt-4">
                       <p className="font-fraunces text-lg font-semibold text-ink">{'Gallery page ' + (gpIdx + 1) + ' background'}</p>
