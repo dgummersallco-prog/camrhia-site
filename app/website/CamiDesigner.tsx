@@ -1361,51 +1361,7 @@ export default function CamiDesigner() {
                   <button key={k} type="button" onClick={() => setLeftTab(k)} className={'rounded-full px-4 py-1.5 text-sm transition ' + (leftTab === k ? 'bg-twilight font-medium text-white' : 'text-ink hover:bg-black/5')}>{t}</button>
                 ))}
               </div>
-              {leftTab === 'design' && curPage === 'gpages' && (() => {
-                const NG = phCountFor(String(((form.site_settings ?? {}) as any).galindex?.layout ?? ''))
-                return (
-                  <div className="mb-4">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-soft">Gallery pages</p>
-                    <div className="mt-2 flex flex-wrap gap-1.5">
-                      {Array.from({ length: NG }, (_, i) => (
-                        <button key={i} type="button" onClick={() => setGpIdx(i)} className={'h-9 w-9 rounded-full border text-sm transition ' + (gpIdx === i ? 'border-twilight bg-twilight text-white' : 'border-black/10 bg-white text-ink hover:border-ink')}>{i + 1}</button>
-                      ))}
-                    </div>
-                  </div>
-                )
-              })()}
-              {leftTab === 'design' && curPage === 'gpages' && (() => {
-          const gp: any = (set as any)?.gpbg ?? {}
-          const gpSet = (patch: any) => commit((n: any) => { const ss = n.site_settings ?? (n.site_settings = {}); ss.gpbg = { ...(ss.gpbg ?? {}), ...patch } })
-          const okHx = (v: any) => (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? v : null)
-          const c1 = okHx(gp.color) ?? okHx(bg) ?? '#ffffff'
-          const c2 = okHx(gp.c2) ?? c1
-          return (
-            <div className="mt-4 rounded-2xl border border-white/80 bg-white/60 p-3">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-soft">Page background</p>
-              <div className="mt-2 flex items-center gap-2">
-                <input type="color" value={c1} onChange={(e) => gpSet({ color: e.target.value })} className="h-9 w-12 cursor-pointer rounded-lg border border-line bg-white" />
-                <input value={gp.color ?? c1} onChange={(e) => { const v = e.target.value.trim(); if (/^#[0-9a-fA-F]{6}$/.test(v)) gpSet({ color: v }) }} maxLength={7} className="w-24 rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink" />
-              </div>
-              <label className="mt-3 flex items-center gap-2 text-sm text-ink"><input type="checkbox" checked={!!gp.grad} onChange={(e) => gpSet({ grad: e.target.checked })} />Gradient</label>
-              {gp.grad ? (
-                <div className="mt-2 flex items-center gap-2">
-                  <input type="color" value={c2} onChange={(e) => gpSet({ c2: e.target.value })} className="h-9 w-12 cursor-pointer rounded-lg border border-line bg-white" />
-                  <input type="range" min={0} max={360} value={Number(gp.ang) || 180} onChange={(e) => gpSet({ ang: Number(e.target.value) })} className="flex-1" />
-                  <span className="w-10 text-xs text-ink-soft">{Number(gp.ang) || 180}°</span>
-                </div>
-              ) : null}
-              <p className="mt-3 text-[11px] font-semibold uppercase tracking-wider text-ink-soft">Texture</p>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {([['', 'None'], ['paper', 'Paper'], ['dots', 'Dots'], ['grid', 'Grid'], ['noise', 'Noise']] as const).map(([k, l]) => (
-                  <button key={k} type="button" onClick={() => gpSet({ tex: k })} className={'rounded-lg border px-3 py-1.5 text-sm text-ink ' + ((gp.tex ?? '') === k ? 'border-ink bg-white' : 'border-line bg-white/70')}>{l}</button>
-                ))}
-              </div>
-              <button type="button" onClick={() => commit((n: any) => { const ss = n.site_settings ?? (n.site_settings = {}); delete ss.gpbg })} className="mt-3 text-xs text-ink-soft underline">Reset background</button>
-            </div>
-          )
-        })()}
-        {leftTab === 'design' && (() => {
+              {leftTab === 'design' && (() => {
                 const SEC_NAME: Record<string, string> = { blog: 'Blog page', booking: 'Booking page', 'book-faq-sec': 'FAQ section', hero: 'Hero', stories: 'Love Stories', follow: 'Follow along', featured: 'Featured work', explore: 'Explore section', portfolio: 'Gallery section', galsec: 'Gallery section', about: 'About section', testimonials: 'Testimonials section', investment: 'Pricing section', pricesec: 'Pricing section', faq: 'FAQ section', contact: 'Booking section', social: 'Social links', aboutcta: 'About button' }
                 const ss: Record<string, any> = set.secStyle ?? {}
                 const okHex = (c: any) => typeof c === 'string' && /^#[0-9a-fA-F]{6}$/.test(c)
@@ -1487,6 +1443,35 @@ export default function CamiDesigner() {
                       <button type="button" onClick={() => { void commit((n) => { const x = (n.site_settings = n.site_settings ?? {}); const m: Record<string, any> = { ...(x.btnFx ?? {}) }; delete m[selBtn.id]; x.btnFx = m }) }} className={btn + ' mt-4'}>Reset button</button>
                       {boxReset}
                       {addHere(selSec)}
+                    </div>
+                  )
+                }
+                if (pick && pick.key === 'gpg_bg') {
+                  const pgk = 'ph' + gpIdx
+                  const gp: any = (((set as any).gpbg?.pages ?? {}) as any)[pgk] ?? {}
+                  const gpMut = (patch: any) => (n: any) => { const ss = n.site_settings ?? (n.site_settings = {}); const g = ss.gpbg ?? (ss.gpbg = {}); const pg = g.pages ?? (g.pages = {}); pg[pgk] = { ...(pg[pgk] ?? {}), ...patch } }
+                  const setGp = (patch: any) => { void commit(gpMut(patch)) }
+                  const liveGp = (patch: any) => liveEdit(gpMut(patch))
+                  const dflt = String((set as any).galpage?.layout ?? '') === 'plover' ? '#14110f' : (okHex((set as any).colors?.bg) ?? '#ffffff')
+                  const c1 = okHex(gp.color) ?? dflt
+                  return (
+                    <div className="mt-4">
+                      <p className="font-fraunces text-lg font-semibold text-ink">{'Gallery page ' + (gpIdx + 1) + ' background'}</p>
+                      <ColorRow label="Background color" value={gp.color} cur={dflt} base={base} onLive={(c) => liveGp({ color: c })} onSet={(c) => setGp({ color: c })} onReset={() => setGp({ color: undefined })} />
+                      <label className="mt-4 flex items-center gap-2 text-sm text-ink"><input type="checkbox" checked={!!gp.grad} onChange={(e) => setGp({ grad: e.target.checked })} />Gradient</label>
+                      {gp.grad ? (
+                        <>
+                          <ColorRow label="Gradient second color" value={gp.c2} cur={c1} base={base} onLive={(c) => liveGp({ c2: c })} onSet={(c) => setGp({ c2: c })} onReset={() => setGp({ c2: undefined })} />
+                          <SliderRow label="Gradient angle" value={Number(gp.ang) || 180} min={0} max={360} step={1} unit="°" onLive={(v) => liveGp({ ang: v })} onDone={(v) => setGp({ ang: v })} />
+                        </>
+                      ) : null}
+                      <p className="mt-4 text-[11px] font-semibold uppercase tracking-wider text-ink-soft">Texture</p>
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        {([['', 'None'], ['paper', 'Paper'], ['dots', 'Dots'], ['grid', 'Grid'], ['noise', 'Noise']] as const).map(([k, l]) => (
+                          <button key={k} type="button" onClick={() => setGp({ tex: k })} className={'rounded-lg border px-3 py-1.5 text-sm text-ink ' + ((gp.tex ?? '') === k ? 'border-ink bg-white' : 'border-line bg-white/70')}>{l}</button>
+                        ))}
+                      </div>
+                      <button type="button" onClick={() => commit((n: any) => { const pg = n.site_settings?.gpbg?.pages; if (pg) delete pg[pgk] })} className="mt-4 text-xs font-medium text-ink underline">Reset background</button>
                     </div>
                   )
                 }

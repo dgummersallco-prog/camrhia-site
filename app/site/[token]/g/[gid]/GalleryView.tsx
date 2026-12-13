@@ -66,7 +66,7 @@ export function GalleryView({ initial, token, gid }: { initial: Record<string, a
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isPreview, galleries.length])
 
-  const gpb: any = (r.site_settings as any)?.gpbg ?? {}
+  const gpb: any = (((r.site_settings as any)?.gpbg?.pages ?? {}) as any)[gid] ?? {}
   const gpHx = (v: any): string | null => (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? v : null)
   const gpC1 = gpHx(gpb.color) ?? (layout0 === 'plover' ? '#14110f' : bg)
   const GP_TEX: Record<string, string> = {
@@ -84,7 +84,7 @@ export function GalleryView({ initial, token, gid }: { initial: Record<string, a
     <>
       <link rel="stylesheet" href={t.fontsHref} />
       <style>{`${t.cssVars}html{font-size:var(--text)}html,body{background:${gpBg}}`}</style>
-      <div style={{ background: gpBg, color: layout0 === 'plover' ? '#f3ead8' : ink, fontFamily: t.body, minHeight: '100vh' }}>{inner}</div>
+      <div className="el-gpg_bg" style={{ background: gpBg, color: layout0 === 'plover' ? '#f3ead8' : ink, fontFamily: t.body, minHeight: '100vh' }}>{inner}</div>
     </>
   )
 
