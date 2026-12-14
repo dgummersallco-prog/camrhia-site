@@ -72,17 +72,57 @@ export function GalleryView({ initial, token, gid }: { initial: Record<string, a
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isPreview, galleries.length])
 
+  const [ord, setOrd] = useState<string[] | null>(null)
   useEffect(() => {
     if (!isPreview || !gal || (gal as any) === phGal) return
-    const ordered = [...((gal as any).photos ?? [])].sort((a: any, b: any) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
+    const sorted = [...((gal as any).photos ?? [])].sort((a: any, b: any) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
+    const ordered = ord ? [...sorted].sort((a: any, b: any) => ord.indexOf(a.id) - ord.indexOf(b.id)) : sorted
     const byUrl = new Map<string, string>()
     ordered.forEach((p: any) => { const u = photoUrl(p.storage_path); if (u) byUrl.set(u, p.id) })
+    const commitOrder = (ids: string[]) => {
+      setOrd(ids)
+      window.parent?.postMessage({ type: 'camrhia-reorder', ids }, '*')
+    }
+    const moveBy = (id: string, delta: number) => {
+      const ids = ordered.map((p: any) => p.id as string)
+      const i = ids.indexOf(id)
+      const j = Math.max(0, Math.min(ids.length - 1, i + delta))
+      if (i < 0 || i === j) return
+      const [m] = ids.splice(i, 1)
+      ids.splice(j, 0, m)
+      commitOrder(ids)
+    }
+    const els = Array.from(document.querySelectorAll('img[data-zoom]')).map((e) => e as HTMLImageElement).filter((e) => byUrl.has(e.getAttribute('src') || ''))
+    const cols = () => {
+      if (!els.length) return 1
+      const t0 = els[0].getBoundingClientRect().top
+      return Math.max(1, els.filter((e) => Math.abs(e.getBoundingClientRect().top - t0) < 6).length)
+    }
+    let cur = ''
+    let hideT: any = null
+    const bar = document.createElement('div')
+    bar.style.cssText = 'position:absolute;z-index:99999;display:none;gap:4px;padding:4px;background:rgba(0,0,0,.55);border-radius:10px;'
+    const mk = (label: string, title: string, fn: () => void) => {
+      const bt = document.createElement('button')
+      bt.textContent = label
+      bt.title = title
+      bt.style.cssText = 'width:26px;height:26px;border:0;border-radius:8px;background:#fff;color:#2A1F24;font-size:12px;cursor:pointer;'
+      bt.onclick = (ev) => { ev.preventDefault(); ev.stopPropagation(); fn() }
+      bar.appendChild(bt)
+    }
+    mk('\u25C0', 'Move left', () => moveBy(cur, -1))
+    mk('\u25B2', 'Move up', () => moveBy(cur, -cols()))
+    mk('\u25BC', 'Move down', () => moveBy(cur, cols()))
+    mk('\u25B6', 'Move right', () => moveBy(cur, 1))
+    const hide = () => { hideT = setTimeout(() => { bar.style.display = 'none' }, 180) }
+    const keep = () => { if (hideT) clearTimeout(hideT) }
+    bar.addEventListener('mouseenter', keep)
+    bar.addEventListener('mouseleave', hide)
+    document.body.appendChild(bar)
     let drag: string | null = null
     const offs: Array<() => void> = []
-    Array.from(document.querySelectorAll('img[data-zoom]')).forEach((el) => {
-      const im = el as HTMLImageElement
-      const id = byUrl.get(im.getAttribute('src') || '')
-      if (!id) return
+    els.forEach((im) => {
+      const id = byUrl.get(im.getAttribute('src') || '') as string
       im.draggable = true
       im.style.cursor = 'grab'
       const ds = (e: DragEvent) => { drag = id; e.dataTransfer?.setData('text/plain', id) }
@@ -97,14 +137,24 @@ export function GalleryView({ initial, token, gid }: { initial: Record<string, a
         if (from < 0 || to < 0) return
         const [m] = ids.splice(from, 1)
         ids.splice(to, 0, m)
-        window.parent?.postMessage({ type: 'camrhia-reorder', ids }, '*')
+        commitOrder(ids)
+      }
+      const en = () => {
+        keep()
+        cur = id
+        const r = im.getBoundingClientRect()
+        bar.style.left = r.left + window.scrollX + 8 + 'px'
+        bar.style.top = r.top + window.scrollY + 8 + 'px'
+        bar.style.display = 'flex'
       }
       im.addEventListener('dragstart', ds)
       im.addEventListener('dragover', dov)
       im.addEventListener('drop', dr)
-      offs.push(() => { im.removeEventListener('dragstart', ds); im.removeEventListener('dragover', dov); im.removeEventListener('drop', dr) })
+      im.addEventListener('mouseenter', en)
+      im.addEventListener('mouseleave', hide)
+      offs.push(() => { im.removeEventListener('dragstart', ds); im.removeEventListener('dragover', dov); im.removeEventListener('drop', dr); im.removeEventListener('mouseenter', en); im.removeEventListener('mouseleave', hide) })
     })
-    return () => offs.forEach((f) => f())
+    return () => { offs.forEach((f) => f()); if (hideT) clearTimeout(hideT); bar.remove() }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   })
 
@@ -164,7 +214,7 @@ export function GalleryView({ initial, token, gid }: { initial: Record<string, a
     )
   }
 
-  const photos = [...gal.photos].sort((a: any, b: any) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
+  const photos = [...gal.photos].sort((a: any, b: any) => (a.sort_order ?? 0) - (b.sort_order ?? 0)).sort((a: any, b: any) => (ord ? ord.indexOf(a.id) - ord.indexOf(b.id) : 0))
   const others = galleries.filter((g) => g.id !== gid)
   const secs = [...(gal.sections ?? [])].sort((a: any, b: any) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
   const secIds = new Set(secs.map((x: any) => x.id))

@@ -61,7 +61,7 @@ export function BlogView({ initial, token, slug }: { initial: Record<string, any
     : realPosts
   const post = slug ? posts.find((p) => p.slug === slug) : undefined
   const head: React.CSSProperties = { fontFamily: t.head, fontWeight: 500, letterSpacing: '0.01em' }
-  const sty = { head, ink, soft, accent, line, bg }
+  const sty = { head, ink, soft, accent, line, bg, idx: slug ? posts.findIndex((p) => p.slug === slug) : -1 }
   const navPairs: [string, string][] = [['home', `${homeHref}${qs}`], ['galleries', `${base}/galleries${qs}`], ['about', `${base}/about${qs}`], ['book', `${base}/availability${qs}`], ['blog', `${base}/blog${qs}`], ...t.extraPages.map((e) => [e.id, `${base}/p/${e.id}${qs}`] as [string, string])]
   const items = navPairs
     .filter(([k]) => !t.menu.hidden.includes(k) && !(t.pagesOff as string[]).includes(k) && !(k === 'galleries' && false && !(((r as any).site_galleries ?? []) as any[]).some((g) => (g.photos ?? []).length > 0)) && !(k === 'blog' && !isPreview && realPosts.length === 0))
