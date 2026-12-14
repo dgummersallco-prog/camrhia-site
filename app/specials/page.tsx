@@ -74,6 +74,19 @@ const PACKAGES: Record<string, { price: string; mins: string; photos: string }> 
 }
 
 type Example = { name: string; cta: string; text: Record<string, string>; theme: Partial<SpecialTheme> }
+function palLum(h: string): number { const m = /^#?([0-9a-f]{6})$/i.exec(h); if (!m) return 0.5; const n = parseInt(m[1], 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255 }
+
+function liftText(text: Record<string, string>, theme: SpecialTheme): { text: Record<string, string>; theme: SpecialTheme } {
+  const t = { ...text }
+  const add: TextBlock[] = []
+  const mk = (txt: string, o: Partial<TextBlock>): TextBlock => ({ text: txt, font: theme.bodyFont, color: theme.textColor, size: 17, align: 'left', place: 'claim', spacing: 0, upper: false, top: 0, ...o } as TextBlock)
+  if ((t.price_line ?? '').trim()) { add.push(mk(t.price_line, { font: theme.headFont, color: theme.bgImage ? '#FFFFFF' : theme.accent, size: 24, align: 'center', place: 'subtitle' })); t.price_line = '' }
+  if ((t.when_where ?? '').trim()) { add.push(mk(t.when_where, { font: theme.subFont, color: theme.subColor, size: 16, align: 'center', place: 'subtitle', top: -12 })); t.when_where = '' }
+  if ((t.details_body ?? '').trim()) { add.push(mk((t.details_title ?? '').trim() || 'What is included', { font: theme.headFont, size: 26, top: 28 })); add.push(mk(t.details_body, { top: -8 })); t.details_body = ''; t.details_title = '' }
+  if ((t.terms ?? '').trim()) { add.push(mk((t.terms_title ?? '').trim() || 'Good to know', { font: theme.headFont, size: 26, top: 28 })); add.push(mk(t.terms, { top: -8 })); t.terms = ''; t.terms_title = '' }
+  return { text: t, theme: { ...theme, blocks: [...theme.blocks, ...add] } }
+}
+
 const EXAMPLES: Example[] = [
   {
     name: 'Holiday',
@@ -917,7 +930,7 @@ export default function SpecialsPage() {
       text.spots_note = pick.slots.length + (pick.slots.length === 1 ? ' spot left' : ' spots left')
       if (pick.description) text.details_body = pick.description
     }
-    setForm({ ...form, cta_label: ex.cta, text, theme: { ...DEFAULT_THEME, ...ex.theme } })
+    { const L = liftText(text, { ...DEFAULT_THEME, ...ex.theme }); setForm({ ...form, cta_label: ex.cta, text: L.text, theme: L.theme }) }
     const pk = PACKAGES[name]
     if (pk) { setSsPrice(pk.price); setSsMins(pk.mins); setSsPhotos(pk.photos) }
     scrollPreviewTo('top')
@@ -930,6 +943,7 @@ export default function SpecialsPage() {
   const removeBlock = (i: number) =>
     { setForm((f) => (f ? { ...f, theme: { ...f.theme, blocks: f.theme.blocks.filter((_, j) => j !== i) } } : f)); setSelLine(-1) }
   const [selLine, setSelLine] = useState(-1)
+  const moveBlock = (i: number, dir: -1 | 1) => { if (!form) return; const bl = [...form.theme.blocks]; let j = i + dir; while (j >= 0 && j < bl.length && bl[j].place !== bl[i].place) j += dir; if (j < 0 || j >= bl.length) return; [bl[i], bl[j]] = [bl[j], bl[i]]; setForm({ ...form, theme: { ...form.theme, blocks: bl } }); setSelLine(j) }
   const [selForm, setSelForm] = useState('box')
   const openEditor = (key: string) => {
     const map: Record<string, string> = { brand: 'Studio name', title: 'Title', sub: 'Paragraph', background: 'Background', button: 'Sign-up form', claim: 'Sign-up form' }
@@ -1148,7 +1162,7 @@ export default function SpecialsPage() {
       mini_id: '',
     }
     ;(async () => {
-      setForm({ ...form, cta_label: 'Claim my spot', text, theme: { ...DEFAULT_THEME, ...ex.theme } })
+      { const L = liftText(text, { ...DEFAULT_THEME, ...ex.theme }); setForm({ ...form, cta_label: 'Claim my spot', text: L.text, theme: L.theme }) }
       if (isMini) {
         await buildSlots(headline)
         if (!lastMini.current) { setMessage('Add a price, then use the time slots box below to build your times.'); return }
@@ -1303,6 +1317,26 @@ export default function SpecialsPage() {
                               <button key={ex.name} type="button" onClick={() => makeItForMe(ex.name)} className="flex items-center gap-1.5 rounded-full border border-line bg-card px-3 py-1.5 text-sm text-ink transition hover:border-twilight">{DECOR_EMOJI[ex.theme.decor ?? 'none']} {ex.name}</button>
                             ))}
                           </div>
+                          {form.theme.decor !== 'none' && (
+                            <div className="mt-4 space-y-3 border-t border-line pt-4">
+                              <div>
+                                <Label>Pattern</Label>
+                                <Chips value="on" options={[{ id: 'on', label: 'On' }, { id: 'off', label: 'Off' }]} onChange={(v) => { if (v === 'off') setTheme({ decor: 'none' }) }} />
+                              </div>
+                              <div>
+                                <Label>Size</Label>
+                                <PctSlider value={form.theme.decorSize} min={50} max={160} onChange={(n) => setTheme({ decorSize: n })} />
+                              </div>
+                              <div>
+                                <Label>Spacing</Label>
+                                <Chips value={form.theme.decorDensity} options={[{ id: 'sparse', label: 'Spread out' }, { id: 'normal', label: 'Normal' }, { id: 'dense', label: 'Packed' }]} onChange={(v) => setTheme({ decorDensity: v })} />
+                              </div>
+                              <div>
+                                <Label>Strength</Label>
+                                <PctSlider value={form.theme.decorAmt} min={5} max={60} onChange={(n) => setTheme({ decorAmt: n })} />
+                              </div>
+                            </div>
+                          )}
                         </div>
                       </details>
                       <details className="rounded-xl border border-line bg-card">
@@ -1326,33 +1360,6 @@ export default function SpecialsPage() {
                               <PctSlider value={form.theme.textureAmt} min={5} max={100} onChange={(n) => setTheme({ textureAmt: n })} />
                             </div>
                           ) : null}
-                        </div>
-                      </details>
-                      <details className="rounded-xl border border-line bg-card">
-                        <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-medium text-ink [&::-webkit-details-marker]:hidden"><span>Emoji pattern</span><span className="text-ink-soft">▾</span></summary>
-                        <div className="space-y-3 px-4 pb-4">
-                          {form.theme.decor === 'none' ? (
-                            <p className="text-xs text-ink-soft">Pick an occasion under Emoji presets to turn the pattern on.</p>
-                          ) : (
-                            <>
-                              <div>
-                                <Label>Pattern</Label>
-                                <Chips value="on" options={[{ id: 'on', label: 'On' }, { id: 'off', label: 'Off' }]} onChange={(v) => { if (v === 'off') setTheme({ decor: 'none' }) }} />
-                              </div>
-                              <div>
-                                <Label>Size</Label>
-                                <PctSlider value={form.theme.decorSize} min={50} max={160} onChange={(n) => setTheme({ decorSize: n })} />
-                              </div>
-                              <div>
-                                <Label>Spacing</Label>
-                                <Chips value={form.theme.decorDensity} options={[{ id: 'sparse', label: 'Spread out' }, { id: 'normal', label: 'Normal' }, { id: 'dense', label: 'Packed' }]} onChange={(v) => setTheme({ decorDensity: v })} />
-                              </div>
-                              <div>
-                                <Label>Strength</Label>
-                                <PctSlider value={form.theme.decorAmt} min={5} max={60} onChange={(n) => setTheme({ decorAmt: n })} />
-                              </div>
-                            </>
-                          )}
                         </div>
                       </details>
                       <div className="flex flex-wrap items-center gap-4">
@@ -1406,6 +1413,12 @@ export default function SpecialsPage() {
                           </div>
                           <div className="max-w-xs">
                             <ColorField label="Background color" value={form.theme.bgColor} onChange={(v) => setTheme({ bgColor: v })} />
+                            <div className="mt-4 space-y-3">
+                              <p className="text-xs text-ink-soft">Make your own palette: pick your colors and the whole page follows.</p>
+                              <ColorField label="Headline color" value={form.theme.titleColor} onChange={(v) => setTheme({ titleColor: v })} />
+                              <ColorField label="Text color" value={form.theme.textColor} onChange={(v) => setTheme({ textColor: v, subColor: v })} />
+                              <ColorField label="Accent and button color" value={form.theme.accent} onChange={(v) => setTheme({ accent: v, btnText: palLum(v) > 0.6 ? '#2A1F24' : '#FFFFFF' })} />
+                            </div>
                           </div>
                           <div>
                             <Label>Gradient</Label>
@@ -1470,8 +1483,11 @@ export default function SpecialsPage() {
 
                     <MiniCard title="Paragraph" summary={form.text.hero_sub}>
                       <p className="text-sm text-ink-soft">Type right on the preview, or here. Pick a paragraph to change its look, and add as many as you want.</p>
+                      {['price_line', 'when_where', 'details_body', 'terms'].some((k) => ((form.text as Record<string, string>)[k] ?? '').trim()) && (
+                        <button type="button" onClick={() => { const L = liftText(form.text as Record<string, string>, form.theme); setForm({ ...form, text: L.text, theme: L.theme }) }} className="rounded-full border border-line bg-card px-4 py-2 text-sm text-ink transition hover:border-twilight">Make the rest of the page text editable</button>
+                      )}
                       <div className="flex flex-wrap items-center gap-2">
-                        <Chips value={String(curLine)} options={[{ id: '-1', label: 'Paragraph 1' }, ...form.theme.blocks.map((_, i) => ({ id: String(i), label: `Paragraph ${i + 2}` }))]} onChange={(v) => setSelLine(Number(v))} />
+                        <Chips value={String(curLine)} options={[{ id: '-1', label: 'Paragraph 1' }, ...form.theme.blocks.map((bk, i) => ({ id: String(i), label: (i + 2) + '. ' + (bk.text.trim().slice(0, 16) || 'New line') }))]} onChange={(v) => setSelLine(Number(v))} />
                         {form.theme.blocks.length < 40 && (
                           <button type="button" onClick={() => { addBlock(); setSelLine(form.theme.blocks.length) }} className="rounded-full border border-line bg-card px-4 py-2 text-sm text-ink transition hover:border-twilight">+ Add a paragraph</button>
                         )}
@@ -1528,7 +1544,15 @@ export default function SpecialsPage() {
                               <Label>Letter spacing</Label>
                               <Chips value={String(b.spacing)} options={LINE_SPACING} onChange={(v) => setBlock(i, { spacing: Number(v) })} />
                             </div>
-                            <button type="button" onClick={() => removeBlock(i)} className="text-xs text-ink-soft underline hover:text-red-700">Remove this line</button>
+                            <div>
+                              <Label>Where it goes</Label>
+                              <Chips value={b.place} options={[{ id: 'title', label: 'Under the title' }, { id: 'subtitle', label: 'Under paragraph 1' }, { id: 'claim', label: 'Above sign-up' }]} onChange={(v) => setBlock(i, { place: v as TextBlock['place'] })} />
+                            </div>
+                            <div className="flex items-center gap-4">
+                              <button type="button" onClick={() => moveBlock(i, -1)} className="rounded-full border border-line bg-card px-4 py-2 text-sm text-ink transition hover:border-twilight">Move up</button>
+                              <button type="button" onClick={() => moveBlock(i, 1)} className="rounded-full border border-line bg-card px-4 py-2 text-sm text-ink transition hover:border-twilight">Move down</button>
+                              <button type="button" onClick={() => removeBlock(i)} className="text-xs text-ink-soft underline hover:text-red-700">Remove this line</button>
+                            </div>
                           </div>
                         )
                       })()}
