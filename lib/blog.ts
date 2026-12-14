@@ -1,4 +1,4 @@
-export type BlogPostT = { id: string; slug: string; title: string; date: string; cover: string | null; excerpt: string; body: string; published?: boolean }
+export type BlogPostT = { id: string; slug: string; title: string; date: string; cover: string | null; excerpt: string; body: string; published?: boolean; dateText?: string }
 export function blogPosts(ss: any): BlogPostT[] {
   const a = ss?.blog?.posts
   if (!Array.isArray(a)) return []
