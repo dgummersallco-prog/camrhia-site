@@ -127,7 +127,7 @@ export function GalleryView({ initial, token, gid }: { initial: Record<string, a
     <>
       <link rel="stylesheet" href={t.fontsHref} />
       <style>{`${t.cssVars}html{font-size:var(--text)}html,body{background:${gpBg}}`}</style>
-      <div data-sec={kIdx >= 0 ? 'gpg' + kIdx : 'gpg-' + gid} style={{ background: gpBg, color: layout0 === 'plover' ? '#f3ead8' : ink, fontFamily: t.body, minHeight: '100vh' }}>{inner}</div><Addons list={(r as any).site_settings?.addons} accent={t.accent} pics={(r as any).site_settings?.slotPics} />
+      <div data-sec={kIdx >= 0 ? 'gpg' + kIdx : 'gpg-' + gid} style={{ background: gpBg, backgroundColor: gpC1, color: layout0 === 'plover' ? '#f3ead8' : ink, fontFamily: t.body, minHeight: '100vh' }}>{inner}</div><Addons list={(r as any).site_settings?.addons} accent={t.accent} pics={(r as any).site_settings?.slotPics} />
     </>
   )
 

@@ -309,7 +309,9 @@ export function installPreviewSections(): () => void {
       const cx = cv.getContext('2d', { willReadFrequently: true })
       let e: HTMLElement | null = root
       while (e && cx) {
-        const c = getComputedStyle(e).backgroundColor
+        const cs = getComputedStyle(e)
+        let c = cs.backgroundColor
+        if ((!c || c === 'transparent' || /rgba\(.*,\s*0\)$/.test(c)) && cs.backgroundImage && cs.backgroundImage !== 'none') { const m = cs.backgroundImage.match(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]+\)/); if (m) c = m[0] }
         if (c && c !== 'transparent') {
           cx.clearRect(0, 0, 1, 1)
           cx.fillStyle = '#000'

@@ -503,6 +503,7 @@ export default function CamiDesigner() {
     return () => window.removeEventListener('message', h)
   }, [])
   const [realGals, setRealGals] = useState<{ id: string; title: string }[]>([])
+  const [bpIdx, setBpIdx] = useState(0)
   useEffect(() => { const h = (e: MessageEvent) => { if (e.data?.type === 'camrhia-galleries' && Array.isArray(e.data.list)) setRealGals(e.data.list) }; window.addEventListener('message', h); return () => window.removeEventListener('message', h) }, [])
   const [gpIdx, setGpIdx] = useState(0)
   const [showSet, setShowSet] = useState(false)
@@ -1353,14 +1354,18 @@ export default function CamiDesigner() {
     )
   }
 
-  const PAGE_LABEL: Record<string, string> = { home: 'Home', booking: 'Booking', galleries: 'Galleries', about: 'About', blog: 'Blog', gpages: 'Gallery pages', pricing: 'Pricing', faq: 'FAQ' }
+  const PAGE_LABEL: Record<string, string> = { home: 'Home', booking: 'Booking', galleries: 'Galleries', about: 'About', blog: 'Blog', gpages: 'Gallery pages', bpages: 'Blog pages', pricing: 'Pricing', faq: 'FAQ' }
   const kitNow = ((form.site_settings as any)?.kit ?? {}) as Record<string, any>
   const stNow = structureOf(form as any)
-  const chosenPages: string[] = ['home', ...(stNow.off.includes('about') ? [] : ['about']), ...stNow.extra.map((e) => e.id), ...(((form.site_settings ?? {}) as any).structure && !stNow.off.includes('blog') ? ['blog'] : []), 'booking', ...(stNow.off.includes('galleries') ? [] : ['galleries', 'gpages'])]
+  const chosenPages: string[] = ['home', ...(stNow.off.includes('about') ? [] : ['about']), ...stNow.extra.map((e) => e.id), ...(((form.site_settings ?? {}) as any).structure && !stNow.off.includes('blog') ? ['blog'] : []), 'booking', ...(stNow.off.includes('galleries') ? [] : ['galleries', 'gpages']), ...(((form.site_settings ?? {}) as any).structure && !stNow.off.includes('blog') ? ['bpages'] : [])]
   const pageLabel = (k: string) => PAGE_LABEL[k] ?? stNow.extra.find((e) => e.id === k)?.label ?? (k.charAt(0).toUpperCase() + k.slice(1))
+  const bpReal = ((((form.site_settings ?? {}) as any).blog?.posts ?? []) as any[]).filter((p) => p && p.slug && p.title && p.published !== false).sort((a, b) => String(b.date ?? '').localeCompare(String(a.date ?? '')))
+  const bpCount: number = bpReal.length || (({ danube: 6, loire: 3, rhine: 2, seine: 5, thames: 6, tiber: 4, volga: 4, elbe: 6, ebro: 6, tagus: 5, arno: 3, rhone: 4 } as Record<string, number>)[String(((form.site_settings ?? {}) as any).blog?.listDesign ?? '')] ?? 3)
+  const bpI = Math.min(bpIdx, Math.max(0, bpCount - 1))
+  const bpSlug: string = bpReal[bpI]?.slug ?? 'sample-' + (bpI + 1)
   const PAGE_PATH: Record<string, string> = { home: '', about: '/about', galleries: '/galleries', booking: '/availability', blog: '/blog' }
   const previewBase = process.env.NODE_ENV === 'production' ? 'https://sites.camrhia.com' : ''
-  const previewSrc = previewBase + '/site/' + form.public_token + (curPage === 'gpages' ? '/g/ph' + gpIdx : PAGE_PATH[curPage] ?? (curPage && curPage !== 'home' ? '/p/' + curPage : '')) + '?preview=1'
+  const previewSrc = previewBase + '/site/' + form.public_token + (curPage === 'gpages' ? '/g/ph' + gpIdx : curPage === 'bpages' ? '/blog/' + bpSlug : PAGE_PATH[curPage] ?? (curPage && curPage !== 'home' ? '/p/' + curPage : '')) + '?preview=1'
   const ACC = 'bg-[color-mix(in_srgb,rgb(var(--scene-a,204_138_140))_65%,#e6e6e6)]'
   const tabsDef: { k: 'pages' | 'design' | 'settings'; label: string; icon: string }[] = [
     { k: 'pages', label: 'Pages', icon: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z M14 3v5h5' },
@@ -1392,6 +1397,39 @@ export default function CamiDesigner() {
                   <button key={k} type="button" onClick={() => setLeftTab(k)} className={'rounded-full px-4 py-1.5 text-sm transition ' + (leftTab === k ? 'bg-twilight font-medium text-white' : 'text-ink hover:bg-black/5')}>{t}</button>
                 ))}
               </div>
+              {leftTab === 'design' && curPage === 'bpages' && (() => {
+                const SB = 'Share the story behind a session here. Tell people how it came together, what you loved about it, and what you hope they take away.\n\nAdd more paragraphs, tips and photos as you go.'
+                const cur: any = bpReal[bpI] ?? { title: bpI === 0 ? 'A sample blog post' : 'Sample blog post ' + (bpI + 1), date: '2026-11-' + String(20 - bpI * 2).padStart(2, '0'), excerpt: 'A short preview of what this post is about goes here.', body: SB }
+                const mut = (field: string, v: string) => (n: Prof) => {
+                  const x: any = (n.site_settings = n.site_settings ?? {})
+                  const b: any = (x.blog = { ...(x.blog ?? {}) })
+                  let arr: any[] = Array.isArray(b.posts) ? [...b.posts] : []
+                  if (!arr.some((p) => p && p.slug && p.title)) arr = Array.from({ length: bpCount }, (_, k) => ({ id: 'sample' + k, slug: 'sample-' + (k + 1), title: k === 0 ? 'A sample blog post' : 'Sample blog post ' + (k + 1), date: '2026-11-' + String(20 - k * 2).padStart(2, '0'), cover: null, excerpt: 'A short preview of what this post is about goes here.', body: SB, published: true }))
+                  const i = arr.findIndex((p) => p && p.slug === bpSlug)
+                  if (i >= 0) arr[i] = { ...arr[i], [field]: v }
+                  b.posts = arr
+                }
+                const inp = 'mt-1 w-full rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink'
+                const lb = 'mt-3 block text-[11px] font-semibold uppercase tracking-wider text-ink-soft'
+                return (
+                  <div className="mt-4">
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-soft">Blog pages</p>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {Array.from({ length: bpCount }, (_, i) => (
+                        <button key={i} type="button" onClick={() => { setBpIdx(i); setPick(null) }} className={'h-10 w-10 rounded-full border text-sm ' + (bpI === i ? 'border-twilight bg-twilight text-white' : 'border-white/80 bg-white text-ink')}>{i + 1}</button>
+                      ))}
+                    </div>
+                    <label className={lb}>Blog page title</label>
+                    <input className={inp} value={String(cur.title ?? '')} onChange={(e) => liveEdit(mut('title', e.target.value))} onBlur={(e) => { void commit(mut('title', e.target.value)) }} />
+                    <label className={lb}>Date</label>
+                    <input type="date" className={inp} value={String(cur.date ?? '').slice(0, 10)} onChange={(e) => { void commit(mut('date', e.target.value)) }} />
+                    <label className={lb}>Short summary</label>
+                    <input className={inp} value={String(cur.excerpt ?? '')} onChange={(e) => liveEdit(mut('excerpt', e.target.value))} onBlur={(e) => { void commit(mut('excerpt', e.target.value)) }} />
+                    <label className={lb}>Blog page text</label>
+                    <textarea rows={9} className={inp} value={String(cur.body ?? '')} onChange={(e) => liveEdit(mut('body', e.target.value))} onBlur={(e) => { void commit(mut('body', e.target.value)) }} />
+                  </div>
+                )
+              })()}
               {leftTab === 'design' && curPage === 'gpages' && (
           <div className="mt-4">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-soft">Gallery pages</p>
