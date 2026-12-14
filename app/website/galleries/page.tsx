@@ -435,7 +435,14 @@ export default function WebsiteGalleries() {
                 </div>
               ) : (
                 <>
-                  <p className="mb-3 text-xs text-ink-soft">Tap the photos you want on your website. {picker.sel.length} of {pickerRoom} selected.</p>
+                  <div className="mb-3 flex items-center justify-between gap-3">
+                    <p className="text-xs text-ink-soft">Tap the photos you want on your website. {picker.sel.length} of {pickerRoom} selected.</p>
+                    {!picker.busy && picker.items.length > 0 && (
+                      <button type="button" className={btnGhost} onClick={() => setPicker((p) => { if (!p) return p; const cap = Math.min(p.items.length, pickerRoom); return { ...p, sel: p.sel.length >= cap ? [] : p.items.slice(0, pickerRoom).map((x) => x.id) } })}>
+                        {picker.sel.length >= Math.min(picker.items.length, pickerRoom) ? 'Clear selection' : 'Select all'}
+                      </button>
+                    )}
+                  </div>
                   {picker.busy ? (
                     <p className="text-sm text-ink-soft">Loading…</p>
                   ) : (

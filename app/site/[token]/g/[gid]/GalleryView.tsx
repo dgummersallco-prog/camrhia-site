@@ -56,7 +56,7 @@ export function GalleryView({ initial, token, gid }: { initial: Record<string, a
   const galleries = ((r.site_galleries ?? []) as any[]).filter((g) => (g.photos ?? []).length > 0)
   const phIdx = isPreview && galleries.length === 0 && /^ph\d+$/.test(gid) ? Number(gid.slice(2)) : -1
   const phLayout = String((r.site_settings as any)?.galindex?.layout ?? '')
-  const phGal = phIdx >= 0 ? { id: gid, title: String((r.site_settings as any)?.galtext?.[gid]?.ptitle ?? '').trim() || phNameFor(phLayout, phIdx), cover_photo_id: null, sections: [] as any[], photos: Array.from({ length: 12 }, (_, k) => ({ id: gid + '-' + k, storage_path: phSvg(PH_DIMS[k % 6][0], PH_DIMS[k % 6][1]), sort_order: k })) } : undefined
+  const phGal = phIdx >= 0 ? { id: gid, title: (typeof (r.site_settings as any)?.galtext?.[gid]?.ptitle === 'string' ? String((r.site_settings as any).galtext[gid].ptitle) : phNameFor(phLayout, phIdx)), cover_photo_id: null, sections: [] as any[], photos: Array.from({ length: 12 }, (_, k) => ({ id: gid + '-' + k, storage_path: phSvg(PH_DIMS[k % 6][0], PH_DIMS[k % 6][1]), sort_order: k })) } : undefined
   const gal = galleries.find((g) => g.id === gid) ?? phGal
   const GP_OK = ['masonry', 'grid', 'single', 'tall', 'editorial', 'lark', 'wren', 'finch', 'heron', 'swift', 'plover', 'egret', 'kestrel', 'osprey', 'sparrow']
   const ownL = (((r.site_settings as any)?.galpage?.byName ?? {}) as Record<string, string>)[(phIdx >= 0 ? (String((r.site_settings as any)?.galtext?.[gid]?.name ?? '').trim() || phNameFor(phLayout, phIdx)) : String(gal?.title ?? '').trim()).toLowerCase()]
@@ -163,7 +163,7 @@ export function GalleryView({ initial, token, gid }: { initial: Record<string, a
       <PortfolioLightbox />{phBar}
       {nav}
       {layout !== 'custom' && layout !== 'egret' && (<header className="px-6 pb-10 pt-8 text-center">
-        <h1 className={gpgT} style={{ ...head, fontSize: 'var(--gal-h)', lineHeight: 1.05, color: layout === 'plover' ? '#f3ead8' : undefined }}>{gal.title}</h1>
+        <h1 className={gpgT} style={{ ...head, fontSize: 'clamp(32px, 5vw, 68px)', lineHeight: 1.05, minHeight: '1.05em', color: layout === 'plover' ? '#f3ead8' : undefined }}>{gal.title}</h1>
         {gpgDate}{gpgLine}{t.galpage.showCount && gpgCount(photos.length)}
       </header>)}
 
@@ -174,7 +174,7 @@ export function GalleryView({ initial, token, gid }: { initial: Record<string, a
             bodyFont={t.body} headWeight={t.headWeight} defaultButton={t.hero.ctaText} boardId={'gal:' + gid}
             fallback={(dv) => galleryPhotosStarter(dv, photos.map((p: any) => p.storage_path))}
             renderSpecial={(type) => {
-              if (type === 'title') return <h1 style={{ ...head, fontSize: 'var(--gal-h)', lineHeight: 1.05, margin: 0, color: 'inherit' }}>{gal.title}</h1>
+              if (type === 'title') return <h1 style={{ ...head, fontSize: 'clamp(32px, 5vw, 68px)', lineHeight: 1.05, minHeight: '1.05em', margin: 0, color: 'inherit' }}>{gal.title}</h1>
               if (type === 'subtitle') return <p className="text-[11px] uppercase tracking-[0.25em]" style={{ color: soft, margin: 0 }}>{photos.length} photos</p>
               return null
             }}
@@ -184,7 +184,7 @@ export function GalleryView({ initial, token, gid }: { initial: Record<string, a
           />) : (<div className={layout === 'egret' ? 'md:grid md:grid-cols-[260px_1fr] md:gap-12' : 'flex flex-col gap-14'}>
           {layout === 'egret' && (
             <aside className="mb-10 md:sticky md:top-24 md:mb-0 md:self-start">
-              <h1 className={gpgT} style={{ ...head, fontSize: 'var(--gal-h)', lineHeight: 1.05 }}>{gal.title}</h1>
+              <h1 className={gpgT} style={{ ...head, fontSize: 'clamp(32px, 5vw, 68px)', lineHeight: 1.05, minHeight: '1.05em' }}>{gal.title}</h1>
               {gpgDate}{gpgLine}{t.galpage.showCount && gpgCount(photos.length)}
               <Link href={`${base}/galleries${qs}`} className={(phIdx >= 0 ? 'el-gpb' + phIdx + ' ' : '') + 'el-gpg_back mt-6 inline-block text-xs uppercase tracking-[0.2em]'} style={{ color: accent }}>{gpgBack}</Link>
             </aside>
@@ -213,7 +213,7 @@ export function GalleryView({ initial, token, gid }: { initial: Record<string, a
           </div>
         </div>)}
 
-        {t.galpage.showButton && layout !== 'custom' && (
+        {false && layout !== 'custom' && (
           <div className="mt-14 text-center">
             <Link href={galLink(t.galBtnLink, base, qs, homeHref)} id="gal-btn" className="cr-btn gb-btn inline-block px-8 py-3 text-[11px] uppercase tracking-[0.22em]" style={{ background: accent, color: t.btnText, borderRadius: t.radius }}>
               {t.galBtnText}

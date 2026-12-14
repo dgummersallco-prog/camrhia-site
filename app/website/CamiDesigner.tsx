@@ -443,6 +443,19 @@ export default function CamiDesigner() {
   const [selKd, setSelKd] = useState('')
   const [selAp, setSelAp] = useState<string | null>(null)
   const [addTab, setAddTab] = useState<'' | 'layers' | 'elements' | 'content'>('')
+  useEffect(() => {
+    const h = (e: MessageEvent) => { const d: any = e.data; if (d && d.type === 'camrhia-secbg' && e.source === frameRef.current?.contentWindow) setSecCur(typeof d.bg === 'string' ? d.bg : null) }
+    window.addEventListener('message', h)
+    return () => window.removeEventListener('message', h)
+  }, [])
+  useEffect(() => {
+    if (!selSec) return
+    const ask = () => { try { frameRef.current?.contentWindow?.postMessage({ type: 'camrhia-getbg', key: selSec }, '*') } catch {} }
+    const t1 = setTimeout(ask, 700)
+    const t2 = setTimeout(ask, 1800)
+    return () => { clearTimeout(t1); clearTimeout(t2) }
+  }, [selSec])
+
   const [layers, setLayers] = useState<{ id: string; kind: string; label: string; hidden: boolean; ad: string }[]>([])
   useEffect(() => {
     if (!selAp) return
@@ -1494,8 +1507,8 @@ export default function CamiDesigner() {
                     <div className="mt-4">
                       <p className="font-fraunces text-lg font-semibold text-ink">{nm}</p>
                       {TEXT_KEYS.includes(pick.key) && (LONG_TEXT.includes(pick.key)
-                        ? <textarea value={ptext} onChange={(e) => setPtext(e.target.value)} onBlur={applyText} rows={4} className={inp} />
-                        : <input value={ptext} onChange={(e) => setPtext(e.target.value)} onBlur={applyText} className={inp} />)}
+                        ? <textarea value={ptext} onChange={(e) => { const nv = e.target.value; setPtext(nv); const pk = pick ? pick.key : ''; liveEdit((n: any) => writeTextKey(n, pk, nv)) }} onBlur={applyText} rows={4} className={inp} />
+                        : <input value={ptext} onChange={(e) => { const nv = e.target.value; setPtext(nv); const pk = pick ? pick.key : ''; liveEdit((n: any) => writeTextKey(n, pk, nv)) }} onBlur={applyText} className={inp} />)}
                       <div className="mt-3">
                         <FontPick label="Font" hint="" value={set.el?.[pick.key]?.font ?? (pick.key === 'hero_headline' ? (set.hero?.headline_font ?? curHead) : curBody)} onPick={(fk) => setElProp(pick.key, { font: fk })} />
                       </div>
@@ -1596,6 +1609,17 @@ export default function CamiDesigner() {
                 return (
                   <div className="mt-4">
                     <p className="font-fraunces text-lg font-semibold text-ink">{secNm}</p>
+                    {/^gpg\d+$/.test(selSec) && (() => {
+                      const gi = Number(selSec.slice(3))
+                      const gname = String((((set as any).galtext ?? {}) as any)['ph' + gi]?.name ?? '').trim() || phNameFor(String((set as any).galindex?.layout ?? ''), gi)
+                      return (
+                        <a href="/website/galleries" className="mt-3 block rounded-xl border border-line bg-white px-4 py-3 text-sm text-ink transition hover:bg-white/70">
+                          <span className="block text-[11px] font-semibold uppercase tracking-wider text-ink-soft">{'Connected to gallery'}</span>
+                          <span className="mt-0.5 block font-medium">{gname}</span>
+                          <span className="mt-1 block text-xs text-twilight">Add photos to this gallery →</span>
+                        </a>
+                      )
+                    })()}
                     <ColorRow label={secNm + ' background color'} value={ss[bgKey]?.bg} cur={secCur ?? undefined} base={base} onLive={(c) => liveSecBg(bgKey, c)} onSet={(c) => setSecBg(bgKey, c)} onReset={() => setSecBg(bgKey, null)} />
                     <ColorRow label={secNm + ' accent color'} value={ss[bgKey]?.accent} cur={accent} base={base} onLive={(c) => liveSecAcc(bgKey, c)} onSet={(c) => setSecAcc(bgKey, c)} onReset={() => setSecAcc(bgKey, null)} />
                     <SliderRow key={bgKey + 'pt'} label={secNm + ' top padding'} value={Math.round(Number(ss[bgKey]?.pt ?? secPad.pt) || 0)} min={0} max={400} step={1} unit="px" onLive={(v) => liveEdit(secPadMut(bgKey, 'pt', v))} onDone={(v) => { void commit(secPadMut(bgKey, 'pt', v)) }} />
@@ -1857,8 +1881,8 @@ export default function CamiDesigner() {
                 <button type="button" aria-label="Close" onClick={() => { applyText(); setPick(null) }} className="rounded-lg px-2 text-lg text-ink-soft hover:text-ink">×</button>
               </div>
               {TEXT_KEYS.includes(pick.key) && (LONG_TEXT.includes(pick.key)
-                ? <textarea value={ptext} onChange={(e) => setPtext(e.target.value)} onBlur={applyText} rows={4} className="mt-3 w-full rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink outline-none focus:border-twilight" />
-                : <input value={ptext} onChange={(e) => setPtext(e.target.value)} onBlur={applyText} className="mt-3 w-full rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink outline-none focus:border-twilight" />)}
+                ? <textarea value={ptext} onChange={(e) => { const nv = e.target.value; setPtext(nv); const pk = pick ? pick.key : ''; liveEdit((n: any) => writeTextKey(n, pk, nv)) }} onBlur={applyText} rows={4} className="mt-3 w-full rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink outline-none focus:border-twilight" />
+                : <input value={ptext} onChange={(e) => { const nv = e.target.value; setPtext(nv); const pk = pick ? pick.key : ''; liveEdit((n: any) => writeTextKey(n, pk, nv)) }} onBlur={applyText} className="mt-3 w-full rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink outline-none focus:border-twilight" />)}
               <div className="mt-3">
                 <FontPick label="Font" hint="" value={set.el?.[pick.key]?.font ?? (pick.key === 'hero_headline' ? (set.hero?.headline_font ?? curHead) : curBody)} onPick={(fk) => setElProp(pick.key, { font: fk })} />
               </div>

@@ -38,6 +38,15 @@ export function installPreviewSections(): () => void {
   let before = -1
 
   const post = (m: Record<string, unknown>) => window.parent?.postMessage({ type: 'camrhia-section', ...m }, '*')
+  if (!(window as any).__camBg) {
+    ;(window as any).__camBg = 1
+    window.addEventListener('message', (e: MessageEvent) => {
+      const d: any = e.data
+      if (!d || d.type !== 'camrhia-getbg') return
+      const r = secs().find((x) => x.dataset.sec === d.key)
+      window.parent?.postMessage({ type: 'camrhia-secbg', key: d.key, bg: r ? effBg(r) : null }, '*')
+    })
+  }
 
   const show = (el: HTMLElement | null) => {
     if (cur && cur !== el) cur.classList.remove('cam-hot')
