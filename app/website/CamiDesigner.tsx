@@ -134,7 +134,7 @@ function writeTextKey(n: any, key: string, v: string) {
     const okp = (p: any) => p && p.slug && p.title && p.published !== false
     if (!arr.some(okp)) {
       const N = ({ danube: 6, loire: 3, rhine: 2, seine: 5, thames: 6, tiber: 4, volga: 4, elbe: 6, ebro: 6, tagus: 5, arno: 3, rhone: 4 } as Record<string, number>)[String(b.listDesign ?? '')] ?? 3
-      arr = Array.from({ length: N }, (_, k) => ({ id: 'sample' + k, slug: 'sample-' + (k + 1), title: k === 0 ? 'A sample blog post' : 'Sample blog post ' + (k + 1), date: '2026-11-' + String(20 - k * 2).padStart(2, '0'), cover: null, excerpt: 'A short preview of what this post is about goes here.', body: 'Share the story behind a session here. Tell people how it came together, what you loved about it, and what you hope they take away.\\n\\nAdd more paragraphs, tips and photos as you go.', published: true }))
+      arr = Array.from({ length: N }, (_, k) => ({ id: 'sample' + k, slug: 'sample-' + (k + 1), title: k === 0 ? 'A sample blog post' : 'Sample blog post ' + (k + 1), date: '2026-11-' + String(20 - k * 2).padStart(2, '0'), cover: null, excerpt: 'A short preview of what this post is about goes here.', body: 'Share the story behind a session here. Tell people how it came together, what you loved about it, and what you hope they take away.\n\nAdd more paragraphs, tips and photos as you go.', published: true }))
     }
     const real = arr.filter(okp).sort((a, c) => String(c.date ?? '').localeCompare(String(a.date ?? '')))
     const tgt = real[Number(bm[2])]
@@ -531,6 +531,18 @@ export default function CamiDesigner() {
     window.addEventListener('message', h)
     return () => window.removeEventListener('message', h)
   }, [form])
+  useEffect(() => {
+    if (!form || (curPage !== 'blog' && curPage !== 'bpages')) return
+    const has = ((((form.site_settings as any)?.blog?.posts) ?? []) as any[]).some((p) => p && p.slug && p.title && p.published !== false)
+    if (has) return
+    const N = bpCount
+    void commit((n: Prof) => {
+      const x: any = (n.site_settings = n.site_settings ?? {})
+      const b: any = (x.blog = { ...(x.blog ?? {}) })
+      b.posts = Array.from({ length: N }, (_, k) => ({ id: 'sample' + k, slug: 'sample-' + (k + 1), title: k === 0 ? 'A sample blog post' : 'Sample blog post ' + (k + 1), date: '2026-11-' + String(20 - k * 2).padStart(2, '0'), cover: null, excerpt: 'A short preview of what this post is about goes here.', body: 'Share the story behind a session here. Tell people how it came together, what you loved about it, and what you hope they take away.\n\nAdd more paragraphs, tips and photos as you go.', published: true }))
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [curPage, form])
   useEffect(() => { const h = (e: MessageEvent) => { if (e.data?.type === 'camrhia-galleries' && Array.isArray(e.data.list)) setRealGals(e.data.list) }; window.addEventListener('message', h); return () => window.removeEventListener('message', h) }, [])
   const [gpIdx, setGpIdx] = useState(0)
   const [showSet, setShowSet] = useState(false)
