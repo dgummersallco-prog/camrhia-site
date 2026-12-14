@@ -57,7 +57,7 @@ export function BlogView({ initial, token, slug }: { initial: Record<string, any
   const realPosts = blogPosts(ss)
   const SAMPLE_BODY = 'Share the story behind a session here. Tell people how it came together, what you loved about it, and what you hope they take away.\n\nAdd more paragraphs, tips and photos as you go.'
   const posts = isPreview && realPosts.length === 0
-    ? ([['sample-one', 'A sample blog post', '2026-11-20'], ['sample-two', 'Another sample post', '2026-11-12'], ['sample-three', 'A third sample post', '2026-11-03']] as const).map(([slug, title, date], i) => ({ id: 'sample' + i, slug, title, date, cover: null, excerpt: 'A short preview of what this post is about goes here.', body: SAMPLE_BODY, published: true }))
+    ? (Array.from({ length: ({ danube: 6, loire: 3, rhine: 2, seine: 5, thames: 6, tiber: 4, volga: 4, elbe: 6, ebro: 6, tagus: 5, arno: 3, rhone: 4 } as Record<string, number>)[String(ss.blog?.listDesign ?? '')] ?? 3 }, (_, k) => ['sample-' + (k + 1), k === 0 ? 'A sample blog post' : 'Sample blog post ' + (k + 1), '2026-11-' + String(20 - k * 2).padStart(2, '0')] as const)).map(([slug, title, date], i) => ({ id: 'sample' + i, slug, title, date, cover: null, excerpt: 'A short preview of what this post is about goes here.', body: SAMPLE_BODY, published: true }))
     : realPosts
   const post = slug ? posts.find((p) => p.slug === slug) : undefined
   const head: React.CSSProperties = { fontFamily: t.head, fontWeight: 500, letterSpacing: '0.01em' }

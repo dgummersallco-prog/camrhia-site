@@ -489,6 +489,19 @@ export default function CamiDesigner() {
   const [view, setView] = useState<'pages' | 'design' | 'settings'>('pages')
   const [curPage, setCurPage] = useState('home')
   useEffect(() => { try { const q = new URLSearchParams(window.location.search); if (q.get('page') === 'gpages') { setCurPage('gpages'); const n = Number(q.get('gp')); if (n >= 0 && n < 12) setGpIdx(n) } } catch {} }, [])
+  useEffect(() => {
+    const h = async (e: MessageEvent) => {
+      if (e.data?.type !== 'camrhia-reorder' || !Array.isArray(e.data.ids)) return
+      const sb = supabase
+      if (!sb) return
+      const ids: string[] = e.data.ids
+      await Promise.all(ids.map((id, i) => sb.from('website_photos').update({ sort_order: i }).eq('id', id)))
+      const f = frameRef.current
+      if (f) f.src = f.src
+    }
+    window.addEventListener('message', h)
+    return () => window.removeEventListener('message', h)
+  }, [])
   const [realGals, setRealGals] = useState<{ id: string; title: string }[]>([])
   useEffect(() => { const h = (e: MessageEvent) => { if (e.data?.type === 'camrhia-galleries' && Array.isArray(e.data.list)) setRealGals(e.data.list) }; window.addEventListener('message', h); return () => window.removeEventListener('message', h) }, [])
   const [gpIdx, setGpIdx] = useState(0)

@@ -72,6 +72,42 @@ export function GalleryView({ initial, token, gid }: { initial: Record<string, a
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isPreview, galleries.length])
 
+  useEffect(() => {
+    if (!isPreview || !gal || (gal as any) === phGal) return
+    const ordered = [...((gal as any).photos ?? [])].sort((a: any, b: any) => (a.sort_order ?? 0) - (b.sort_order ?? 0))
+    const byUrl = new Map<string, string>()
+    ordered.forEach((p: any) => { const u = photoUrl(p.storage_path); if (u) byUrl.set(u, p.id) })
+    let drag: string | null = null
+    const offs: Array<() => void> = []
+    Array.from(document.querySelectorAll('img[data-zoom]')).forEach((el) => {
+      const im = el as HTMLImageElement
+      const id = byUrl.get(im.getAttribute('src') || '')
+      if (!id) return
+      im.draggable = true
+      im.style.cursor = 'grab'
+      const ds = (e: DragEvent) => { drag = id; e.dataTransfer?.setData('text/plain', id) }
+      const dov = (e: DragEvent) => { e.preventDefault() }
+      const dr = (e: DragEvent) => {
+        e.preventDefault()
+        if (!drag || drag === id) return
+        const ids = ordered.map((p: any) => p.id as string)
+        const from = ids.indexOf(drag)
+        const to = ids.indexOf(id)
+        drag = null
+        if (from < 0 || to < 0) return
+        const [m] = ids.splice(from, 1)
+        ids.splice(to, 0, m)
+        window.parent?.postMessage({ type: 'camrhia-reorder', ids }, '*')
+      }
+      im.addEventListener('dragstart', ds)
+      im.addEventListener('dragover', dov)
+      im.addEventListener('drop', dr)
+      offs.push(() => { im.removeEventListener('dragstart', ds); im.removeEventListener('dragover', dov); im.removeEventListener('drop', dr) })
+    })
+    return () => offs.forEach((f) => f())
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  })
+
   const gsec: any = (((r.site_settings as any)?.secStyle ?? {}) as any)['gpg' + (kIdx >= 0 ? kIdx : '-' + gid)] ?? {}
   const gpb: any = (((r.site_settings as any)?.gpbg?.pages ?? {}) as any)[kGid] ?? {}
   const gpHx = (v: any): string | null => (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? v : null)
