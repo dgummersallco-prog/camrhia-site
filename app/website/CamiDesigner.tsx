@@ -488,6 +488,9 @@ export default function CamiDesigner() {
   const chatEnd = useRef<HTMLDivElement>(null)
   const [view, setView] = useState<'pages' | 'design' | 'settings'>('pages')
   const [curPage, setCurPage] = useState('home')
+  useEffect(() => { try { const q = new URLSearchParams(window.location.search); if (q.get('page') === 'gpages') { setCurPage('gpages'); const n = Number(q.get('gp')); if (n >= 0 && n < 12) setGpIdx(n) } } catch {} }, [])
+  const [realGals, setRealGals] = useState<{ id: string; title: string }[]>([])
+  useEffect(() => { const h = (e: MessageEvent) => { if (e.data?.type === 'camrhia-galleries' && Array.isArray(e.data.list)) setRealGals(e.data.list) }; window.addEventListener('message', h); return () => window.removeEventListener('message', h) }, [])
   const [gpIdx, setGpIdx] = useState(0)
   const [showSet, setShowSet] = useState(false)
   const [confirmRestart, setConfirmRestart] = useState(false)
@@ -1611,9 +1614,9 @@ export default function CamiDesigner() {
                     <p className="font-fraunces text-lg font-semibold text-ink">{secNm}</p>
                     {/^gpg\d+$/.test(selSec) && (() => {
                       const gi = Number(selSec.slice(3))
-                      const gname = String((((set as any).galtext ?? {}) as any)['ph' + gi]?.name ?? '').trim() || phNameFor(String((set as any).galindex?.layout ?? ''), gi)
+                      const gname = (realGals[gi]?.title ?? '') || String((((set as any).galtext ?? {}) as any)['ph' + gi]?.name ?? '').trim() || phNameFor(String((set as any).galindex?.layout ?? ''), gi)
                       return (
-                        <a href="/website/galleries" className="mt-3 block rounded-xl border border-line bg-white px-4 py-3 text-sm text-ink transition hover:bg-white/70">
+                        <a href={'/website/galleries?back=' + encodeURIComponent('/website?page=gpages&gp=' + gpIdx)} className="mt-3 block rounded-xl border border-line bg-white px-4 py-3 text-sm text-ink transition hover:bg-white/70">
                           <span className="block text-[11px] font-semibold uppercase tracking-wider text-ink-soft">{'Connected to gallery'}</span>
                           <span className="mt-0.5 block font-medium">{gname}</span>
                           <span className="mt-1 block text-xs text-twilight">Add photos to this gallery →</span>

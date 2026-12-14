@@ -54,12 +54,16 @@ export function GalleryView({ initial, token, gid }: { initial: Record<string, a
   const head = { fontFamily: t.head, fontWeight: 500, letterSpacing: '0.01em' } as const
 
   const galleries = ((r.site_galleries ?? []) as any[]).filter((g) => (g.photos ?? []).length > 0)
-  const phIdx = isPreview && galleries.length === 0 && /^ph\d+$/.test(gid) ? Number(gid.slice(2)) : -1
+  const phIdx = isPreview && /^ph\d+$/.test(gid) && !galleries.some((g) => g.id === gid) ? Number(gid.slice(2)) : -1
+  const phReal: any = phIdx >= 0 ? galleries[phIdx] : undefined
+  const kIdx = phIdx >= 0 ? phIdx : galleries.findIndex((g) => g.id === gid)
+  const kGid = 'ph' + kIdx
   const phLayout = String((r.site_settings as any)?.galindex?.layout ?? '')
-  const phGal = phIdx >= 0 ? { id: gid, title: (typeof (r.site_settings as any)?.galtext?.[gid]?.ptitle === 'string' ? String((r.site_settings as any).galtext[gid].ptitle) : phNameFor(phLayout, phIdx)), cover_photo_id: null, sections: [] as any[], photos: Array.from({ length: 12 }, (_, k) => ({ id: gid + '-' + k, storage_path: phSvg(PH_DIMS[k % 6][0], PH_DIMS[k % 6][1]), sort_order: k })) } : undefined
-  const gal = galleries.find((g) => g.id === gid) ?? phGal
+  const phGal = phIdx >= 0 && !phReal ? { id: gid, title: (typeof (r.site_settings as any)?.galtext?.[gid]?.ptitle === 'string' ? String((r.site_settings as any).galtext[gid].ptitle) : phNameFor(phLayout, phIdx)), cover_photo_id: null, sections: [] as any[], photos: Array.from({ length: 12 }, (_, k) => ({ id: gid + '-' + k, storage_path: phSvg(PH_DIMS[k % 6][0], PH_DIMS[k % 6][1]), sort_order: k })) } : undefined
+  const gal = galleries.find((g) => g.id === gid) ?? phReal ?? phGal
+  const pageTitle = typeof (r.site_settings as any)?.galtext?.[kGid]?.ptitle === 'string' ? String((r.site_settings as any).galtext[kGid].ptitle) : gal?.title
   const GP_OK = ['masonry', 'grid', 'single', 'tall', 'editorial', 'lark', 'wren', 'finch', 'heron', 'swift', 'plover', 'egret', 'kestrel', 'osprey', 'sparrow']
-  const ownL = (((r.site_settings as any)?.galpage?.byName ?? {}) as Record<string, string>)[(phIdx >= 0 ? (String((r.site_settings as any)?.galtext?.[gid]?.name ?? '').trim() || phNameFor(phLayout, phIdx)) : String(gal?.title ?? '').trim()).toLowerCase()]
+  const ownL = (((r.site_settings as any)?.galpage?.byName ?? {}) as Record<string, string>)[(kIdx >= 0 ? (String((r.site_settings as any)?.galtext?.[kGid]?.name ?? '').trim() || (phIdx >= 0 && !phReal ? phNameFor(phLayout, phIdx) : String(gal?.title ?? '').trim())) : String(gal?.title ?? '').trim()).toLowerCase()]
   const layout0 = (GP_OK.includes(ownL) ? ownL : t.galpage.layout) as typeof t.galpage.layout
 
   useEffect(() => {
@@ -68,8 +72,8 @@ export function GalleryView({ initial, token, gid }: { initial: Record<string, a
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isPreview, galleries.length])
 
-  const gsec: any = (((r.site_settings as any)?.secStyle ?? {}) as any)['gpg' + (phIdx >= 0 ? phIdx : '-' + gid)] ?? {}
-  const gpb: any = (((r.site_settings as any)?.gpbg?.pages ?? {}) as any)[gid] ?? {}
+  const gsec: any = (((r.site_settings as any)?.secStyle ?? {}) as any)['gpg' + (kIdx >= 0 ? kIdx : '-' + gid)] ?? {}
+  const gpb: any = (((r.site_settings as any)?.gpbg?.pages ?? {}) as any)[kGid] ?? {}
   const gpHx = (v: any): string | null => (typeof v === 'string' && /^#[0-9a-fA-F]{6}$/.test(v) ? v : null)
   const gpC1 = gpHx(gsec.bg) ?? gpHx(gpb.color) ?? (layout0 === 'plover' ? '#14110f' : bg)
   const GP_TEX: Record<string, string> = {
@@ -87,7 +91,7 @@ export function GalleryView({ initial, token, gid }: { initial: Record<string, a
     <>
       <link rel="stylesheet" href={t.fontsHref} />
       <style>{`${t.cssVars}html{font-size:var(--text)}html,body{background:${gpBg}}`}</style>
-      <div data-sec={phIdx >= 0 ? 'gpg' + phIdx : 'gpg-' + gid} style={{ background: gpBg, color: layout0 === 'plover' ? '#f3ead8' : ink, fontFamily: t.body, minHeight: '100vh' }}>{inner}</div><Addons list={(r as any).site_settings?.addons} accent={t.accent} pics={(r as any).site_settings?.slotPics} />
+      <div data-sec={kIdx >= 0 ? 'gpg' + kIdx : 'gpg-' + gid} style={{ background: gpBg, color: layout0 === 'plover' ? '#f3ead8' : ink, fontFamily: t.body, minHeight: '100vh' }}>{inner}</div><Addons list={(r as any).site_settings?.addons} accent={t.accent} pics={(r as any).site_settings?.slotPics} />
     </>
   )
 
@@ -95,12 +99,12 @@ export function GalleryView({ initial, token, gid }: { initial: Record<string, a
     <SiteNav t={t} logo={logo} name={name} homeHref={`${homeHref}${qs}`} headStyle={head} back={{ href: `${base}/galleries${qs}`, label: t.backText.galleries ?? '← Galleries', key: 'galleries' }} items={([['home', `${homeHref}${qs}`], ['galleries', `${base}/galleries${qs}`], ['about', `${base}/about${qs}`], ['book', `${base}/availability${qs}`], ...((blogPosts((r as any).site_settings).length || ((r as any).site_settings)?.structure) ? [['blog', `${base}/blog${qs}`]] : []), ...t.extraPages.map((e) => [e.id, `${base}/p/${e.id}${qs}`] as [string, string])] as [string, string][]).filter(([k]) => !t.menu.hidden.includes(k) && !(t.pagesOff as string[]).includes(k)).map(([k, h]) => ({ key: k, href: h, label: (t.menu.labels as Record<string, string | undefined>)[k]?.trim() || (NAV_DEFAULTS as Record<string, string>)[k] || t.extraPages.find((e) => e.id === k)?.label || k, active: k === 'galleries' }))} />
   )
 
-  const gpgT = (phIdx >= 0 ? 'el-gpt' + phIdx + ' ' : '') + 'el-gpg_title'
+  const gpgT = (kIdx >= 0 ? 'el-gpt' + kIdx + ' ' : '') + 'el-gpg_title'
   const gtx: any = (r.site_settings as any)?.text ?? {}
-  const gt: any = (r.site_settings as any)?.galtext?.[gid] ?? {}
-  const gpgCount = (n: number) => { const v = String(gt.count ?? gtx.gpg_count ?? n + ' photos').trim(); return v ? <p className={(phIdx >= 0 ? 'el-gpc' + phIdx + ' ' : '') + 'el-gpg_count mt-3 text-[11px] uppercase tracking-[0.25em]'} style={{ color: soft }}>{v}</p> : null }
-  const gpgDateTxt = String(gt.date ?? gtx.gpg_date ?? (phIdx >= 0 ? 'June 21, 2024' : '')).trim()
-  const gpgDate = gpgDateTxt ? <p className={(phIdx >= 0 ? 'el-gpd' + phIdx + ' ' : '') + 'el-gpg_date mt-3 text-[11px] uppercase tracking-[0.25em]'} style={{ color: soft }}>{gpgDateTxt}</p> : null
+  const gt: any = (r.site_settings as any)?.galtext?.[kGid] ?? {}
+  const gpgCount = (n: number) => { const v = String(gt.count ?? gtx.gpg_count ?? n + ' photos').trim(); return v ? <p className={(kIdx >= 0 ? 'el-gpc' + kIdx + ' ' : '') + 'el-gpg_count mt-3 text-[11px] uppercase tracking-[0.25em]'} style={{ color: soft }}>{v}</p> : null }
+  const gpgDateTxt = String(gt.date ?? gtx.gpg_date ?? (phIdx >= 0 && !phReal ? 'June 21, 2024' : '')).trim()
+  const gpgDate = gpgDateTxt ? <p className={(kIdx >= 0 ? 'el-gpd' + kIdx + ' ' : '') + 'el-gpg_date mt-3 text-[11px] uppercase tracking-[0.25em]'} style={{ color: soft }}>{gpgDateTxt}</p> : null
   const gpgLine = <div className="el-gpg_line mx-auto mt-6" style={{ height: 1, width: 'clamp(60px, 9vw, 120px)', background: 'currentColor', color: layout0 === 'plover' ? '#f3ead8' : ink, opacity: 0.45 }} />
   const gpgBack = String(gt.back ?? gtx.gpg_back ?? '\u2190 Back to galleries')
   const phBar = phIdx >= 0 && false ? (
@@ -163,7 +167,7 @@ export function GalleryView({ initial, token, gid }: { initial: Record<string, a
       <PortfolioLightbox />{phBar}
       {nav}
       {layout !== 'custom' && layout !== 'egret' && (<header className="px-6 pb-10 pt-8 text-center">
-        <h1 className={gpgT} style={{ ...head, fontSize: 'clamp(32px, 5vw, 68px)', lineHeight: 1.05, minHeight: '1.05em', color: layout === 'plover' ? '#f3ead8' : undefined }}>{gal.title}</h1>
+        <h1 className={gpgT} style={{ ...head, fontSize: 'clamp(32px, 5vw, 68px)', lineHeight: 1.05, minHeight: '1.05em', color: layout === 'plover' ? '#f3ead8' : undefined }}>{pageTitle}</h1>
         {gpgDate}{gpgLine}{t.galpage.showCount && gpgCount(photos.length)}
       </header>)}
 
@@ -174,7 +178,7 @@ export function GalleryView({ initial, token, gid }: { initial: Record<string, a
             bodyFont={t.body} headWeight={t.headWeight} defaultButton={t.hero.ctaText} boardId={'gal:' + gid}
             fallback={(dv) => galleryPhotosStarter(dv, photos.map((p: any) => p.storage_path))}
             renderSpecial={(type) => {
-              if (type === 'title') return <h1 style={{ ...head, fontSize: 'clamp(32px, 5vw, 68px)', lineHeight: 1.05, minHeight: '1.05em', margin: 0, color: 'inherit' }}>{gal.title}</h1>
+              if (type === 'title') return <h1 style={{ ...head, fontSize: 'clamp(32px, 5vw, 68px)', lineHeight: 1.05, minHeight: '1.05em', margin: 0, color: 'inherit' }}>{pageTitle}</h1>
               if (type === 'subtitle') return <p className="text-[11px] uppercase tracking-[0.25em]" style={{ color: soft, margin: 0 }}>{photos.length} photos</p>
               return null
             }}
@@ -184,9 +188,9 @@ export function GalleryView({ initial, token, gid }: { initial: Record<string, a
           />) : (<div className={layout === 'egret' ? 'md:grid md:grid-cols-[260px_1fr] md:gap-12' : 'flex flex-col gap-14'}>
           {layout === 'egret' && (
             <aside className="mb-10 md:sticky md:top-24 md:mb-0 md:self-start">
-              <h1 className={gpgT} style={{ ...head, fontSize: 'clamp(32px, 5vw, 68px)', lineHeight: 1.05, minHeight: '1.05em' }}>{gal.title}</h1>
+              <h1 className={gpgT} style={{ ...head, fontSize: 'clamp(32px, 5vw, 68px)', lineHeight: 1.05, minHeight: '1.05em' }}>{pageTitle}</h1>
               {gpgDate}{gpgLine}{t.galpage.showCount && gpgCount(photos.length)}
-              <Link href={`${base}/galleries${qs}`} className={(phIdx >= 0 ? 'el-gpb' + phIdx + ' ' : '') + 'el-gpg_back mt-6 inline-block text-xs uppercase tracking-[0.2em]'} style={{ color: accent }}>{gpgBack}</Link>
+              <Link href={`${base}/galleries${qs}`} className={(kIdx >= 0 ? 'el-gpb' + kIdx + ' ' : '') + 'el-gpg_back mt-6 inline-block text-xs uppercase tracking-[0.2em]'} style={{ color: accent }}>{gpgBack}</Link>
             </aside>
           )}
           <div className="flex flex-col gap-14">

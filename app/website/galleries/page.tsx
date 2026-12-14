@@ -23,6 +23,8 @@ const SUGGEST = ['Weddings', 'Engagements', 'Couples', 'Families', 'Seniors', 'N
 const MAX_PER_GALLERY = 24
 
 export default function WebsiteGalleries() {
+  const [backHref, setBackHref] = useState('/website')
+  useEffect(() => { try { const b = new URLSearchParams(window.location.search).get('back') || ''; if (b.startsWith('/website')) setBackHref(b) } catch {} }, [])
   const router = useRouter()
   const embedded = (usePathname() ?? '').startsWith('/galleries')
   const [uid, setUid] = useState<string | null>(null)
@@ -32,6 +34,7 @@ export default function WebsiteGalleries() {
   const [clients, setClients] = useState<Client[]>([])
   const [title, setTitle] = useState('')
   const [pageCount, setPageCount] = useState(12)
+  const [collapsed, setCollapsed] = useState<Record<string, boolean>>({})
   const [slotTitle, setSlotTitle] = useState<Record<number, string>>({})
   const [newSec, setNewSec] = useState<Record<string, string>>({})
   const [progress, setProgress] = useState<string | null>(null)
@@ -320,7 +323,7 @@ export default function WebsiteGalleries() {
             </div>
           </div>
         ))}
-        <label
+        {sec && (<label
           className="flex aspect-square cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-line text-center text-xs text-ink-soft hover:border-twilight"
           onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => { e.preventDefault(); upload(g, sec?.id ?? null, e.dataTransfer.files) }}
@@ -330,7 +333,7 @@ export default function WebsiteGalleries() {
           <span className="mt-0.5 opacity-70">or drop them here</span>
           <input type="file" accept="image/*,.heic,.heif" multiple className="hidden"
             onChange={(e) => { upload(g, sec?.id ?? null, e.target.files); e.target.value = '' }} />
-        </label>
+        </label>)}
       </div>
     )
   }
@@ -341,7 +344,7 @@ export default function WebsiteGalleries() {
       <main className="mx-auto max-w-5xl px-6 py-8">
         <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
           <div>
-            <Link href="/website" className="text-sm text-ink-soft hover:text-ink">← Your website</Link>
+            <Link href={backHref} className="text-sm text-ink-soft hover:text-ink">← Your website</Link>
             <h1 className="mt-2 font-fraunces text-3xl font-semibold text-ink">Website galleries</h1>
             <p className="mt-1 max-w-xl text-sm text-ink-soft">
               Your website galleries show your best work to visitors. Make one for each kind of session, like Weddings, Seniors, or Families, and add up to 24 of your strongest photos to each. Come back anytime to add, swap, or remove photos. When you design your site, you will choose which gallery shows where. These are separate from your client galleries and your app portfolio.
@@ -381,12 +384,14 @@ export default function WebsiteGalleries() {
                   <input key={g.id + g.title} className={input + ' max-w-xs font-medium'} defaultValue={g.title} onBlur={(e) => rename(g, e.target.value)} />
                   <span className="text-xs text-ink-soft">{g.source_gallery_id ? `${clients.find((c) => c.id === g.source_gallery_id)?.count ?? 0} photos` : `${all.length} of ${MAX_PER_GALLERY} photos`}</span>
                   <div className="ml-auto flex gap-2">
+                    <button className={btnGhost} onClick={() => setCollapsed((m) => ({ ...m, [g.id]: !m[g.id] }))}>{collapsed[g.id] ? 'Show photos ▾' : 'Hide photos ▴'}</button>
                     <button className={btnGhost} disabled={gi === 0} onClick={() => moveGallery(g, -1)} aria-label="Move up">↑</button>
                     <button className={btnGhost} disabled={gi === gals.length - 1} onClick={() => moveGallery(g, 1)} aria-label="Move down">↓</button>
                     <button className={btnGhost} onClick={() => removeGallery(g)}>Delete</button>
                   </div>
                 </div>
 
+                <div className={collapsed[g.id] ? 'hidden' : ''}>
                 <div className="mb-4 flex flex-wrap items-center gap-2 text-sm">
                   {g.source_gallery_id ? (
                     <>
@@ -394,7 +399,13 @@ export default function WebsiteGalleries() {
                       <button className={btnGhost} onClick={() => connect(g, null)}>Stop showing it</button>
                     </>
                   ) : (
-                    <button className={btnGhost} onClick={() => openPicker(g)}>Add from a client gallery</button>
+                    <>
+                      <button className={btnGhost} onClick={() => openPicker(g)}>Add from a client gallery</button>
+                      <label className={btnGhost + ' cursor-pointer'} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); upload(g, null, e.dataTransfer.files) }}>
+                        + From my computer
+                        <input type="file" accept="image/*,.heic,.heif" multiple className="hidden" onChange={(e) => { upload(g, null, e.target.files); e.target.value = '' }} />
+                      </label>
+                    </>
                   )}
                 </div>
 
@@ -425,6 +436,7 @@ export default function WebsiteGalleries() {
                     onKeyDown={(e) => { if (e.key === 'Enter') addSection(g) }} />
                   <button className={btnGhost} onClick={() => addSection(g)} disabled={!(newSec[g.id] ?? '').trim()}>Add section</button>
                   {mySecs.length === 0 && <span className="text-xs text-ink-soft">Use sections to show several shoots in one gallery.</span>}
+                </div>
                 </div>
               </section>
             )
