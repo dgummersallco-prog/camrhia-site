@@ -76,7 +76,7 @@ export function BlogView({ initial, token, slug }: { initial: Record<string, any
         {(() => { const cc = sanitizeCss(ss.custom_css); return cc ? <style dangerouslySetInnerHTML={{ __html: cc }} /> : null })()}
         <Addons list={(r as any).site_settings?.addons} accent={t.accent} pics={(r as any).site_settings?.slotPics} />
         <SiteNav t={t} logo={logo} name={studio} homeHref={`${homeHref}${qs}`} headStyle={head} items={items} />
-        <section id="blog">
+        <section id="blog" data-sec={slug && post ? 'bp' + sty.idx : 'blog'}>
         {slug ? (
           post
             ? <BlogPost design={String(ss.blog?.postDesign ?? '')} post={post} backHref={`${base}/blog${qs}`} sty={sty} />

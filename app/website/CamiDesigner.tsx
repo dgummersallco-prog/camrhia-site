@@ -591,7 +591,7 @@ export default function CamiDesigner() {
     setFrameBusy(true)
     const bt = setTimeout(() => setFrameBusy(false), 5000)
     setPick(null); setSelPh(null); setSelBtn(null); setSelBox(null); setSelAp(null); setSelAr(null); setSecCur(null)
-    setSelSec(curPage === 'gpages' ? 'gpg' + gpIdx : curPage === 'home' ? 'hero' : curPage === 'booking' ? 'booking' : curPage === 'galleries' ? 'galsec' : curPage === 'about' ? 'about' : curPage === 'blog' ? 'blog' : null)
+    setSelSec(curPage === 'gpages' ? 'gpg' + gpIdx : curPage === 'home' ? 'hero' : curPage === 'booking' ? 'booking' : curPage === 'galleries' ? 'galsec' : curPage === 'about' ? 'about' : curPage === 'blog' ? 'blog' : curPage === 'bpages' ? 'bp' + bpIdx : null)
     return () => clearTimeout(bt)
   }, [curPage])
   useEffect(() => {
@@ -1455,7 +1455,7 @@ export default function CamiDesigner() {
                     <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-soft">Blog pages</p>
                     <div className="mt-2 flex flex-wrap gap-2">
                       {Array.from({ length: bpCount }, (_, i) => (
-                        <button key={i} type="button" onClick={() => { setBpIdx(i); setPick(null) }} className={'h-10 w-10 rounded-full border text-sm ' + (bpI === i ? 'border-twilight bg-twilight text-white' : 'border-white/80 bg-white text-ink')}>{i + 1}</button>
+                        <button key={i} type="button" onClick={() => { setBpIdx(i); setSelSec('bp' + i); setPick(null) }} className={'h-10 w-10 rounded-full border text-sm ' + (bpI === i ? 'border-twilight bg-twilight text-white' : 'border-white/80 bg-white text-ink')}>{i + 1}</button>
                       ))}
                     </div>
                     <div className="mt-3 rounded-xl border border-line bg-white px-4 py-3 text-sm text-ink">
@@ -1686,7 +1686,7 @@ export default function CamiDesigner() {
                 }
                 if (!selSec) return <p className="mt-4 text-sm text-ink-soft">Click a section, photo or text on your site to design it.</p>
                 const bgKey = selSec === 'hero' ? 'top' : selSec
-                const secNm = SEC_NAME[selSec] ?? (/^gpg\d+$/.test(selSec) ? 'Gallery page ' + (Number(selSec.slice(3)) + 1) : selSec)
+                const secNm = SEC_NAME[selSec] ?? (/^bp\d+$/.test(selSec) ? 'Blog page ' + (Number(selSec.slice(2)) + 1) : /^gpg\d+$/.test(selSec) ? 'Gallery page ' + (Number(selSec.slice(3)) + 1) : selSec)
                 const addAddon = (t: string) => void commit((n) => {
                   const x = (n.site_settings = n.site_settings ?? {})
                   const arr: any[] = Array.isArray(x.addons) ? [...x.addons] : []
