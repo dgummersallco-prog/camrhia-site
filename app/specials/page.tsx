@@ -1413,12 +1413,6 @@ export default function SpecialsPage() {
                           </div>
                           <div className="max-w-xs">
                             <ColorField label="Background color" value={form.theme.bgColor} onChange={(v) => setTheme({ bgColor: v })} />
-                            <div className="mt-4 space-y-3">
-                              <p className="text-xs text-ink-soft">Make your own palette: pick your colors and the whole page follows.</p>
-                              <ColorField label="Headline color" value={form.theme.titleColor} onChange={(v) => setTheme({ titleColor: v })} />
-                              <ColorField label="Text color" value={form.theme.textColor} onChange={(v) => setTheme({ textColor: v, subColor: v })} />
-                              <ColorField label="Accent and button color" value={form.theme.accent} onChange={(v) => setTheme({ accent: v, btnText: palLum(v) > 0.6 ? '#2A1F24' : '#FFFFFF' })} />
-                            </div>
                           </div>
                           <div>
                             <Label>Gradient</Label>
@@ -1487,7 +1481,7 @@ export default function SpecialsPage() {
                         <button type="button" onClick={() => { const L = liftText(form.text as Record<string, string>, form.theme); setForm({ ...form, text: L.text, theme: L.theme }) }} className="rounded-full border border-line bg-card px-4 py-2 text-sm text-ink transition hover:border-twilight">Make the rest of the page text editable</button>
                       )}
                       <div className="flex flex-wrap items-center gap-2">
-                        <Chips value={String(curLine)} options={[{ id: '-1', label: 'Paragraph 1' }, ...form.theme.blocks.map((bk, i) => ({ id: String(i), label: (i + 2) + '. ' + (bk.text.trim().slice(0, 16) || 'New line') }))]} onChange={(v) => setSelLine(Number(v))} />
+                        <Chips value={String(curLine)} options={[{ id: '-1', label: 'Paragraph 1' }, ...form.theme.blocks.map((_, i) => ({ id: String(i), label: `Paragraph ${i + 2}` }))]} onChange={(v) => setSelLine(Number(v))} />
                         {form.theme.blocks.length < 40 && (
                           <button type="button" onClick={() => { addBlock(); setSelLine(form.theme.blocks.length) }} className="rounded-full border border-line bg-card px-4 py-2 text-sm text-ink transition hover:border-twilight">+ Add a paragraph</button>
                         )}
