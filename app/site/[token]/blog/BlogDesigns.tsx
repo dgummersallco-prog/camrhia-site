@@ -43,7 +43,7 @@ function Meta({ p, sty, size = 24, excerpt = true, center = false }: { p: BlogPo
   )
 }
 function A({ p, hrefFor, sty, children, style }: { p: BlogPostT; hrefFor: (s: string) => string; sty: BlogSty; children: React.ReactNode; style?: React.CSSProperties }) {
-  return <Link href={hrefFor(p.slug)} onClick={(e) => { if (hrefFor(p.slug).includes('preview=1')) { e.preventDefault(); window.parent?.postMessage({ type: 'camrhia-blogopen', slug: p.slug }, '*') } }} style={{ color: sty.ink, textDecoration: 'none', display: 'block', ...style }}>{children}</Link>
+  return <Link href={hrefFor(p.slug)} onClick={(e) => { if (hrefFor(p.slug).includes('preview=1')) e.preventDefault() }} style={{ color: sty.ink, textDecoration: 'none', display: 'block', ...style }}>{children}</Link>
 }
 
 /* ---------- LIST DESIGNS ---------- */
@@ -361,7 +361,7 @@ export function BlogList({ design, title, intro, posts, hrefFor, sty }: { design
 
 /* ---------- POST DESIGNS ---------- */
 function Back({ href, sty }: { href: string; sty: BlogSty }) {
-  return <Link href={href} style={{ ...small, color: sty.soft, textDecoration: 'none' }}>← All posts</Link>
+  return <Link href={href} onClick={(e) => { if (href.includes('preview=1')) e.preventDefault() }} style={{ ...small, color: sty.soft, textDecoration: 'none' }}>← All posts</Link>
 }
 function inl(t: string): React.ReactNode[] {
   return t.split(/(\*\*[^*]+\*\*)/g).map((x, i) => (x.length > 4 && x.startsWith('**') && x.endsWith('**') ? <strong key={i} style={{ fontWeight: 700 }}>{x.slice(2, -2)}</strong> : x))
