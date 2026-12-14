@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter, usePathname } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import { makeVersions } from '@/lib/galleryImages'
+import { phCountFor } from '@/lib/phGalleryNames'
 import { DashboardHeader } from '@/app/components/DashboardHeader'
 
 type Gal = { id: string; title: string; cover_photo_id: string | null; sort_order: number; source_gallery_id: string | null }
@@ -30,6 +31,8 @@ export default function WebsiteGalleries() {
   const [photos, setPhotos] = useState<Ph[]>([])
   const [clients, setClients] = useState<Client[]>([])
   const [title, setTitle] = useState('')
+  const [pageCount, setPageCount] = useState(12)
+  const [slotTitle, setSlotTitle] = useState<Record<number, string>>({})
   const [newSec, setNewSec] = useState<Record<string, string>>({})
   const [progress, setProgress] = useState<string | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
@@ -42,6 +45,7 @@ export default function WebsiteGalleries() {
     if (!sess.session) { router.replace('/login?next=/website/galleries'); return }
     const id = sess.session.user.id
     setUid(id)
+    try { const { data: pf } = await sb.from('profiles').select('site_settings').eq('id', id).single(); setPageCount(phCountFor(String((pf?.site_settings as any)?.galindex?.layout ?? ''))) } catch {}
     const [g, s, p] = await Promise.all([
       sb.from('website_galleries').select('id, title, cover_photo_id, sort_order, source_gallery_id').eq('photographer_id', id).order('sort_order', { ascending: true }),
       sb.from('website_sections').select('id, gallery_id, title, sort_order').eq('photographer_id', id).order('sort_order', { ascending: true }),
@@ -66,6 +70,15 @@ export default function WebsiteGalleries() {
     const { error } = await sb.from('website_galleries').insert({ photographer_id: uid, title: title.trim(), sort_order: gals.length })
     if (error) { setMsg(error.message); return }
     setTitle('')
+    await load()
+  }
+
+  async function createAt(name: string) {
+    const sb = supabase
+    if (!sb || !uid || !name.trim()) return
+    const { error } = await sb.from('website_galleries').insert({ photographer_id: uid, title: name.trim(), sort_order: gals.length })
+    if (error) { setMsg(error.message); return }
+    setSlotTitle({})
     await load()
   }
 
@@ -364,6 +377,7 @@ export default function WebsiteGalleries() {
             return (
               <section key={g.id} className={card}>
                 <div className="mb-4 flex flex-wrap items-center gap-2">
+                  <span className="rounded-full bg-twilight px-3 py-1 text-xs font-semibold text-white">{gi < pageCount ? 'Gallery page ' + (gi + 1) : 'Not on a page'}</span>
                   <input key={g.id + g.title} className={input + ' max-w-xs font-medium'} defaultValue={g.title} onBlur={(e) => rename(g, e.target.value)} />
                   <span className="text-xs text-ink-soft">{g.source_gallery_id ? `${clients.find((c) => c.id === g.source_gallery_id)?.count ?? 0} photos` : `${all.length} of ${MAX_PER_GALLERY} photos`}</span>
                   <div className="ml-auto flex gap-2">
@@ -411,6 +425,24 @@ export default function WebsiteGalleries() {
                     onKeyDown={(e) => { if (e.key === 'Enter') addSection(g) }} />
                   <button className={btnGhost} onClick={() => addSection(g)} disabled={!(newSec[g.id] ?? '').trim()}>Add section</button>
                   {mySecs.length === 0 && <span className="text-xs text-ink-soft">Use sections to show several shoots in one gallery.</span>}
+                </div>
+              </section>
+            )
+          })}
+          {Array.from({ length: Math.max(0, pageCount - gals.length) }, (_, k) => {
+            const idx = gals.length + k
+            return (
+              <section key={'slot' + idx} className={card + (k > 0 ? ' opacity-60' : '')}>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-full bg-twilight px-3 py-1 text-xs font-semibold text-white">{'Gallery page ' + (idx + 1)}</span>
+                  {k === 0 ? (
+                    <>
+                      <input className={input + ' max-w-xs'} value={slotTitle[idx] ?? ''} onChange={(e) => setSlotTitle({ [idx]: e.target.value })} placeholder="Name this gallery, e.g. Weddings" onKeyDown={(e) => { if (e.key === 'Enter') createAt(slotTitle[idx] ?? '') }} />
+                      <button className={btn} disabled={!(slotTitle[idx] ?? '').trim()} onClick={() => createAt(slotTitle[idx] ?? '')}>Create</button>
+                    </>
+                  ) : (
+                    <span className="text-xs text-ink-soft">{'Empty. Fill gallery page ' + (gals.length + 1) + ' first.'}</span>
+                  )}
                 </div>
               </section>
             )
