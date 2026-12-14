@@ -99,12 +99,12 @@ export function GalleryView({ initial, token, gid }: { initial: Record<string, a
     <SiteNav t={t} logo={logo} name={name} homeHref={`${homeHref}${qs}`} headStyle={head} back={{ href: `${base}/galleries${qs}`, label: t.backText.galleries ?? '← Galleries', key: 'galleries' }} items={([['home', `${homeHref}${qs}`], ['galleries', `${base}/galleries${qs}`], ['about', `${base}/about${qs}`], ['book', `${base}/availability${qs}`], ...((blogPosts((r as any).site_settings).length || ((r as any).site_settings)?.structure) ? [['blog', `${base}/blog${qs}`]] : []), ...t.extraPages.map((e) => [e.id, `${base}/p/${e.id}${qs}`] as [string, string])] as [string, string][]).filter(([k]) => !t.menu.hidden.includes(k) && !(t.pagesOff as string[]).includes(k)).map(([k, h]) => ({ key: k, href: h, label: (t.menu.labels as Record<string, string | undefined>)[k]?.trim() || (NAV_DEFAULTS as Record<string, string>)[k] || t.extraPages.find((e) => e.id === k)?.label || k, active: k === 'galleries' }))} />
   )
 
-  const gpgT = (kIdx >= 0 ? 'el-gpt' + kIdx + ' ' : '') + 'el-gpg_title'
+  const gpgT = (kIdx >= 0 ? 'el-gpt' + kIdx + ' ' : '') + (kIdx >= 0 ? '' : 'el-gpg_title')
   const gtx: any = (r.site_settings as any)?.text ?? {}
   const gt: any = (r.site_settings as any)?.galtext?.[kGid] ?? {}
-  const gpgCount = (n: number) => { const v = String(gt.count ?? gtx.gpg_count ?? n + ' photos').trim(); return v ? <p className={(kIdx >= 0 ? 'el-gpc' + kIdx + ' ' : '') + 'el-gpg_count mt-3 text-[11px] uppercase tracking-[0.25em]'} style={{ color: soft }}>{v}</p> : null }
+  const gpgCount = (n: number) => { const v = String(gt.count ?? gtx.gpg_count ?? n + ' photos').trim(); return v ? <p className={(kIdx >= 0 ? 'el-gpc' + kIdx + ' ' : '') + (kIdx >= 0 ? '' : 'el-gpg_count ') + 'mt-3 text-[11px] uppercase tracking-[0.25em]'} style={{ color: soft }}>{v}</p> : null }
   const gpgDateTxt = String(gt.date ?? gtx.gpg_date ?? (phIdx >= 0 && !phReal ? 'June 21, 2024' : '')).trim()
-  const gpgDate = gpgDateTxt ? <p className={(kIdx >= 0 ? 'el-gpd' + kIdx + ' ' : '') + 'el-gpg_date mt-3 text-[11px] uppercase tracking-[0.25em]'} style={{ color: soft }}>{gpgDateTxt}</p> : null
+  const gpgDate = gpgDateTxt ? <p className={(kIdx >= 0 ? 'el-gpd' + kIdx + ' ' : '') + (kIdx >= 0 ? '' : 'el-gpg_date ') + 'mt-3 text-[11px] uppercase tracking-[0.25em]'} style={{ color: soft }}>{gpgDateTxt}</p> : null
   const gpgLine = <div className="el-gpg_line mx-auto mt-6" style={{ height: 1, width: 'clamp(60px, 9vw, 120px)', background: 'currentColor', color: layout0 === 'plover' ? '#f3ead8' : ink, opacity: 0.45 }} />
   const gpgBack = String(gt.back ?? gtx.gpg_back ?? '\u2190 Back to galleries')
   const phBar = phIdx >= 0 && false ? (
@@ -190,7 +190,7 @@ export function GalleryView({ initial, token, gid }: { initial: Record<string, a
             <aside className="mb-10 md:sticky md:top-24 md:mb-0 md:self-start">
               <h1 className={gpgT} style={{ ...head, fontSize: 'clamp(32px, 5vw, 68px)', lineHeight: 1.05, minHeight: '1.05em' }}>{pageTitle}</h1>
               {gpgDate}{gpgLine}{t.galpage.showCount && gpgCount(photos.length)}
-              <Link href={`${base}/galleries${qs}`} className={(kIdx >= 0 ? 'el-gpb' + kIdx + ' ' : '') + 'el-gpg_back mt-6 inline-block text-xs uppercase tracking-[0.2em]'} style={{ color: accent }}>{gpgBack}</Link>
+              <Link href={`${base}/galleries${qs}`} className={(kIdx >= 0 ? 'el-gpb' + kIdx + ' ' : '') + (kIdx >= 0 ? '' : 'el-gpg_back ') + 'mt-6 inline-block text-xs uppercase tracking-[0.2em]'} style={{ color: accent }}>{gpgBack}</Link>
             </aside>
           )}
           <div className="flex flex-col gap-14">

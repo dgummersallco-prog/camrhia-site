@@ -245,6 +245,19 @@ export default function WebsiteGalleries() {
     await load()
   }
 
+  async function dropPhoto(g: Gal, fromId: string, to: Ph) {
+    const sb = supabase
+    if (!sb || !fromId || fromId === to.id) return
+    const arr = photos.filter((x) => x.gallery_id === g.id && (x.section_id ?? null) === (to.section_id ?? null)).sort((a, b) => a.sort_order - b.sort_order)
+    const i = arr.findIndex((x) => x.id === fromId)
+    const j = arr.findIndex((x) => x.id === to.id)
+    if (i < 0 || j < 0) return
+    const [m] = arr.splice(i, 1)
+    arr.splice(j, 0, m)
+    await Promise.all(arr.map((x, idx) => sb.from('website_photos').update({ sort_order: idx }).eq('id', x.id)))
+    await load()
+  }
+
   function openPicker(g: Gal) {
     const room = MAX_PER_GALLERY - photos.filter((p) => p.gallery_id === g.id).length
     if (room <= 0) { setMsg(`This gallery is full (${MAX_PER_GALLERY} photos). Remove one to add another.`); return }
@@ -311,7 +324,7 @@ export default function WebsiteGalleries() {
     return (
       <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
         {list.map((p, pi) => (
-          <div key={p.id} className={`group relative aspect-square overflow-hidden rounded-lg bg-line/50 ${coverId === p.id ? 'ring-2 ring-twilight' : ''}`}>
+          <div key={p.id} draggable onDragStart={(e) => { e.dataTransfer.setData('text/plain', 'ph:' + p.id) }} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { const v = e.dataTransfer.getData('text/plain'); if (v.startsWith('ph:')) { e.preventDefault(); e.stopPropagation(); void dropPhoto(g, v.slice(3), p) } }} className={`cursor-grab group relative aspect-square overflow-hidden rounded-lg bg-line/50 ${coverId === p.id ? 'ring-2 ring-twilight' : ''}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={BASE + p.storage_path} alt="" className="h-full w-full object-cover" loading="lazy" />
             {coverId === p.id && <span className="absolute left-1 top-1 rounded bg-twilight px-1.5 py-0.5 text-[10px] text-white">Cover</span>}
@@ -346,6 +359,10 @@ export default function WebsiteGalleries() {
           <div>
             <Link href={backHref} className="text-sm text-ink-soft hover:text-ink">← Your website</Link>
             <h1 className="mt-2 font-fraunces text-3xl font-semibold text-ink">Website galleries</h1>
+            <div className="mt-3 flex gap-2">
+              <button type="button" className={btnGhost} onClick={() => setCollapsed(Object.fromEntries(gals.map((g) => [g.id, true])))}>Collapse all</button>
+              <button type="button" className={btnGhost} onClick={() => setCollapsed({})}>Expand all</button>
+            </div>
             <p className="mt-1 max-w-xl text-sm text-ink-soft">
               Your website galleries show your best work to visitors. Make one for each kind of session, like Weddings, Seniors, or Families, and add up to 24 of your strongest photos to each. Come back anytime to add, swap, or remove photos. When you design your site, you will choose which gallery shows where. These are separate from your client galleries and your app portfolio.
             </p>
