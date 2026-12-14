@@ -24,6 +24,7 @@ const MAX_PER_GALLERY = 24
 
 export default function WebsiteGalleries() {
   const [backHref, setBackHref] = useState('/website')
+  const [dragId, setDragId] = useState<string | null>(null)
   useEffect(() => { try { const b = new URLSearchParams(window.location.search).get('back') || ''; if (b.startsWith('/website')) setBackHref(b) } catch {} }, [])
   const router = useRouter()
   const embedded = (usePathname() ?? '').startsWith('/galleries')
@@ -324,9 +325,9 @@ export default function WebsiteGalleries() {
     return (
       <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
         {list.map((p, pi) => (
-          <div key={p.id} draggable onDragStart={(e) => { e.dataTransfer.setData('text/plain', 'ph:' + p.id) }} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { const v = e.dataTransfer.getData('text/plain'); if (v.startsWith('ph:')) { e.preventDefault(); e.stopPropagation(); void dropPhoto(g, v.slice(3), p) } }} className={`cursor-grab group relative aspect-square overflow-hidden rounded-lg bg-line/50 ${coverId === p.id ? 'ring-2 ring-twilight' : ''}`}>
+          <div key={p.id} draggable onDragStart={(e) => { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', 'ph:' + p.id); setDragId(p.id) }} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { if (dragId) { e.preventDefault(); e.stopPropagation(); void dropPhoto(g, dragId, p); setDragId(null) } }} className={`cursor-grab group relative aspect-square overflow-hidden rounded-lg bg-line/50 ${coverId === p.id ? 'ring-2 ring-twilight' : ''}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={BASE + p.storage_path} alt="" className="h-full w-full object-cover" loading="lazy" />
+            <img src={BASE + p.storage_path} alt="" draggable={false} className="h-full w-full object-cover" loading="lazy" />
             {coverId === p.id && <span className="absolute left-1 top-1 rounded bg-twilight px-1.5 py-0.5 text-[10px] text-white">Cover</span>}
             <div className="absolute inset-x-0 bottom-0 flex justify-between bg-black/55 px-1 py-1 text-xs text-white opacity-100 sm:opacity-0 sm:transition sm:group-hover:opacity-100">
               <button disabled={pi === 0} onClick={() => movePhoto(g, p, -1)} className="px-1 disabled:opacity-30" aria-label="Move left">←</button>
