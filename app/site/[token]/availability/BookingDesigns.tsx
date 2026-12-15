@@ -118,6 +118,7 @@ export function BookingDesign(P: Props) {
       <div className="bk2 mx-auto" style={{ ...card, position: 'relative', maxWidth: 1130, background: '#fff', border: 'none', borderRadius: 'clamp(16px, 2.2vw, 28px)', padding: 'clamp(20px, 3vw, 40px) clamp(18px, 4.8vw, 58px) clamp(24px, 3.6vw, 48px)' }}>{two}{form}</div>
     </div>)
     })()
+  )
 
   if (d === 'placid') return (
     <div className={'mx-auto grid gap-10 pb-16 pt-8 ' + (hasPic ? 'lg:grid-cols-[46%_46.4%] lg:justify-between' : '')} style={{ maxWidth: 1400, padding: 'clamp(72px, 8vw, 104px) 1.3% 64px 3.2%' }}>
