@@ -11,7 +11,8 @@ import React, { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { DateCheckWidget } from '../../../p/[token]/DateCheckWidget'
 import { FaqAccordion } from '../../../p/[token]/FaqAccordion'
-import { resolveTheme, NAV_DEFAULTS } from '@/lib/siteTheme'
+import { resolveTheme, NAV_DEFAULTS, FONT_OPTIONS } from '@/lib/siteTheme'
+import { sitePackagesOf } from '@/lib/sitePackages'
 import { SiteNav } from '../SiteNav'
 import { BookingDesign, BOOK_ALL, BOOK_NOCAL } from './BookingDesigns'
 import CustomJs from '@/app/site/CustomJs'
@@ -242,6 +243,19 @@ export function AvailabilityView({ initial, token }: { initial: Record<string, a
     <button id="book-btn" form="book-form" type="submit" disabled={sending} className="cr-btn bk-btn" style={{ ...primary, opacity: sending ? 0.6 : 1 }}>{sending ? 'Sending…' : t.availability.button}</button>
   )
 
+  const bf = ((r as any).site_settings?.bookForm ?? {}) as { hide?: Record<string, boolean>; tFont?: string; tColor?: string; eFont?: string; eColor?: string }
+  const hid = bf.hide ?? {}
+  const nrm = (v?: string | null) => String(v ?? '').toLowerCase().replace(/[^a-z0-9]/g, '')
+  const pkgAll = (() => {
+    const own = sitePackagesOf(r as any)
+    const base0 = own.length > 0 ? own : (((r as any).site_packages ?? []) as { id: string; title: string; price: string | null }[]).map((p) => ({ ...p, description: null as string | null, session_type: null as string | null }))
+    const ov = ((r as any).site_settings?.pkgOver ?? {}) as Record<string, any>
+    return base0.map((pk) => ({ ...pk, ...(ov[pk.id]?.title !== undefined ? { title: ov[pk.id].title as string } : {}), ...(ov[pk.id]?.price !== undefined ? { price: ov[pk.id].price as string | null } : {}) }))
+  })()
+  const sn = nrm(sessionType)
+  const pkgList = pkgAll.filter((pk) => !sn || !pk.session_type || nrm(pk.session_type).includes(sn) || sn.includes(nrm(pk.session_type)))
+  const hideRow = (k: string): React.CSSProperties | undefined => (hid[k] ? { display: 'none' } : undefined)
+
   const formBlock = (
     <div id="bookform">
     <form id="book-form" onSubmit={submit} className="grid gap-4">
@@ -250,25 +264,25 @@ export function AvailabilityView({ initial, token }: { initial: Record<string, a
         <input style={input} value={name} onChange={(e) => setName(e.target.value)} required maxLength={100} autoComplete="name" /></div>
       <div><label style={label}>Email *</label>
         <input style={input} type="email" value={email} onChange={(e) => setEmail(e.target.value)} required maxLength={200} autoComplete="email" /></div>
-      <div><label style={label}>Phone (optional)</label>
+      <div style={hideRow('phone')}><label style={label}>Phone (optional)</label>
         <input style={input} type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={40} autoComplete="tel" /></div>
-      <div><label style={label}>What are you looking for?</label>
-        <Select style={{ width: '100%' }} value={sessionType} onChange={(e) => setSessionType(e.target.value)}>
+      <div style={hideRow('type')}><label style={label}>What are you looking for?</label>
+        <Select style={{ width: '100%' }} value={sessionType} onChange={(e) => { setSessionType(e.target.value); setPackageId('') }}>
           <option value="">Choose a session type</option>
           {SESSION_TYPES.map((s) => <option key={s} value={s}>{s}</option>)}
         </Select></div>
-      {((r.site_packages ?? []) as { id: string; title: string; price: string | null }[]).length > 0 && (
+      {pkgList.length > 0 && !hid.package && (
         <div><label style={label}>Package (optional)</label>
           <Select style={{ width: '100%' }} value={packageId} onChange={(e) => setPackageId(e.target.value)}>
             <option value="">Not sure yet</option>
-            {((r.site_packages ?? []) as { id: string; title: string; price: string | null }[]).map((pk) => <option key={pk.id} value={pk.id}>{pk.title}{pk.price ? ' · ' + pk.price : ''}</option>)}
+            {pkgList.map((pk) => <option key={pk.id} value={pk.id}>{pk.title}{pk.price ? ' · ' + pk.price : ''}</option>)}
           </Select></div>
       )}
-      <div><label style={label}>Date</label>
+      <div style={hideRow('date')}><label style={label}>Date</label>
         <DateInput style={input} value={date} onChange={(e) => setDate(e.target.value)} /></div>
-      <div><label style={label}>Location (city)</label>
+      <div style={hideRow('city')}><label style={label}>Location (city)</label>
         <input style={input} value={city} onChange={(e) => setCity(e.target.value)} maxLength={100} placeholder="Where would the session be?" /></div>
-      <div className="bk-wide"><label style={label}>Message</label>
+      <div className="bk-wide" style={hideRow('message')}><label style={label}>Message</label>
         <textarea style={{ ...input, minHeight: 100, resize: 'vertical' }} value={message} onChange={(e) => setMessage(e.target.value)} maxLength={2000} placeholder="Tell me a little about what you have in mind" /></div>
       <input tabIndex={-1} autoComplete="off" aria-hidden="true" value={website} onChange={(e) => setWebsite(e.target.value)}
         style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }} />
@@ -281,9 +295,12 @@ export function AvailabilityView({ initial, token }: { initial: Record<string, a
   return (
     <>
       <link rel="stylesheet" href={t.fontsHref} />
+      {[bf.tFont, bf.eFont].map((k) => (k && (FONT_OPTIONS as any)[k]?.gf ? <link key={k} rel="stylesheet" href={'https://fonts.googleapis.com/css2?family=' + (FONT_OPTIONS as any)[k].gf + '&display=swap'} /> : null))}
       <style>{`${t.cssVars}html{font-size:var(--text)}html,body{background:${pageBg}}${bookCss}
 #book-form{gap:1.9rem 2.25rem !important}
 ${fbg ? `*:has(> #bookform){background:${fbg} !important}#bookform{background:${fbg}}` : ''}
+${okHex(bf.tColor) ? `#book-form label{color:${okHex(bf.tColor)} !important;opacity:1 !important}` : ''}${bf.tFont && FONT_OPTIONS[bf.tFont] ? `#book-form label{font-family:${FONT_OPTIONS[bf.tFont].family} !important}` : ''}
+${okHex(bf.eColor) ? `#book-form ::placeholder{color:${okHex(bf.eColor)} !important;opacity:1 !important}#book-form button[aria-haspopup]{color:${okHex(bf.eColor)} !important}` : ''}${bf.eFont && FONT_OPTIONS[bf.eFont] ? `#book-form ::placeholder,#book-form button[aria-haspopup]{font-family:${FONT_OPTIONS[bf.eFont].family} !important}` : ''}
 #book-form label{display:block !important;font-size:10.5px !important;letter-spacing:.2em !important;text-transform:uppercase !important;opacity:.62 !important;margin:0 0 2px !important;font-weight:500 !important}
 #book-form input:not([aria-hidden]),#book-form select,#book-form textarea{background:transparent !important;border:0 !important;border-bottom:1px solid ${line} !important;border-radius:0 !important;box-shadow:none !important;padding:11px 2px !important;font-size:16px !important;width:100% !important;outline:none !important;transition:border-color .2s}
 #book-form textarea{min-height:84px !important;line-height:1.55}

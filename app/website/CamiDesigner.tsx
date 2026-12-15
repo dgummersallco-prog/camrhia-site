@@ -1714,6 +1714,25 @@ export default function CamiDesigner() {
                     {selSec === 'bookform' && (
                       <ColorRow label="Form text color" value={ss.booking?.form} cur="#2A1F24" base={base} onLive={(c: string) => liveEdit((n: Prof) => { const x: any = (n.site_settings = n.site_settings ?? {}); x.secStyle = { ...(x.secStyle ?? {}), booking: { ...(x.secStyle?.booking ?? {}), form: c } } })} onSet={(c: string) => { void commit((n: Prof) => { const x: any = (n.site_settings = n.site_settings ?? {}); x.secStyle = { ...(x.secStyle ?? {}), booking: { ...(x.secStyle?.booking ?? {}), form: c } } }) }} onReset={() => { void commit((n: Prof) => { const x: any = (n.site_settings = n.site_settings ?? {}); const b: any = { ...(x.secStyle?.booking ?? {}) }; delete b.form; x.secStyle = { ...(x.secStyle ?? {}), booking: b } }) }} />
                     )}
+                    {selSec === 'bookform' && (() => {
+                      const bf: any = (set as any).bookForm ?? {}
+                      const up = (p: Record<string, any>) => (n: Prof) => { const x: any = (n.site_settings = n.site_settings ?? {}); x.bookForm = { ...(x.bookForm ?? {}), ...p } }
+                      const rows: [string, string][] = [['phone', 'Phone'], ['type', 'Session type'], ['package', 'Package'], ['date', 'Date'], ['city', 'Location'], ['message', 'Message']]
+                      return (
+                        <div className="mt-3 space-y-3">
+                          <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-soft">Show on the form</p>
+                          <div className="flex flex-wrap gap-2">
+                            {rows.map(([k, l]) => (
+                              <button key={k} type="button" onClick={() => { void commit(up({ hide: { ...(bf.hide ?? {}), [k]: !bf.hide?.[k] } })) }} className={'rounded-full border px-3 py-1 text-xs ' + (bf.hide?.[k] ? 'border-line bg-white text-ink-soft line-through' : 'border-twilight bg-twilight text-white')}>{l}</button>
+                            ))}
+                          </div>
+                          <FontPick label="Titles font" hint="Your name, Email, Phone…" value={bf.tFont ?? curBody} onPick={(fk) => { void commit(up({ tFont: fk })) }} />
+                          <ColorRow label="Titles color" value={bf.tColor} cur="#2A1F24" base={base} onLive={(c: string) => liveEdit(up({ tColor: c }))} onSet={(c: string) => { void commit(up({ tColor: c })) }} onReset={() => { void commit(up({ tColor: undefined })) }} />
+                          <FontPick label="Examples font" hint="The grey hints and dropdown text" value={bf.eFont ?? curBody} onPick={(fk) => { void commit(up({ eFont: fk })) }} />
+                          <ColorRow label="Examples color" value={bf.eColor} cur="#8a8a8a" base={base} onLive={(c: string) => liveEdit(up({ eColor: c }))} onSet={(c: string) => { void commit(up({ eColor: c })) }} onReset={() => { void commit(up({ eColor: undefined })) }} />
+                        </div>
+                      )
+                    })()}
                     {selSec === 'booking' && String((set as any).bookDesign ?? '') === 'louise' && (
                       <>
                         <button type="button" onClick={() => setSlot({ key: 'bookbg', idx: 0, multi: false })} className={btn + ' mt-2'}>Change background picture</button>
