@@ -1624,6 +1624,20 @@ export default function CamiDesigner() {
                         )
                       })()}
                       {Number(el.shb) > 0 && <ColorRow label={nm + ' shadow color'} value={el.shc} cur="#000000" base={base} onLive={(c) => setElProp(pick.key, { shc: c }, true)} onSet={(c) => setElProp(pick.key, { shc: c })} />}
+                      {pick.key === 'book_lab' && (() => {
+                        const bf: any = (set as any).bookForm ?? {}
+                        const up = (p: Record<string, any>) => (n: Prof) => { const x: any = (n.site_settings = n.site_settings ?? {}); x.bookForm = { ...(x.bookForm ?? {}), ...p } }
+                        return (
+                          <div className="mt-5 border-t border-black/10 pt-4">
+                            <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-soft">Examples</p>
+                            <p className="text-xs text-ink-soft">The grey hints and dropdown text</p>
+                            <div className="mt-2">
+                              <FontPick label="Examples font" hint="" value={bf.eFont ?? curBody} onPick={(fk) => { void commit(up({ eFont: fk })) }} />
+                            </div>
+                            <ColorRow label="Examples color" value={bf.eColor} cur="#8a8a8a" base={base} onLive={(c: string) => liveEdit(up({ eColor: c }))} onSet={(c: string) => { void commit(up({ eColor: c })) }} onReset={() => { void commit(up({ eColor: undefined })) }} />
+                          </div>
+                        )
+                      })()}
                       <button type="button" onClick={() => resetEl(pick.key)} className={btn + ' mt-4'}>Reset text</button>
                       {boxReset}
                       {addHere(pick.sec ?? pickSec(pick.key))}
@@ -1710,7 +1724,7 @@ export default function CamiDesigner() {
                       )
                     })()}
                     <ColorRow label={secNm + ' background color'} value={ss[bgKey]?.bg} cur={secCur ?? undefined} base={base} onLive={(c) => liveSecBg(bgKey, c)} onSet={(c) => setSecBg(bgKey, c)} onReset={() => setSecBg(bgKey, null)} />
-                    <ColorRow label={secNm + ' accent color'} value={ss[bgKey]?.accent} cur={accent} base={base} onLive={(c) => liveSecAcc(bgKey, c)} onSet={(c) => setSecAcc(bgKey, c)} onReset={() => setSecAcc(bgKey, null)} />
+                    {selSec !== 'bookform' && (<ColorRow label={secNm + ' accent color'} value={ss[bgKey]?.accent} cur={accent} base={base} onLive={(c) => liveSecAcc(bgKey, c)} onSet={(c) => setSecAcc(bgKey, c)} onReset={() => setSecAcc(bgKey, null)} />)}
                     {false && (
                       <ColorRow label="Form text color" value={ss.booking?.form} cur="#2A1F24" base={base} onLive={(c: string) => liveEdit((n: Prof) => { const x: any = (n.site_settings = n.site_settings ?? {}); x.secStyle = { ...(x.secStyle ?? {}), booking: { ...(x.secStyle?.booking ?? {}), form: c } } })} onSet={(c: string) => { void commit((n: Prof) => { const x: any = (n.site_settings = n.site_settings ?? {}); x.secStyle = { ...(x.secStyle ?? {}), booking: { ...(x.secStyle?.booking ?? {}), form: c } } }) }} onReset={() => { void commit((n: Prof) => { const x: any = (n.site_settings = n.site_settings ?? {}); const b: any = { ...(x.secStyle?.booking ?? {}) }; delete b.form; x.secStyle = { ...(x.secStyle ?? {}), booking: b } }) }} />
                     )}
@@ -1728,8 +1742,7 @@ export default function CamiDesigner() {
                           </div>
                           
                           
-                          <FontPick label="Examples font" hint="The grey hints and dropdown text" value={bf.eFont ?? curBody} onPick={(fk) => { void commit(up({ eFont: fk })) }} />
-                          <ColorRow label="Examples color" value={bf.eColor} cur="#8a8a8a" base={base} onLive={(c: string) => liveEdit(up({ eColor: c }))} onSet={(c: string) => { void commit(up({ eColor: c })) }} onReset={() => { void commit(up({ eColor: undefined })) }} />
+                          
                         </div>
                       )
                     })()}
