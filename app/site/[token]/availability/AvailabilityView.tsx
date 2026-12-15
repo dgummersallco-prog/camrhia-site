@@ -110,7 +110,10 @@ export function AvailabilityView({ initial, token }: { initial: Record<string, a
   const bkSt = ((r as any).site_settings?.secStyle?.booking ?? {}) as { bg?: string; text?: string; pic?: string; amt?: number; form?: string }
   const okHex = (v?: string) => (v && /^#[0-9a-fA-F]{3,8}$/.test(v) ? v : null)
   const pageBg = okHex(bkSt.bg) ?? bg
-  const bookCss = (okHex(bkSt.bg) ? `#booking{background:${okHex(bkSt.bg)} !important}` : '') + (okHex(bkSt.text) ? `#booking{color:${okHex(bkSt.text)} !important}` : '') + (okHex(bkSt.form) ? `#book-form,#book-form label,#book-form input:not([aria-hidden]),#book-form textarea,#book-form button[aria-haspopup],#book-form .el-book_step{color:${okHex(bkSt.form)} !important}` : '')
+  const bkf = ((r as any).site_settings?.secStyle?.bookform ?? {}) as { bg?: string; text?: string }
+  const fcol = okHex(bkf.text) ?? okHex(bkSt.form)
+  const fbg = okHex(bkf.bg)
+  const bookCss = (okHex(bkSt.bg) ? `#booking{background:${okHex(bkSt.bg)} !important}` : '') + (okHex(bkSt.text) ? `#booking{color:${okHex(bkSt.text)} !important}` : '') + (fcol ? `#book-form,#book-form label,#book-form input:not([aria-hidden]),#book-form textarea,#book-form button[aria-haspopup],#book-form .el-book_step{color:${fcol} !important}` : '')
 
   useEffect(() => {
     if (true as boolean) return
@@ -231,6 +234,7 @@ export function AvailabilityView({ initial, token }: { initial: Record<string, a
   )
 
   const formBlock = (
+    <div id="bookform" {...(isPreview ? { 'data-sec': 'bookform' } : {})}>
     <form id="book-form" onSubmit={submit} className="grid gap-4">
       <p className="el-book_step" style={stepLabel}>{calOn && !between ? 2 : 1} · Tell me about your day</p>
       <div><label style={label}>Your name *</label>
@@ -262,6 +266,7 @@ export function AvailabilityView({ initial, token }: { initial: Record<string, a
       {error && <p style={{ margin: 0, color: '#B83232', fontSize: 14 }}>{error}</p>}
       {!between && sendBtn}
     </form>
+    </div>
   )
 
   return (
@@ -269,6 +274,7 @@ export function AvailabilityView({ initial, token }: { initial: Record<string, a
       <link rel="stylesheet" href={t.fontsHref} />
       <style>{`${t.cssVars}html{font-size:var(--text)}html,body{background:${pageBg}}${bookCss}
 #book-form{gap:1.9rem 2.25rem !important}
+${fbg ? `*:has(> #bookform){background:${fbg} !important}#bookform{background:${fbg}}` : ''}
 #book-form label{display:block !important;font-size:10.5px !important;letter-spacing:.2em !important;text-transform:uppercase !important;opacity:.62 !important;margin:0 0 2px !important;font-weight:500 !important}
 #book-form input:not([aria-hidden]),#book-form select,#book-form textarea{background:transparent !important;border:0 !important;border-bottom:1px solid ${line} !important;border-radius:0 !important;box-shadow:none !important;padding:11px 2px !important;font-size:16px !important;width:100% !important;outline:none !important;transition:border-color .2s}
 #book-form textarea{min-height:84px !important;line-height:1.55}

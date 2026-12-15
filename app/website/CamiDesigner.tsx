@@ -1476,7 +1476,7 @@ export default function CamiDesigner() {
           </div>
         )}
         {leftTab === 'design' && (() => {
-                const SEC_NAME: Record<string, string> = { footer: 'Footer', blog: 'Blog page', booking: 'Booking page', 'book-faq-sec': 'FAQ section', hero: 'Hero', stories: 'Love Stories', follow: 'Follow along', featured: 'Featured work', explore: 'Explore section', portfolio: 'Gallery section', galsec: 'Gallery section', about: 'About section', testimonials: 'Testimonials section', investment: 'Pricing section', pricesec: 'Pricing section', faq: 'FAQ section', contact: 'Booking section', social: 'Social links', aboutcta: 'About button' }
+                const SEC_NAME: Record<string, string> = { footer: 'Footer', bookform: 'Booking form', blog: 'Blog page', booking: 'Booking page', 'book-faq-sec': 'FAQ section', hero: 'Hero', stories: 'Love Stories', follow: 'Follow along', featured: 'Featured work', explore: 'Explore section', portfolio: 'Gallery section', galsec: 'Gallery section', about: 'About section', testimonials: 'Testimonials section', investment: 'Pricing section', pricesec: 'Pricing section', faq: 'FAQ section', contact: 'Booking section', social: 'Social links', aboutcta: 'About button' }
                 const ss: Record<string, any> = set.secStyle ?? {}
                 const okHex = (c: any) => typeof c === 'string' && /^#[0-9a-fA-F]{6}$/.test(c)
                 const base: string[] = [form?.site_accent, set.colors?.bg, set.colors?.text, ...PICK_COLORS].filter(okHex) as string[]
@@ -1711,7 +1711,7 @@ export default function CamiDesigner() {
                     })()}
                     <ColorRow label={secNm + ' background color'} value={ss[bgKey]?.bg} cur={secCur ?? undefined} base={base} onLive={(c) => liveSecBg(bgKey, c)} onSet={(c) => setSecBg(bgKey, c)} onReset={() => setSecBg(bgKey, null)} />
                     <ColorRow label={secNm + ' accent color'} value={ss[bgKey]?.accent} cur={accent} base={base} onLive={(c) => liveSecAcc(bgKey, c)} onSet={(c) => setSecAcc(bgKey, c)} onReset={() => setSecAcc(bgKey, null)} />
-                    {selSec === 'booking' && (
+                    {false && (
                       <ColorRow label="Form text color" value={ss.booking?.form} cur="#2A1F24" base={base} onLive={(c: string) => liveEdit((n: Prof) => { const x: any = (n.site_settings = n.site_settings ?? {}); x.secStyle = { ...(x.secStyle ?? {}), booking: { ...(x.secStyle?.booking ?? {}), form: c } } })} onSet={(c: string) => { void commit((n: Prof) => { const x: any = (n.site_settings = n.site_settings ?? {}); x.secStyle = { ...(x.secStyle ?? {}), booking: { ...(x.secStyle?.booking ?? {}), form: c } } }) }} onReset={() => { void commit((n: Prof) => { const x: any = (n.site_settings = n.site_settings ?? {}); const b: any = { ...(x.secStyle?.booking ?? {}) }; delete b.form; x.secStyle = { ...(x.secStyle ?? {}), booking: b } }) }} />
                     )}
                     {selSec === 'booking' && String((set as any).bookDesign ?? '') === 'louise' && (
