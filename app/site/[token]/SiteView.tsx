@@ -668,24 +668,28 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
               </div>)
           }
           if (ad === 'draco') {
-            const cream = '#f3ead8'
+            const okc = (v: any) => (typeof v === 'string' && /^#[0-9a-f]{3,8}$/i.test(v.trim()) ? v.trim() : '')
+            const ssA: any = (r as any).site_settings?.secStyle?.about ?? {}
+            const bgc = okc(ssA.bg) || dark
+            const cream = okc(ssA.text) || '#f3ead8'
+            const sectionD = (node: React.ReactNode) => <section id="about" className="scroll-mt-16" style={{ background: bgc }}>{node}</section>
             const dh = String(aboutSet?.heading ?? '').trim() || ('Hi I am\n' + name)
             const txt = (k: string, d: string) => String((r as any).site_settings?.text?.[k] ?? d)
             const lv: string[] = loves.length > 0 ? loves : ['Traveling to new places with my camera', 'The outdoors — hiking, camping, and long drives', 'Meeting new people and hearing their story']
             const ps = ['I’m a photographer, storyteller, and outdoor enthusiast. I’m passionate about capturing real people, genuine moments, and the kind of stories that feel timeless.', 'My goal is simple — to create images that feel natural, honest, and true to you. Whether it’s a wedding, a couple’s session, or a personal milestone, I’m here to document what matters most.']
-            return outB(
-              <div style={{ background: dark, padding: 'clamp(24px, 5vw, 72px) 0 clamp(48px, 8vw, 120px)' }}><style>{`#nav{background:${dark} !important;color:${cream} !important;border-bottom-color:transparent !important}#footer{background:${dark};color:${cream} !important}`}</style>
+            return sectionD(
+              <div style={{ padding: 'clamp(24px, 5vw, 72px) 0 clamp(48px, 8vw, 120px)' }}><style>{`#nav{background:${bgc} !important;color:${cream} !important;border-bottom-color:transparent !important}#footer{background:${bgc};color:${cream} !important}`}</style>
                 <div className="grid md:grid-cols-[52%_1fr]">
                   <div style={{ padding: 'clamp(16px, 3vw, 48px) clamp(20px, 3vw, 48px) 0 clamp(24px, 5vw, 80px)' }}><div style={{ maxWidth: 'max(38vw, min(100%, 340px))' }}>
                     <h2 data-name="Heading" className="el-about_title" style={{ ...headStyle, color: cream, fontWeight: 400, fontSize: 'clamp(2.6rem, 5.6vw, 5rem)', lineHeight: 1, margin: 0, whiteSpace: 'pre-line' }}>{dh}</h2>
-                    <div style={{ width: 80, height: 3, background: accent, margin: 'clamp(16px, 2.6vw, 34px) 0' }} />
+                    <span className="el-ab_line" style={{ display: 'block', width: 80, height: 3, background: accent, margin: 'clamp(16px, 2.6vw, 34px) 0' }} />
                     <div data-name="Bio text" className="el-about_text" style={{ maxWidth: '14.5em', fontSize: 'clamp(1.05rem, 2.2vw, 1.8rem)' }}>{ps.map((x: string, i: number) => <p key={i} style={{ fontFamily: (headStyle as any).fontFamily, color: cream, fontSize: 'inherit', lineHeight: 1.45, margin: '0 0 1.2em' }}>{x}</p>)}</div>
                     <div style={{ marginTop: 'clamp(24px, 4vw, 52px)' }}>
                       <p data-name="Loves label" className="el-ab_loves uppercase" style={{ color: cream, fontSize: 'clamp(0.8rem, 1.5vw, 1.2rem)', letterSpacing: '0.4em', margin: '0 0 1.2em' }}>{txt('ab_loves', 'A few things I love')}</p>
                       {lv.map((x: string, i: number) => (
                         <div key={i} className="grid items-center" style={{ gridTemplateColumns: 'clamp(46px, 7vw, 72px) 1px 1fr', gap: 'clamp(12px, 2vw, 24px)', marginBottom: 'clamp(16px, 2.4vw, 30px)' }}>
-                          <span style={{ ...headStyle, fontStyle: 'italic', color: accent, fontSize: 'clamp(1.6rem, 3vw, 2.4rem)' }}>{String(i + 1).padStart(2, '0')}</span>
-                          <span aria-hidden="true" style={{ alignSelf: 'stretch', background: accent }} />
+                          <span className="el-ab_num" style={{ ...headStyle, fontStyle: 'italic', color: accent, fontSize: 'clamp(1.6rem, 3vw, 2.4rem)' }}>{String(i + 1).padStart(2, '0')}</span>
+                          <span aria-hidden="true" className="el-ab_line" style={{ alignSelf: 'stretch', background: accent }} />
                           <span className="el-about_loves" style={{ fontFamily: (headStyle as any).fontFamily, color: cream, fontSize: 'clamp(1rem, 1.7vw, 1.35rem)', lineHeight: 1.3 }}>{x}</span>
                         </div>))}
                     </div>
@@ -700,17 +704,17 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
           if (ad === 'aries') {
             const txt = (k: string, d: string) => String((r as any).site_settings?.text?.[k] ?? d)
             const rows = [
-              { h: txt('ab_h1', 'My story'), hk: 'ab_h1', body: `I’m ${name}, a photographer with a love for people, places, and meaningful moments. What started as a creative outlet quickly grew into a passion for storytelling through photography.`, u: main, cta: false },
-              { h: txt('ab_h2', 'What I believe'), hk: 'ab_h2', body: 'I believe the best photos are the honest ones — the real laughs, the quiet in-betweens, and the moments you didn’t plan for. My goal is to create images that feel natural, timeless, and true to you.', u: pp[1] ?? null, cta: false },
-              { h: txt('ab_h3', 'Let’s work together'), hk: 'ab_h3', body: txt('ab_p3', 'If you’re looking for a photographer who values connection, keeps things comfortable, and cares about telling your story, I’d love to hear from you. Let’s create something meaningful together.'), u: pp[2] ?? null, cta: true },
+              { h: txt('ab_h1', 'My story'), hk: 'ab_h1', body: `I’m ${name}, a photographer with a love for people, places, and meaningful moments. What started as a creative outlet quickly grew into a passion for storytelling through photography.`, u: main, cta: false, ar: '1.05 / 1', cols: 'md:grid-cols-[48.5%_1fr]' },
+              { h: txt('ab_h2', 'What I believe'), hk: 'ab_h2', body: 'I believe the best photos are the honest ones — the real laughs, the quiet in-betweens, and the moments you didn’t plan for. My goal is to create images that feel natural, timeless, and true to you.', u: pp[1] ?? null, cta: false, ar: '1.3 / 1', cols: 'md:grid-cols-[1fr_49%]' },
+              { h: txt('ab_h3', 'Let’s work together'), hk: 'ab_h3', body: txt('ab_p3', 'If you’re looking for a photographer who values connection, keeps things comfortable, and cares about telling your story, I’d love to hear from you. Let’s create something meaningful together.'), u: pp[2] ?? null, cta: true, ar: '1.05 / 1', cols: 'md:grid-cols-[48.5%_1fr]' },
             ]
             return outB(
-              <div>{rows.map((row, i) => (
-                <div key={i} className="grid items-stretch md:grid-cols-2" style={{ background: i === 1 ? 'rgba(0,0,0,0.03)' : 'transparent' }}>
-                  <div className="overflow-hidden" style={{ order: i === 1 ? 2 : 1, aspectRatio: '1.05 / 1', background: tint }}>
+              <div style={{ display: 'grid', gap: 'clamp(12px, 2.1vw, 28px)', paddingTop: 'clamp(16px, 2.8vw, 40px)' }}>{rows.map((row, i) => (
+                <div key={i} className={'grid items-stretch ' + row.cols} style={{ background: i === 1 ? 'rgba(0,0,0,0.03)' : 'transparent' }}>
+                  <div className="overflow-hidden" style={{ order: i === 1 ? 2 : 1, aspectRatio: row.ar, background: tint }}>
                     {row.u ? <img src={row.u} alt="" className="h-full w-full object-cover" style={i === 0 ? aboutCrop('side') : undefined} /> : <div className="h-full w-full" style={{ background: tint }} />}
                   </div>
-                  <div className="flex flex-col justify-center" style={{ order: i === 1 ? 1 : 2, padding: 'clamp(24px, 5vw, 72px)' }}>
+                  <div className="flex flex-col justify-center" style={{ order: i === 1 ? 1 : 2, padding: 'clamp(24px, 4vw, 64px) clamp(24px, 6vw, 90px)' }}>
                     <h2 data-name="Heading" className={'el-' + row.hk} style={{ ...headStyle, fontStyle: 'italic', fontWeight: 400, fontSize: 'clamp(2.4rem, 5vw, 4.4rem)', lineHeight: 1.05, margin: 0, color: ink }}>{row.h}</h2>
                     <div style={{ width: 80, height: 2, background: accent, margin: 'clamp(16px, 2.4vw, 30px) 0' }} />
                     <p data-name={row.cta ? 'Invitation text' : 'Bio text'} className={row.cta ? 'el-ab_p3' : 'el-about_text'} style={{ fontFamily: (headStyle as any).fontFamily, color: ink, fontSize: 'clamp(1.05rem, 2vw, 1.65rem)', lineHeight: 1.5, margin: 0, maxWidth: '17em' }}>{row.body}</p>
