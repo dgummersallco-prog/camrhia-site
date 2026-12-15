@@ -243,10 +243,11 @@ export default function CampaignsPage() {
 
               <div className={card}>
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h2 className="font-fraunces text-xl text-ink">Who gets it</h2>
+                  <h2 className="font-fraunces text-xl text-ink">Send to</h2>
                   <p className="text-sm text-ink-soft">{selected.length} of {people.length} selected</p>
                 </div>
-                <p className="mt-1 text-xs text-ink-soft">Everyone with an email is included. Untick anyone you want to skip. People who unsubscribed are left out automatically.</p>
+                <p className="mt-1 text-xs text-ink-soft">Everyone with an email is included. People who unsubscribed are left out automatically.</p>
+                <details className="mt-3 rounded-xl border border-line"><summary className="cursor-pointer list-none px-4 py-3 text-sm text-ink [&::-webkit-details-marker]:hidden">Choose who to send to <span className="text-ink-soft">▾</span></summary><div className="px-4 pb-4">
                 <div className="mt-3 flex flex-wrap items-center gap-3">
                   <input className={inputCls + ' max-w-xs'} placeholder="Search" value={q} onChange={(e) => setQ(e.target.value)} />
                   <button type="button" onClick={() => setExcluded([])} className="text-xs text-ink-soft underline hover:text-ink">Select all</button>
@@ -267,9 +268,9 @@ export default function CampaignsPage() {
                     ))
                   )}
                 </div>
-                <div className="mt-4 border-t border-line pt-4">
-                  <label className={labelCls}>Add emails you already have</label>
-                  <p className="mb-2 text-xs text-ink-soft">Paste or type email addresses, separated by commas, spaces or new lines.</p>
+                </div></details>
+                <details className="mt-3 rounded-xl border border-line"><summary className="cursor-pointer list-none px-4 py-3 text-sm text-ink [&::-webkit-details-marker]:hidden">Add emails you already have <span className="text-ink-soft">▾</span></summary><div className="px-4 pb-4 pt-1">
+                                    <p className="mb-2 text-xs text-ink-soft">Paste or type email addresses, separated by commas, spaces or new lines.</p>
                   <textarea rows={2} className={inputCls} placeholder="name@example.com, another@example.com" value={addText} onChange={(e) => setAddText(e.target.value)} />
                   <div className="mt-2 flex items-center gap-3">
                     <button type="button" disabled={!addText.trim()} onClick={addEmails} className={ghost + ' !py-2'}>Add</button>
@@ -285,7 +286,7 @@ export default function CampaignsPage() {
                       ))}
                     </div>
                   )}
-                </div>
+                </div></details>
               </div>
 
               <div className={card}>
@@ -345,7 +346,7 @@ export default function CampaignsPage() {
                 <iframe title="Campaign preview" srcDoc={preview} className="mx-auto block rounded-lg border border-line bg-white" style={{ width: phone ? 320 : '100%', maxWidth: '100%', height: 640 }} />
               </div>
               <div className="mt-3 flex justify-center">
-                <button type="button" disabled={busy || !subject.trim() || !body.trim()} onClick={sendTest} className={ghost}>Send me a test</button>
+                <button type="button" disabled={busy || !subject.trim() || !body.trim()} onClick={sendTest} className="rounded-full border-2 border-twilight bg-card px-6 py-3 text-sm font-medium text-ink shadow-sm transition hover:bg-twilight hover:text-white disabled:opacity-50">Send me a test</button>
               </div>
             </div>
           </div>
