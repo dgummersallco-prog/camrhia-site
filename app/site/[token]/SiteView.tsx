@@ -678,7 +678,7 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
             const lv: string[] = loves.length > 0 ? loves : ['Traveling to new places with my camera', 'The outdoors — hiking, camping, and long drives', 'Meeting new people and hearing their story']
             const ps = ['I’m a photographer, storyteller, and outdoor enthusiast. I’m passionate about capturing real people, genuine moments, and the kind of stories that feel timeless.', 'My goal is simple — to create images that feel natural, honest, and true to you. Whether it’s a wedding, a couple’s session, or a personal milestone, I’m here to document what matters most.']
             return sectionD(
-              <div style={{ padding: 'clamp(24px, 5vw, 72px) 0 clamp(48px, 8vw, 120px)' }}><style>{`#nav{background:${bgc} !important;color:${cream} !important;border-bottom-color:transparent !important}#footer{background:${bgc};color:${cream} !important}`}</style>
+              <div style={{ padding: 'clamp(24px, 5vw, 72px) 0 clamp(48px, 8vw, 120px)' }}><style>{`#nav{${t.menu.bg ? '' : 'background:' + bgc + ' !important;'}color:${cream} !important;border-bottom-color:transparent !important}#footer{background:${bgc};color:${cream} !important}`}</style>
                 <div className="grid md:grid-cols-[52%_1fr]">
                   <div style={{ padding: 'clamp(16px, 3vw, 48px) clamp(20px, 3vw, 48px) 0 clamp(24px, 5vw, 80px)' }}><div style={{ maxWidth: 'max(38vw, min(100%, 340px))' }}>
                     <h2 data-name="Heading" className="el-about_title" style={{ ...headStyle, color: cream, fontWeight: 400, fontSize: 'clamp(2.6rem, 5.6vw, 5rem)', lineHeight: 1, margin: 0, whiteSpace: 'pre-line' }}>{dh}</h2>
