@@ -587,11 +587,17 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
           const loves: string[] = Array.isArray(aboutSet?.loves) ? aboutSet.loves.filter(Boolean).slice(0, 5) : []
           const facts: { q: string; a: string }[] = Array.isArray(aboutSet?.facts) ? aboutSet.facts.filter((f: any) => f?.q).slice(0, 8) : []
           const stats: { n: string; l: string }[] = Array.isArray(aboutSet?.stats) ? aboutSet.stats.filter((f: any) => f?.n).slice(0, 4) : []
-          if (ad === 'lyra') return outB(
-            <div className="grid md:grid-cols-[49%_1fr]">
-              <div className="overflow-hidden" style={{ minHeight: 'clamp(400px, 52vw, 880px)' }}>{img()}</div>
-              <div className="flex flex-col justify-center space-y-5" style={{ padding: 'clamp(24px, 5vw, 80px)' }}><div style={{ maxWidth: '30rem' }} className="space-y-5">{H({ fontSize: 'clamp(2.4rem, 4.6vw, 4rem)' })}{P(paras)}<div className="pt-2">{btn()}</div></div></div>
-            </div>)
+          if (ad === 'lyra') return (
+            <section id="about" className="scroll-mt-16" style={{ background: tinted ? tint : undefined }}>
+              <div className="grid md:grid-cols-[48.4%_1fr]">
+                <div className="relative overflow-hidden" style={{ aspectRatio: '0.445' }}><div style={{ position: 'absolute', inset: 0 }}>{img()}</div></div>
+                <div className="flex flex-col justify-center" style={{ padding: '4% 4% 4% 5.2%' }}>
+                  {H({ fontSize: 'clamp(2.4rem, 6.9vw, 8.5rem)', lineHeight: 1.02, color: ink, margin: '0 0 clamp(24px, 4.5vw, 72px)' })}
+                  {paras.map((x: string, i: number) => <p key={i} className="el-about_text" style={{ fontSize: 'clamp(1rem, 1.9vw, 1.7rem)', lineHeight: 1.6, color: ink, margin: '0 0 1.6em' }}>{x}</p>)}
+                  <div style={{ marginTop: 'clamp(8px, 1.6vw, 24px)' }}><a data-name="About button" href={btnHref} className="cr-btn inline-flex items-center gap-3" style={{ background: ink, color: '#f5f3ee', borderRadius: 8, padding: '1.05em 2.1em', fontSize: 'clamp(1rem, 1.8vw, 1.55rem)' }}>{btnText}<span aria-hidden="true">→</span></a></div>
+                </div>
+              </div>
+            </section>)
           if (ad === 'vega') {
             const ph = <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" style={{ width: '100%', height: '100%', display: 'block' }}><rect width="100" height="100" fill="#e4e2de" /><path d="M0 78 L28 42 L44 62 L62 30 L100 78 Z" fill="#c9c6c1" /><circle cx="74" cy="26" r="7" fill="#d3d0cb" /></svg>
             const txt = (k: string, d: string) => String((r as any).site_settings?.text?.[k] ?? d)
