@@ -107,10 +107,10 @@ export function AvailabilityView({ initial, token }: { initial: Record<string, a
     document.body.dataset.camGroups = JSON.stringify(ss?.boxGroups ?? [])
     applySecAccent(ss?.secStyle, accent)
   })
-  const bkSt = ((r as any).site_settings?.secStyle?.booking ?? {}) as { bg?: string; text?: string }
+  const bkSt = ((r as any).site_settings?.secStyle?.booking ?? {}) as { bg?: string; text?: string; pic?: string; amt?: number; form?: string }
   const okHex = (v?: string) => (v && /^#[0-9a-fA-F]{3,8}$/.test(v) ? v : null)
   const pageBg = okHex(bkSt.bg) ?? bg
-  const bookCss = (okHex(bkSt.bg) ? `#booking{background:${okHex(bkSt.bg)} !important}` : '') + (okHex(bkSt.text) ? `#booking{color:${okHex(bkSt.text)} !important}` : '')
+  const bookCss = (okHex(bkSt.bg) ? `#booking{background:${okHex(bkSt.bg)} !important}` : '') + (okHex(bkSt.text) ? `#booking{color:${okHex(bkSt.text)} !important}` : '') + (okHex(bkSt.form) ? `#book-form,#book-form label,#book-form input:not([aria-hidden]),#book-form textarea,#book-form button[aria-haspopup],#book-form .el-book_step{color:${okHex(bkSt.form)} !important}` : '')
 
   useEffect(() => {
     if (true as boolean) return
@@ -240,13 +240,13 @@ export function AvailabilityView({ initial, token }: { initial: Record<string, a
       <div><label style={label}>Phone (optional)</label>
         <input style={input} type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={40} autoComplete="tel" /></div>
       <div><label style={label}>What are you looking for?</label>
-        <Select style={input} value={sessionType} onChange={(e) => setSessionType(e.target.value)}>
+        <Select style={{ width: '100%' }} value={sessionType} onChange={(e) => setSessionType(e.target.value)}>
           <option value="">Choose a session type</option>
           {SESSION_TYPES.map((s) => <option key={s} value={s}>{s}</option>)}
         </Select></div>
       {((r.site_packages ?? []) as { id: string; title: string; price: string | null }[]).length > 0 && (
         <div><label style={label}>Package (optional)</label>
-          <Select style={input} value={packageId} onChange={(e) => setPackageId(e.target.value)}>
+          <Select style={{ width: '100%' }} value={packageId} onChange={(e) => setPackageId(e.target.value)}>
             <option value="">Not sure yet</option>
             {((r.site_packages ?? []) as { id: string; title: string; price: string | null }[]).map((pk) => <option key={pk.id} value={pk.id}>{pk.title}{pk.price ? ' · ' + pk.price : ''}</option>)}
           </Select></div>
@@ -272,6 +272,8 @@ export function AvailabilityView({ initial, token }: { initial: Record<string, a
 #book-form label{display:block !important;font-size:10.5px !important;letter-spacing:.2em !important;text-transform:uppercase !important;opacity:.62 !important;margin:0 0 2px !important;font-weight:500 !important}
 #book-form input:not([aria-hidden]),#book-form select,#book-form textarea{background:transparent !important;border:0 !important;border-bottom:1px solid ${line} !important;border-radius:0 !important;box-shadow:none !important;padding:11px 2px !important;font-size:16px !important;width:100% !important;outline:none !important;transition:border-color .2s}
 #book-form textarea{min-height:84px !important;line-height:1.55}
+#book-form button[aria-haspopup]{background:transparent !important;border:0 !important;border-bottom:1px solid ${line} !important;border-radius:0 !important;box-shadow:none !important;padding:11px 26px 11px 2px !important;font-size:16px !important;color:inherit;font-family:inherit}
+#book-form button[aria-haspopup]+svg{right:2px !important;color:inherit !important;opacity:.7}
 #book-form input:not([aria-hidden]):focus,#book-form select:focus,#book-form textarea:focus{border-bottom-color:currentColor !important}
 #book-form ::placeholder{opacity:.4}
 #book-form .bk-btn,#book-btn{width:100% !important;border-radius:0 !important;padding:18px 28px !important;font-size:12px !important;letter-spacing:.24em !important;text-transform:uppercase !important;margin-top:.5rem}
@@ -291,7 +293,7 @@ export function AvailabilityView({ initial, token }: { initial: Record<string, a
 
         <section id="booking">
         {designed ? (
-          <BookingDesign design={bookDesign} sent={sent} title={t.availability.title} intro={t.availability.intro} h1Style={{ ...head, fontFamily: t.availability.family, fontSize: 'var(--book-h)', lineHeight: 1.1 }} calBlock={calBlock} formBlock={formBlock} sentBlock={sentBlock} pics={pics} ink={ink} soft={soft} line={line} bg={bg} />
+          <BookingDesign design={bookDesign} sent={sent} title={t.availability.title} intro={t.availability.intro} h1Style={{ ...head, fontFamily: t.availability.family, fontSize: 'var(--book-h)', lineHeight: 1.1 }} calBlock={calBlock} formBlock={formBlock} sentBlock={sentBlock} pics={pics} ink={ink} soft={soft} line={line} bg={bg} bgColor={okHex(bkSt.bg) ?? undefined} bgPic={(() => { const sp = String((r as any).site_settings?.slotPics?.['bookbg:0'] ?? ''); return sp ? (/^https?:/.test(sp) ? sp : STORAGE_BASE + sp) : bkSt.pic === 'none' ? null : undefined })()} bgAmt={typeof bkSt.amt === 'number' ? bkSt.amt : 100} />
         ) : (
         <div className={photoSide ? 'mx-auto grid max-w-6xl gap-8 px-6 pt-4 md:grid-cols-[5fr_7fr] md:gap-12' : ''}>
           {photoSide && (

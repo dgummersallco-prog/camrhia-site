@@ -8,12 +8,12 @@ export const BOOK_ALL = [...BOOK_CAL, ...BOOK_NOCAL]
 type Props = {
   design: string; sent: boolean; title: string; intro: string; h1Style: CSSProperties
   calBlock: ReactNode; formBlock: ReactNode; sentBlock: ReactNode; pics: string[]
-  ink: string; soft: string; line: string; bg: string
+  ink: string; soft: string; line: string; bg: string; bgColor?: string; bgPic?: string | null; bgAmt?: number
 }
 
 export function BookingDesign(P: Props) {
   const { design: d, sent, title, intro, h1Style, formBlock, sentBlock, pics, ink, soft, line, bg } = P
-  const DARK = '#1d1a18'
+  const DARK = P.bgColor ?? '#1d1a18'
   const CREAM = '#f3ead8'
   const calBlock = P.calBlock ? <div className="mx-auto w-full" style={{ maxWidth: 440 }}>{P.calBlock}</div> : null
   const wash = `color-mix(in srgb, ${bg} 90%, ${ink})`
@@ -107,10 +107,17 @@ export function BookingDesign(P: Props) {
 
   /* ---------- WITHOUT THE CALENDAR ---------- */
   if (d === 'louise') return (
-    <div style={{ background: hasPic ? `linear-gradient(rgba(0,0,0,.22), rgba(0,0,0,.22)), url("${pics[0]}") center / cover` : wash, padding: 'clamp(110px, 19vw, 240px) 5% 3.7%' }}>
-      <div style={{ marginBottom: 'clamp(28px, 6vw, 80px)' }}>{hasPic ? hdr({ color: '#fff' }) : hdr()}</div>
-      <div className="bk2 mx-auto" style={{ ...card, maxWidth: 1130, background: '#fff', border: 'none', borderRadius: 'clamp(16px, 2.2vw, 28px)', padding: 'clamp(20px, 3vw, 40px) clamp(18px, 4.8vw, 58px) clamp(24px, 3.6vw, 48px)' }}>{two}{form}</div>
+    (() => {
+      const lpic = P.bgPic === undefined ? (hasPic ? pics[0] : null) : P.bgPic
+      const amt = Math.max(0, Math.min(100, P.bgAmt ?? 100)) / 100
+      return (
+    <div style={{ position: 'relative', background: P.bgColor ?? wash, padding: 'clamp(110px, 19vw, 240px) 5% 3.7%' }}>
+      {lpic && <div aria-hidden="true" style={{ position: 'absolute', inset: 0, backgroundImage: `url("${lpic}")`, backgroundSize: 'cover', backgroundPosition: 'center', opacity: amt }} />}
+      {lpic && <div aria-hidden="true" style={{ position: 'absolute', inset: 0, background: `rgba(0,0,0,${0.22 * amt})` }} />}
+      <div style={{ position: 'relative', marginBottom: 'clamp(28px, 6vw, 80px)' }}>{lpic && amt >= 0.55 ? hdr({ color: '#fff' }) : hdr()}</div>
+      <div className="bk2 mx-auto" style={{ ...card, position: 'relative', maxWidth: 1130, background: '#fff', border: 'none', borderRadius: 'clamp(16px, 2.2vw, 28px)', padding: 'clamp(20px, 3vw, 40px) clamp(18px, 4.8vw, 58px) clamp(24px, 3.6vw, 48px)' }}>{two}{form}</div>
     </div>)
+    })()
 
   if (d === 'placid') return (
     <div className={'mx-auto grid gap-10 pb-16 pt-8 ' + (hasPic ? 'lg:grid-cols-[46%_46.4%] lg:justify-between' : '')} style={{ maxWidth: 1400, padding: 'clamp(72px, 8vw, 104px) 1.3% 64px 3.2%' }}>

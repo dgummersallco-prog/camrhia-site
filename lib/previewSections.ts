@@ -28,7 +28,7 @@ export function installPreviewSections(): () => void {
   document.body.appendChild(line)
 
   const secs = () => Array.from(document.querySelectorAll<HTMLElement>('[data-sec]'))
-  const ord = () => secs().map((x) => x.dataset.sec as string)
+  const ord = () => secs().map((x) => x.dataset.sec as string).filter((k) => k !== 'footer')
   const seen = (x: HTMLElement) => x.offsetHeight > 30
   let cur: HTMLElement | null = null
   let dragging = false
@@ -54,7 +54,7 @@ export function installPreviewSections(): () => void {
     if (!el) { bar.style.display = 'none'; hT.style.display = 'none'; hB.style.display = 'none'; return }
     el.classList.add('cam-hot')
     const r = el.getBoundingClientRect()
-    bar.style.display = 'flex'
+    bar.style.display = el.dataset.sec === 'footer' ? 'none' : 'flex'
     bar.style.top = Math.min(Math.max(8, r.top + 8), window.innerHeight - 50) + 'px'
     bar.style.right = '16px'
     const tall = r.height > 140
