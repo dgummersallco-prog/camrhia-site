@@ -116,6 +116,15 @@ export function AvailabilityView({ initial, token }: { initial: Record<string, a
   const bookCss = (okHex(bkSt.bg) ? `#booking{background:${okHex(bkSt.bg)} !important}` : '') + (okHex(bkSt.text) ? `#booking{color:${okHex(bkSt.text)} !important}` : '') + (fcol ? `#book-form,#book-form label,#book-form input:not([aria-hidden]),#book-form textarea,#book-form button[aria-haspopup],#book-form .el-book_step{color:${fcol} !important}` : '')
 
   useEffect(() => {
+    if (!isPreview) return
+    const card = document.getElementById('bookform')?.parentElement
+    if (!card) return
+    card.setAttribute('data-sec', 'bookform')
+    card.setAttribute('data-name', 'Booking form')
+    return () => { card.removeAttribute('data-sec'); card.removeAttribute('data-name') }
+  }, [isPreview, sent])
+
+  useEffect(() => {
     if (true as boolean) return
     if (count <= 0) { window.location.href = APP_STORE_URL; return }
     const id = setTimeout(() => setCount((c) => c - 1), 1000)
@@ -234,7 +243,7 @@ export function AvailabilityView({ initial, token }: { initial: Record<string, a
   )
 
   const formBlock = (
-    <div id="bookform" {...(isPreview ? { 'data-sec': 'bookform' } : {})}>
+    <div id="bookform">
     <form id="book-form" onSubmit={submit} className="grid gap-4">
       <p className="el-book_step" style={stepLabel}>{calOn && !between ? 2 : 1} · Tell me about your day</p>
       <div><label style={label}>Your name *</label>
