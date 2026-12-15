@@ -503,6 +503,8 @@ export default function CamiDesigner() {
   const chatEnd = useRef<HTMLDivElement>(null)
   const [view, setView] = useState<'pages' | 'design' | 'settings'>('pages')
   const [curPage, setCurPage] = useState('home')
+  useEffect(() => { try { const v = sessionStorage.getItem('camrhia-design-page'); if (v && ['home', 'about', 'blog', 'booking', 'galleries', 'gpages', 'bpages'].includes(v)) setCurPage(v) } catch {} }, [])
+  useEffect(() => { try { sessionStorage.setItem('camrhia-design-page', curPage) } catch {} }, [curPage])
   useEffect(() => { try { const q = new URLSearchParams(window.location.search); if (q.get('page') === 'gpages') { setCurPage('gpages'); const n = Number(q.get('gp')); if (n >= 0 && n < 12) setGpIdx(n) } } catch {} }, [])
   useEffect(() => {
     const h = async (e: MessageEvent) => {
