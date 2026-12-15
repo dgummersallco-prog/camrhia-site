@@ -583,13 +583,14 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
           const dark = '#2b1f17'
           const out = (node: React.ReactNode) => sec('about', null, node, tinted, false, ad === 'saffron' ? '#ece8e4' : ad === 'cumin' ? '#ebe6e0' : undefined)
           const outF = (node: React.ReactNode) => sec('about', null, node, tinted, true)
+          const outB = (node: React.ReactNode) => <section id="about" className="scroll-mt-16" style={{ background: tinted ? tint : undefined, paddingBottom: 'var(--space)' }}>{node}</section>
           const loves: string[] = Array.isArray(aboutSet?.loves) ? aboutSet.loves.filter(Boolean).slice(0, 5) : []
           const facts: { q: string; a: string }[] = Array.isArray(aboutSet?.facts) ? aboutSet.facts.filter((f: any) => f?.q).slice(0, 8) : []
           const stats: { n: string; l: string }[] = Array.isArray(aboutSet?.stats) ? aboutSet.stats.filter((f: any) => f?.n).slice(0, 4) : []
-          if (ad === 'lyra') return out(
-            <div className="mx-auto grid max-w-6xl items-center gap-10 md:grid-cols-2">
-              <div className="overflow-hidden" style={{ aspectRatio: '4/5' }}>{img()}</div>
-              <div className="space-y-5">{H()}{P(paras)}<div className="pt-2">{btn()}</div></div>
+          if (ad === 'lyra') return outB(
+            <div className="grid md:grid-cols-[49%_1fr]">
+              <div className="overflow-hidden" style={{ minHeight: 'clamp(400px, 52vw, 880px)' }}>{img()}</div>
+              <div className="flex flex-col justify-center space-y-5" style={{ padding: 'clamp(24px, 5vw, 80px)' }}><div style={{ maxWidth: '30rem' }} className="space-y-5">{H({ fontSize: 'clamp(2.4rem, 4.6vw, 4rem)' })}{P(paras)}<div className="pt-2">{btn()}</div></div></div>
             </div>)
           if (ad === 'vega') {
             const ph = <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" style={{ width: '100%', height: '100%', display: 'block' }}><rect width="100" height="100" fill="#e4e2de" /><path d="M0 78 L28 42 L44 62 L62 30 L100 78 Z" fill="#c9c6c1" /><circle cx="74" cy="26" r="7" fill="#d3d0cb" /></svg>
@@ -601,7 +602,7 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
               <div className="mx-auto max-w-6xl text-center">
                 <div className="mx-auto overflow-hidden" style={{ width: 'clamp(220px, 43.5%, 440px)', aspectRatio: '1 / 1', borderRadius: '50%', background: tint }}>{main ? <img src={main} alt="" className="h-full w-full object-cover" style={aboutCrop('side')} /> : ph}</div>
                 <h1 data-name="Heading" className="el-ab_h1" style={{ ...headStyle, fontWeight: 400, fontSize: 'clamp(3rem, 9vw, 7.4rem)', lineHeight: 1, margin: 'clamp(4px, 1vw, 12px) 0 clamp(14px, 2.4vw, 32px)', color: ink }}>{txt('ab_h1', 'Hi I am ' + firstName)}</h1>
-                <div className="el-about_text mx-auto" data-name="Bio text" style={{ maxWidth: 'min(100%, 720px)' }}>{paras.map((x: string, i: number) => <p key={i} style={{ fontFamily: sf, color: ink, fontSize: 'clamp(1.05rem, 1.9vw, 1.55rem)', lineHeight: 1.4, margin: '0 0 1em' }}>{x}</p>)}</div>
+                <div className="el-about_text mx-auto" data-name="Bio text" style={{ maxWidth: 'min(100%, 720px)', fontSize: 'clamp(1.05rem, 1.9vw, 1.55rem)' }}>{paras.map((x: string, i: number) => <p key={i} style={{ fontFamily: sf, color: ink, fontSize: 'inherit', lineHeight: 1.4, margin: '0 0 1em' }}>{x}</p>)}</div>
                 <div className="grid" style={{ gridTemplateColumns: '1.155fr 1fr 1.155fr', gap: 'clamp(8px, 1.8vw, 18px)', marginTop: 'clamp(28px, 5vw, 64px)' }}>
                   {row.map((src, i) => <div key={i} className="overflow-hidden" style={{ aspectRatio: ratios[i], background: tint }}>{src ? <img src={src} alt="" className="h-full w-full object-cover" /> : ph}</div>)}
                 </div>
@@ -611,15 +612,17 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
           if (ad === 'orion') {
             const ph = <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" style={{ width: '100%', height: '100%', display: 'block' }}><rect width="100" height="100" fill="#e4e2de" /><path d="M0 78 L28 42 L44 62 L62 30 L100 78 Z" fill="#c9c6c1" /><circle cx="74" cy="26" r="7" fill="#d3d0cb" /></svg>
             const txt = (k: string, d: string) => String((r as any).site_settings?.text?.[k] ?? d)
-            const half = Math.ceil(paras.length / 2)
-            const colA = paras.slice(0, half)
-            const colB = paras.slice(half)
+            const sn = paras.length === 1 ? (paras[0].match(/[^.!?]+[.!?]+(?:\s|$)/g) ?? []).map((x: string) => x.trim()).filter(Boolean) : []
+            const split = paras.length === 1 && sn.length > 1
+            const half = split ? Math.ceil(sn.length / 2) : Math.ceil(paras.length / 2)
+            const colA = split ? [sn.slice(0, half).join(' ')] : paras.slice(0, half)
+            const colB = split ? [sn.slice(half).join(' ')] : paras.slice(half)
             const sf = (headStyle as any).fontFamily
             const bigName = String(name ?? '').replace(/\s*photography\s*$/i, '')
-            const ptxt = (list: string[]) => list.map((x: string, i: number) => <p key={i} style={{ fontFamily: sf, color: ink, fontSize: 'clamp(1.05rem, 1.7vw, 1.4rem)', lineHeight: 1.45, margin: '0 0 1.2em' }}>{x}</p>)
+            const ptxt = (list: string[]) => list.map((x: string, i: number) => <p key={i} style={{ fontFamily: sf, color: ink, fontSize: 'inherit', lineHeight: 1.45, margin: '0 0 1.2em' }}>{x}</p>)
             const hh = (k: string, d: string) => <h2 data-name="Heading" className={'el-' + k} style={{ ...headStyle, fontStyle: 'italic', fontWeight: 400, fontSize: 'clamp(2rem, 3.8vw, 3.2rem)', lineHeight: 1.05, margin: '0 0 clamp(18px, 2.6vw, 34px)', color: ink }}>{txt(k, d)}</h2>
-            return out(
-              <div className="mx-auto max-w-6xl">
+            return outB(
+              <div>
                 <div className="relative overflow-hidden" style={{ aspectRatio: '1003 / 765', background: tint }}>
                   {main ? <img src={main} alt="" className="h-full w-full object-cover" style={aboutCrop('side')} /> : ph}
                   <div className="absolute inset-0" style={{ background: 'linear-gradient(to bottom, rgba(0,0,0,0) 35%, rgba(0,0,0,0.28) 100%)' }} />
@@ -632,9 +635,9 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
                     </div>
                   </div>
                 </div>
-                <div className="grid md:grid-cols-2" style={{ marginTop: 'clamp(28px, 5vw, 64px)' }}>
-                  <div style={{ paddingRight: 'clamp(14px, 3.4vw, 56px)' }}><div className="el-about_text" data-name="Bio text">{hh('ab_h2', 'My Story')}{ptxt(colA)}</div></div>
-                  <div style={{ borderLeft: `1px solid ${line}`, paddingLeft: 'clamp(14px, 3.4vw, 56px)' }}>{colB.length > 0 && <div className="el-about_text" data-name="Bio text">{hh('ab_h3', 'The Heart Behind My Work')}{ptxt(colB)}</div>}</div>
+                <div className="mx-auto grid max-w-6xl px-6 md:grid-cols-2" style={{ marginTop: 'clamp(28px, 5vw, 64px)' }}>
+                  <div style={{ paddingRight: 'clamp(14px, 3.4vw, 56px)' }}><div className="el-about_text" data-name="Bio text" style={{ fontSize: 'clamp(1.05rem, 1.7vw, 1.4rem)' }}>{hh('ab_h2', 'My Story')}{ptxt(colA)}</div></div>
+                  <div style={{ position: 'relative', paddingLeft: 'clamp(14px, 3.4vw, 56px)' }}><span aria-hidden="true" data-name="Divider line" className="el-ab_line" style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 9, marginLeft: -4, color: line, background: 'linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat' }} />{colB.length > 0 && <div className="el-about_text" data-name="Bio text" style={{ fontSize: 'clamp(1.05rem, 1.7vw, 1.4rem)' }}>{hh('ab_h3', 'The Heart Behind My Work')}{ptxt(colB)}</div>}</div>
                 </div>
                 <div className="text-center" style={{ marginTop: 'clamp(16px, 3vw, 40px)' }}>{btn()}</div>
               </div>)
@@ -723,9 +726,9 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
                 <div style={{ width: '10%', minWidth: 60, height: 2, background: accent, margin: 'clamp(20px, 3.4vw, 46px) auto clamp(24px, 4vw, 56px)' }} />
                 <div className="grid items-stretch md:grid-cols-[30%_1fr_1fr]" style={{ gap: 'clamp(16px, 3vw, 44px)' }}>
                   <div className="overflow-hidden" style={{ aspectRatio: '0.4 / 1', background: tint }}>{main ? <img src={main} alt="" className="h-full w-full object-cover" style={aboutCrop('side')} /> : ph}</div>
-                  <div className="flex flex-col"><div className="el-about_text" data-name="Bio text">{hh('ab_h1', 'About Me')}{ptxt(colA)}</div>
+                  <div className="flex flex-col"><div className="el-about_text" data-name="Bio text" style={{ fontSize: 'clamp(1.05rem, 1.7vw, 1.4rem)' }}>{hh('ab_h1', 'About Me')}{ptxt(colA)}</div>
                     <p data-name="Signature" className="el-ab_sig mt-auto" style={{ fontFamily: "'Snell Roundhand','Segoe Script','Apple Chancery','Brush Script MT',cursive", color: ink, fontSize: 'clamp(2rem, 4.2vw, 3.6rem)', lineHeight: 1.1, transform: 'rotate(-3deg)', transformOrigin: 'left center', margin: '1em 0 0' }}>{txt('ab_sig', name)}</p></div>
-                  <div className="flex flex-col" style={{ borderLeft: `1px solid ${line}`, paddingLeft: 'clamp(14px, 2.4vw, 34px)' }}>{colB.length > 0 && <div className="el-about_text" data-name="Bio text">{hh('ab_h2', 'My Approach')}{ptxt(colB)}</div>}
+                  <div className="flex flex-col" style={{ borderLeft: `1px solid ${line}`, paddingLeft: 'clamp(14px, 2.4vw, 34px)' }}>{colB.length > 0 && <div className="el-about_text" data-name="Bio text" style={{ fontSize: 'clamp(1.05rem, 1.7vw, 1.4rem)' }}>{hh('ab_h2', 'My Approach')}{ptxt(colB)}</div>}
                     <div className="mt-auto pt-6">{btn()}</div></div>
                 </div>
               </div>)
@@ -805,8 +808,8 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
                   </div>
                 </div>
                 <div className="grid md:grid-cols-2" style={{ marginTop: 'clamp(28px, 5vw, 72px)' }}>
-                  <div style={{ paddingRight: 'clamp(14px, 3.4vw, 56px)' }}><div className="el-about_text" data-name="Bio text">{hh('ab_h2', 'Our Story')}{ptxt(colA)}</div></div>
-                  <div style={{ borderLeft: `1px solid ${line}`, paddingLeft: 'clamp(14px, 3.4vw, 56px)' }}>{colB.length > 0 && <div className="el-about_text" data-name="Bio text">{hh('ab_h3', 'What We Love')}{ptxt(colB)}</div>}</div>
+                  <div style={{ paddingRight: 'clamp(14px, 3.4vw, 56px)' }}><div className="el-about_text" data-name="Bio text" style={{ fontSize: 'clamp(1.05rem, 1.7vw, 1.4rem)' }}>{hh('ab_h2', 'Our Story')}{ptxt(colA)}</div></div>
+                  <div style={{ borderLeft: `1px solid ${line}`, paddingLeft: 'clamp(14px, 3.4vw, 56px)' }}>{colB.length > 0 && <div className="el-about_text" data-name="Bio text" style={{ fontSize: 'clamp(1.05rem, 1.7vw, 1.4rem)' }}>{hh('ab_h3', 'What We Love')}{ptxt(colB)}</div>}</div>
                 </div>
               </div>)
           }
