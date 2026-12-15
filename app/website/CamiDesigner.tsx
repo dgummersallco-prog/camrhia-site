@@ -1728,6 +1728,15 @@ export default function CamiDesigner() {
                     })()}
                     <ColorRow label={secNm + ' background color'} value={ss[bgKey]?.bg} cur={secCur ?? undefined} base={base} onLive={(c) => liveSecBg(bgKey, c)} onSet={(c) => setSecBg(bgKey, c)} onReset={() => setSecBg(bgKey, null)} />
                     {selSec !== 'bookform' && (<ColorRow label={secNm + ' accent color'} value={ss[bgKey]?.accent} cur={accent} base={base} onLive={(c) => liveSecAcc(bgKey, c)} onSet={(c) => setSecAcc(bgKey, c)} onReset={() => setSecAcc(bgKey, null)} />)}
+                    {selSec === 'social' && (() => {
+                      const sm = (p: Record<string, any>) => (n: Prof) => { const x: any = (n.site_settings = n.site_settings ?? {}); x.secStyle = { ...(x.secStyle ?? {}), social: { ...(x.secStyle?.social ?? {}), ...p } } }
+                      return (
+                        <>
+                          <ColorRow label="Icon color" value={ss.social?.icon} cur="#2A1F24" base={base} onLive={(c: string) => liveEdit(sm({ icon: c }))} onSet={(c: string) => { void commit(sm({ icon: c })) }} onReset={() => { void commit(sm({ icon: undefined })) }} />
+                          <ColorRow label="Circle color" value={ss.social?.circle} cur="#000000" base={base} onLive={(c: string) => liveEdit(sm({ circle: c }))} onSet={(c: string) => { void commit(sm({ circle: c })) }} onReset={() => { void commit(sm({ circle: undefined })) }} />
+                        </>
+                      )
+                    })()}
                     {false && (
                       <ColorRow label="Form text color" value={ss.booking?.form} cur="#2A1F24" base={base} onLive={(c: string) => liveEdit((n: Prof) => { const x: any = (n.site_settings = n.site_settings ?? {}); x.secStyle = { ...(x.secStyle ?? {}), booking: { ...(x.secStyle?.booking ?? {}), form: c } } })} onSet={(c: string) => { void commit((n: Prof) => { const x: any = (n.site_settings = n.site_settings ?? {}); x.secStyle = { ...(x.secStyle ?? {}), booking: { ...(x.secStyle?.booking ?? {}), form: c } } }) }} onReset={() => { void commit((n: Prof) => { const x: any = (n.site_settings = n.site_settings ?? {}); const b: any = { ...(x.secStyle?.booking ?? {}) }; delete b.form; x.secStyle = { ...(x.secStyle ?? {}), booking: b } }) }} />
                     )}
