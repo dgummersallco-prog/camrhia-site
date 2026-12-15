@@ -111,11 +111,11 @@ export function AvailabilityView({ initial, token }: { initial: Record<string, a
   const bkSt = ((r as any).site_settings?.secStyle?.booking ?? {}) as { bg?: string; text?: string; pic?: string; amt?: number; form?: string }
   const okHex = (v?: string) => (v && /^#[0-9a-fA-F]{3,8}$/.test(v) ? v : null)
   const pageBg = okHex(bkSt.bg) ?? bg
-  const bkf = ((r as any).site_settings?.secStyle?.bookform ?? {}) as { bg?: string; text?: string }
+  const bkf = ((r as any).site_settings?.secStyle?.bookform ?? {}) as { bg?: string; text?: string; pt?: number; pb?: number }
   const labEl = ((r as any).site_settings?.el?.book_lab ?? {}) as { color?: string }
   const fcol = okHex(labEl.color) ?? okHex(bkf.text) ?? okHex(bkSt.form)
   const fbg = okHex(bkf.bg)
-  const bookCss = (okHex(bkSt.bg) ? `#booking{background:${okHex(bkSt.bg)} !important}` : '') + (okHex(bkSt.text) ? `#booking{color:${okHex(bkSt.text)} !important}` : '') + (fcol ? `#book-form,#book-form label,#book-form input:not([aria-hidden]),#book-form textarea,#book-form button[aria-haspopup],#book-form .el-book_step{color:${fcol} !important}` : '')
+  const bookCss = (okHex(bkSt.bg) ? `#booking{background:${okHex(bkSt.bg)} !important}` : '') + (okHex(bkSt.text) ? `#booking{color:${okHex(bkSt.text)} !important}` : '') + (fcol ? `#book-form,#book-form label,#book-form input:not([aria-hidden]),#book-form textarea,#book-form button[aria-haspopup]{color:${fcol} !important}` : '')
 
   useEffect(() => {
     if (!isPreview) return
@@ -244,7 +244,7 @@ export function AvailabilityView({ initial, token }: { initial: Record<string, a
     <button id="book-btn" form="book-form" type="submit" disabled={sending} className="cr-btn bk-btn" style={{ ...primary, opacity: sending ? 0.6 : 1 }}>{sending ? 'Sending…' : t.availability.button}</button>
   )
 
-  const bf = ((r as any).site_settings?.bookForm ?? {}) as { hide?: Record<string, boolean>; tFont?: string; tColor?: string; eFont?: string; eColor?: string }
+  const bf = ((r as any).site_settings?.bookForm ?? {}) as { hide?: Record<string, boolean>; tFont?: string; tColor?: string; eFont?: string; eColor?: string; eSize?: number; eOp?: number; eShadow?: number }
   const hid = bf.hide ?? {}
   const nrm = (v?: string | null) => String(v ?? '').toLowerCase().replace(/[^a-z0-9]/g, '')
   const pkgAll = (() => {
@@ -300,13 +300,16 @@ export function AvailabilityView({ initial, token }: { initial: Record<string, a
       <style>{`${t.cssVars}html{font-size:var(--text)}html,body{background:${pageBg}}${bookCss}
 #book-form{gap:1.9rem 2.25rem !important}
 ${fbg ? `*:has(> #bookform){background:${fbg} !important}#bookform{background:${fbg}}` : ''}
+${typeof bkf.pt === 'number' || typeof bkf.pb === 'number' ? `#bookform{padding:${Number(bkf.pt) || 0}px 0 ${Number(bkf.pb) || 0}px}` : ''}
 
 ${okHex(bf.eColor) ? `#book-form ::placeholder{color:${okHex(bf.eColor)} !important;opacity:1 !important}#book-form button[aria-haspopup]{color:${okHex(bf.eColor)} !important}` : ''}${bf.eFont && FONT_OPTIONS[bf.eFont] ? `#book-form ::placeholder,#book-form button[aria-haspopup]{font-family:${FONT_OPTIONS[bf.eFont].family} !important}` : ''}
+${bf.eSize ? `#book-form ::placeholder,#book-form button[aria-haspopup]{font-size:${bf.eSize}px !important}` : ''}${typeof bf.eOp === 'number' ? `#book-form ::placeholder{opacity:${bf.eOp} !important}#book-form button[aria-haspopup] span{opacity:${bf.eOp} !important}` : ''}${bf.eShadow ? `#book-form ::placeholder,#book-form button[aria-haspopup] span{text-shadow:0 1px ${bf.eShadow}px rgba(0,0,0,.45)}` : ''}
 #book-form label{display:block !important;letter-spacing:.2em !important;text-transform:uppercase !important;margin:0 0 2px !important;font-weight:500 !important}
 #book-form input:not([aria-hidden]),#book-form select,#book-form textarea{background:transparent !important;border:0 !important;border-bottom:1px solid ${line} !important;border-radius:0 !important;box-shadow:none !important;padding:11px 2px !important;font-size:16px !important;width:100% !important;outline:none !important;transition:border-color .2s}
 #book-form textarea{min-height:84px !important;line-height:1.55}
 #book-form button[aria-haspopup]{background:transparent !important;border:0 !important;border-bottom:1px solid ${line} !important;border-radius:0 !important;box-shadow:none !important;padding:11px 26px 11px 2px !important;font-size:16px !important;color:inherit;font-family:inherit}
 #book-form button[aria-haspopup]+svg{right:2px !important;color:inherit !important;opacity:.7}
+#book-form button[aria-haspopup] span{opacity:1 !important}
 #book-form input:not([aria-hidden]):focus,#book-form select:focus,#book-form textarea:focus{border-bottom-color:currentColor !important}
 #book-form ::placeholder{opacity:.4}
 #book-form .bk-btn,#book-btn{width:100% !important;border-radius:0 !important;padding:18px 28px !important;font-size:12px !important;letter-spacing:.24em !important;text-transform:uppercase !important;margin-top:.5rem}

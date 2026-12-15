@@ -1635,6 +1635,9 @@ export default function CamiDesigner() {
                               <FontPick label="Examples font" hint="" value={bf.eFont ?? curBody} onPick={(fk) => { void commit(up({ eFont: fk })) }} />
                             </div>
                             <ColorRow label="Examples color" value={bf.eColor} cur="#8a8a8a" base={base} onLive={(c: string) => liveEdit(up({ eColor: c }))} onSet={(c: string) => { void commit(up({ eColor: c })) }} onReset={() => { void commit(up({ eColor: undefined })) }} />
+                            <SliderRow label="Examples size" value={Math.round(Number(bf.eSize) || 16)} min={8} max={40} step={1} unit="px" onLive={(v: number) => liveEdit(up({ eSize: v }))} onDone={(v: number) => { void commit(up({ eSize: v })) }} />
+                            <SliderRow label="Examples opacity" value={Math.round((typeof bf.eOp === 'number' ? bf.eOp : 1) * 100)} min={10} max={100} step={1} unit="%" onLive={(v: number) => liveEdit(up({ eOp: v / 100 }))} onDone={(v: number) => { void commit(up({ eOp: v / 100 })) }} />
+                            <SliderRow label="Examples shadow" value={Math.round(Number(bf.eShadow) || 0)} min={0} max={40} step={1} unit="px" onLive={(v: number) => liveEdit(up({ eShadow: v }))} onDone={(v: number) => { void commit(up({ eShadow: v })) }} />
                           </div>
                         )
                       })()}
