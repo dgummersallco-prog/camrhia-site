@@ -654,16 +654,16 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
             const shots = [{ u: main, ar: '0.8 / 1', rot: -4, w: '92%', ml: '0%', mt: 0 }, { u: pp[1] ?? null, ar: '1.1 / 1', rot: 3, w: '90%', ml: '8%', mt: '-9%' }, { u: pp[2] ?? null, ar: '1 / 1', rot: -3, w: '88%', ml: '2%', mt: '-9%' }]
             return out(
               <div className="mx-auto grid max-w-6xl items-center gap-10 md:grid-cols-[46%_1fr]">
-                <div style={{ padding: '2% 0' }}>{shots.map((sh, i) => (
+                <div style={{ padding: '2% 0 2% 2%' }}>{shots.map((sh, i) => (
                   <div key={i} style={{ width: sh.w, marginLeft: sh.ml, marginTop: sh.mt, transform: `rotate(${sh.rot}deg)`, background: '#fbf8f3', padding: '3.4%', boxShadow: '0 10px 28px rgba(0,0,0,.16)', position: 'relative', zIndex: i + 1 }}>
                     <div className="overflow-hidden" style={{ aspectRatio: sh.ar, background: tint }}>{sh.u ? <img src={sh.u} alt="" className="h-full w-full object-cover" style={i === 0 ? aboutCrop('side') : undefined} /> : ph}</div>
                   </div>))}</div>
                 <div style={{ padding: 'clamp(8px, 2vw, 32px)' }}>
-                  <h2 data-name="Heading" className="el-ab_h1 text-center" style={{ ...headStyle, fontStyle: 'italic', fontWeight: 400, fontSize: 'clamp(3.4rem, 8vw, 7rem)', lineHeight: 1, margin: 0, color: ink }}>{txt('ab_h1', 'My story')}</h2>
+                  <h2 data-name="Heading" className="el-ab_h1 text-center" style={{ ...headStyle, fontStyle: 'italic', fontWeight: 400, fontSize: 'clamp(3.4rem, 9.5vw, 8.5rem)', lineHeight: 1, margin: 0, color: ink }}>{txt('ab_h1', 'My story')}</h2>
                   <p data-name="By line" className="el-ab_by mt-5 text-center uppercase" style={{ color: ink, fontSize: 'clamp(0.9rem, 1.8vw, 1.5rem)', letterSpacing: '0.4em' }}>{txt('ab_by', 'By ' + name)}</p>
                   <div className="mx-auto" style={{ width: 90, height: 2, background: accent, margin: 'clamp(18px, 3vw, 40px) auto' }} />
-                  <div data-name="Bio text" className="el-about_text">{['Photography found me at a time when I was craving something more creative and meaningful. What started as a way to capture the people and places I love quickly became a passion for telling real stories through photographs.', 'I’m drawn to honest moments — the laughter, the quiet in-betweens, and all the emotions that make a story uniquely yours. Whether it’s a wedding, a couple’s session, or a season of life you want to remember, my goal is to create images that feel natural, timeless, and true to you.', 'More than anything, I love getting to know the people in front of my lens and turning your moments into lasting memories.'].map((x: string, i: number) => <p key={i} style={{ fontFamily: (headStyle as any).fontFamily, color: ink, fontSize: 'clamp(1.1rem, 1.8vw, 1.45rem)', lineHeight: 1.45, margin: '0 0 1.2em' }}>{x}</p>)}</div>
-                  <div className="mt-8"><a data-name="About button" href={btnHref} className="cr-btn inline-flex items-center gap-3 px-8 py-4 text-[12px] uppercase tracking-[0.3em]" style={{ background: accent, color: '#fff' }}>Book a date <span aria-hidden="true">→</span></a></div>
+                  <div style={{ maxWidth: '19em', margin: '0 auto', fontSize: 'clamp(1.05rem, 2.2vw, 1.8rem)' }}><div data-name="Bio text" className="el-about_text">{['Photography found me at a time when I was craving something more creative and meaningful. What started as a way to capture the people and places I love quickly became a passion for telling real stories through photographs.', 'I’m drawn to honest moments — the laughter, the quiet in-betweens, and all the emotions that make a story uniquely yours. Whether it’s a wedding, a couple’s session, or a season of life you want to remember, my goal is to create images that feel natural, timeless, and true to you.', 'More than anything, I love getting to know the people in front of my lens and turning your moments into lasting memories.'].map((x: string, i: number) => <p key={i} style={{ fontFamily: (headStyle as any).fontFamily, color: ink, fontSize: 'inherit', lineHeight: 1.45, margin: '0 0 1.2em' }}>{x}</p>)}</div>
+                  <div className="mt-8"><a data-name="About button" href={btnHref} className="cr-btn inline-flex items-center gap-3 px-8 py-4 text-[12px] uppercase tracking-[0.3em]" style={{ background: accent, color: '#fff' }}>Book a date <span aria-hidden="true">→</span></a></div></div>
                 </div>
               </div>)
           }
@@ -674,12 +674,12 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
             const lv: string[] = loves.length > 0 ? loves : ['Traveling to new places with my camera', 'The outdoors — hiking, camping, and long drives', 'Meeting new people and hearing their story']
             const ps = ['I’m a photographer, storyteller, and outdoor enthusiast. I’m passionate about capturing real people, genuine moments, and the kind of stories that feel timeless.', 'My goal is simple — to create images that feel natural, honest, and true to you. Whether it’s a wedding, a couple’s session, or a personal milestone, I’m here to document what matters most.']
             return outB(
-              <div style={{ background: dark }}>
+              <div style={{ background: dark, padding: 'clamp(24px, 5vw, 72px) 0 clamp(48px, 8vw, 120px)' }}><style>{`#nav{background:${dark} !important;color:${cream} !important;border-bottom-color:transparent !important}#footer{background:${dark};color:${cream} !important}`}</style>
                 <div className="grid md:grid-cols-[52%_1fr]">
-                  <div style={{ padding: 'clamp(28px, 5vw, 72px) clamp(20px, 3vw, 48px) clamp(28px, 5vw, 72px) clamp(24px, 5vw, 80px)' }}>
-                    <h2 data-name="Heading" className="el-about_title" style={{ ...headStyle, color: cream, fontWeight: 400, fontSize: 'clamp(3rem, 6.6vw, 5.8rem)', lineHeight: 1, margin: 0, whiteSpace: 'pre-line' }}>{dh}</h2>
+                  <div style={{ padding: 'clamp(16px, 3vw, 48px) clamp(20px, 3vw, 48px) 0 clamp(24px, 5vw, 80px)' }}><div style={{ maxWidth: 'max(38vw, min(100%, 340px))' }}>
+                    <h2 data-name="Heading" className="el-about_title" style={{ ...headStyle, color: cream, fontWeight: 400, fontSize: 'clamp(2.6rem, 5.6vw, 5rem)', lineHeight: 1, margin: 0, whiteSpace: 'pre-line' }}>{dh}</h2>
                     <div style={{ width: 80, height: 3, background: accent, margin: 'clamp(16px, 2.6vw, 34px) 0' }} />
-                    <div data-name="Bio text" className="el-about_text">{ps.map((x: string, i: number) => <p key={i} style={{ fontFamily: (headStyle as any).fontFamily, color: cream, fontSize: 'clamp(1.1rem, 1.9vw, 1.5rem)', lineHeight: 1.45, margin: '0 0 1.2em' }}>{x}</p>)}</div>
+                    <div data-name="Bio text" className="el-about_text" style={{ maxWidth: '14.5em', fontSize: 'clamp(1.05rem, 2.2vw, 1.8rem)' }}>{ps.map((x: string, i: number) => <p key={i} style={{ fontFamily: (headStyle as any).fontFamily, color: cream, fontSize: 'inherit', lineHeight: 1.45, margin: '0 0 1.2em' }}>{x}</p>)}</div>
                     <div style={{ marginTop: 'clamp(24px, 4vw, 52px)' }}>
                       <p data-name="Loves label" className="el-ab_loves uppercase" style={{ color: cream, fontSize: 'clamp(0.8rem, 1.5vw, 1.2rem)', letterSpacing: '0.4em', margin: '0 0 1.2em' }}>{txt('ab_loves', 'A few things I love')}</p>
                       {lv.map((x: string, i: number) => (
@@ -690,7 +690,7 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
                         </div>))}
                     </div>
                     <div style={{ marginTop: 'clamp(16px, 3vw, 40px)' }}><a data-name="About button" href={btnHref} className="cr-btn inline-flex items-center gap-3 px-8 py-3 text-[12px] uppercase tracking-[0.25em]" style={{ border: `1px solid ${accent}`, color: cream }}>Book a date <span aria-hidden="true">→</span></a></div>
-                  </div>
+                  </div></div>
                   <div className="relative min-h-[520px] overflow-hidden" style={{ background: '#3a2c22' }}>
                     {main ? <img src={main} alt="" className="absolute inset-0 h-full w-full object-cover" style={aboutCrop('side')} /> : null}
                   </div>
@@ -713,7 +713,7 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
                   <div className="flex flex-col justify-center" style={{ order: i === 1 ? 1 : 2, padding: 'clamp(24px, 5vw, 72px)' }}>
                     <h2 data-name="Heading" className={'el-' + row.hk} style={{ ...headStyle, fontStyle: 'italic', fontWeight: 400, fontSize: 'clamp(2.4rem, 5vw, 4.4rem)', lineHeight: 1.05, margin: 0, color: ink }}>{row.h}</h2>
                     <div style={{ width: 80, height: 2, background: accent, margin: 'clamp(16px, 2.4vw, 30px) 0' }} />
-                    <p data-name={row.cta ? 'Invitation text' : 'Bio text'} className={row.cta ? 'el-ab_p3' : 'el-about_text'} style={{ fontFamily: (headStyle as any).fontFamily, color: ink, fontSize: 'clamp(1.05rem, 1.6vw, 1.35rem)', lineHeight: 1.5, margin: 0 }}>{row.body}</p>
+                    <p data-name={row.cta ? 'Invitation text' : 'Bio text'} className={row.cta ? 'el-ab_p3' : 'el-about_text'} style={{ fontFamily: (headStyle as any).fontFamily, color: ink, fontSize: 'clamp(1.05rem, 2vw, 1.65rem)', lineHeight: 1.5, margin: 0, maxWidth: '17em' }}>{row.body}</p>
                     {row.cta && <div className="mt-8"><a data-name="About button" href={btnHref} className="cr-btn inline-flex items-center gap-3 px-8 py-4 text-[12px] uppercase tracking-[0.3em]" style={{ background: accent, color: '#fff' }}>Book a date <span aria-hidden="true">→</span></a></div>}
                   </div>
                 </div>))}</div>)
