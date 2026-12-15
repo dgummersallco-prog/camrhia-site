@@ -12,7 +12,7 @@ export type EditMeta =
   | { kind: 'blog'; field: 'title' | 'intro' }
   | { kind: 'blogpost'; pid: string; field: 'title' | 'excerpt' }
 
-const DENY = ['gal_name', 'gal_count', 'gal_link', 'tes_quote', 'tes_name', 'pr_intro', 'pr_group', 'pr_name', 'pr_price', 'pr_list', 'pr_note', 'con_social', 'hero_btn', 'book_step', 'book_faq', 'blog_date', 'blog_body']
+const DENY = ['gal_name', 'gal_count', 'gal_link', 'tes_quote', 'tes_name', 'pr_intro', 'pr_group', 'pr_name', 'pr_price', 'pr_list', 'pr_note', 'con_social', 'hero_btn', 'book_step', 'book_lab', 'book_faq', 'blog_date', 'blog_body']
 
 export const editing = (t: EventTarget | null): boolean => {
   const el = t as HTMLElement | null

@@ -112,7 +112,8 @@ export function AvailabilityView({ initial, token }: { initial: Record<string, a
   const okHex = (v?: string) => (v && /^#[0-9a-fA-F]{3,8}$/.test(v) ? v : null)
   const pageBg = okHex(bkSt.bg) ?? bg
   const bkf = ((r as any).site_settings?.secStyle?.bookform ?? {}) as { bg?: string; text?: string }
-  const fcol = okHex(bkf.text) ?? okHex(bkSt.form)
+  const labEl = ((r as any).site_settings?.el?.book_lab ?? {}) as { color?: string }
+  const fcol = okHex(labEl.color) ?? okHex(bkf.text) ?? okHex(bkSt.form)
   const fbg = okHex(bkf.bg)
   const bookCss = (okHex(bkSt.bg) ? `#booking{background:${okHex(bkSt.bg)} !important}` : '') + (okHex(bkSt.text) ? `#booking{color:${okHex(bkSt.text)} !important}` : '') + (fcol ? `#book-form,#book-form label,#book-form input:not([aria-hidden]),#book-form textarea,#book-form button[aria-haspopup],#book-form .el-book_step{color:${fcol} !important}` : '')
 
@@ -137,7 +138,7 @@ export function AvailabilityView({ initial, token }: { initial: Record<string, a
     borderRadius: 10, background: '#fff', color: '#2A1F24', fontFamily: t.body,
   }
   const label: React.CSSProperties = {
-    fontSize: 11, letterSpacing: '0.18em', textTransform: 'uppercase', color: soft, marginBottom: 6, display: 'block', fontFamily: t.body,
+    fontSize: 10.5, opacity: 0.62, letterSpacing: '0.18em', textTransform: 'uppercase', color: soft, marginBottom: 6, display: 'block', fontFamily: t.body,
   }
   const stepLabel: React.CSSProperties = { fontSize: 11, letterSpacing: '0.25em', textTransform: 'uppercase', color: accent, marginBottom: 14, fontFamily: t.body }
   const primary: React.CSSProperties = { background: accent, color: t.btnText, border: 'none', borderRadius: t.radius, padding: '15px 28px', fontSize: 12, letterSpacing: '0.22em', textTransform: 'uppercase', cursor: 'pointer', fontFamily: t.body }
@@ -260,29 +261,29 @@ export function AvailabilityView({ initial, token }: { initial: Record<string, a
     <div id="bookform">
     <form id="book-form" onSubmit={submit} className="grid gap-4">
       <p className="el-book_step" style={stepLabel}>{calOn && !between ? 2 : 1} · Tell me about your day</p>
-      <div><label style={label}>Your name *</label>
+      <div><label className="el-book_lab" style={label}>Your name *</label>
         <input style={input} value={name} onChange={(e) => setName(e.target.value)} required maxLength={100} autoComplete="name" /></div>
-      <div><label style={label}>Email *</label>
+      <div><label className="el-book_lab" style={label}>Email *</label>
         <input style={input} type="email" value={email} onChange={(e) => setEmail(e.target.value)} required maxLength={200} autoComplete="email" /></div>
-      <div style={hideRow('phone')}><label style={label}>Phone (optional)</label>
+      <div style={hideRow('phone')}><label className="el-book_lab" style={label}>Phone (optional)</label>
         <input style={input} type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={40} autoComplete="tel" /></div>
-      <div style={hideRow('type')}><label style={label}>What are you looking for?</label>
+      <div style={hideRow('type')}><label className="el-book_lab" style={label}>What are you looking for?</label>
         <Select style={{ width: '100%' }} value={sessionType} onChange={(e) => { setSessionType(e.target.value); setPackageId('') }}>
           <option value="">Choose a session type</option>
           {SESSION_TYPES.map((s) => <option key={s} value={s}>{s}</option>)}
         </Select></div>
       {pkgList.length > 0 && !hid.package && (
-        <div><label style={label}>Package (optional)</label>
+        <div><label className="el-book_lab" style={label}>Package (optional)</label>
           <Select style={{ width: '100%' }} value={packageId} onChange={(e) => setPackageId(e.target.value)}>
             <option value="">Not sure yet</option>
             {pkgList.map((pk) => <option key={pk.id} value={pk.id}>{pk.title}{pk.price ? ' · ' + pk.price : ''}</option>)}
           </Select></div>
       )}
-      <div style={hideRow('date')}><label style={label}>Date</label>
+      <div style={hideRow('date')}><label className="el-book_lab" style={label}>Date</label>
         <DateInput style={input} value={date} onChange={(e) => setDate(e.target.value)} /></div>
-      <div style={hideRow('city')}><label style={label}>Location (city)</label>
+      <div style={hideRow('city')}><label className="el-book_lab" style={label}>Location (city)</label>
         <input style={input} value={city} onChange={(e) => setCity(e.target.value)} maxLength={100} placeholder="Where would the session be?" /></div>
-      <div className="bk-wide" style={hideRow('message')}><label style={label}>Message</label>
+      <div className="bk-wide" style={hideRow('message')}><label className="el-book_lab" style={label}>Message</label>
         <textarea style={{ ...input, minHeight: 100, resize: 'vertical' }} value={message} onChange={(e) => setMessage(e.target.value)} maxLength={2000} placeholder="Tell me a little about what you have in mind" /></div>
       <input tabIndex={-1} autoComplete="off" aria-hidden="true" value={website} onChange={(e) => setWebsite(e.target.value)}
         style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }} />
@@ -299,9 +300,9 @@ export function AvailabilityView({ initial, token }: { initial: Record<string, a
       <style>{`${t.cssVars}html{font-size:var(--text)}html,body{background:${pageBg}}${bookCss}
 #book-form{gap:1.9rem 2.25rem !important}
 ${fbg ? `*:has(> #bookform){background:${fbg} !important}#bookform{background:${fbg}}` : ''}
-${okHex(bf.tColor) ? `#book-form label{color:${okHex(bf.tColor)} !important;opacity:1 !important}` : ''}${bf.tFont && FONT_OPTIONS[bf.tFont] ? `#book-form label{font-family:${FONT_OPTIONS[bf.tFont].family} !important}` : ''}
+
 ${okHex(bf.eColor) ? `#book-form ::placeholder{color:${okHex(bf.eColor)} !important;opacity:1 !important}#book-form button[aria-haspopup]{color:${okHex(bf.eColor)} !important}` : ''}${bf.eFont && FONT_OPTIONS[bf.eFont] ? `#book-form ::placeholder,#book-form button[aria-haspopup]{font-family:${FONT_OPTIONS[bf.eFont].family} !important}` : ''}
-#book-form label{display:block !important;font-size:10.5px !important;letter-spacing:.2em !important;text-transform:uppercase !important;opacity:.62 !important;margin:0 0 2px !important;font-weight:500 !important}
+#book-form label{display:block !important;letter-spacing:.2em !important;text-transform:uppercase !important;margin:0 0 2px !important;font-weight:500 !important}
 #book-form input:not([aria-hidden]),#book-form select,#book-form textarea{background:transparent !important;border:0 !important;border-bottom:1px solid ${line} !important;border-radius:0 !important;box-shadow:none !important;padding:11px 2px !important;font-size:16px !important;width:100% !important;outline:none !important;transition:border-color .2s}
 #book-form textarea{min-height:84px !important;line-height:1.55}
 #book-form button[aria-haspopup]{background:transparent !important;border:0 !important;border-bottom:1px solid ${line} !important;border-radius:0 !important;box-shadow:none !important;padding:11px 26px 11px 2px !important;font-size:16px !important;color:inherit;font-family:inherit}
