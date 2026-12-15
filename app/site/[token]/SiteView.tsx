@@ -662,8 +662,8 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
                   <h2 data-name="Heading" className="el-ab_h1 text-center" style={{ ...headStyle, fontStyle: 'italic', fontWeight: 400, fontSize: 'clamp(3.4rem, 8vw, 7rem)', lineHeight: 1, margin: 0, color: ink }}>{txt('ab_h1', 'My story')}</h2>
                   <p data-name="By line" className="el-ab_by mt-5 text-center uppercase" style={{ color: ink, fontSize: 'clamp(0.9rem, 1.8vw, 1.5rem)', letterSpacing: '0.4em' }}>{txt('ab_by', 'By ' + name)}</p>
                   <div className="mx-auto" style={{ width: 90, height: 2, background: accent, margin: 'clamp(18px, 3vw, 40px) auto' }} />
-                  <div data-name="Bio text" className="el-about_text">{paras.map((x: string, i: number) => <p key={i} style={{ fontFamily: (headStyle as any).fontFamily, color: ink, fontSize: 'clamp(1.1rem, 1.8vw, 1.45rem)', lineHeight: 1.45, margin: '0 0 1.3em' }}>{x}</p>)}</div>
-                  <div className="mt-8">{btn()}</div>
+                  <div data-name="Bio text" className="el-about_text">{['Photography found me at a time when I was craving something more creative and meaningful. What started as a way to capture the people and places I love quickly became a passion for telling real stories through photographs.', 'I’m drawn to honest moments — the laughter, the quiet in-betweens, and all the emotions that make a story uniquely yours. Whether it’s a wedding, a couple’s session, or a season of life you want to remember, my goal is to create images that feel natural, timeless, and true to you.', 'More than anything, I love getting to know the people in front of my lens and turning your moments into lasting memories.'].map((x: string, i: number) => <p key={i} style={{ fontFamily: (headStyle as any).fontFamily, color: ink, fontSize: 'clamp(1.1rem, 1.8vw, 1.45rem)', lineHeight: 1.45, margin: '0 0 1.2em' }}>{x}</p>)}</div>
+                  <div className="mt-8"><a data-name="About button" href={btnHref} className="cr-btn inline-flex items-center gap-3 px-8 py-4 text-[12px] uppercase tracking-[0.3em]" style={{ background: accent, color: '#fff' }}>Book a date <span aria-hidden="true">→</span></a></div>
                 </div>
               </div>)
           }
@@ -671,49 +671,50 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
             const cream = '#f3ead8'
             const dh = String(aboutSet?.heading ?? '').trim() || ('Hi I am\n' + name)
             const txt = (k: string, d: string) => String((r as any).site_settings?.text?.[k] ?? d)
-            return out(
-              <div style={{ background: dark, boxShadow: `0 0 0 100vmax ${dark}`, clipPath: 'inset(0 -100vmax)' }}>
-                <div className="mx-auto grid max-w-6xl md:grid-cols-[48%_1fr]">
-                  <div style={{ padding: 'clamp(24px, 4vw, 56px) clamp(16px, 3vw, 44px) clamp(24px, 4vw, 56px) 0' }}>
+            const lv: string[] = loves.length > 0 ? loves : ['Traveling to new places with my camera', 'The outdoors — hiking, camping, and long drives', 'Meeting new people and hearing their story']
+            const ps = ['I’m a photographer, storyteller, and outdoor enthusiast. I’m passionate about capturing real people, genuine moments, and the kind of stories that feel timeless.', 'My goal is simple — to create images that feel natural, honest, and true to you. Whether it’s a wedding, a couple’s session, or a personal milestone, I’m here to document what matters most.']
+            return outB(
+              <div style={{ background: dark }}>
+                <div className="grid md:grid-cols-[52%_1fr]">
+                  <div style={{ padding: 'clamp(28px, 5vw, 72px) clamp(20px, 3vw, 48px) clamp(28px, 5vw, 72px) clamp(24px, 5vw, 80px)' }}>
                     <h2 data-name="Heading" className="el-about_title" style={{ ...headStyle, color: cream, fontWeight: 400, fontSize: 'clamp(3rem, 6.6vw, 5.8rem)', lineHeight: 1, margin: 0, whiteSpace: 'pre-line' }}>{dh}</h2>
                     <div style={{ width: 80, height: 3, background: accent, margin: 'clamp(16px, 2.6vw, 34px) 0' }} />
-                    <div data-name="Bio text" className="el-about_text">{paras.map((x: string, i: number) => <p key={i} style={{ fontFamily: (headStyle as any).fontFamily, color: cream, fontSize: 'clamp(1.1rem, 1.9vw, 1.5rem)', lineHeight: 1.4, margin: '0 0 1.3em' }}>{x}</p>)}</div>
-                    {loves.length > 0 && <div style={{ marginTop: 'clamp(24px, 4vw, 52px)' }}>
+                    <div data-name="Bio text" className="el-about_text">{ps.map((x: string, i: number) => <p key={i} style={{ fontFamily: (headStyle as any).fontFamily, color: cream, fontSize: 'clamp(1.1rem, 1.9vw, 1.5rem)', lineHeight: 1.45, margin: '0 0 1.2em' }}>{x}</p>)}</div>
+                    <div style={{ marginTop: 'clamp(24px, 4vw, 52px)' }}>
                       <p data-name="Loves label" className="el-ab_loves uppercase" style={{ color: cream, fontSize: 'clamp(0.8rem, 1.5vw, 1.2rem)', letterSpacing: '0.4em', margin: '0 0 1.2em' }}>{txt('ab_loves', 'A few things I love')}</p>
-                      {loves.map((x: string, i: number) => (
+                      {lv.map((x: string, i: number) => (
                         <div key={i} className="grid items-center" style={{ gridTemplateColumns: 'clamp(46px, 7vw, 72px) 1px 1fr', gap: 'clamp(12px, 2vw, 24px)', marginBottom: 'clamp(16px, 2.4vw, 30px)' }}>
                           <span style={{ ...headStyle, fontStyle: 'italic', color: accent, fontSize: 'clamp(1.6rem, 3vw, 2.4rem)' }}>{String(i + 1).padStart(2, '0')}</span>
                           <span aria-hidden="true" style={{ alignSelf: 'stretch', background: accent }} />
                           <span className="el-about_loves" style={{ fontFamily: (headStyle as any).fontFamily, color: cream, fontSize: 'clamp(1rem, 1.7vw, 1.35rem)', lineHeight: 1.3 }}>{x}</span>
                         </div>))}
-                    </div>}
-                    <div style={{ marginTop: 'clamp(16px, 3vw, 40px)' }}><a data-name="About button" href={btnHref} className="cr-btn inline-block px-8 py-3 text-[12px] uppercase tracking-[0.25em]" style={{ border: `1px solid ${accent}`, color: cream, background: 'transparent' }}>{btnText} &rarr;</a></div>
+                    </div>
+                    <div style={{ marginTop: 'clamp(16px, 3vw, 40px)' }}><a data-name="About button" href={btnHref} className="cr-btn inline-flex items-center gap-3 px-8 py-3 text-[12px] uppercase tracking-[0.25em]" style={{ border: `1px solid ${accent}`, color: cream }}>Book a date <span aria-hidden="true">→</span></a></div>
                   </div>
-                  <div className="relative min-h-[420px] overflow-hidden" style={{ background: '#3a2c22' }}>
-                    {main ? <img src={main} alt="" className="absolute inset-0 h-full w-full object-cover" style={aboutCrop('side')} /> : <svg viewBox="0 0 100 150" preserveAspectRatio="xMidYMid slice" className="absolute inset-0" style={{ width: '100%', height: '100%' }}><rect width="100" height="150" fill="#e4e2de" /><path d="M0 112 L28 64 L44 92 L62 48 L100 112 Z" fill="#c9c6c1" /><circle cx="74" cy="34" r="8" fill="#d3d0cb" /></svg>}
+                  <div className="relative min-h-[520px] overflow-hidden" style={{ background: '#3a2c22' }}>
+                    {main ? <img src={main} alt="" className="absolute inset-0 h-full w-full object-cover" style={aboutCrop('side')} /> : null}
                   </div>
                 </div>
               </div>)
           }
           if (ad === 'aries') {
-            const ph = (ar: string) => <svg viewBox="0 0 100 95" preserveAspectRatio="xMidYMid slice" style={{ width: '100%', height: '100%', display: 'block' }}><rect width="100" height="95" fill="#e4e2de" /><path d="M0 74 L28 40 L44 58 L62 28 L100 74 Z" fill="#c9c6c1" /><circle cx="74" cy="22" r="7" fill="#d3d0cb" /></svg>
             const txt = (k: string, d: string) => String((r as any).site_settings?.text?.[k] ?? d)
             const rows = [
-              { h: txt('ab_h1', 'My story'), hk: 'ab_h1', body: p1, u: main },
-              { h: txt('ab_h2', 'What I believe'), hk: 'ab_h2', body: rest[0] ?? '', u: pp[1] ?? null },
-              { h: txt('ab_h3', "Let's work together"), hk: 'ab_h3', body: txt('ab_p3', "If you're looking for a photographer who values connection, keeps things comfortable, and cares about telling your story, I'd love to hear from you. Let's create something meaningful together."), u: pp[2] ?? null, cta: true },
+              { h: txt('ab_h1', 'My story'), hk: 'ab_h1', body: `I’m ${name}, a photographer with a love for people, places, and meaningful moments. What started as a creative outlet quickly grew into a passion for storytelling through photography.`, u: main, cta: false },
+              { h: txt('ab_h2', 'What I believe'), hk: 'ab_h2', body: 'I believe the best photos are the honest ones — the real laughs, the quiet in-betweens, and the moments you didn’t plan for. My goal is to create images that feel natural, timeless, and true to you.', u: pp[1] ?? null, cta: false },
+              { h: txt('ab_h3', 'Let’s work together'), hk: 'ab_h3', body: txt('ab_p3', 'If you’re looking for a photographer who values connection, keeps things comfortable, and cares about telling your story, I’d love to hear from you. Let’s create something meaningful together.'), u: pp[2] ?? null, cta: true },
             ]
-            return out(
-              <div className="mx-auto max-w-6xl">{rows.map((row, i) => (
-                <div key={i} className="grid items-stretch md:grid-cols-2" style={{ background: i === 1 ? tint : 'transparent' }}>
+            return outB(
+              <div>{rows.map((row, i) => (
+                <div key={i} className="grid items-stretch md:grid-cols-2" style={{ background: i === 1 ? 'rgba(0,0,0,0.03)' : 'transparent' }}>
                   <div className="overflow-hidden" style={{ order: i === 1 ? 2 : 1, aspectRatio: '1.05 / 1', background: tint }}>
-                    {row.u ? <img src={row.u} alt="" className="h-full w-full object-cover" style={i === 0 ? aboutCrop('side') : undefined} /> : ph('1.05 / 1')}
+                    {row.u ? <img src={row.u} alt="" className="h-full w-full object-cover" style={i === 0 ? aboutCrop('side') : undefined} /> : <div className="h-full w-full" style={{ background: tint }} />}
                   </div>
                   <div className="flex flex-col justify-center" style={{ order: i === 1 ? 1 : 2, padding: 'clamp(24px, 5vw, 72px)' }}>
                     <h2 data-name="Heading" className={'el-' + row.hk} style={{ ...headStyle, fontStyle: 'italic', fontWeight: 400, fontSize: 'clamp(2.4rem, 5vw, 4.4rem)', lineHeight: 1.05, margin: 0, color: ink }}>{row.h}</h2>
                     <div style={{ width: 80, height: 2, background: accent, margin: 'clamp(16px, 2.4vw, 30px) 0' }} />
-                    {row.body && <p data-name={row.cta ? 'Invitation text' : 'Bio text'} className={row.cta ? 'el-ab_p3' : 'el-about_text'} style={{ fontFamily: (headStyle as any).fontFamily, color: ink, fontSize: 'clamp(1.1rem, 1.9vw, 1.5rem)', lineHeight: 1.45, margin: 0, whiteSpace: 'pre-line' }}>{row.body}</p>}
-                    {row.cta && <div className="mt-8">{btn()}</div>}
+                    <p data-name={row.cta ? 'Invitation text' : 'Bio text'} className={row.cta ? 'el-ab_p3' : 'el-about_text'} style={{ fontFamily: (headStyle as any).fontFamily, color: ink, fontSize: 'clamp(1.05rem, 1.6vw, 1.35rem)', lineHeight: 1.5, margin: 0 }}>{row.body}</p>
+                    {row.cta && <div className="mt-8"><a data-name="About button" href={btnHref} className="cr-btn inline-flex items-center gap-3 px-8 py-4 text-[12px] uppercase tracking-[0.3em]" style={{ background: accent, color: '#fff' }}>Book a date <span aria-hidden="true">→</span></a></div>}
                   </div>
                 </div>))}</div>)
           }
@@ -4107,9 +4108,11 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
           <div className="px-6 pb-12 pt-4 text-center"><a href={resolveLink((r as any).site_settings?.galBtn?.link, availHref)} id="gal-btn" className="cr-btn gb-btn inline-block px-8 py-3 text-[11px] uppercase tracking-[0.22em]" style={btnStyle}>{t.galBtnText}</a></div>
         )}
 
-        <footer data-name="Footer" id="footer" {...(isPreview ? { 'data-sec': 'footer' } : {})} className="px-6 pb-12 pt-6 text-center uppercase tracking-[0.2em]" style={{ color: soft, fontSize: 'calc(11px * var(--fs-foot, 1))' }}>
+        <footer data-name="Footer" id="footer" {...(isPreview ? { 'data-sec': 'footer' } : {})} className="px-6 pb-12 pt-6 uppercase tracking-[0.2em]" style={{ color: soft, fontSize: 'calc(11px * var(--fs-foot, 1))' }}>
+          <div className="mx-auto max-w-6xl"><div aria-hidden="true" style={{ height: 1, background: 'currentColor', opacity: 0.25, marginBottom: 22 }} /><div className="flex flex-wrap items-center justify-between gap-4"><div className="text-left">
           {t.text.footer && <p className="el-ft_line mb-3 whitespace-pre-line normal-case tracking-normal" style={{ fontSize: 'calc(13px * var(--fs-foot, 1))' }}>{t.text.footer}</p>}
           <span className="el-ft_copy">{'© ' + (t.text.copyright ? t.text.copyright.replace(/\{year\}/g, String(new Date().getFullYear())) : `${new Date().getFullYear()} ${name}`).replace(/^\s*©\s*/, '')}</span> · <a href="https://camrhia.com" style={{ color: accent }}>Powered by Camrhia</a>
+                  </div>{socials.length > 0 && <div id="footer-social" className="flex items-center gap-5">{socials.map((sc: any) => <a key={sc.key} href={sc.url} target="_blank" rel="noopener noreferrer" aria-label={sc.label} style={{ display: 'inline-flex', width: 22, height: 22, color: 'inherit' }}>{sc.key === 'instagram_url' ? <svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3.5" y="3.5" width="17" height="17" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.2" cy="6.8" r="1" fill="currentColor" stroke="none" /></svg> : sc.key === 'facebook_url' ? <svg viewBox="0 0 24 24" width="100%" height="100%" fill="currentColor"><path d="M14 8h2.5V5H14c-2 0-3.5 1.6-3.5 3.5V11H8v3h2.5v7h3v-7H16l.5-3h-3V8.8c0-.5.2-.8.5-.8z" /></svg> : sc.key === 'pinterest_url' ? <svg viewBox="0 0 24 24" width="100%" height="100%" fill="currentColor"><path d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 5.079 3.158 9.417 7.618 11.162-.105-.949-.199-2.403.041-3.439.219-.937 1.406-5.957 1.406-5.957s-.359-.72-.359-1.781c0-1.663.967-2.911 2.168-2.911 1.024 0 1.518.769 1.518 1.688 0 1.029-.653 2.567-.992 3.992-.285 1.193.6 2.165 1.775 2.165 2.128 0 3.768-2.245 3.768-5.487 0-2.861-2.063-4.869-5.008-4.869-3.41 0-5.409 2.562-5.409 5.199 0 1.033.394 2.143.889 2.741.099.12.112.225.085.345-.09.375-.293 1.199-.334 1.363-.053.225-.172.271-.401.165-1.495-.69-2.433-2.878-2.433-4.646 0-3.776 2.748-7.252 7.92-7.252 4.158 0 7.392 2.967 7.392 6.923 0 4.135-2.607 7.462-6.233 7.462-1.214 0-2.354-.629-2.758-1.379l-.749 2.848c-.269 1.045-1.004 2.352-1.498 3.146 1.123.345 2.306.535 3.55.535 6.607 0 11.985-5.365 11.985-11.987C23.97 5.39 18.592.026 11.985.026L12.017 0z" /></svg> : <svg viewBox="0 0 24 24" width="100%" height="100%" fill="currentColor"><path d="M16.6 5.82A4.28 4.28 0 0 1 15.54 3h-3.09v12.4a2.59 2.59 0 0 1-2.59 2.5c-1.42 0-2.6-1.16-2.6-2.6 0-1.72 1.66-3.01 3.37-2.48V9.66c-3.45-.46-6.47 2.22-6.47 5.64 0 3.33 2.76 5.7 5.69 5.7 3.14 0 5.69-2.55 5.69-5.7V9.01a7.35 7.35 0 0 0 4.3 1.38V7.3s-1.88.09-3.24-1.48z" /></svg>}</a>)}</div>}</div></div>
         </footer>
       </div>
     </>
