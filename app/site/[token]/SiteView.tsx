@@ -216,7 +216,7 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
   const secStyles = (((r as any).site_settings?.secStyle ?? {}) as Record<string, { bg?: string; accent?: string; text?: string; head?: string; body?: string; title?: string; titleFont?: string; pt?: number; pb?: number }>)
   const famOf = (k?: string) => (k && FONT_OPTIONS[k] ? FONT_OPTIONS[k].family : null)
   const hexOk = (v?: string) => (v && /^#[0-9a-fA-F]{3,8}$/.test(v) ? v : null)
-  const pageBg = page === 'galleries' ? hexOk(secStyles.portfolio?.bg) : page === 'about' ? hexOk(secStyles.about?.bg) : null
+  const pageBg = page === 'galleries' ? hexOk(secStyles.portfolio?.bg) : page === 'about' ? hexOk(secStyles.aboutpage?.bg) : null
   const secCss = Object.entries(secStyles).map(([id, v]) => {
     if (!v || !/^[A-Za-z0-9_-]+$/.test(id)) return ''
     const rules: string[] = []
@@ -262,6 +262,7 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
       <nav
         data-name="Menu bar"
         id="nav"
+        {...(isPreview && page !== 'home' ? { 'data-sec': 'menubar' } : {})}
         className={overlay ? 'absolute inset-x-0 top-0 z-20' : t.menu.none ? 'relative z-20' : 'sticky top-0 z-20'}
         style={overlay ? { color: '#fff' } : t.menu.none ? { color: ink } : { color: ink, background: `color-mix(in srgb, ${t.menu.bg ?? bg} 94%, transparent)`, backdropFilter: 'blur(8px)', borderBottom: `1px solid ${line}` }}
       >
@@ -581,14 +582,14 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
           const H = (st: any = {}) => <h2 className="el-about_title" style={{ ...headStyle, fontSize: 'clamp(1.9rem, 3.8vw, 3rem)', lineHeight: 1.08, ...st }}>{heading}</h2>
           const P = (list: string[], color: string = soft) => list.map((x, i) => <p key={i} className="el-about_text leading-[1.85]" style={{ color, fontSize: fsp('fs-about', 16) }}>{x}</p>)
           const dark = '#2b1f17'
-          const out = (node: React.ReactNode) => sec('about', null, node, tinted, false, ad === 'saffron' ? '#ece8e4' : ad === 'cumin' ? '#ebe6e0' : undefined)
-          const outF = (node: React.ReactNode) => sec('about', null, node, tinted, true)
-          const outB = (node: React.ReactNode) => <section id="about" className="scroll-mt-16" style={{ background: tinted ? tint : undefined, paddingBottom: 'var(--space)' }}>{node}</section>
+          const out = (node: React.ReactNode) => sec(sectionMode ? 'about' : 'aboutpage', null, node, tinted, false, ad === 'saffron' ? '#ece8e4' : ad === 'cumin' ? '#ebe6e0' : undefined)
+          const outF = (node: React.ReactNode) => sec(sectionMode ? 'about' : 'aboutpage', null, node, tinted, true)
+          const outB = (node: React.ReactNode) => <section id={sectionMode ? 'about' : 'aboutpage'} className="scroll-mt-16" style={{ background: tinted ? tint : undefined, paddingBottom: 'var(--space)' }}>{node}</section>
           const loves: string[] = Array.isArray(aboutSet?.loves) ? aboutSet.loves.filter(Boolean).slice(0, 5) : []
           const facts: { q: string; a: string }[] = Array.isArray(aboutSet?.facts) ? aboutSet.facts.filter((f: any) => f?.q).slice(0, 8) : []
           const stats: { n: string; l: string }[] = Array.isArray(aboutSet?.stats) ? aboutSet.stats.filter((f: any) => f?.n).slice(0, 4) : []
           if (ad === 'lyra') return (
-            <section id="about" className="scroll-mt-16" style={{ background: tinted ? tint : undefined }}>
+            <section id={sectionMode ? 'about' : 'aboutpage'} className="scroll-mt-16" style={{ background: tinted ? tint : undefined }}>
               <div className="grid md:grid-cols-[48.4%_1fr]">
                 <div className="relative overflow-hidden" style={{ aspectRatio: '0.445' }}><div style={{ position: 'absolute', inset: 0 }}>{img()}</div></div>
                 <div className="flex flex-col justify-center" style={{ padding: '4% 4% 4% 5.2%' }}>
@@ -669,10 +670,10 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
           }
           if (ad === 'draco') {
             const okc = (v: any) => (typeof v === 'string' && /^#[0-9a-f]{3,8}$/i.test(v.trim()) ? v.trim() : '')
-            const ssA: any = (r as any).site_settings?.secStyle?.about ?? {}
+            const ssA: any = (r as any).site_settings?.secStyle?.[sectionMode ? 'about' : 'aboutpage'] ?? {}
             const bgc = okc(ssA.bg) || dark
             const cream = okc(ssA.text) || '#f3ead8'
-            const sectionD = (node: React.ReactNode) => <section id="about" className="scroll-mt-16" style={{ background: bgc }}>{node}</section>
+            const sectionD = (node: React.ReactNode) => <section id={sectionMode ? 'about' : 'aboutpage'} className="scroll-mt-16" style={{ background: bgc }}>{node}</section>
             const dh = String(aboutSet?.heading ?? '').trim() || ('Hi I am\n' + name)
             const txt = (k: string, d: string) => String((r as any).site_settings?.text?.[k] ?? d)
             const lv: string[] = loves.length > 0 ? loves : ['Traveling to new places with my camera', 'The outdoors — hiking, camping, and long drives', 'Meeting new people and hearing their story']
@@ -4105,7 +4106,7 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
         )}
 
         {visible.map((k, i) => (
-          <React.Fragment key={k}>{((hid: boolean) => { curSec.k = k; const zv = Number(secZoom[k]); const zk = zv > 0.39 && zv < 0.995 ? zv : 1; const bgv = hexOk(secStyles[k]?.bg); const outer: React.CSSProperties = { background: bgv ?? undefined }; const inner = <div style={zk < 1 ? ({ zoom: zk } as React.CSSProperties) : undefined}>{renderSection(k, i % 2 === 1)}</div>; return isPreview ? (<div data-sec={k} data-secbg={k} data-sc={zk} style={hid ? { display: 'none' } : outer}>{hid ? null : inner}</div>) : hid ? null : (zk < 1 || bgv) ? (<div data-secbg={k} style={outer}>{inner}</div>) : renderSection(k, i % 2 === 1) })(((r as any).site_settings?.hiddenSecs ?? []).includes(k))}</React.Fragment>
+          <React.Fragment key={k}>{((hid: boolean) => { curSec.k = k; const sk = page === 'about' && k === 'about' ? 'aboutpage' : k; const zv = Number(secZoom[sk]); const zk = zv > 0.39 && zv < 0.995 ? zv : 1; const bgv = hexOk(secStyles[sk]?.bg); const outer: React.CSSProperties = { background: bgv ?? undefined }; const inner = <div style={zk < 1 ? ({ zoom: zk } as React.CSSProperties) : undefined}>{renderSection(k, i % 2 === 1)}</div>; return isPreview ? (<div data-sec={sk} data-secbg={sk} data-sc={zk} style={hid ? { display: 'none' } : outer}>{hid ? null : inner}</div>) : hid ? null : (zk < 1 || bgv) ? (<div data-secbg={sk} style={outer}>{inner}</div>) : renderSection(k, i % 2 === 1) })(((r as any).site_settings?.hiddenSecs ?? []).includes(k))}</React.Fragment>
         ))}
 
         {page === 'galleries' && visible.length > 0 && (
