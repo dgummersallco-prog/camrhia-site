@@ -1456,9 +1456,9 @@ export default function CamiDesigner() {
                 return (
                   <div className="mt-4">
                     <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-soft">Blog posts</p>
-                    <div className="mt-2 grid grid-cols-6 gap-2">
+                    <div className="mt-2 grid gap-2" style={{ gridTemplateColumns: 'repeat(6, minmax(0, 1fr))' }}>
                       {Array.from({ length: bpCount }, (_, i) => (
-                        <button key={i} type="button" onClick={() => { setBpIdx(i); setSelSec('bp' + i); setPick(null) }} className={'aspect-square w-full rounded-full border text-sm ' + (bpI === i ? 'border-twilight bg-twilight text-white' : 'border-white/80 bg-white text-ink')}>{i + 1}</button>
+                        <button key={i} type="button" onClick={() => { setBpIdx(i); setSelSec('bp' + i); setPick(null) }} className={'h-9 w-full min-w-0 rounded-full border text-sm ' + (bpI === i ? 'border-twilight bg-twilight text-white' : 'border-white/80 bg-white text-ink')}>{i + 1}</button>
                       ))}
                     </div>
                     <div className="mt-3 rounded-xl border border-line bg-white px-4 py-3 text-sm text-ink">
@@ -1471,9 +1471,9 @@ export default function CamiDesigner() {
               {leftTab === 'design' && curPage === 'gpages' && (
           <div className="mt-4">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-soft">Gallery pages</p>
-            <div className="mt-2 grid grid-cols-6 gap-2">
+            <div className="mt-2 grid gap-2" style={{ gridTemplateColumns: 'repeat(6, minmax(0, 1fr))' }}>
               {Array.from({ length: phCountFor(String((set as any).galindex?.layout ?? '')) }, (_, i) => (
-                <button key={i} type="button" onClick={() => { setGpIdx(i); setSelSec('gpg' + i); setPick(null) }} className={'aspect-square w-full rounded-full border text-sm text-ink ' + (gpIdx === i ? 'border-twilight bg-twilight text-white' : 'border-white/80 bg-white')}>{i + 1}</button>
+                <button key={i} type="button" onClick={() => { setGpIdx(i); setSelSec('gpg' + i); setPick(null) }} className={'h-9 w-full min-w-0 rounded-full border text-sm text-ink ' + (gpIdx === i ? 'border-twilight bg-twilight text-white' : 'border-white/80 bg-white')}>{i + 1}</button>
               ))}
             </div>
           </div>
