@@ -139,7 +139,7 @@ function writeTextKey(n: any, key: string, v: string) {
     }
     const real = arr.filter(okp).sort((a, c) => String(c.date ?? '').localeCompare(String(a.date ?? '')))
     const tgt = real[Number(bm[2])]
-    if (tgt) { const i = arr.indexOf(tgt); arr[i] = { ...tgt, [bm[1] === 't' ? 'title' : bm[1] === 'd' ? 'dateText' : 'body']: v } }
+    if (tgt) { const i = arr.indexOf(tgt); arr[i] = { ...tgt, edited: true, [bm[1] === 't' ? 'title' : bm[1] === 'd' ? 'dateText' : 'body']: v } }
     b.posts = arr
     return
   }
