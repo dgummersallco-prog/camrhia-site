@@ -467,8 +467,9 @@ export default function CamiDesigner() {
   useEffect(() => {
     if (!selSec) return
     const ask = () => { try { frameRef.current?.contentWindow?.postMessage({ type: 'camrhia-getbg', key: selSec }, '*') } catch {} }
-    const ts = [400, 900, 1500, 2300, 3200, 4500, 6500, 9000, 13000].map((ms) => setTimeout(ask, ms))
-    return () => { ts.forEach(clearTimeout) }
+    const ts = [400, 900, 1500, 2300].map((ms) => setTimeout(ask, ms))
+    const iv = setInterval(ask, 1500)
+    return () => { ts.forEach(clearTimeout); clearInterval(iv) }
   }, [selSec])
 
   const [layers, setLayers] = useState<{ id: string; kind: string; label: string; hidden: boolean; ad: string }[]>([])
@@ -593,7 +594,7 @@ export default function CamiDesigner() {
     setFrameBusy(true)
     const bt = setTimeout(() => setFrameBusy(false), 5000)
     setPick(null); setSelPh(null); setSelBtn(null); setSelBox(null); setSelAp(null); setSelAr(null); setSecCur(null)
-    setSelSec(curPage === 'gpages' ? 'gpg' + gpIdx : curPage === 'home' ? 'hero' : curPage === 'booking' ? 'booking' : curPage === 'galleries' ? 'galsec' : curPage === 'about' ? 'about' : curPage === 'blog' ? 'blog' : curPage === 'bpages' ? 'bp' + bpIdx : null)
+    setSelSec(curPage === 'gpages' ? 'gpg' + gpIdx : curPage === 'home' ? 'hero' : curPage === 'booking' ? 'booking' : curPage === 'galleries' ? 'galsec' : curPage === 'about' ? 'aboutpage' : curPage === 'blog' ? 'blog' : curPage === 'bpages' ? 'bp' + bpIdx : null)
     return () => clearTimeout(bt)
   }, [curPage])
   useEffect(() => {
@@ -1455,9 +1456,9 @@ export default function CamiDesigner() {
                 return (
                   <div className="mt-4">
                     <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-soft">Blog posts</p>
-                    <div className="mt-2 flex flex-wrap gap-2">
+                    <div className="mt-2 grid grid-cols-6 gap-2">
                       {Array.from({ length: bpCount }, (_, i) => (
-                        <button key={i} type="button" onClick={() => { setBpIdx(i); setSelSec('bp' + i); setPick(null) }} className={'h-10 w-10 rounded-full border text-sm ' + (bpI === i ? 'border-twilight bg-twilight text-white' : 'border-white/80 bg-white text-ink')}>{i + 1}</button>
+                        <button key={i} type="button" onClick={() => { setBpIdx(i); setSelSec('bp' + i); setPick(null) }} className={'aspect-square w-full rounded-full border text-sm ' + (bpI === i ? 'border-twilight bg-twilight text-white' : 'border-white/80 bg-white text-ink')}>{i + 1}</button>
                       ))}
                     </div>
                     <div className="mt-3 rounded-xl border border-line bg-white px-4 py-3 text-sm text-ink">
@@ -1470,9 +1471,9 @@ export default function CamiDesigner() {
               {leftTab === 'design' && curPage === 'gpages' && (
           <div className="mt-4">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-soft">Gallery pages</p>
-            <div className="mt-2 flex flex-wrap gap-2">
+            <div className="mt-2 grid grid-cols-6 gap-2">
               {Array.from({ length: phCountFor(String((set as any).galindex?.layout ?? '')) }, (_, i) => (
-                <button key={i} type="button" onClick={() => { setGpIdx(i); setSelSec('gpg' + i); setPick(null) }} className={'h-10 w-10 rounded-full border text-sm text-ink ' + (gpIdx === i ? 'border-twilight bg-twilight text-white' : 'border-white/80 bg-white')}>{i + 1}</button>
+                <button key={i} type="button" onClick={() => { setGpIdx(i); setSelSec('gpg' + i); setPick(null) }} className={'aspect-square w-full rounded-full border text-sm text-ink ' + (gpIdx === i ? 'border-twilight bg-twilight text-white' : 'border-white/80 bg-white')}>{i + 1}</button>
               ))}
             </div>
           </div>
