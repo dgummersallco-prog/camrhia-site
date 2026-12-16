@@ -419,7 +419,7 @@ function Rainier({ post, backHref, sty }: PP) {
     <>
       <div style={{ position: 'relative', color: '#fff' }}>
         <Pic p={post} ratio="16/7" style={{ aspectRatio: 'auto', height: 'clamp(380px, 58vw, 720px)' }} />
-        <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', padding: 'clamp(20px, 3vw, 44px) max(24px, 5vw)', background: 'linear-gradient(transparent 45%, rgba(0,0,0,.72))' }}>
+        <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', padding: 'clamp(20px, 3vw, 44px) max(24px, 5vw)', background: 'linear-gradient(rgba(0,0,0,.35), transparent 22%, transparent 45%, rgba(0,0,0,.72))' }}>
           <p className={sty.idx != null && sty.idx >= 0 ? 'el-bpd' + sty.idx : 'el-blog_date'} style={{ ...small, fontSize: 14, fontWeight: 500, letterSpacing: '0.25em', fontFamily: ff, margin: '0 0 8px' }}>{(post.dateText ?? fmtDate(post.date))}</p>
           <h1 className={sty.idx != null && sty.idx >= 0 ? 'el-bpt' + sty.idx : 'el-blog_ptitle'} data-pid={post.id} style={{ ...sty.head, fontWeight: 400, fontSize: 'clamp(2.4rem, 6vw, 5rem)', lineHeight: 1.08, margin: 0, color: '#fff' }}>{post.title}</h1>
         </div>
@@ -435,8 +435,8 @@ function Denali({ post, backHref, sty }: PP) {
   const ff = (sty.head as any).fontFamily
   return (
     <main className="mx-auto max-w-6xl px-6 pb-24 pt-14">
-      <div className="grid lg:grid-cols-[28%_1fr]" style={{ columnGap: 'clamp(24px, 2.4vw, 32px)', rowGap: 28 }}>
-        <div className="self-start lg:sticky lg:top-10">
+      <div className="grid md:grid-cols-[28%_1fr]" style={{ columnGap: 'clamp(24px, 2.4vw, 32px)', rowGap: 28 }}>
+        <div className="self-start md:sticky md:top-10">
           <Back href={backHref} sty={sty} />
           <p className={sty.idx != null && sty.idx >= 0 ? 'el-bpd' + sty.idx : 'el-blog_date'} style={{ ...small, fontSize: 14, fontWeight: 700, letterSpacing: '0.2em', color: sty.accent, fontFamily: ff, margin: 'clamp(20px, 3vw, 36px) 0 14px' }}>{(post.dateText ?? fmtDate(post.date))}</p>
           <h1 className={sty.idx != null && sty.idx >= 0 ? 'el-bpt' + sty.idx : 'el-blog_ptitle'} data-pid={post.id} style={{ ...sty.head, fontWeight: 400, fontSize: 'clamp(2.2rem, 4.6vw, 3.9rem)', lineHeight: 1.15, margin: 0 }}>{post.title}</h1>
@@ -454,7 +454,7 @@ function Olympus({ post, backHref, sty }: PP) {
   const ff = (sty.head as any).fontFamily
   return (
     <div style={{ background: '#1c1c1c', color: '#f4efe7', minHeight: '100vh' }}>
-      <main className="mx-auto max-w-6xl px-6 pb-24 pt-6">
+      <main className="mx-auto max-w-6xl px-6 pb-24 pt-24">
         <Back href={backHref} sty={d} />
         <p className={sty.idx != null && sty.idx >= 0 ? 'el-bpd' + sty.idx : 'el-blog_date'} style={{ ...small, fontSize: 12, fontWeight: 700, letterSpacing: '0.25em', color: '#f0c14b', fontFamily: ff, textAlign: 'center', margin: 'clamp(20px, 3vw, 36px) 0 14px' }}>{(post.dateText ?? fmtDate(post.date))}</p>
         <h1 className={sty.idx != null && sty.idx >= 0 ? 'el-bpt' + sty.idx : 'el-blog_ptitle'} data-pid={post.id} style={{ ...sty.head, fontWeight: 400, fontSize: 'clamp(2.4rem, 5.8vw, 4.9rem)', lineHeight: 1.1, textAlign: 'center', margin: '0 auto', maxWidth: 900, color: '#fff' }}>{post.title}</h1>
@@ -468,7 +468,7 @@ function Whitney({ post, backHref, sty }: PP) {
   const ff = (sty.head as any).fontFamily
   return (
     <main className="mx-auto px-6 pb-24 pt-6" style={{ maxWidth: 1040 }}>
-      <style>{`.bp-cap p:first-of-type::first-letter{float:left;font-size:5em;line-height:.78;padding:8px 12px 0 0;color:${sty.accent}}`}</style>
+      <style>{`.bp-cap p:first-of-type::first-letter{float:left;font-size:6.5em;line-height:.8;padding:8px 12px 0 0;color:${sty.accent}}`}</style>
       <Back href={backHref} sty={sty} />
       <p className={sty.idx != null && sty.idx >= 0 ? 'el-bpd' + sty.idx : 'el-blog_date'} style={{ ...small, fontSize: 14, fontWeight: 700, letterSpacing: '0.25em', color: sty.accent, fontFamily: ff, textAlign: 'center', margin: 'clamp(8px, 1.4vw, 16px) 0 10px' }}>{(post.dateText ?? fmtDate(post.date))}</p>
       <h1 className={sty.idx != null && sty.idx >= 0 ? 'el-bpt' + sty.idx : 'el-blog_ptitle'} data-pid={post.id} style={{ ...sty.head, fontWeight: 400, fontSize: 'clamp(2.4rem, 6vw, 5rem)', lineHeight: 1.1, textAlign: 'center', margin: 0 }}>{post.title}</h1>
@@ -482,7 +482,7 @@ function Elbrus({ post, backHref, sty }: PP) {
   return (
     <main className="mx-auto max-w-6xl px-6 pb-24 pt-6">
       <Back href={backHref} sty={sty} />
-      <div className="grid items-center lg:grid-cols-[1fr_54%]" style={{ marginTop: 'clamp(14px, 2vw, 24px)', columnGap: 'clamp(20px, 2.8vw, 40px)', rowGap: 28 }}>
+      <div className="grid items-center md:grid-cols-[1fr_54%]" style={{ marginTop: 'clamp(14px, 2vw, 24px)', columnGap: 'clamp(20px, 2.8vw, 40px)', rowGap: 28 }}>
         <div>
           <p className={sty.idx != null && sty.idx >= 0 ? 'el-bpd' + sty.idx : 'el-blog_date'} style={{ ...small, fontSize: 14, fontWeight: 700, letterSpacing: '0.2em', color: sty.accent, fontFamily: ff, margin: '0 0 clamp(14px, 2vw, 24px)' }}>{(post.dateText ?? fmtDate(post.date))}</p>
           <h1 className={sty.idx != null && sty.idx >= 0 ? 'el-bpt' + sty.idx : 'el-blog_ptitle'} data-pid={post.id} style={{ ...sty.head, fontWeight: 400, fontSize: 'clamp(2.4rem, 5.8vw, 5rem)', lineHeight: 1.1, margin: 0 }}>{post.title}</h1>
@@ -511,7 +511,7 @@ function Shasta({ post, backHref, sty }: PP) {
   return (
     <main className="mx-auto max-w-6xl px-6 pb-24 pt-6">
       <Back href={backHref} sty={sty} />
-      <div className="grid items-center lg:grid-cols-[50%_1fr]" style={{ marginTop: 'clamp(24px, 3.6vw, 48px)', columnGap: 'clamp(28px, 4vw, 52px)', rowGap: 36 }}>
+      <div className="grid items-center md:grid-cols-[50%_1fr]" style={{ marginTop: 'clamp(24px, 3.6vw, 48px)', columnGap: 'clamp(28px, 4vw, 52px)', rowGap: 36 }}>
         <div style={{ background: '#fff', padding: 'clamp(10px, 1.6vw, 18px) clamp(10px, 1.6vw, 18px) clamp(30px, 4.6vw, 52px)', boxShadow: '0 14px 36px rgba(60,40,20,.2)', transform: 'rotate(-3deg)' }}><Pic p={post} ratio="6/5" /></div>
         <div>
           <p className={sty.idx != null && sty.idx >= 0 ? 'el-bpd' + sty.idx : 'el-blog_date'} style={{ ...small, fontSize: 13, fontWeight: 600, letterSpacing: '0.25em', color: sty.accent, fontFamily: ff, margin: '0 0 clamp(10px, 1.6vw, 18px)' }}>{(post.dateText ?? fmtDate(post.date))}</p>
@@ -531,8 +531,8 @@ function Blanc({ post, backHref, sty }: PP) {
       <Back href={backHref} sty={sty} />
       <p className={sty.idx != null && sty.idx >= 0 ? 'el-bpd' + sty.idx : 'el-blog_date'} style={{ ...small, fontSize: 14, fontWeight: 700, letterSpacing: '0.2em', color: sty.accent, fontFamily: ff, margin: 'clamp(16px, 2.4vw, 30px) 0 6px' }}>{(post.dateText ?? fmtDate(post.date))}</p>
       <h1 className={sty.idx != null && sty.idx >= 0 ? 'el-bpt' + sty.idx : 'el-blog_ptitle'} data-pid={post.id} style={{ ...sty.head, fontWeight: 400, fontSize: 'clamp(2.6rem, 7.4vw, 6rem)', lineHeight: 1.05, margin: 0 }}>{post.title}</h1>
-      <div className="grid lg:grid-cols-[36%_1fr]" style={{ marginTop: 'clamp(24px, 3.4vw, 44px)', columnGap: 'clamp(28px, 4.4vw, 56px)', rowGap: 32 }}>
-        <div className="relative aspect-[3/4] lg:aspect-auto" style={{ background: '#e4e2de' }}>
+      <div className="grid md:grid-cols-[36%_1fr]" style={{ marginTop: 'clamp(24px, 3.4vw, 44px)', columnGap: 'clamp(28px, 4.4vw, 56px)', rowGap: 32 }}>
+        <div className="relative aspect-[3/4] md:aspect-auto" style={{ background: '#e4e2de' }}>
           {u
             // eslint-disable-next-line @next/next/no-img-element
             ? <img src={u} alt="" className="object-cover" style={fill} />
@@ -567,11 +567,10 @@ function Fuji({ post, backHref, sty }: PP) {
   const ff = (sty.head as any).fontFamily
   return (
     <main className="mx-auto max-w-6xl px-6 pb-24 pt-6">
-      <Back href={backHref} sty={sty} />
       <p className={sty.idx != null && sty.idx >= 0 ? 'el-bpd' + sty.idx : 'el-blog_date'} style={{ ...small, fontSize: 14, fontWeight: 500, letterSpacing: '0.3em', color: sty.accent, fontFamily: ff, textAlign: 'center', margin: 'clamp(24px, 3.6vw, 44px) 0 14px' }}>{(post.dateText ?? fmtDate(post.date))}</p>
       <h1 className={sty.idx != null && sty.idx >= 0 ? 'el-bpt' + sty.idx : 'el-blog_ptitle'} data-pid={post.id} style={{ ...sty.head, fontWeight: 400, fontSize: 'clamp(2.4rem, 5.8vw, 4.9rem)', lineHeight: 1.1, textAlign: 'center', margin: '0 auto', maxWidth: 900 }}>{post.title}</h1>
       <div style={{ marginTop: 'clamp(24px, 3.4vw, 44px)' }}><Pic p={post} ratio="2/1" /></div>
-      <div className="lg:columns-2" style={{ marginTop: 'clamp(28px, 4vw, 52px)', columnGap: 'clamp(28px, 5vw, 56px)', padding: '0 clamp(0px, 0.6vw, 8px)' }}><Body post={post} sty={sty} serif size={16.5} /></div>
+      <div className="md:columns-2" style={{ marginTop: 'clamp(28px, 4vw, 52px)', columnGap: 'clamp(28px, 5vw, 56px)', padding: '0 clamp(0px, 0.6vw, 8px)' }}><Body post={post} sty={sty} serif size={16.5} /></div>
     </main>
   )
 }
@@ -580,14 +579,14 @@ function Cervin({ post, backHref, sty }: PP) {
   const ff = (sty.head as any).fontFamily
   const fill: React.CSSProperties = { position: 'absolute', inset: 0, width: '100%', height: '100%' }
   return (
-    <div className="grid lg:grid-cols-[44.7%_1fr]">
-      <div className="relative lg:sticky lg:top-0 lg:h-screen" style={{ minHeight: '55vh', background: '#e4e2de' }}>
+    <div className="grid md:grid-cols-[44.7%_1fr]">
+      <div className="relative md:sticky md:top-0 md:h-screen" style={{ minHeight: '55vh', background: '#e4e2de' }}>
         {u
           // eslint-disable-next-line @next/next/no-img-element
           ? <img src={u} alt="" className="object-cover" style={fill} />
           : <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" style={fill}><rect width="100" height="100" fill="#e4e2de" /><path d="M0 78 L28 42 L44 62 L62 30 L100 78 Z" fill="#c9c6c1" /><circle cx="74" cy="26" r="7" fill="#d3d0cb" /></svg>}
       </div>
-      <div className="px-6 pb-24 pt-10 lg:px-12">
+      <div className="px-6 pb-24 pt-10 md:px-12 md:pt-28">
         <div style={{ maxWidth: 560 }}>
           <Back href={backHref} sty={sty} />
           <p className={sty.idx != null && sty.idx >= 0 ? 'el-bpd' + sty.idx : 'el-blog_date'} style={{ ...small, fontSize: 14, fontWeight: 700, letterSpacing: '0.2em', color: sty.accent, fontFamily: ff, margin: 'clamp(20px, 3vw, 36px) 0 10px' }}>{(post.dateText ?? fmtDate(post.date))}</p>

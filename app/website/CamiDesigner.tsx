@@ -1,4 +1,5 @@
 'use client'
+import { samplePost } from '@/lib/blogSamples'
 import { phCountFor, phNameFor } from '@/lib/phGalleryNames'
 
 import { structureOf } from '@/lib/siteTheme'
@@ -134,7 +135,7 @@ function writeTextKey(n: any, key: string, v: string) {
     const okp = (p: any) => p && p.slug && p.title && p.published !== false
     if (!arr.some(okp)) {
       const N = ({ danube: 6, loire: 3, rhine: 2, seine: 5, thames: 6, tiber: 4, volga: 4, elbe: 6, ebro: 6, tagus: 5, arno: 3, rhone: 4 } as Record<string, number>)[String(b.listDesign ?? '')] ?? 3
-      arr = Array.from({ length: N }, (_, k) => ({ id: 'sample' + k, slug: 'sample-' + (k + 1), title: k === 0 ? 'A sample blog post' : 'Sample blog post ' + (k + 1), date: '2026-11-' + String(20 - k * 2).padStart(2, '0'), cover: null, excerpt: 'A short preview of what this post is about goes here.', body: 'Share the story behind a session here. Tell people how it came together, what you loved about it, and what you hope they take away.\n\nAdd more paragraphs, tips and photos as you go.', published: true }))
+      arr = Array.from({ length: N }, (_, k) => ({ id: 'sample' + k, slug: 'sample-' + (k + 1), title: k === 0 ? samplePost(String((b as any).postDesign ?? '')).title : 'Sample blog post ' + (k + 1), date: '2026-11-' + String(20 - k * 2).padStart(2, '0'), cover: null, excerpt: 'A short preview of what this post is about goes here.', body: samplePost(String((b as any).postDesign ?? '')).body, published: true }))
     }
     const real = arr.filter(okp).sort((a, c) => String(c.date ?? '').localeCompare(String(a.date ?? '')))
     const tgt = real[Number(bm[2])]
@@ -542,7 +543,7 @@ export default function CamiDesigner() {
     void commit((n: Prof) => {
       const x: any = (n.site_settings = n.site_settings ?? {})
       const b: any = (x.blog = { ...(x.blog ?? {}) })
-      b.posts = Array.from({ length: N }, (_, k) => ({ id: 'sample' + k, slug: 'sample-' + (k + 1), title: k === 0 ? 'A sample blog post' : 'Sample blog post ' + (k + 1), date: '2026-11-' + String(20 - k * 2).padStart(2, '0'), cover: null, excerpt: 'A short preview of what this post is about goes here.', body: 'Share the story behind a session here. Tell people how it came together, what you loved about it, and what you hope they take away.\n\nAdd more paragraphs, tips and photos as you go.', published: true }))
+      b.posts = Array.from({ length: N }, (_, k) => ({ id: 'sample' + k, slug: 'sample-' + (k + 1), title: k === 0 ? samplePost(String((b as any).postDesign ?? '')).title : 'Sample blog post ' + (k + 1), date: '2026-11-' + String(20 - k * 2).padStart(2, '0'), cover: null, excerpt: 'A short preview of what this post is about goes here.', body: samplePost(String((b as any).postDesign ?? '')).body, published: true }))
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [curPage, form])
@@ -1440,13 +1441,13 @@ export default function CamiDesigner() {
                 ))}
               </div>
               {leftTab === 'design' && curPage === 'bpages' && (() => {
-                const SB = 'Share the story behind a session here. Tell people how it came together, what you loved about it, and what you hope they take away.\n\nAdd more paragraphs, tips and photos as you go.'
-                const cur: any = bpReal[bpI] ?? { title: bpI === 0 ? 'A sample blog post' : 'Sample blog post ' + (bpI + 1), date: '2026-11-' + String(20 - bpI * 2).padStart(2, '0'), excerpt: 'A short preview of what this post is about goes here.', body: SB }
+                const SB = samplePost(String(((form.site_settings ?? {}) as any).blog?.postDesign ?? '')).body
+                const cur: any = bpReal[bpI] ?? { title: bpI === 0 ? samplePost(String(((form.site_settings ?? {}) as any).blog?.postDesign ?? '')).title : 'Sample blog post ' + (bpI + 1), date: '2026-11-' + String(20 - bpI * 2).padStart(2, '0'), excerpt: 'A short preview of what this post is about goes here.', body: SB }
                 const mut = (field: string, v: string) => (n: Prof) => {
                   const x: any = (n.site_settings = n.site_settings ?? {})
                   const b: any = (x.blog = { ...(x.blog ?? {}) })
                   let arr: any[] = Array.isArray(b.posts) ? [...b.posts] : []
-                  if (!arr.some((p) => p && p.slug && p.title)) arr = Array.from({ length: bpCount }, (_, k) => ({ id: 'sample' + k, slug: 'sample-' + (k + 1), title: k === 0 ? 'A sample blog post' : 'Sample blog post ' + (k + 1), date: '2026-11-' + String(20 - k * 2).padStart(2, '0'), cover: null, excerpt: 'A short preview of what this post is about goes here.', body: SB, published: true }))
+                  if (!arr.some((p) => p && p.slug && p.title)) arr = Array.from({ length: bpCount }, (_, k) => ({ id: 'sample' + k, slug: 'sample-' + (k + 1), title: k === 0 ? samplePost(String((b as any).postDesign ?? '')).title : 'Sample blog post ' + (k + 1), date: '2026-11-' + String(20 - k * 2).padStart(2, '0'), cover: null, excerpt: 'A short preview of what this post is about goes here.', body: SB, published: true }))
                   const i = arr.findIndex((p) => p && p.slug === bpSlug)
                   if (i >= 0) arr[i] = { ...arr[i], [field]: v }
                   b.posts = arr

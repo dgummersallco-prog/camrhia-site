@@ -10,6 +10,7 @@ import { applyPhotoFx, applyBtnFx, applyBoxFx, applySecAccent } from '@/lib/phot
 import { resolveTheme, NAV_DEFAULTS } from '@/lib/siteTheme'
 import { blogPosts } from '@/lib/blog'
 import { SiteNav } from '../SiteNav'
+import { samplePost } from '@/lib/blogSamples'
 import CustomJs from '@/app/site/CustomJs'
 import { sanitizeCss } from '@/lib/safeCss'
 import { BlogList, BlogPost } from './BlogDesigns'
@@ -44,10 +45,7 @@ export function BlogView({ initial, token, slug }: { initial: Record<string, any
     document.body.dataset.camGroups = JSON.stringify(st?.boxGroups ?? [])
     applySecAccent(st?.secStyle, accent)
   })
-  const blSt = (((r as any).site_settings?.secStyle?.blog) ?? {}) as { bg?: string; text?: string }
   const okHex = (v?: string) => (v && /^#[0-9a-fA-F]{3,8}$/.test(v) ? v : null)
-  const pageBg = okHex(blSt.bg) ?? bg
-  const blogCss = (okHex(blSt.bg) ? `#blog{background:${okHex(blSt.bg)} !important}` : '') + (okHex(blSt.text) ? `#blog{color:${okHex(blSt.text)} !important}` : '')
   const studio: string = r.studio_name ?? r.display_name ?? 'Studio'
   const qs = isPreview ? '?preview=1' : ''
   const base = useSiteBase(token)
@@ -55,11 +53,15 @@ export function BlogView({ initial, token, slug }: { initial: Record<string, any
   const logo: string | null = null
   const ss = (r.site_settings ?? {}) as Record<string, any>
   const realPosts = blogPosts(ss)
-  const SAMPLE_BODY = 'Share the story behind a session here. Tell people how it came together, what you loved about it, and what you hope they take away.\n\nAdd more paragraphs, tips and photos as you go.'
+  const SAMPLE_BODY = samplePost(String(ss.blog?.postDesign ?? '')).body
   const posts = isPreview && realPosts.length === 0
-    ? (Array.from({ length: ({ danube: 6, loire: 3, rhine: 2, seine: 5, thames: 6, tiber: 4, volga: 4, elbe: 6, ebro: 6, tagus: 5, arno: 3, rhone: 4 } as Record<string, number>)[String(ss.blog?.listDesign ?? '')] ?? 3 }, (_, k) => ['sample-' + (k + 1), k === 0 ? 'A sample blog post' : 'Sample blog post ' + (k + 1), '2026-11-' + String(20 - k * 2).padStart(2, '0')] as const)).map(([slug, title, date], i) => ({ id: 'sample' + i, slug, title, date, cover: null, excerpt: 'A short preview of what this post is about goes here.', body: SAMPLE_BODY, published: true }))
+    ? (Array.from({ length: ({ danube: 6, loire: 3, rhine: 2, seine: 5, thames: 6, tiber: 4, volga: 4, elbe: 6, ebro: 6, tagus: 5, arno: 3, rhone: 4 } as Record<string, number>)[String(ss.blog?.listDesign ?? '')] ?? 3 }, (_, k) => ['sample-' + (k + 1), k === 0 ? samplePost(String(ss.blog?.postDesign ?? '')).title : 'Sample blog post ' + (k + 1), '2026-11-' + String(20 - k * 2).padStart(2, '0')] as const)).map(([slug, title, date], i) => ({ id: 'sample' + i, slug, title, date, cover: null, excerpt: 'A short preview of what this post is about goes here.', body: SAMPLE_BODY, published: true }))
     : realPosts
   const post = slug ? posts.find((p) => p.slug === slug) : undefined
+  const bpKey = slug && post ? 'bp' + posts.findIndex((p) => p.slug === slug) : 'blog'
+  const blSt = (((r as any).site_settings?.secStyle?.[bpKey]) ?? {}) as { bg?: string; text?: string }
+  const pageBg = okHex(blSt.bg) ?? bg
+  const blogCss = (okHex(blSt.bg) ? `#blog{background:${okHex(blSt.bg)} !important}` : '') + (okHex(blSt.text) ? `#blog{color:${okHex(blSt.text)} !important}` : '')
   const head: React.CSSProperties = { fontFamily: t.head, fontWeight: 500, letterSpacing: '0.01em' }
   const sty = { head, ink, soft, accent, line, bg, idx: slug ? posts.findIndex((p) => p.slug === slug) : -1 }
   const navPairs: [string, string][] = [['home', `${homeHref}${qs}`], ['galleries', `${base}/galleries${qs}`], ['about', `${base}/about${qs}`], ['book', `${base}/availability${qs}`], ['blog', `${base}/blog${qs}`], ...t.extraPages.map((e) => [e.id, `${base}/p/${e.id}${qs}`] as [string, string])]
@@ -75,7 +77,7 @@ export function BlogView({ initial, token, slug }: { initial: Record<string, any
         <CustomJs code={String(ss.custom_js ?? '')} />
         {(() => { const cc = sanitizeCss(ss.custom_css); return cc ? <style dangerouslySetInnerHTML={{ __html: cc }} /> : null })()}
         <Addons list={(r as any).site_settings?.addons} accent={t.accent} pics={(r as any).site_settings?.slotPics} />
-        <SiteNav t={t} logo={logo} name={studio} homeHref={`${homeHref}${qs}`} headStyle={head} items={items} />
+        <SiteNav t={t} logo={logo} name={studio} homeHref={`${homeHref}${qs}`} headStyle={head} items={items} menubar={isPreview} split={!!(slug && post && !t.menu.bg && !t.menu.solid && String(ss.blog?.postDesign ?? '') === 'cervin')} lead={slug && post && String(ss.blog?.postDesign ?? '') === 'fuji' ? { href: `${base}/blog${qs}`, label: '← All posts' } : undefined} overlay={slug && post && !t.menu.bg && !t.menu.solid ? ({ rainier: '#ffffff', kenya: '#ffffff', olympus: '#f4efe7' } as Record<string, string>)[String(ss.blog?.postDesign ?? '')] : undefined} />
         <section id="blog" data-sec={slug && post ? 'bp' + sty.idx : 'blog'}>
         {slug ? (
           post
