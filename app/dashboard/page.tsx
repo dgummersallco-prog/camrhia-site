@@ -439,9 +439,9 @@ export default function DashboardPage() {
               </section>
             )}
 
+            <div className="mt-8"><GetTheApp /></div>
           </>
         )}
-        <div className="mt-8"><GetTheApp /></div>
       </main>
     </div>
   )
