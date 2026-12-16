@@ -184,7 +184,7 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
     faq: on('faq') && faq.length > 0,
     contact: true,
     explore: true,
-    aboutcta: on('aboutcta'),
+    aboutcta: on('aboutcta') && !(page === 'galleries' && ['jade', 'jasper', 'amber', 'pearl', 'ruby', 'topaz', 'garnet', 'agate', 'quartz', 'moonstone'].includes(String((r as any).site_settings?.galindex?.layout ?? t.galindex.layout))),
     social: isPreview || ['instagram_url', 'facebook_url', 'pinterest_url', 'tiktok_url'].some((k) => !!(r as any)[k] && !t.socialHidden.includes(k)),
   }
   for (const c of t.customs) showMap[c.id] = on(c.id)
