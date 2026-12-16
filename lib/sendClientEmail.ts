@@ -11,7 +11,7 @@ export async function sendClientEmail(opts: { weddingId: string; key: string; li
 
   const { data: wd } = await db
     .from('weddings')
-    .select('owner_id, names, wedding_date, session_type, client_email, client_token, gallery_url, gallery_password')
+    .select('owner_id, names, wedding_date, session_type, client_email, client_token, gallery_url, gallery_password, ask_questions, ask_contract, ask_payment')
     .eq('id', opts.weddingId)
     .maybeSingle()
   const w: any = wd
@@ -53,12 +53,30 @@ export async function sendClientEmail(opts: { weddingId: string; key: string; li
   }
   const subject = fillEmail(subjectT, vars)
   let bodyText = fillEmail(bodyT, vars)
+  if (opts.key === 'booking' && !row?.body) {
+    const want: string[] = []
+    if (w.ask_contract !== false) want.push('sign your contract')
+    if (w.ask_questions !== false) want.push('answer a short questionnaire')
+    if (w.ask_payment !== false) want.push('pay your deposit')
+    if (want.length === 0) {
+      bodyText = bodyText.replace(/To lock in your [^,]+, please take two minutes[^\n]*/, 'Your ' + vars.session_type + ' session on ' + vars.session_date + ' is confirmed. Use the button below to see your session.')
+    } else if (want.length < 3) {
+      const list = want.length === 1 ? want[0] : want.slice(0, -1).join(', ') + ' and ' + want[want.length - 1]
+      bodyText = bodyText.replace('please take two minutes to sign your contract, answer a short questionnaire, and pay your deposit using the button below.', 'please ' + list + ' using the button below.')
+    }
+  }
   if (opts.key === 'gallery' && w.gallery_password) bodyText += '\n\nYour gallery PIN: ' + w.gallery_password
   const link = opts.key === 'declined' ? '' : opts.key === 'gallery' && w.gallery_url ? w.gallery_url : 'https://camrhia.com/c/' + w.client_token
+  const steps: string[] = []
+  if (w.ask_contract !== false) steps.push('sign')
+  if (w.ask_questions !== false) steps.push('answer')
+  if (w.ask_payment !== false) steps.push('pay')
+  const single: Record<string, string> = { sign: 'Sign my contract', answer: 'Answer my questions', pay: 'Pay my deposit' }
+  const bookingLabel = steps.length === 0 ? 'View my session' : steps.length === 1 ? single[steps[0]] : steps.slice(0, -1).join(', ').replace(/^./, (c) => c.toUpperCase()) + ' & ' + steps[steps.length - 1]
   const { html, text } = renderEmail({
     studio,
     bodyText,
-    buttonLabel: (p as any)?.email_design?.button_labels?.[opts.key] || (opts.key === 'booking' ? 'Sign, answer & pay' : opts.key === 'nudge' ? 'Finish my booking' : opts.key === 'balance' ? 'Pay my balance' : opts.key === 'gallery' ? 'View my gallery' : 'Open my session'),
+    buttonLabel: (p as any)?.email_design?.button_labels?.[opts.key] || (opts.key === 'booking' ? bookingLabel : opts.key === 'nudge' ? 'Finish my booking' : opts.key === 'balance' ? 'Pay my balance' : opts.key === 'gallery' ? 'View my gallery' : 'Open my session'),
     link,
     design: p?.email_design ?? null,
   })

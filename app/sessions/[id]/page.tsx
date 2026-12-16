@@ -423,6 +423,35 @@ export default function SessionDetailPage() {
           </div>
         </div>
       )}
+      {(w as any)?.client_email && ((w as any).ask_questions === false || (w as any).ask_contract === false || (w as any).ask_payment === false) && (
+        <div className="mx-auto max-w-5xl px-4 pt-6">
+          <div className="rounded-2xl border border-line bg-card p-4">
+            <div className="text-sm text-ink"><strong>Not asked yet.</strong> Send any of these to your client when you are ready.</div>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {([['questions', 'questionnaire', 'ask_questions'], ['contract', 'contract', 'ask_contract'], ['payment', 'payment request', 'ask_payment']] as [string, string, string][]).filter(([, , col]) => (w as any)[col] === false).map(([step, label]) => (
+                <button
+                  key={step}
+                  type="button"
+                  onClick={async () => {
+                    const { supabase: s } = await import('@/lib/supabase')
+                    const { data: ss } = await s!.auth.getSession()
+                    const res = await fetch('/api/session/ask', {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (ss.session?.access_token ?? '') },
+                      body: JSON.stringify({ weddingId: (w as any).id, step }),
+                    })
+                    if (res.ok) window.location.reload()
+                    else alert('Could not send. Please try again.')
+                  }}
+                  className="rounded-full bg-twilight px-5 py-2 text-sm font-medium text-white"
+                >
+                  Send {label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
       <main className="mx-auto max-w-5xl px-6 py-10">
         <Link href="/sessions" className="text-sm text-ink-soft hover:text-ink">← All sessions</Link>
         {error && <p className="mt-4 text-sm text-red-600">{error}</p>}

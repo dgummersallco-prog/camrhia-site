@@ -41,6 +41,7 @@ export default function EmailsPage() {
   const [design, setDesign] = useState<EmailDesign>({})
   const [designNote, setDesignNote] = useState('')
   const [autoSend, setAutoSend] = useState(false)
+  const [inc, setInc] = useState({ questions: true, contract: true, payment: true })
   const [studio, setStudio] = useState('Your Studio')
   const [person, setPerson] = useState('Your Name')
   const [previewKey, setPreviewKey] = useState('booking')
@@ -57,11 +58,12 @@ export default function EmailsPage() {
       const { data: { user } } = await supabase!.auth.getUser()
       if (!user) { router.push('/login'); return }
       setUid(user.id)
-      const { data: p } = await supabase!.from('profiles').select('studio_name, display_name, email_design, auto_send_booking_email').eq('id', user.id).maybeSingle()
+      const { data: p } = await supabase!.from('profiles').select('studio_name, display_name, email_design, auto_send_booking_email, book_include_questions, book_include_contract, book_include_payment').eq('id', user.id).maybeSingle()
       if (p?.studio_name) setStudio(p.studio_name)
       if (p?.display_name) setPerson(p.display_name)
       if (p?.email_design) setDesign(p.email_design as EmailDesign)
       setAutoSend((p as any)?.auto_send_booking_email === true)
+      setInc({ questions: (p as any)?.book_include_questions !== false, contract: (p as any)?.book_include_contract !== false, payment: (p as any)?.book_include_payment !== false })
       const { data: rows } = await supabase!.from('email_templates').select('*').eq('owner_id', user.id)
       const merged = defs.map((d) => {
         const r: any = (rows || []).find((x: any) => x.key === d.key)
@@ -99,6 +101,12 @@ export default function EmailsPage() {
     setAutoSend(v)
     if (!uid) return
     await supabase!.from('profiles').update({ auto_send_booking_email: v }).eq('id', uid)
+  }
+
+  async function chooseInclude(k: 'questions' | 'contract' | 'payment', v: boolean) {
+    setInc((x) => ({ ...x, [k]: v }))
+    if (!uid) return
+    await supabase!.from('profiles').update({ ['book_include_' + k]: v }).eq('id', uid)
   }
 
   const setD = (c: Partial<EmailDesign>) => { setDesign((d) => ({ ...d, ...c })); setDesignNote('') }
@@ -179,6 +187,19 @@ export default function EmailsPage() {
                       {title}
                     </span>
                     <span className="mt-1 block text-xs text-ink-soft">{text}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="rounded-2xl border border-line bg-card p-5">
+              <h2 className="font-fraunces text-xl text-ink">What the client does first</h2>
+              <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                {([['questions', 'Questionnaire'], ['contract', 'Contract'], ['payment', 'Payment']] as ['questions' | 'contract' | 'payment', string][]).map(([k, label]) => (
+                  <button key={k} type="button" onClick={() => chooseInclude(k, !inc[k])} className={'rounded-xl border p-4 text-left text-sm font-semibold text-ink transition ' + (inc[k] ? 'border-twilight bg-twilight/10' : 'border-line bg-card hover:border-twilight/60')}>
+                    <span className="flex items-center gap-2">
+                      <span className={'flex h-4 w-4 shrink-0 items-center justify-center rounded border text-[10px] text-white ' + (inc[k] ? 'border-twilight bg-twilight' : 'border-line')}>{inc[k] ? '✓' : ''}</span>
+                      {label}
+                    </span>
                   </button>
                 ))}
               </div>

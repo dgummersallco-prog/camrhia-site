@@ -13,7 +13,7 @@ type Con = {
 }
 type Data = {
   studio: string; clientName: string; sessionType: string; date: string | null; packageName: string | null
-  contract: Con | null; questions: Q[]; answers: Record<string, string>; payments: Pay[]; canPay: boolean
+  contract: Con | null; questions: Q[]; answers: Record<string, string>; payments: Pay[]; canPay: boolean; clientEmail?: string
 }
 
 const APP_STORE_URL = process.env.NEXT_PUBLIC_APP_STORE_URL || 'https://apps.apple.com/app/id6800011162'
@@ -324,9 +324,9 @@ export default function ClientSessionPage() {
                 <button onClick={() => payBalance(bal.id)} disabled={payBusy} className={primary}>{payBusy ? 'Opening secure checkout…' : 'Pay ' + money(bal.amount)}</button>
               </Card>
             )}
-            <Card title="Download the Camrhia app">
-              <p className="text-sm text-ink-soft">This is where your gallery will be delivered and where you can manage your session.</p>
-              <a href={APP_STORE_URL} className="mt-4 block w-full rounded-full bg-twilight px-6 py-3 text-center text-sm font-semibold text-white">Get the Camrhia app</a>
+            <Card title="Create your Camrhia account">
+              <p className="text-sm text-ink-soft">This is where your gallery will be delivered, and where you can communicate with your photographer.</p>
+              <a href={'/signup?email=' + encodeURIComponent(data.clientEmail || '')} className="mt-4 block w-full rounded-full bg-twilight px-6 py-3 text-center text-sm font-semibold text-white">Create account</a>
             </Card>
           </>
         )}

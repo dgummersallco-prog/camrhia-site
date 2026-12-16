@@ -10,7 +10,7 @@ async function lookup(token: string) {
   if (!UUID.test(token)) return { db, w: null as any }
   const { data } = await db
     .from('weddings')
-    .select('id, owner_id, names, wedding_date, session_type, package_name, status, client_email')
+    .select('id, owner_id, names, wedding_date, session_type, package_name, status, client_email, ask_questions, ask_contract, ask_payment')
     .eq('client_token', token)
     .maybeSingle()
   return { db, w: data as any }
@@ -49,19 +49,20 @@ export async function GET(_req: Request, ctx: Ctx) {
 
   const p: any = prof.data
   const c: any = con.data
-  const contract = c && (c.status === 'sent' || c.status === 'signed') ? c : null
+  const contract = c && w.ask_contract !== false && (c.status === 'sent' || c.status === 'signed') ? c : null
   const canPay = !!p?.stripe_connect_id && (await cardPaymentsEnabled())
 
   return Response.json({
     studio: p?.studio_name || p?.display_name || 'Your photographer',
     clientName: w.names ?? '',
     sessionType: w.session_type ?? '',
+    clientEmail: w.client_email ?? '',
     date: w.wedding_date ?? null,
     packageName: w.package_name ?? null,
     contract,
-    questions: qs.data ?? [],
+    questions: w.ask_questions === false ? [] : (qs.data ?? []),
     answers,
-    payments,
+    payments: w.ask_payment === false ? [] : payments,
     canPay,
   })
 }

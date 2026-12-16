@@ -36,7 +36,7 @@ export async function POST(request: Request) {
     const db = adminDb()
     const { data: prof } = await db
       .from('profiles')
-      .select('id, account_type, studio_name, display_name, payout_business_name, contract_template, business_state, business_county, contracts_enabled, auto_send_contract, auto_send_booking_email')
+      .select('id, account_type, studio_name, display_name, payout_business_name, contract_template, business_state, business_county, contracts_enabled, auto_send_contract, auto_send_booking_email, book_include_questions, book_include_contract, book_include_payment')
       .eq('id', photographerId)
       .maybeSingle()
     const p: any = prof
@@ -80,6 +80,9 @@ export async function POST(request: Request) {
       client_email: email,
       client_phone: phone,
       city,
+      ask_questions: (p as any).book_include_questions !== false,
+      ask_contract: (p as any).book_include_contract !== false,
+      ask_payment: (p as any).book_include_payment !== false,
     }).select('id, client_token').single()
     if (ins.error || !ins.data) return fail('Could not save your booking. Please try again.', 500, ins.error?.message)
     const w: any = ins.data

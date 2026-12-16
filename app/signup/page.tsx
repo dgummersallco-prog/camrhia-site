@@ -15,7 +15,7 @@ function SignupForm() {
   const params = useSearchParams()
   const [first, setFirst] = useState('')
   const [last, setLast] = useState('')
-  const [email, setEmail] = useState('')
+  const [email, setEmail] = useState(params.get('email') ?? '')
   const [password, setPassword] = useState('')
   const [code, setCode] = useState((params.get('code') ?? '').toUpperCase())
   const [busy, setBusy] = useState(false)
