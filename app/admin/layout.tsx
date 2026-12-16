@@ -7,6 +7,7 @@ import SceneSidebar, { type SceneGroup, type SceneItem } from '@/app/components/
 const I = {
   home: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
   chart: 'M4 20V10 M10 20V4 M16 20v-7 M22 20H2',
+  flow: 'M3 3h7v6H3z M14 15h7v6h-7z M6.5 9v3a3 3 0 0 0 3 3H14',
   spark: 'M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z',
   funnel: 'M3 4h18l-7 8v6l-4 2v-8z',
   people: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 3a4 4 0 1 0 0 8a4 4 0 1 0 0-8z M22 21v-2a4 4 0 0 0-3-3.87 M16 3.13a4 4 0 0 1 0 7.75',
@@ -20,6 +21,7 @@ const GROUPS = [
   { label: 'Overview', items: [
     { href: '/admin/dashboard', label: 'Dashboard', icon: I.home },
     { href: '/admin/metrics', label: 'Metrics', icon: I.chart },
+    { href: '/admin/flow', label: 'System flow', icon: I.flow },
     { href: '/admin/scoreboard', label: 'Scoreboard', icon: I.star },
   ] },
   { label: 'Marketing', items: [

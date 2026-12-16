@@ -1,0 +1,210 @@
+'use client'
+
+type Col = 'gray' | 'purple' | 'teal'
+type Box = { c?: Col; dashed?: boolean; plain?: boolean; x: number; y: number; w: number; h: number; t: string; s?: string | string[] }
+type Arr = { x1: number; y1: number; x2: number; y2: number; dashed?: boolean; both?: boolean }
+type Lbl = { x: number; y: number; t: string }
+type Dia = { id: string; title: string; desc: string; h: number; boxes: Box[]; arrows: Arr[]; labels?: Lbl[] }
+
+const PAL: Record<Col, { f: string; s: string; t: string; u: string }> = {
+  gray: { f: '#EFEFEF', s: '#5E5E5E', t: '#444444', u: '#5E5E5E' },
+  purple: { f: '#EEEDFE', s: '#534AB7', t: '#3C3489', u: '#534AB7' },
+  teal: { f: '#E1F5EE', s: '#0F6E56', t: '#085041', u: '#0F6E56' },
+}
+
+const gy = (x: number, y: number, w: number, h: number, t: string, s?: string | string[]): Box => ({ c: 'gray', x, y, w, h, t, s })
+const pu = (x: number, y: number, w: number, h: number, t: string, s?: string | string[]): Box => ({ c: 'purple', x, y, w, h, t, s })
+const te = (x: number, y: number, w: number, h: number, t: string, s?: string | string[]): Box => ({ c: 'teal', x, y, w, h, t, s })
+const ds = (x: number, y: number, w: number, h: number, t: string, s?: string | string[], plain?: boolean): Box => ({ dashed: true, plain, x, y, w, h, t, s })
+const ar = (x1: number, y1: number, x2: number, y2: number, o?: { dashed?: boolean; both?: boolean }): Arr => ({ x1, y1, x2, y2, ...o })
+
+const DIAGRAMS: Dia[] = [
+  {
+    id: 'photog',
+    title: "Photographer's full flow",
+    desc: 'From setup and a lead, through accepting the booking, the shoot, editing and gallery delivery.',
+    h: 464,
+    boxes: [
+      ds(40, 24, 600, 44, 'Set up once: website, packages, contract, questionnaire, booking emails', undefined, true),
+      gy(40, 100, 180, 56, 'Posts and ads', 'Lead lands on website'),
+      pu(250, 100, 180, 56, 'Booking request', 'You get notified'),
+      pu(460, 100, 180, 56, 'Accept or decline', 'Accept sends the email'),
+      te(460, 200, 180, 56, 'Session upcoming', 'Track everything here'),
+      te(250, 200, 180, 56, 'Shoot complete', 'You mark it done'),
+      te(40, 200, 180, 56, 'Editing', 'Upload photos'),
+      te(40, 300, 180, 56, 'Gallery ready', 'Website or own link'),
+      te(250, 300, 180, 56, 'Publish and send', 'Client gets emailed'),
+      te(460, 300, 180, 56, 'Delivered', 'Session shows delivered'),
+      ds(40, 384, 600, 40, 'Messages with your client, any time', undefined, true),
+    ],
+    arrows: [ar(130, 68, 130, 98), ar(222, 128, 248, 128), ar(432, 128, 458, 128), ar(550, 156, 550, 198), ar(458, 228, 432, 228), ar(248, 228, 222, 228), ar(130, 256, 130, 298), ar(222, 328, 248, 328), ar(432, 328, 458, 328)],
+  },
+  {
+    id: 'client',
+    title: "Client's full flow",
+    desc: 'From seeing a post or ad, through booking, the steps, the shoot and getting the gallery.',
+    h: 392,
+    boxes: [
+      gy(40, 24, 180, 56, 'Sees post or ad', 'Social or paid'),
+      pu(250, 24, 180, 56, 'Opens website', 'Or ad landing page'),
+      pu(460, 24, 180, 56, 'Books', 'Sees thank-you screen'),
+      te(460, 124, 180, 56, 'Booking email', 'Arrives after accept'),
+      te(250, 124, 180, 56, 'Finishes steps', 'Ticked steps only'),
+      te(40, 124, 180, 56, 'Creates account', 'Optional, gets dashboard'),
+      te(40, 224, 180, 56, 'Pays balance', 'Reminders sent first'),
+      gy(250, 224, 180, 56, 'Shoot day', 'Photos taken'),
+      te(460, 224, 180, 56, 'Gets gallery', 'Email plus dashboard'),
+      ds(40, 312, 600, 40, 'Messages with your photographer, any time', undefined, true),
+    ],
+    arrows: [ar(222, 52, 248, 52), ar(432, 52, 458, 52), ar(550, 80, 550, 122), ar(458, 152, 432, 152), ar(248, 152, 222, 152), ar(130, 180, 130, 222), ar(222, 252, 248, 252), ar(432, 252, 458, 252)],
+  },
+  {
+    id: 'booking',
+    title: 'Lead to booking email',
+    desc: 'A post or ad leads to the booking page, a pending session is created, and the booking email goes out right away or after Accept.',
+    h: 650,
+    boxes: [
+      gy(170, 24, 150, 40, 'Social post'),
+      gy(360, 24, 150, 40, 'Paid ad'),
+      pu(150, 100, 190, 44, "Photographer's website"),
+      pu(360, 100, 150, 44, 'Ad landing page'),
+      pu(240, 176, 200, 44, 'Booking page'),
+      pu(190, 248, 300, 56, 'Session created, pending', 'Contract made, photographer notified'),
+      te(40, 332, 170, 44, 'Send right away'),
+      pu(400, 332, 200, 44, 'Review first'),
+      pu(400, 404, 200, 44, 'Booking requests'),
+      te(280, 480, 150, 40, 'Accept'),
+      gy(470, 480, 150, 40, 'Decline'),
+      te(40, 556, 260, 56, 'Booking email to client', 'Shows only ticked steps'),
+      gy(470, 556, 150, 56, 'Declined email', 'Lead stops'),
+    ],
+    arrows: [
+      ar(245, 64, 245, 98), ar(435, 64, 435, 98), ar(290, 64, 385, 98), ar(385, 64, 300, 98), ar(270, 144, 316, 174), ar(410, 144, 364, 174),
+      ar(340, 220, 340, 246), ar(290, 304, 160, 330), ar(390, 304, 470, 330), ar(500, 376, 500, 402), ar(470, 448, 380, 478), ar(530, 448, 545, 478),
+      ar(125, 376, 125, 554), ar(330, 520, 260, 554), ar(545, 520, 545, 554),
+    ],
+  },
+  {
+    id: 'clientside',
+    title: 'Client side after the booking email',
+    desc: 'The client does the ticked steps with no login, then is invited to create an account with a dashboard.',
+    h: 440,
+    boxes: [
+      te(240, 24, 200, 50, 'Booking email'),
+      te(180, 100, 240, 56, 'Client session page', 'No login, ticked steps only'),
+      te(40, 190, 120, 40, 'Questions'),
+      te(170, 190, 110, 40, 'Contract'),
+      te(290, 190, 110, 40, 'Deposit'),
+      gy(40, 270, 360, 56, "Photographer's session updates", 'Deposit paid marks it booked'),
+      ds(40, 360, 360, 50, 'Left-out steps', 'Photographer sends later'),
+      pu(470, 100, 170, 56, 'Account invite', 'Shown when steps end'),
+      pu(470, 186, 170, 44, 'Create account'),
+      pu(470, 260, 170, 70, 'Client dashboard', ['Sessions, messages,', 'galleries']),
+    ],
+    arrows: [
+      ar(340, 74, 310, 98), ar(250, 156, 115, 188), ar(290, 156, 230, 188), ar(330, 156, 342, 188), ar(100, 230, 100, 268), ar(225, 230, 225, 268), ar(345, 230, 345, 268),
+      ar(220, 358, 220, 328, { dashed: true }), ar(420, 128, 468, 128), ar(555, 156, 555, 184), ar(555, 230, 555, 258),
+    ],
+  },
+  {
+    id: 'editing',
+    title: 'Booked to editing done',
+    desc: 'Both sides see the session and can message. Reminders go out, the balance is paid, the shoot happens, photos are uploaded and edited.',
+    h: 500,
+    boxes: [
+      te(240, 24, 200, 44, 'Session booked'),
+      pu(40, 100, 250, 56, 'Photographer sees', 'Answers, payments, contract'),
+      pu(390, 100, 250, 56, 'Client sees', 'Answers, payments, contract'),
+      gy(390, 190, 250, 56, 'Reminder emails', 'Before shoot, balance due'),
+      te(240, 270, 200, 44, 'Balance paid'),
+      gy(40, 340, 170, 44, 'Shoot day'),
+      te(255, 340, 170, 44, 'Shoot complete'),
+      te(470, 340, 170, 44, 'Photos uploaded'),
+      te(470, 420, 170, 44, 'In Editing'),
+      te(255, 420, 170, 44, 'Editing done'),
+    ],
+    arrows: [
+      ar(300, 68, 200, 98), ar(380, 68, 480, 98), ar(292, 134, 388, 134, { both: true }), ar(515, 156, 515, 188), ar(450, 246, 410, 268), ar(280, 314, 160, 338),
+      ar(212, 362, 253, 362), ar(427, 362, 468, 362), ar(555, 384, 555, 418), ar(468, 442, 427, 442),
+    ],
+    labels: [{ x: 340, y: 118, t: 'Messages' }],
+  },
+  {
+    id: 'gallery',
+    title: 'Gallery delivery',
+    desc: 'Two ways to deliver: a Camrhia gallery from the website, or the photographer own link added in the app.',
+    h: 470,
+    boxes: [
+      te(240, 24, 200, 40, 'Editing done'),
+      pu(40, 100, 280, 44, 'Create Camrhia gallery'),
+      pu(40, 168, 64, 40, 'Photos'),
+      pu(110, 168, 64, 40, 'Layout'),
+      pu(180, 168, 64, 40, 'PIN'),
+      pu(250, 168, 70, 40, 'Expiry'),
+      te(40, 232, 280, 44, 'Publish and send'),
+      te(40, 300, 280, 44, 'Session marked delivered'),
+      gy(40, 370, 136, 44, 'Email with PIN'),
+      gy(184, 370, 136, 44, 'Client dashboard'),
+      pu(360, 100, 280, 44, 'Add own link in app'),
+      te(360, 200, 280, 56, 'Shoot complete popup', 'Send gallery?'),
+      te(360, 300, 280, 44, 'Session marked delivered'),
+      gy(360, 370, 280, 44, 'Text or email the link'),
+    ],
+    arrows: [
+      ar(300, 64, 200, 98), ar(380, 64, 480, 98), ar(180, 144, 180, 166), ar(180, 208, 180, 230), ar(180, 276, 180, 298), ar(130, 344, 108, 368), ar(230, 344, 252, 368),
+      ar(500, 144, 500, 198), ar(500, 256, 500, 298), ar(500, 344, 500, 368),
+    ],
+  },
+]
+
+function Diagram({ d }: { d: Dia }) {
+  const mk = 'arrow-' + d.id
+  return (
+    <svg viewBox={'0 0 680 ' + d.h} width="100%" role="img" aria-label={d.desc} style={{ display: 'block', maxWidth: 760, margin: '0 auto' }}>
+      <defs>
+        <marker id={mk} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="#5E5E5E" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+        </marker>
+      </defs>
+      {d.boxes.map((b, i) => {
+        const sub = b.s === undefined ? [] : Array.isArray(b.s) ? b.s : [b.s]
+        const n = 1 + sub.length
+        const y0 = b.y + b.h / 2 - (n - 1) * 10
+        const cx = b.x + b.w / 2
+        const col = b.c ? PAL[b.c] : null
+        return (
+          <g key={i}>
+            {b.dashed ? (
+              <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={8} fill="none" stroke="#5E5E5E" strokeWidth={1} strokeDasharray="5 4" />
+            ) : (
+              <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={8} fill={col!.f} stroke={col!.s} strokeWidth={0.5} />
+            )}
+            <text x={cx} y={y0} textAnchor="middle" dominantBaseline="central" fontSize={b.plain ? 12 : 14} fontWeight={b.plain ? 400 : 500} fill={col ? col.t : b.plain ? '#5E5E5E' : '#444444'}>{b.t}</text>
+            {sub.map((s, j) => (
+              <text key={j} x={cx} y={y0 + 20 * (j + 1)} textAnchor="middle" dominantBaseline="central" fontSize={12} fill={col ? col.u : '#5E5E5E'}>{s}</text>
+            ))}
+          </g>
+        )
+      })}
+      {(d.labels ?? []).map((l, i) => (
+        <text key={i} x={l.x} y={l.y} textAnchor="middle" dominantBaseline="central" fontSize={12} fill="#5E5E5E">{l.t}</text>
+      ))}
+      {d.arrows.map((a, i) => (
+        <line key={i} x1={a.x1} y1={a.y1} x2={a.x2} y2={a.y2} stroke="#5E5E5E" strokeWidth={1.5} strokeDasharray={a.dashed ? '3 4' : undefined} markerEnd={'url(#' + mk + ')'} markerStart={a.both ? 'url(#' + mk + ')' : undefined} />
+      ))}
+    </svg>
+  )
+}
+
+export default function FlowDiagrams() {
+  return (
+    <div className="mt-6 space-y-4">
+      {DIAGRAMS.map((d) => (
+        <div key={d.id} className="rounded-2xl border border-line bg-card p-5">
+          <h2 className="mb-3 font-fraunces text-xl text-ink">{d.title}</h2>
+          <Diagram d={d} />
+        </div>
+      ))}
+    </div>
+  )
+}
