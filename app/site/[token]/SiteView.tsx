@@ -998,7 +998,7 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
         const L: string = page === 'galleries' ? (['checker', 'rows', 'custom', 'jade', 'jasper', 'amber', 'pearl', 'ruby', 'topaz', 'garnet', 'agate', 'quartz', 'moonstone'].includes(rawGal) ? rawGal : t.galindex.layout) : t.portfolio.layout
         const phCount = page === 'galleries' ? Math.max(0, (PH_NAMES[L]?.length ?? 0) - realGalleries.length) : 0
         const phNames = PH_NAMES[L] ?? []
-        const list = page === 'home' ? galleries.slice(0, 6) : phCount ? [...realGalleries, ...(Array.from({ length: phCount }, (_, k) => { const i = realGalleries.length + k; const gg = phGallery(i, phNames[i] || PH_GALLERIES[i % 3].title); return { ...gg, title: t.galText[gg.id]?.name?.trim() || gg.title, line: (t.galText[gg.id]?.line ?? '').trim() } }) as typeof galleries)] : galleries
+        const list = page === 'home' ? galleries.slice(0, 6) : phCount ? [...realGalleries, ...(Array.from({ length: phCount }, (_, k) => { const i = realGalleries.length + k; const gg = phGallery(i, phNames[i] || PH_GALLERIES[i % 3].title); return { ...gg, title: t.galText[gg.id]?.name?.trim() || gg.title, line: (t.galText[gg.id]?.line ?? '').trim() || (L === 'amber' ? (['June 14, 2026', 'August 02, 2026', 'September 19, 2026'][i] ?? '') : L === 'agate' ? '2026' : '') } }) as typeof galleries)] : galleries
         const gsd = String((r as any).site_settings?.galSection || (r as any).site_settings?.kit?.designAlts?.galleries_section?.items?.[0]?.key || '')
         if (page === 'home' && GALSEC.includes(gsd) && list.length > 0) {
           const items = list.map((g: any) => {
