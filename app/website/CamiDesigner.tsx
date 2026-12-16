@@ -1732,7 +1732,7 @@ export default function CamiDesigner() {
                     {selSec !== 'bookform' && selSec !== 'menubar' && (<ColorRow label={secNm + ' accent color'} value={ss[bgKey]?.accent} cur={accent} base={base} onLive={(c) => liveSecAcc(bgKey, c)} onSet={(c) => setSecAcc(bgKey, c)} onReset={() => setSecAcc(bgKey, null)} />)}
                     {selSec === 'menubar' && (() => {
                       const mm = (p: Record<string, any>) => (n: Prof) => { const x: any = (n.site_settings = n.site_settings ?? {}); x.menu = { ...(x.menu ?? {}), ...p } }
-                      return (<ColorRow label="Menu background color" value={(set as any).menu?.bg} cur={base} base={base} onLive={(c: string) => liveEdit(mm({ bg: c }))} onSet={(c: string) => { void commit(mm({ bg: c })) }} onReset={() => { void commit(mm({ bg: undefined })) }} />)
+                      return (<ColorRow label="Menu background color" value={(set as any).menu?.bg} cur="#FFFFFF" base={base} onLive={(c: string) => liveEdit(mm({ bg: c }))} onSet={(c: string) => { void commit(mm({ bg: c })) }} onReset={() => { void commit(mm({ bg: undefined })) }} />)
                     })()}
                     {selSec === 'social' && (() => {
                       const sm = (p: Record<string, any>) => (n: Prof) => { const x: any = (n.site_settings = n.site_settings ?? {}); x.secStyle = { ...(x.secStyle ?? {}), social: { ...(x.secStyle?.social ?? {}), ...p } } }
