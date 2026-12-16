@@ -6,7 +6,7 @@ type Col = 'gray' | 'purple' | 'teal'
 type Box = { c?: Col; dashed?: boolean; plain?: boolean; x: number; y: number; w: number; h: number; t: string; s?: string | string[] }
 type Arr = { x1: number; y1: number; x2: number; y2: number; dashed?: boolean; both?: boolean }
 type Lbl = { x: number; y: number; t: string }
-type Dia = { id: string; title: string; desc: string; h: number; boxes: Box[]; arrows: Arr[]; labels?: Lbl[] }
+type Dia = { w?: number; id: string; title: string; desc: string; h: number; boxes: Box[]; arrows: Arr[]; labels?: Lbl[] }
 
 const PAL: Record<Col, { f: string; s: string; t: string; u: string }> = {
   gray: { f: '#EFEFEF', s: '#5E5E5E', t: '#444444', u: '#5E5E5E' },
@@ -196,11 +196,7 @@ const FULL: Dia = {
     te(40, 1340, 250, 44, 'Editing done'),
     ds(330, 920, 310, 56, 'Both sides see the session', 'Answers, payments, contract'),
     ds(330, 1000, 310, 44, 'Messages both ways, any time', undefined, true),
-    pu(40, 1440, 280, 44, 'Create Camrhia gallery'),
-    pu(40, 1508, 64, 40, 'Photos'),
-    pu(110, 1508, 64, 40, 'Layout'),
-    pu(180, 1508, 64, 40, 'PIN'),
-    pu(250, 1508, 70, 40, 'Expiry'),
+    pu(40, 1440, 280, 56, 'Create Camrhia gallery', 'Photos, layout, PIN, expiry'),
     te(40, 1572, 280, 44, 'Publish and send'),
     te(40, 1640, 280, 44, 'Session marked delivered'),
     gy(40, 1710, 136, 44, 'Email with PIN'),
@@ -219,7 +215,7 @@ const FULL: Dia = {
     ar(318, 848, 292, 848, { dashed: true }),
     ar(165, 876, 165, 918), ar(165, 976, 165, 998), ar(165, 1044, 165, 1066), ar(165, 1112, 165, 1134), ar(165, 1180, 165, 1202),
     ar(165, 1248, 165, 1270), ar(165, 1316, 165, 1338), ar(165, 1384, 165, 1438), ar(230, 1384, 470, 1438),
-    ar(180, 1484, 180, 1506), ar(180, 1548, 180, 1570), ar(180, 1616, 180, 1638), ar(130, 1684, 108, 1708), ar(230, 1684, 252, 1708),
+    ar(180, 1496, 180, 1570), ar(180, 1616, 180, 1638), ar(130, 1684, 108, 1708), ar(230, 1684, 252, 1708),
     ar(500, 1484, 500, 1528), ar(500, 1586, 500, 1638), ar(500, 1684, 500, 1708),
   ],
 }
@@ -243,7 +239,40 @@ function wrapLines(txt: string, max: number): { t: string; first: boolean }[] {
   return out
 }
 
-const EXTRA = 700
+function spreadDia(d: Dia, fx: number, fy: number): Dia {
+  const dist = (b: Box, x: number, y: number) => {
+    const ddx = Math.max(b.x - x, 0, x - (b.x + b.w))
+    const ddy = Math.max(b.y - y, 0, y - (b.y + b.h))
+    return Math.hypot(ddx, ddy)
+  }
+  const nb = d.boxes.map((b) => ({ ...b, x: Math.round(b.x * fx), y: Math.round(b.y * fy) }))
+  const pt = (x: number, y: number) => {
+    let best = -1
+    let bd = 7
+    d.boxes.forEach((b, i) => {
+      const k = dist(b, x, y)
+      if (k < bd) { bd = k; best = i }
+    })
+    if (best < 0) return { x: x * fx, y: y * fy }
+    const b = d.boxes[best]
+    return { x: nb[best].x + (x - b.x), y: nb[best].y + (y - b.y) }
+  }
+  return {
+    ...d,
+    w: Math.round(680 * fx),
+    h: Math.round(d.h * fy),
+    boxes: nb,
+    arrows: d.arrows.map((a) => {
+      const p1 = pt(a.x1, a.y1)
+      const p2 = pt(a.x2, a.y2)
+      return { ...a, x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y }
+    }),
+  }
+}
+
+const FULL_WIDE = spreadDia(FULL, 1.25, 1.7)
+
+const EXTRA = 1800
 
 function Diagram({ d }: { d: Dia }) {
   const mk = 'arrow-' + d.id
@@ -286,6 +315,14 @@ function Diagram({ d }: { d: Dia }) {
 
   const off = (i: number) => (i >= 0 && pos[i] ? pos[i] : { dx: 0, dy: 0 })
   const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
+  const grow = (i: number) => {
+    if (sel === i) return 130
+    const t = notes[i] ?? ''
+    if (!t.trim()) return 0
+    const n = wrapLines(t, Math.max(8, Math.floor(Math.max(d.boxes[i].w - 16, 100) / 6.2))).length
+    return n * 16 + 10
+  }
+  const gAdj = (i: number, y: number) => (i >= 0 && y > d.boxes[i].y + d.boxes[i].h / 2 ? grow(i) : 0)
 
   function toSvg(e: RPE) {
     const svg = svgRef.current
@@ -299,7 +336,7 @@ function Diagram({ d }: { d: Dia }) {
 
   return (
     <div>
-      <svg ref={svgRef} viewBox={'0 0 680 ' + (d.h + EXTRA)} width="100%" role="img" aria-label={d.desc} style={{ display: 'block', maxWidth: 760, margin: '0 auto' }}>
+      <svg ref={svgRef} viewBox={'0 0 ' + (d.w ?? 680) + ' ' + (d.h + EXTRA)} width="100%" role="img" aria-label={d.desc} style={{ display: 'block', maxWidth: d.w ?? 760, margin: '0 auto' }}>
         <defs>
           <marker id={mk} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M2 1L8 5L2 9" fill="none" stroke="#5E5E5E" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -309,7 +346,7 @@ function Diagram({ d }: { d: Dia }) {
           const o1 = off(bind[i].a)
           const o2 = off(bind[i].b)
           return (
-            <line key={i} x1={a.x1 + o1.dx} y1={a.y1 + o1.dy} x2={a.x2 + o2.dx} y2={a.y2 + o2.dy} stroke="#5E5E5E" strokeWidth={1.5} strokeDasharray={a.dashed ? '3 4' : undefined} markerEnd={'url(#' + mk + ')'} markerStart={a.both ? 'url(#' + mk + ')' : undefined} />
+            <line key={i} x1={a.x1 + o1.dx} y1={a.y1 + o1.dy + gAdj(bind[i].a, a.y1)} x2={a.x2 + o2.dx} y2={a.y2 + o2.dy + gAdj(bind[i].b, a.y2)} stroke="#5E5E5E" strokeWidth={1.5} strokeDasharray={a.dashed ? '3 4' : undefined} markerEnd={'url(#' + mk + ')'} markerStart={a.both ? 'url(#' + mk + ')' : undefined} />
           )
         })}
         {(d.labels ?? []).map((l, i) => (
@@ -340,7 +377,7 @@ function Diagram({ d }: { d: Dia }) {
                 const my = p.y - g.py
                 if (Math.abs(mx) + Math.abs(my) > 3) g.moved = true
                 if (!g.moved) return
-                const nx = clamp(g.ox + mx, -b.x, 680 - b.w - b.x)
+                const nx = clamp(g.ox + mx, -b.x, (d.w ?? 680) - b.w - b.x)
                 const ny = clamp(g.oy + my, -b.y, d.h + EXTRA - b.h - b.y)
                 setPos((p0) => ({ ...p0, [i]: { dx: nx, dy: ny } }))
               }}
@@ -353,9 +390,9 @@ function Diagram({ d }: { d: Dia }) {
               }}
             >
               {b.dashed ? (
-                <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={8} fill="#FDFBF7" stroke="#5E5E5E" strokeWidth={sel === i ? 2 : 1} strokeDasharray="5 4" />
+                <rect x={b.x} y={b.y} width={b.w} height={b.h + grow(i)} rx={8} fill="#FDFBF7" stroke="#5E5E5E" strokeWidth={sel === i ? 2 : 1} strokeDasharray="5 4" />
               ) : (
-                <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={8} fill={col!.f} stroke={col!.s} strokeWidth={sel === i ? 2 : 0.5} />
+                <rect x={b.x} y={b.y} width={b.w} height={b.h + grow(i)} rx={8} fill={col!.f} stroke={col!.s} strokeWidth={sel === i ? 2 : 0.5} />
               )}
               <text x={cx} y={y0} textAnchor="middle" dominantBaseline="central" fontSize={b.plain ? 12 : 14} fontWeight={b.plain ? 400 : 500} fill={col ? col.t : b.plain ? '#5E5E5E' : '#444444'} style={{ pointerEvents: 'none' }}>{b.t}</text>
               {sub.map((s, j) => (
@@ -370,9 +407,9 @@ function Diagram({ d }: { d: Dia }) {
           const txt = notes[i] ?? ''
           if (!isSel && !txt.trim()) return null
           const o = off(i)
-          const w = Math.max(b.w, 220)
-          const px = Math.min(b.x, 680 - w)
-          const top = b.y + b.h + 8
+          const w = Math.max(b.w - 16, 100)
+          const px = b.x + 8
+          const top = b.y + b.h
           if (isSel) {
             return (
               <g key={'n' + i} transform={'translate(' + o.dx + ' ' + o.dy + ')'}>
@@ -395,7 +432,7 @@ function Diagram({ d }: { d: Dia }) {
               </g>
             )
           }
-          const lines = wrapLines(txt, Math.max(30, Math.floor(w / 6.2)))
+          const lines = wrapLines(txt, Math.max(8, Math.floor(w / 6.2)))
           return (
             <g key={'n' + i} transform={'translate(' + o.dx + ' ' + o.dy + ')'}>
               {lines.map((ln, k) => (
@@ -415,7 +452,7 @@ function Diagram({ d }: { d: Dia }) {
 
 export default function FlowDiagrams() {
   const [mode, setMode] = useState<'full' | 'step'>('full')
-  const list = mode === 'full' ? [FULL] : DIAGRAMS
+  const list = mode === 'full' ? [FULL_WIDE] : DIAGRAMS
   return (
     <div className="mt-6">
       <div className="flex justify-center"><div className="inline-flex rounded-full border border-line bg-card p-1">
