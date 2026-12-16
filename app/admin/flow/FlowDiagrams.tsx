@@ -1,5 +1,7 @@
 'use client'
 
+import { useState } from 'react'
+
 type Col = 'gray' | 'purple' | 'teal'
 type Box = { c?: Col; dashed?: boolean; plain?: boolean; x: number; y: number; w: number; h: number; t: string; s?: string | string[] }
 type Arr = { x1: number; y1: number; x2: number; y2: number; dashed?: boolean; both?: boolean }
@@ -157,6 +159,71 @@ const DIAGRAMS: Dia[] = [
   },
 ]
 
+const FULL: Dia = {
+  id: 'full',
+  title: 'Full flow, post to delivered gallery',
+  desc: 'The whole flow in one piece: lead, booking, accept, booking email, client steps and account, reminders, shoot, editing, and gallery delivery on both paths.',
+  h: 1800,
+  boxes: [
+    gy(170, 24, 150, 40, 'Social post'),
+    gy(360, 24, 150, 40, 'Paid ad'),
+    pu(150, 100, 190, 44, "Photographer's website"),
+    pu(360, 100, 150, 44, 'Ad landing page'),
+    pu(240, 176, 200, 44, 'Booking page'),
+    pu(190, 248, 300, 56, 'Session created, pending', 'Contract made, photographer notified'),
+    te(40, 332, 170, 44, 'Send right away'),
+    pu(400, 332, 200, 44, 'Review first'),
+    pu(400, 404, 200, 44, 'Booking requests'),
+    te(280, 480, 150, 40, 'Accept'),
+    gy(470, 480, 150, 40, 'Decline'),
+    te(40, 556, 260, 56, 'Booking email to client', 'Shows only ticked steps'),
+    gy(470, 556, 150, 56, 'Declined email', 'Lead stops'),
+    te(50, 650, 240, 56, 'Client session page', 'No login, ticked steps only'),
+    pu(470, 650, 170, 56, 'Account invite', 'Shown when steps end'),
+    pu(470, 736, 170, 44, 'Create account'),
+    pu(470, 810, 170, 70, 'Client dashboard', ['Sessions, messages,', 'galleries']),
+    te(40, 740, 120, 40, 'Questions'),
+    te(170, 740, 110, 40, 'Contract'),
+    te(290, 740, 110, 40, 'Deposit'),
+    gy(40, 820, 250, 56, "Photographer's session updates", 'Deposit paid marks it booked'),
+    ds(320, 820, 130, 56, 'Left-out steps', 'Sent later by you'),
+    gy(40, 920, 250, 56, 'Reminder emails', 'Before shoot, balance due'),
+    te(40, 1000, 250, 44, 'Balance paid'),
+    gy(40, 1068, 250, 44, 'Shoot day'),
+    te(40, 1136, 250, 44, 'Shoot complete'),
+    te(40, 1204, 250, 44, 'Photos uploaded'),
+    te(40, 1272, 250, 44, 'In Editing'),
+    te(40, 1340, 250, 44, 'Editing done'),
+    ds(330, 920, 310, 56, 'Both sides see the session', 'Answers, payments, contract'),
+    ds(330, 1000, 310, 44, 'Messages both ways, any time', undefined, true),
+    pu(40, 1440, 280, 44, 'Create Camrhia gallery'),
+    pu(40, 1508, 64, 40, 'Photos'),
+    pu(110, 1508, 64, 40, 'Layout'),
+    pu(180, 1508, 64, 40, 'PIN'),
+    pu(250, 1508, 70, 40, 'Expiry'),
+    te(40, 1572, 280, 44, 'Publish and send'),
+    te(40, 1640, 280, 44, 'Session marked delivered'),
+    gy(40, 1710, 136, 44, 'Email with PIN'),
+    gy(184, 1710, 136, 44, 'Client dashboard'),
+    pu(360, 1440, 280, 44, 'Add own link in app'),
+    te(360, 1530, 280, 56, 'Shoot complete popup', 'Send gallery?'),
+    te(360, 1640, 280, 44, 'Session marked delivered'),
+    gy(360, 1710, 280, 44, 'Text or email the link'),
+  ],
+  arrows: [
+    ar(245, 64, 245, 98), ar(435, 64, 435, 98), ar(290, 64, 385, 98), ar(385, 64, 300, 98), ar(270, 144, 316, 174), ar(410, 144, 364, 174),
+    ar(340, 220, 340, 246), ar(290, 304, 160, 330), ar(390, 304, 470, 330), ar(500, 376, 500, 402), ar(470, 448, 380, 478), ar(530, 448, 545, 478),
+    ar(125, 376, 125, 554), ar(330, 520, 260, 554), ar(545, 520, 545, 554),
+    ar(170, 612, 170, 648), ar(292, 678, 468, 678), ar(110, 706, 100, 738), ar(170, 706, 225, 738), ar(230, 706, 345, 738),
+    ar(555, 706, 555, 734), ar(555, 780, 555, 808), ar(100, 780, 100, 818), ar(225, 780, 225, 818), ar(345, 780, 270, 818),
+    ar(318, 848, 292, 848, { dashed: true }),
+    ar(165, 876, 165, 918), ar(165, 976, 165, 998), ar(165, 1044, 165, 1066), ar(165, 1112, 165, 1134), ar(165, 1180, 165, 1202),
+    ar(165, 1248, 165, 1270), ar(165, 1316, 165, 1338), ar(165, 1384, 165, 1438), ar(230, 1384, 470, 1438),
+    ar(180, 1484, 180, 1506), ar(180, 1548, 180, 1570), ar(180, 1616, 180, 1638), ar(130, 1684, 108, 1708), ar(230, 1684, 252, 1708),
+    ar(500, 1484, 500, 1528), ar(500, 1586, 500, 1638), ar(500, 1684, 500, 1708),
+  ],
+}
+
 function Diagram({ d }: { d: Dia }) {
   const mk = 'arrow-' + d.id
   return (
@@ -197,14 +264,23 @@ function Diagram({ d }: { d: Dia }) {
 }
 
 export default function FlowDiagrams() {
+  const [mode, setMode] = useState<'full' | 'step'>('full')
+  const list = mode === 'full' ? [FULL] : DIAGRAMS
   return (
-    <div className="mt-6 space-y-4">
-      {DIAGRAMS.map((d) => (
-        <div key={d.id} className="rounded-2xl border border-line bg-card p-5">
-          <h2 className="mb-3 font-fraunces text-xl text-ink">{d.title}</h2>
-          <Diagram d={d} />
-        </div>
-      ))}
+    <div className="mt-6">
+      <div className="inline-flex rounded-full border border-line bg-card p-1">
+        {([['full', 'Full flow'], ['step', 'Step flow']] as ['full' | 'step', string][]).map(([k, l]) => (
+          <button key={k} type="button" onClick={() => setMode(k)} className={'rounded-full px-5 py-1.5 text-sm font-medium transition ' + (mode === k ? 'bg-twilight text-white' : 'text-ink-soft hover:text-ink')}>{l}</button>
+        ))}
+      </div>
+      <div className="mt-4 space-y-4">
+        {list.map((d) => (
+          <div key={d.id} className="rounded-2xl border border-line bg-card p-5">
+            <h2 className="mb-3 font-fraunces text-xl text-ink">{d.title}</h2>
+            <Diagram d={d} />
+          </div>
+        ))}
+      </div>
     </div>
   )
 }
