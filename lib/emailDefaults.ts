@@ -16,6 +16,7 @@ export const EMAIL_TITLES: Record<string, string> = {
   nudge: 'Finish your booking reminder',
   balance: 'Balance due reminder',
   gallery: 'Gallery ready email',
+  shoot_done: 'Shoot complete email',
 }
 
 export const EMAIL_FIELDS = ['{client_first_name}', '{studio_name}', '{photographer_name}', '{session_type}', '{session_date}', '{balance_amount}', '{balance_due}']
@@ -80,6 +81,18 @@ export const DEFAULT_EMAIL_TEMPLATES: EmailTemplate[] = [
       'A friendly reminder that your remaining balance of {balance_amount} for your {session_type} session with {studio_name} is due on {balance_due}.\n\n' +
       'You can pay securely any time using the button below.\n\n' +
       'Thank you,\n{photographer_name}',
+  },
+  {
+    key: 'shoot_done',
+    trigger: 'after_session',
+    days: null,
+    enabled: true,
+    subject: 'Thank you, {client_first_name}! Your photos are being edited',
+    body:
+      'Hi {client_first_name},\n\n' +
+      'Thank you for such a great {session_type} session! I am editing your photos now and will email you as soon as your gallery is ready.\n\n' +
+      'You can see your session any time with the button below.\n\n' +
+      'Talk soon,\n{photographer_name}',
   },
   {
     key: 'gallery',

@@ -225,6 +225,7 @@ export default function GalleriesPage() {
       .select('id')
       .single()
     if (err || !data) { setCreating(false); setError(err?.message ?? 'Could not create the gallery.'); return }
+    if (sessionPick) await sb.from('weddings').update({ shoot_completed_at: new Date().toISOString() }).eq('id', sessionPick).is('shoot_completed_at', null)
     if (importFrom) {
       try {
         await importFromShoot(sb, importFrom, data.id)

@@ -10,7 +10,7 @@ async function lookup(token: string) {
   if (!UUID.test(token)) return { db, w: null as any }
   const { data } = await db
     .from('weddings')
-    .select('id, owner_id, names, wedding_date, session_type, package_name, status, client_email, ask_questions, ask_contract, ask_payment')
+    .select('id, owner_id, names, wedding_date, session_type, package_name, status, client_email, ask_questions, ask_contract, ask_payment, gallery_url, gallery_password, delivered')
     .eq('client_token', token)
     .maybeSingle()
   return { db, w: data as any }
@@ -57,6 +57,7 @@ export async function GET(_req: Request, ctx: Ctx) {
     clientName: w.names ?? '',
     sessionType: w.session_type ?? '',
     clientEmail: w.client_email ?? '',
+    gallery: w.delivered && w.gallery_url ? { url: w.gallery_url, password: w.gallery_password ?? null } : null,
     date: w.wedding_date ?? null,
     packageName: w.package_name ?? null,
     contract,

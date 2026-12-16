@@ -181,6 +181,7 @@ export default function GalleryManagePage() {
     if (!supabase || !gallery) return
     const { error } = await supabase.from('galleries').update({ session_id: sid || null }).eq('id', gallery.id)
     if (error) { flash(error.message); return }
+    if (sid) await supabase.from('weddings').update({ shoot_completed_at: new Date().toISOString() }).eq('id', sid).is('shoot_completed_at', null)
     flash(sid ? 'Attached to session' : 'Session removed')
     await loadGallery()
   }

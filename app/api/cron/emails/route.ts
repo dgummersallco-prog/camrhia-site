@@ -14,7 +14,7 @@ async function run(req: Request) {
   const now = Date.now()
   const todayStr = new Date(now).toISOString().slice(0, 10)
   const todayMs = Date.parse(todayStr + 'T00:00:00Z')
-  const out = { reminders: 0, nudges: 0, balances: 0, skipped: 0 }
+  const out = { reminders: 0, nudges: 0, balances: 0, shootDone: 0, skipped: 0 }
 
   const base = () =>
     db
@@ -90,6 +90,28 @@ async function run(req: Request) {
       } else out.skipped++
     } catch (e) {
       console.error('nudge failed', e)
+      out.skipped++
+    }
+  }
+
+  const { data: doneRows } = await db
+    .from('weddings')
+    .select('id')
+    .not('client_email', 'is', null)
+    .is('canceled_at', null)
+    .not('shoot_completed_at', 'is', null)
+    .is('shoot_done_email_sent_at', null)
+    .or('delivered.is.null,delivered.eq.false')
+    .limit(100)
+  for (const w of (doneRows ?? []) as any[]) {
+    try {
+      const r = await sendClientEmail({ weddingId: w.id, key: 'shoot_done' })
+      if (r.sent || r.reason === 'turned off') {
+        await db.from('weddings').update({ shoot_done_email_sent_at: new Date().toISOString() }).eq('id', w.id)
+        if (r.sent) out.shootDone++
+      } else out.skipped++
+    } catch (e) {
+      console.error('shoot done failed', e)
       out.skipped++
     }
   }

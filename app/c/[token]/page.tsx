@@ -13,7 +13,7 @@ type Con = {
 }
 type Data = {
   studio: string; clientName: string; sessionType: string; date: string | null; packageName: string | null
-  contract: Con | null; questions: Q[]; answers: Record<string, string>; payments: Pay[]; canPay: boolean; clientEmail?: string
+  contract: Con | null; questions: Q[]; answers: Record<string, string>; payments: Pay[]; canPay: boolean; clientEmail?: string; gallery?: { url: string; password: string | null } | null
 }
 
 const APP_STORE_URL = process.env.NEXT_PUBLIC_APP_STORE_URL || 'https://apps.apple.com/app/id6800011162'
@@ -304,6 +304,12 @@ export default function ClientSessionPage() {
           </Card>
         )}
 
+        {data.gallery && (
+          <Card title="Your gallery is ready">
+            <p className="text-sm text-ink-soft">{data.studio} has delivered your photos.{data.gallery.password ? ' Your PIN is ' + data.gallery.password + '.' : ''}</p>
+            <a href={data.gallery.url} className="mt-4 block w-full rounded-full bg-twilight px-6 py-3 text-center text-sm font-semibold text-white">View my gallery</a>
+          </Card>
+        )}
         {cur === 'done' && (
           <>
             <Card title={a.allDone ? "You're all set." : 'Almost there.'}>
