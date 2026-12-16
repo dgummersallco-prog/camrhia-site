@@ -224,6 +224,27 @@ const FULL: Dia = {
   ],
 }
 
+function wrapLines(txt: string, max: number): { t: string; first: boolean }[] {
+  const out: { t: string; first: boolean }[] = []
+  txt.split('\n').map((l) => l.trim()).filter(Boolean).forEach((l) => {
+    let cur = ''
+    let first = true
+    l.split(/\s+/).forEach((w) => {
+      if (cur && (cur + ' ' + w).length > max) {
+        out.push({ t: cur, first })
+        first = false
+        cur = w
+      } else {
+        cur = cur ? cur + ' ' + w : w
+      }
+    })
+    if (cur) out.push({ t: cur, first })
+  })
+  return out
+}
+
+const EXTRA = 700
+
 function Diagram({ d }: { d: Dia }) {
   const mk = 'arrow-' + d.id
   const key = 'flow-' + d.id
@@ -278,7 +299,7 @@ function Diagram({ d }: { d: Dia }) {
 
   return (
     <div>
-      <svg ref={svgRef} viewBox={'0 0 680 ' + d.h} width="100%" role="img" aria-label={d.desc} style={{ display: 'block', maxWidth: 760, margin: '0 auto' }}>
+      <svg ref={svgRef} viewBox={'0 0 680 ' + (d.h + EXTRA)} width="100%" role="img" aria-label={d.desc} style={{ display: 'block', maxWidth: 760, margin: '0 auto' }}>
         <defs>
           <marker id={mk} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M2 1L8 5L2 9" fill="none" stroke="#5E5E5E" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -320,7 +341,7 @@ function Diagram({ d }: { d: Dia }) {
                 if (Math.abs(mx) + Math.abs(my) > 3) g.moved = true
                 if (!g.moved) return
                 const nx = clamp(g.ox + mx, -b.x, 680 - b.w - b.x)
-                const ny = clamp(g.oy + my, -b.y, d.h - b.h - b.y)
+                const ny = clamp(g.oy + my, -b.y, d.h + EXTRA - b.h - b.y)
                 setPos((p0) => ({ ...p0, [i]: { dx: nx, dy: ny } }))
               }}
               onPointerUp={() => {
@@ -340,34 +361,54 @@ function Diagram({ d }: { d: Dia }) {
               {sub.map((s, j) => (
                 <text key={j} x={cx} y={y0 + 20 * (j + 1)} textAnchor="middle" dominantBaseline="central" fontSize={12} fill={col ? col.u : '#5E5E5E'} style={{ pointerEvents: 'none' }}>{s}</text>
               ))}
-              {notes[i] ? <circle cx={b.x + b.w - 9} cy={b.y + 9} r={4.5} fill="#E0A526" style={{ pointerEvents: 'none' }} /> : null}
+              
+            </g>
+          )
+        })}
+        {d.boxes.map((b, i) => {
+          const isSel = sel === i
+          const txt = notes[i] ?? ''
+          if (!isSel && !txt.trim()) return null
+          const o = off(i)
+          const w = Math.max(b.w, 220)
+          const px = Math.min(b.x, 680 - w)
+          const top = b.y + b.h + 8
+          if (isSel) {
+            return (
+              <g key={'n' + i} transform={'translate(' + o.dx + ' ' + o.dy + ')'}>
+                <foreignObject x={px} y={top} width={w} height={128}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                    <textarea
+                      autoFocus
+                      value={txt}
+                      onChange={(e) => {
+                        const nn = { ...notes, [i]: e.target.value }
+                        setNotes(nn)
+                        save(pos, nn)
+                      }}
+                      placeholder="Add a note (one bullet per line)"
+                      style={{ width: '100%', height: 88, fontSize: 13, padding: 6, border: '1px solid #C9C2B8', borderRadius: 8, background: '#fff', color: '#2A1F24', resize: 'none', boxSizing: 'border-box' }}
+                    />
+                    <button type="button" onClick={() => setSel(null)} style={{ alignSelf: 'flex-end', fontSize: 12, padding: '2px 12px', border: '1px solid #C9C2B8', borderRadius: 999, background: '#fff', color: '#2A1F24' }}>Done</button>
+                  </div>
+                </foreignObject>
+              </g>
+            )
+          }
+          const lines = wrapLines(txt, Math.max(30, Math.floor(w / 6.2)))
+          return (
+            <g key={'n' + i} transform={'translate(' + o.dx + ' ' + o.dy + ')'}>
+              {lines.map((ln, k) => (
+                <text key={k} x={px + (ln.first ? 2 : 12)} y={top + 8 + k * 16} fontSize={12} fill="#444444" dominantBaseline="central" style={{ pointerEvents: 'none' }}>{(ln.first ? '\u2022 ' : '') + ln.t}</text>
+              ))}
             </g>
           )
         })}
       </svg>
       <div className="mt-3 flex items-center justify-between gap-3 text-xs text-ink-soft">
-        <span>Drag a box to move it. Click a box to write a note.</span>
+        <span>Drag a box to move it. Click a box to add a note.</span>
         <button type="button" onClick={() => { setPos({}); save({}, notes) }} className="rounded-full border border-line px-3 py-1 hover:text-ink">Reset layout</button>
       </div>
-      {sel !== null && d.boxes[sel] ? (
-        <div className="mt-3 rounded-xl border border-line bg-white/60 p-3">
-          <div className="mb-1 flex items-center justify-between text-sm font-medium text-ink">
-            <span>Note for: {d.boxes[sel].t}</span>
-            <button type="button" onClick={() => setSel(null)} className="text-xs font-normal text-ink-soft hover:text-ink">Done</button>
-          </div>
-          <textarea
-            value={notes[sel] ?? ''}
-            onChange={(e) => {
-              const nn = { ...notes, [sel]: e.target.value }
-              setNotes(nn)
-              save(pos, nn)
-            }}
-            rows={3}
-            placeholder="Write a note"
-            className="w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink"
-          />
-        </div>
-      ) : null}
     </div>
   )
 }
