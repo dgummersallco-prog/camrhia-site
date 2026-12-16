@@ -216,7 +216,7 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
   const secStyles = (((r as any).site_settings?.secStyle ?? {}) as Record<string, { bg?: string; accent?: string; text?: string; head?: string; body?: string; title?: string; titleFont?: string; pt?: number; pb?: number }>)
   const famOf = (k?: string) => (k && FONT_OPTIONS[k] ? FONT_OPTIONS[k].family : null)
   const hexOk = (v?: string) => (v && /^#[0-9a-fA-F]{3,8}$/.test(v) ? v : null)
-  const pageBg = page === 'galleries' ? hexOk(secStyles.portfolio?.bg) : page === 'about' ? hexOk(secStyles.aboutpage?.bg) : null
+  const pageBg = page === 'galleries' ? hexOk(secStyles.galpage?.bg) : page === 'about' ? hexOk(secStyles.aboutpage?.bg) : null
   const secCss = Object.entries(secStyles).map(([id, v]) => {
     if (!v || !/^[A-Za-z0-9_-]+$/.test(id)) return ''
     const rules: string[] = []
@@ -4106,7 +4106,7 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
         )}
 
         {visible.map((k, i) => (
-          <React.Fragment key={k}>{((hid: boolean) => { curSec.k = k; const sk = page === 'about' && k === 'about' ? 'aboutpage' : k; const zv = Number(secZoom[sk]); const zk = zv > 0.39 && zv < 0.995 ? zv : 1; const bgv = hexOk(secStyles[sk]?.bg); const outer: React.CSSProperties = { background: bgv ?? undefined }; const inner = <div style={zk < 1 ? ({ zoom: zk } as React.CSSProperties) : undefined}>{renderSection(k, i % 2 === 1)}</div>; return isPreview ? (<div data-sec={sk} data-secbg={sk} data-sc={zk} style={hid ? { display: 'none' } : outer}>{hid ? null : inner}</div>) : hid ? null : (zk < 1 || bgv) ? (<div data-secbg={sk} style={outer}>{inner}</div>) : renderSection(k, i % 2 === 1) })(((r as any).site_settings?.hiddenSecs ?? []).includes(k))}</React.Fragment>
+          <React.Fragment key={k}>{((hid: boolean) => { curSec.k = k; const sk = page === 'about' && k === 'about' ? 'aboutpage' : page === 'galleries' && k === 'galsec' ? 'galpage' : k; const zv = Number(secZoom[sk]); const zk = zv > 0.39 && zv < 0.995 ? zv : 1; const bgv = hexOk(secStyles[sk]?.bg); const outer: React.CSSProperties = { background: bgv ?? undefined }; const inner = <div style={zk < 1 ? ({ zoom: zk } as React.CSSProperties) : undefined}>{renderSection(k, i % 2 === 1)}</div>; return isPreview ? (<div data-sec={sk} data-secbg={sk} {...(sk === 'galpage' ? { id: 'galpage' } : {})} data-sc={zk} style={hid ? { display: 'none' } : outer}>{hid ? null : inner}</div>) : hid ? null : (zk < 1 || bgv) ? (<div data-secbg={sk} {...(sk === 'galpage' ? { id: 'galpage' } : {})} style={outer}>{inner}</div>) : renderSection(k, i % 2 === 1) })(((r as any).site_settings?.hiddenSecs ?? []).includes(k))}</React.Fragment>
         ))}
 
         {page === 'galleries' && visible.length > 0 && (

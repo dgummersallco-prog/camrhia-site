@@ -594,7 +594,7 @@ export default function CamiDesigner() {
     setFrameBusy(true)
     const bt = setTimeout(() => setFrameBusy(false), 5000)
     setPick(null); setSelPh(null); setSelBtn(null); setSelBox(null); setSelAp(null); setSelAr(null); setSecCur(null)
-    setSelSec(curPage === 'gpages' ? 'gpg' + gpIdx : curPage === 'home' ? 'hero' : curPage === 'booking' ? 'booking' : curPage === 'galleries' ? 'galsec' : curPage === 'about' ? 'aboutpage' : curPage === 'blog' ? 'blog' : curPage === 'bpages' ? 'bp' + bpIdx : null)
+    setSelSec(curPage === 'gpages' ? 'gpg' + gpIdx : curPage === 'home' ? 'hero' : curPage === 'booking' ? 'booking' : curPage === 'galleries' ? 'galpage' : curPage === 'about' ? 'aboutpage' : curPage === 'blog' ? 'blog' : curPage === 'bpages' ? 'bp' + bpIdx : null)
     return () => clearTimeout(bt)
   }, [curPage])
   useEffect(() => {
@@ -1479,7 +1479,7 @@ export default function CamiDesigner() {
           </div>
         )}
         {leftTab === 'design' && (() => {
-                const SEC_NAME: Record<string, string> = { aboutpage: 'About page', menubar: 'Menu', footer: 'Footer', bookform: 'Booking form', blog: 'Blog page', booking: 'Booking page', 'book-faq-sec': 'FAQ section', hero: 'Hero', stories: 'Love Stories', follow: 'Follow along', featured: 'Featured work', explore: 'Explore section', portfolio: 'Gallery section', galsec: 'Gallery section', about: 'About section', testimonials: 'Testimonials section', investment: 'Pricing section', pricesec: 'Pricing section', faq: 'FAQ section', contact: 'Booking section', social: 'Social links', aboutcta: 'About button' }
+                const SEC_NAME: Record<string, string> = { aboutpage: 'About page', galpage: 'Galleries page', menubar: 'Menu', footer: 'Footer', bookform: 'Booking form', blog: 'Blog page', booking: 'Booking page', 'book-faq-sec': 'FAQ section', hero: 'Hero', stories: 'Love Stories', follow: 'Follow along', featured: 'Featured work', explore: 'Explore section', portfolio: 'Gallery section', galsec: 'Gallery section', about: 'About section', testimonials: 'Testimonials section', investment: 'Pricing section', pricesec: 'Pricing section', faq: 'FAQ section', contact: 'Booking section', social: 'Social links', aboutcta: 'About button' }
                 const ss: Record<string, any> = set.secStyle ?? {}
                 const okHex = (c: any) => typeof c === 'string' && /^#[0-9a-fA-F]{6}$/.test(c)
                 const base: string[] = [form?.site_accent, set.colors?.bg, set.colors?.text, ...PICK_COLORS].filter(okHex) as string[]
