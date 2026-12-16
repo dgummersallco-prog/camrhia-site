@@ -361,7 +361,7 @@ export function BlogList({ design, title, intro, posts, hrefFor, sty }: { design
 
 /* ---------- POST DESIGNS ---------- */
 function Back({ href, sty }: { href: string; sty: BlogSty }) {
-  return <Link href={href} onClick={(e) => { if (href.includes('preview=1')) e.preventDefault() }} style={{ ...small, color: sty.soft, textDecoration: 'none' }}>← All posts</Link>
+  return <Link href={href} onClick={(e) => { if (href.includes('preview=1')) e.preventDefault() }} className={sty.idx != null && sty.idx >= 0 ? 'el-bpk' + sty.idx : 'el-blog_back'} style={{ ...small, color: sty.soft, textDecoration: 'none' }}>← All posts</Link>
 }
 function inl(t: string): React.ReactNode[] {
   return t.split(/(\*\*[^*]+\*\*)/g).map((x, i) => (x.length > 4 && x.startsWith('**') && x.endsWith('**') ? <strong key={i} style={{ fontWeight: 700 }}>{x.slice(2, -2)}</strong> : x))
@@ -453,7 +453,7 @@ function Olympus({ post, backHref, sty }: PP) {
   const d: BlogSty = { ...sty, ink: '#f4efe7', soft: '#bdb3a4', accent: '#f0c14b' }
   const ff = (sty.head as any).fontFamily
   return (
-    <div style={{ background: '#1c1c1c', color: '#f4efe7', minHeight: '100vh' }}>
+    <div className="op-bg" style={{ background: '#1c1c1c', color: '#f4efe7', minHeight: '100vh' }}>
       <main className="mx-auto max-w-6xl px-6 pb-24 pt-24">
         <Back href={backHref} sty={d} />
         <p className={sty.idx != null && sty.idx >= 0 ? 'el-bpd' + sty.idx : 'el-blog_date'} style={{ ...small, fontSize: 12, fontWeight: 700, letterSpacing: '0.25em', color: '#f0c14b', fontFamily: ff, textAlign: 'center', margin: 'clamp(20px, 3vw, 36px) 0 14px' }}>{(post.dateText ?? fmtDate(post.date))}</p>
@@ -555,7 +555,7 @@ function Kenya({ post, backHref, sty }: PP) {
         </div>
       </div>
       <main className="relative mx-auto px-6 pb-24" style={{ maxWidth: 1000 }}>
-        <div style={{ background: '#fbf8f4', marginTop: 'clamp(-110px, -12vw, -60px)', padding: 'clamp(24px, 4vw, 44px) clamp(22px, 5vw, 58px) 16px', boxShadow: '0 20px 50px rgba(0,0,0,.14)', borderRadius: 4, position: 'relative' }}>
+        <div className="kn-card" style={{ background: '#fbf8f4', marginTop: 'clamp(-110px, -12vw, -60px)', padding: 'clamp(24px, 4vw, 44px) clamp(22px, 5vw, 58px) 16px', boxShadow: '0 20px 50px rgba(0,0,0,.14)', borderRadius: 4, position: 'relative' }}>
           <Back href={backHref} sty={sty} />
           <div className="mt-6"><Body post={post} sty={sty} serif /></div>
         </div>

@@ -61,7 +61,8 @@ export function BlogView({ initial, token, slug }: { initial: Record<string, any
   const bpKey = slug && post ? 'bp' + posts.findIndex((p) => p.slug === slug) : 'blog'
   const blSt = (((r as any).site_settings?.secStyle?.[bpKey]) ?? {}) as { bg?: string; text?: string }
   const pageBg = okHex(blSt.bg) ?? bg
-  const blogCss = (okHex(blSt.bg) ? `#blog{background:${okHex(blSt.bg)} !important}` : '') + (okHex(blSt.text) ? `#blog{color:${okHex(blSt.text)} !important}` : '')
+  const bgSel = slug && post ? ({ olympus: '#blog .op-bg', kenya: '#blog .kn-card' } as Record<string, string>)[String(ss.blog?.postDesign ?? '')] ?? '#blog' : '#blog'
+  const blogCss = (okHex(blSt.bg) ? `${bgSel}{background:${okHex(blSt.bg)} !important}` : '') + (okHex(blSt.text) ? `#blog{color:${okHex(blSt.text)} !important}` : '')
   const head: React.CSSProperties = { fontFamily: t.head, fontWeight: 500, letterSpacing: '0.01em' }
   const sty = { head, ink, soft, accent, line, bg, idx: slug ? posts.findIndex((p) => p.slug === slug) : -1 }
   const navPairs: [string, string][] = [['home', `${homeHref}${qs}`], ['galleries', `${base}/galleries${qs}`], ['about', `${base}/about${qs}`], ['book', `${base}/availability${qs}`], ['blog', `${base}/blog${qs}`], ...t.extraPages.map((e) => [e.id, `${base}/p/${e.id}${qs}`] as [string, string])]
