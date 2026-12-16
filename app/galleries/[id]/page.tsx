@@ -175,6 +175,15 @@ export default function GalleryManagePage() {
   const [openedAt, setOpenedAt] = useState<string | null>(null)
   const [coupleUserId, setCoupleUserId] = useState<string | null>(null)
   const [sentAt, setSentAt] = useState<string | null>(null)
+  const [sessList, setSessList] = useState<{ id: string; names: string | null; wedding_date: string | null }[]>([])
+  useEffect(() => { if (!supabase) return; void supabase.from('weddings').select('id, names, wedding_date').order('wedding_date', { ascending: false, nullsFirst: false }).then(({ data }) => setSessList((data ?? []) as { id: string; names: string | null; wedding_date: string | null }[])) }, [])
+  async function attachSession(sid: string) {
+    if (!supabase || !gallery) return
+    const { error } = await supabase.from('galleries').update({ session_id: sid || null }).eq('id', gallery.id)
+    if (error) { flash(error.message); return }
+    flash(sid ? 'Attached to session' : 'Session removed')
+    await loadGallery()
+  }
   const [dragging, setDragging] = useState(false)
   const [filter, setFilter] = useState<'all' | 'fav' | CullLabel>('all')
   const [cullOpen, setCullOpen] = useState(false)
@@ -428,12 +437,12 @@ export default function GalleryManagePage() {
       if (!ok) return
       if (!isPublished) await syncCover(gallery.cover_photo_id)
       let note = 'Published'
-      if (gallery.session_id && coupleUserId) {
+      if (gallery.session_id) {
         const was = !!sentAt
         const err = await sendGalleryToClient(sb, { weddingId: gallery.session_id, coupleUserId, token: gallery.token, expiresAt: gallery.expires_at, pin: '', alreadySent: was })
         if (err) { flash(err); return }
         setSentAt(new Date().toISOString())
-        note = was ? 'Update sent to their Camrhia dashboard' : 'Sent to their Camrhia dashboard'
+        note = coupleUserId ? (was ? 'Update sent to their Camrhia dashboard' : 'Sent to their Camrhia dashboard') : 'Session marked delivered'
       }
       const onCamrhia = !!(gallery.session_id && coupleUserId)
       const hi = `Hi${clientName ? ` ${clientName}` : ''}, your photos are ready: ${shareUrl}${p ? `\nPIN: ${p}` : ''}${onCamrhia ? '' : `\n\nNew to Camrhia? Create your free account to keep everything in one place: ${origin}${inviteCode ? `/s/${inviteCode}` : '/signup'}`}`
@@ -1505,6 +1514,13 @@ export default function GalleryManagePage() {
                     </div>
                   )}
                   {sentAt && slug !== gallery.token && <p className="mt-2 text-xs text-ink-soft">Links you already sent will stop working.</p>}
+                </div>
+                <div className="border-t border-line pt-6">
+                  <label className={label}>Session</label>
+                  <select value={gallery.session_id ?? ''} onChange={(e) => void attachSession(e.target.value)} className={input}>
+                    <option value="">No session</option>
+                    {sessList.map((x) => (<option key={x.id} value={x.id}>{x.names || 'Untitled'}{x.wedding_date ? ' · ' + x.wedding_date : ''}</option>))}
+                  </select>
                 </div>
                 <div className="border-t border-line pt-6">
                   <label className={label}>PIN {gallery.pin_hash ? <span className="text-twilight">(on)</span> : <span className="text-ink-soft">(required)</span>}</label>

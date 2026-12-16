@@ -24,6 +24,7 @@ export async function sendGalleryToClient(
     })
     .eq('id', o.weddingId)
   if (error) return error.message
+  await sb.from('weddings').update({ shoot_completed_at: now }).eq('id', o.weddingId).is('shoot_completed_at', null)
   if (!o.alreadySent) {
     try {
       const { data: sess } = await sb.auth.getSession()
