@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type PointerEvent as RPE } from 'react'
 
 type Col = 'gray' | 'purple' | 'teal'
 type Box = { c?: Col; dashed?: boolean; plain?: boolean; x: number; y: number; w: number; h: number; t: string; s?: string | string[] }
@@ -226,40 +226,149 @@ const FULL: Dia = {
 
 function Diagram({ d }: { d: Dia }) {
   const mk = 'arrow-' + d.id
+  const key = 'flow-' + d.id
+  const svgRef = useRef<SVGSVGElement>(null)
+  const [pos, setPos] = useState<Record<number, { dx: number; dy: number }>>({})
+  const [notes, setNotes] = useState<Record<number, string>>({})
+  const [sel, setSel] = useState<number | null>(null)
+  const drag = useRef<{ i: number; px: number; py: number; ox: number; oy: number; moved: boolean } | null>(null)
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(key)
+      if (raw) {
+        const j = JSON.parse(raw)
+        setPos(j.pos ?? {})
+        setNotes(j.notes ?? {})
+      }
+    } catch {}
+  }, [key])
+
+  function save(p: Record<number, { dx: number; dy: number }>, n: Record<number, string>) {
+    try { localStorage.setItem(key, JSON.stringify({ pos: p, notes: n })) } catch {}
+  }
+
+  const bind = useMemo(() => {
+    const hit = (x: number, y: number) => {
+      let best = -1
+      let bd = 7
+      d.boxes.forEach((b, i) => {
+        const ddx = Math.max(b.x - x, 0, x - (b.x + b.w))
+        const ddy = Math.max(b.y - y, 0, y - (b.y + b.h))
+        const dist = Math.hypot(ddx, ddy)
+        if (dist < bd) { bd = dist; best = i }
+      })
+      return best
+    }
+    return d.arrows.map((a) => ({ a: hit(a.x1, a.y1), b: hit(a.x2, a.y2) }))
+  }, [d])
+
+  const off = (i: number) => (i >= 0 && pos[i] ? pos[i] : { dx: 0, dy: 0 })
+  const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
+
+  function toSvg(e: RPE) {
+    const svg = svgRef.current
+    const m = svg ? svg.getScreenCTM() : null
+    if (!svg || !m) return { x: 0, y: 0 }
+    const pt = svg.createSVGPoint()
+    pt.x = e.clientX
+    pt.y = e.clientY
+    return pt.matrixTransform(m.inverse())
+  }
+
   return (
-    <svg viewBox={'0 0 680 ' + d.h} width="100%" role="img" aria-label={d.desc} style={{ display: 'block', maxWidth: 760, margin: '0 auto' }}>
-      <defs>
-        <marker id={mk} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M2 1L8 5L2 9" fill="none" stroke="#5E5E5E" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-        </marker>
-      </defs>
-      {d.boxes.map((b, i) => {
-        const sub = b.s === undefined ? [] : Array.isArray(b.s) ? b.s : [b.s]
-        const n = 1 + sub.length
-        const y0 = b.y + b.h / 2 - (n - 1) * 10
-        const cx = b.x + b.w / 2
-        const col = b.c ? PAL[b.c] : null
-        return (
-          <g key={i}>
-            {b.dashed ? (
-              <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={8} fill="none" stroke="#5E5E5E" strokeWidth={1} strokeDasharray="5 4" />
-            ) : (
-              <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={8} fill={col!.f} stroke={col!.s} strokeWidth={0.5} />
-            )}
-            <text x={cx} y={y0} textAnchor="middle" dominantBaseline="central" fontSize={b.plain ? 12 : 14} fontWeight={b.plain ? 400 : 500} fill={col ? col.t : b.plain ? '#5E5E5E' : '#444444'}>{b.t}</text>
-            {sub.map((s, j) => (
-              <text key={j} x={cx} y={y0 + 20 * (j + 1)} textAnchor="middle" dominantBaseline="central" fontSize={12} fill={col ? col.u : '#5E5E5E'}>{s}</text>
-            ))}
-          </g>
-        )
-      })}
-      {(d.labels ?? []).map((l, i) => (
-        <text key={i} x={l.x} y={l.y} textAnchor="middle" dominantBaseline="central" fontSize={12} fill="#5E5E5E">{l.t}</text>
-      ))}
-      {d.arrows.map((a, i) => (
-        <line key={i} x1={a.x1} y1={a.y1} x2={a.x2} y2={a.y2} stroke="#5E5E5E" strokeWidth={1.5} strokeDasharray={a.dashed ? '3 4' : undefined} markerEnd={'url(#' + mk + ')'} markerStart={a.both ? 'url(#' + mk + ')' : undefined} />
-      ))}
-    </svg>
+    <div>
+      <svg ref={svgRef} viewBox={'0 0 680 ' + d.h} width="100%" role="img" aria-label={d.desc} style={{ display: 'block', maxWidth: 760, margin: '0 auto' }}>
+        <defs>
+          <marker id={mk} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M2 1L8 5L2 9" fill="none" stroke="#5E5E5E" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          </marker>
+        </defs>
+        {d.arrows.map((a, i) => {
+          const o1 = off(bind[i].a)
+          const o2 = off(bind[i].b)
+          return (
+            <line key={i} x1={a.x1 + o1.dx} y1={a.y1 + o1.dy} x2={a.x2 + o2.dx} y2={a.y2 + o2.dy} stroke="#5E5E5E" strokeWidth={1.5} strokeDasharray={a.dashed ? '3 4' : undefined} markerEnd={'url(#' + mk + ')'} markerStart={a.both ? 'url(#' + mk + ')' : undefined} />
+          )
+        })}
+        {(d.labels ?? []).map((l, i) => (
+          <text key={i} x={l.x} y={l.y} textAnchor="middle" dominantBaseline="central" fontSize={12} fill="#5E5E5E">{l.t}</text>
+        ))}
+        {d.boxes.map((b, i) => {
+          const sub = b.s === undefined ? [] : Array.isArray(b.s) ? b.s : [b.s]
+          const n = 1 + sub.length
+          const y0 = b.y + b.h / 2 - (n - 1) * 10
+          const cx = b.x + b.w / 2
+          const col = b.c ? PAL[b.c] : null
+          const o = off(i)
+          return (
+            <g
+              key={i}
+              transform={'translate(' + o.dx + ' ' + o.dy + ')'}
+              style={{ cursor: 'grab', touchAction: 'none' }}
+              onPointerDown={(e) => {
+                const p = toSvg(e)
+                drag.current = { i, px: p.x, py: p.y, ox: o.dx, oy: o.dy, moved: false }
+                ;(e.currentTarget as Element).setPointerCapture(e.pointerId)
+              }}
+              onPointerMove={(e) => {
+                const g = drag.current
+                if (!g || g.i !== i) return
+                const p = toSvg(e)
+                const mx = p.x - g.px
+                const my = p.y - g.py
+                if (Math.abs(mx) + Math.abs(my) > 3) g.moved = true
+                if (!g.moved) return
+                const nx = clamp(g.ox + mx, -b.x, 680 - b.w - b.x)
+                const ny = clamp(g.oy + my, -b.y, d.h - b.h - b.y)
+                setPos((p0) => ({ ...p0, [i]: { dx: nx, dy: ny } }))
+              }}
+              onPointerUp={() => {
+                const g = drag.current
+                drag.current = null
+                if (!g) return
+                if (g.moved) save(pos, notes)
+                else setSel(i)
+              }}
+            >
+              {b.dashed ? (
+                <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={8} fill="#FDFBF7" stroke="#5E5E5E" strokeWidth={sel === i ? 2 : 1} strokeDasharray="5 4" />
+              ) : (
+                <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={8} fill={col!.f} stroke={col!.s} strokeWidth={sel === i ? 2 : 0.5} />
+              )}
+              <text x={cx} y={y0} textAnchor="middle" dominantBaseline="central" fontSize={b.plain ? 12 : 14} fontWeight={b.plain ? 400 : 500} fill={col ? col.t : b.plain ? '#5E5E5E' : '#444444'} style={{ pointerEvents: 'none' }}>{b.t}</text>
+              {sub.map((s, j) => (
+                <text key={j} x={cx} y={y0 + 20 * (j + 1)} textAnchor="middle" dominantBaseline="central" fontSize={12} fill={col ? col.u : '#5E5E5E'} style={{ pointerEvents: 'none' }}>{s}</text>
+              ))}
+              {notes[i] ? <circle cx={b.x + b.w - 9} cy={b.y + 9} r={4.5} fill="#E0A526" style={{ pointerEvents: 'none' }} /> : null}
+            </g>
+          )
+        })}
+      </svg>
+      <div className="mt-3 flex items-center justify-between gap-3 text-xs text-ink-soft">
+        <span>Drag a box to move it. Click a box to write a note.</span>
+        <button type="button" onClick={() => { setPos({}); save({}, notes) }} className="rounded-full border border-line px-3 py-1 hover:text-ink">Reset layout</button>
+      </div>
+      {sel !== null && d.boxes[sel] ? (
+        <div className="mt-3 rounded-xl border border-line bg-white/60 p-3">
+          <div className="mb-1 flex items-center justify-between text-sm font-medium text-ink">
+            <span>Note for: {d.boxes[sel].t}</span>
+            <button type="button" onClick={() => setSel(null)} className="text-xs font-normal text-ink-soft hover:text-ink">Done</button>
+          </div>
+          <textarea
+            value={notes[sel] ?? ''}
+            onChange={(e) => {
+              const nn = { ...notes, [sel]: e.target.value }
+              setNotes(nn)
+              save(pos, nn)
+            }}
+            rows={3}
+            placeholder="Write a note"
+            className="w-full rounded-lg border border-line bg-white px-3 py-2 text-sm text-ink"
+          />
+        </div>
+      ) : null}
+    </div>
   )
 }
 
@@ -268,11 +377,11 @@ export default function FlowDiagrams() {
   const list = mode === 'full' ? [FULL] : DIAGRAMS
   return (
     <div className="mt-6">
-      <div className="inline-flex rounded-full border border-line bg-card p-1">
+      <div className="flex justify-center"><div className="inline-flex rounded-full border border-line bg-card p-1">
         {([['full', 'Full flow'], ['step', 'Step flow']] as ['full' | 'step', string][]).map(([k, l]) => (
           <button key={k} type="button" onClick={() => setMode(k)} className={'rounded-full px-5 py-1.5 text-sm font-medium transition ' + (mode === k ? 'bg-twilight text-white' : 'text-ink-soft hover:text-ink')}>{l}</button>
         ))}
-      </div>
+      </div></div>
       <div className="mt-4 space-y-4">
         {list.map((d) => (
           <div key={d.id} className="rounded-2xl border border-line bg-card p-5">
