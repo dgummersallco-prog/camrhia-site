@@ -1878,7 +1878,7 @@ export default function CamiDesigner() {
                   <>
                     {curPage === 'gpages' && (
                       <div>
-                        <p className={lab}>Gallery page designs</p>
+                        <p className={lab}>Gallery layout pages</p>
                         {Array.from({ length: phCountFor(String((x0.galindex as any)?.layout ?? '')) }, (_, i) => {
                           const gtp: any = ((x0.galtext ?? {}) as any)['ph' + i] ?? {}
                           const nm: string = String(gtp.name ?? '').trim() || phNameFor(String((x0.galindex as any)?.layout ?? ''), i)
@@ -1915,7 +1915,7 @@ export default function CamiDesigner() {
                       </div>
                     )}
                     {Object.entries((kitNow.designAlts ?? {}) as Record<string, { label: string; items: { key: string; name: string }[] }>).filter(([field]) => {
-                      const PG: Record<string, string> = { galleries: 'galleries', photos: 'galleries', book: 'booking', about_page: 'about', pricing_page: 'pricing', blog_list: 'blog', blog_post: 'bpages' }
+                      const PG: Record<string, string> = { galleries: 'galleries', photos: 'none', book: 'booking', about_page: 'about', pricing_page: 'pricing', blog_list: 'blog', blog_post: 'bpages' }
                       if (PG[field]) return PG[field] === curPage
                       const BK: Record<string, string> = { nav: 'explore', galleries_section: 'galsec', about_section: 'about', pricing_section: 'pricesec', testimonials: 'testimonials', faq: 'faq', social: 'social', contact: 'contact' }
                       const st: any = stNow
@@ -1923,7 +1923,7 @@ export default function CamiDesigner() {
                       if (BK[field] === 'about' && curPage !== 'home') return false
                       return (lst ?? []).includes(BK[field])
                     }).sort(([a], [b]) => ordS(a) - ordS(b)).map(([field, d]) => (
-                      <div key={field}><p className={lab}>{d.label}</p>{opts(d.items.map((it) => ({ k: it.key, on: DESIGN_PATHS[field] ? getPath(x0, DESIGN_PATHS[field]) === it.key : false, node: it.name, click: () => { void commit((n) => { applyKitOps(n, { design: { field, key: it.key } }); if (field === 'blog_list' || field === 'blog_post') { const bx: any = (n.site_settings = n.site_settings ?? {}); const re = field === 'blog_list' ? /^[a-z]:blog:/ : /^[a-z]:bp\d+:/; for (const mk of ['boxFx', 'photoFx', 'btnFx']) { if (bx[mk]) { const m2: Record<string, any> = {}; for (const [k, v] of Object.entries(bx[mk])) if (!re.test(k)) m2[k] = v; bx[mk] = m2 } } } if (field === 'galleries' || field === 'photos') { const st: any = (n.site_settings as any)?.structure; if (st && Array.isArray(st.off)) st.off = st.off.filter((q: string) => q !== 'galleries') } }) } })))}</div>
+                      <div key={field}><p className={lab}>{({ about_page: 'About layouts', blog_list: 'Blog layouts', blog_post: 'Blog post layouts', book: 'Booking layouts', galleries: 'Galleries page layouts' } as Record<string, string>)[field] ?? d.label}</p>{opts((field === 'blog_list' ? ['danube', 'loire', 'rhine', 'seine', 'thames', 'tiber', 'volga', 'elbe', 'ebro', 'tagus', 'arno', 'rhone'].map((k) => ({ key: k, name: k.charAt(0).toUpperCase() + k.slice(1) })) : field === 'blog_post' ? ['eiger', 'rainier', 'denali', 'olympus', 'whitney', 'elbrus', 'etna', 'shasta', 'blanc', 'kenya', 'fuji', 'cervin'].map((k) => ({ key: k, name: k.charAt(0).toUpperCase() + k.slice(1) })) : field === 'about_page' ? ['lyra', 'vega', 'orion', 'cygnus', 'draco', 'aries', 'libra', 'pavo', 'lynx', 'hydra'].map((k) => ({ key: k, name: k.charAt(0).toUpperCase() + k.slice(1) })) : field === 'galleries' ? ['jade', 'jasper', 'amber', 'pearl', 'ruby', 'topaz', 'garnet', 'agate', 'quartz', 'moonstone'].map((k) => ({ key: k, name: k.charAt(0).toUpperCase() + k.slice(1) })) : field === 'book' ? (d.items.some((q) => q.key === 'louise' || q.key === 'placid' || q.key === 'lucerne' || q.key === 'orta' || q.key === 'maggiore' || q.key === 'braies') ? ['louise', 'placid', 'lucerne', 'orta', 'maggiore', 'braies'].map((k) => ({ key: k, name: k.charAt(0).toUpperCase() + k.slice(1) })) : ['tahoe', 'como', 'garda', 'bled', 'annecy', 'tekapo'].map((k) => ({ key: k, name: k.charAt(0).toUpperCase() + k.slice(1) }))) : d.items).map((it) => ({ k: it.key, on: DESIGN_PATHS[field] ? getPath(x0, DESIGN_PATHS[field]) === it.key : false, node: it.name, click: () => { void commit((n) => { applyKitOps(n, { design: { field, key: it.key } }); if (field === 'blog_list' || field === 'blog_post') { const bx: any = (n.site_settings = n.site_settings ?? {}); const re = field === 'blog_list' ? /^[a-z]:blog:/ : /^[a-z]:bp\d+:/; for (const mk of ['boxFx', 'photoFx', 'btnFx']) { if (bx[mk]) { const m2: Record<string, any> = {}; for (const [k, v] of Object.entries(bx[mk])) if (!re.test(k)) m2[k] = v; bx[mk] = m2 } } } if (field === 'galleries' || field === 'photos') { const st: any = (n.site_settings as any)?.structure; if (st && Array.isArray(st.off)) st.off = st.off.filter((q: string) => q !== 'galleries') } }) } })))}</div>
                     ))}
                     {(kitNow.themes ?? []).length > 0 && (
                       <div><p className={lab}>Saved themes</p><div className="mt-1.5 flex flex-wrap gap-1.5">
