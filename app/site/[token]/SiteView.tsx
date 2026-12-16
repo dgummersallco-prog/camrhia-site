@@ -1005,7 +1005,7 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
             const cover = g.photos.find((p: any) => p.id === g.cover_photo_id) ?? g.photos[0]
             return { id: String(g.id), title: String(g.title ?? ''), line: String(g.line ?? ''), u: (photoUrl(cover?.storage_path) as string | null) ?? null, href: `${base}/g/${g.id}${qs}`, n: (g.photos ?? []).length }
           })
-          return sec(page === 'galleries' ? 'galpage' : 'portfolio', GALOWN.includes(gsd) ? null : t.titles.portfolio, <GalleriesSection design={gsd} title={String((r as any).site_settings?.text?.gs_title ?? 'Galleries')} items={padGal(items, gsd)} bg={hexOk((page === 'galleries' ? secStyles.galpage?.bg : secStyles.portfolio?.bg)) ?? undefined} viewHref={hrefs.galleries} viewText="View all galleries" headStyle={headStyle} ink={ink} soft={soft} accent={accent} line={line} />, false, gsd === 'sonora' || gsd === 'namib' || gsd === 'thar' || gsd === 'kalahari')
+          return sec('portfolio', GALOWN.includes(gsd) ? null : t.titles.portfolio, <GalleriesSection design={gsd} title={String((r as any).site_settings?.text?.gs_title ?? 'Galleries')} items={padGal(items, gsd)} bg={hexOk(secStyles.portfolio?.bg) ?? undefined} viewHref={hrefs.galleries} viewText="View all galleries" headStyle={headStyle} ink={ink} soft={soft} accent={accent} line={line} />, false, gsd === 'sonora' || gsd === 'namib' || gsd === 'thar' || gsd === 'kalahari')
         }
         const rad = t.portfolio.radius === 'round' ? 28 : t.portfolio.radius === 'soft' ? 14 : 0
         const gapX = t.portfolio.spacing === 'tight' ? '6px' : t.portfolio.spacing === 'airy' ? 'calc(var(--gap) + 36px)' : 'calc(var(--gap) + 8px)'
