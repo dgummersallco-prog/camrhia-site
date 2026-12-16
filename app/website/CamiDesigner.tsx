@@ -1396,7 +1396,7 @@ export default function CamiDesigner() {
     )
   }
 
-  const PAGE_LABEL: Record<string, string> = { home: 'Home', booking: 'Booking', galleries: 'Galleries', about: 'About', blog: 'Blog', gpages: 'Gallery pages', bpages: 'Blog posts', pricing: 'Pricing', faq: 'FAQ' }
+  const PAGE_LABEL: Record<string, string> = { home: 'Home', booking: 'Booking', galleries: 'Galleries page', about: 'About', blog: 'Blog', gpages: 'Gallery layouts', bpages: 'Blog posts', pricing: 'Pricing', faq: 'FAQ' }
   const kitNow = ((form.site_settings as any)?.kit ?? {}) as Record<string, any>
   const stNow = structureOf(form as any)
   const chosenPages: string[] = ['home', ...(stNow.off.includes('about') ? [] : ['about']), ...stNow.extra.map((e) => e.id), ...(((form.site_settings ?? {}) as any).structure && !stNow.off.includes('blog') ? ['blog'] : []), 'booking', ...(stNow.off.includes('galleries') ? [] : ['galleries', 'gpages']), ...(((form.site_settings ?? {}) as any).structure && !stNow.off.includes('blog') ? ['bpages'] : [])]
@@ -1470,7 +1470,7 @@ export default function CamiDesigner() {
               })()}
               {leftTab === 'design' && curPage === 'gpages' && (
           <div className="mt-4">
-            <p className="font-fraunces text-lg font-semibold text-ink">Gallery pages</p>
+            <p className="font-fraunces text-lg font-semibold text-ink">Gallery layouts</p>
             <div className="mt-2 " style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
               {Array.from({ length: phCountFor(String((set as any).galindex?.layout ?? '')) }, (_, i) => (
                 <button key={i} type="button" onClick={() => { setGpIdx(i); setSelSec('gpg' + i); setPick(null) }} className={'h-8 w-8 flex-none rounded-full border text-sm text-ink ' + (gpIdx === i ? 'border-twilight bg-twilight text-white' : 'border-white/80 bg-white')}>{i + 1}</button>
@@ -1706,7 +1706,7 @@ export default function CamiDesigner() {
                 }
                 if (!selSec) return <p className="mt-4 text-sm text-ink-soft">Click a section, photo or text on your site to design it.</p>
                 const bgKey = selSec === 'hero' ? 'top' : selSec
-                const secNm = SEC_NAME[selSec] ?? (/^bp\d+$/.test(selSec) ? 'Blog post ' + (Number(selSec.slice(2)) + 1) : /^gpg\d+$/.test(selSec) ? 'Gallery page ' + (Number(selSec.slice(3)) + 1) : selSec)
+                const secNm = SEC_NAME[selSec] ?? (/^bp\d+$/.test(selSec) ? 'Blog post ' + (Number(selSec.slice(2)) + 1) : /^gpg\d+$/.test(selSec) ? 'Gallery layout ' + (Number(selSec.slice(3)) + 1) : selSec)
                 const addAddon = (t: string) => void commit((n) => {
                   const x = (n.site_settings = n.site_settings ?? {})
                   const arr: any[] = Array.isArray(x.addons) ? [...x.addons] : []

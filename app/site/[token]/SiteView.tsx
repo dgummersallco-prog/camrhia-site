@@ -1005,7 +1005,7 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
             const cover = g.photos.find((p: any) => p.id === g.cover_photo_id) ?? g.photos[0]
             return { id: String(g.id), title: String(g.title ?? ''), line: String(g.line ?? ''), u: (photoUrl(cover?.storage_path) as string | null) ?? null, href: `${base}/g/${g.id}${qs}`, n: (g.photos ?? []).length }
           })
-          return sec('portfolio', GALOWN.includes(gsd) ? null : t.titles.portfolio, <GalleriesSection design={gsd} title={String((r as any).site_settings?.text?.gs_title ?? 'Galleries')} items={padGal(items, gsd)} bg={hexOk(secStyles.portfolio?.bg) ?? undefined} viewHref={hrefs.galleries} viewText="View all galleries" headStyle={headStyle} ink={ink} soft={soft} accent={accent} line={line} />, false, gsd === 'sonora' || gsd === 'namib' || gsd === 'thar' || gsd === 'kalahari')
+          return sec(page === 'galleries' ? 'galpage' : 'portfolio', GALOWN.includes(gsd) ? null : t.titles.portfolio, <GalleriesSection design={gsd} title={String((r as any).site_settings?.text?.gs_title ?? 'Galleries')} items={padGal(items, gsd)} bg={hexOk((page === 'galleries' ? secStyles.galpage?.bg : secStyles.portfolio?.bg)) ?? undefined} viewHref={hrefs.galleries} viewText="View all galleries" headStyle={headStyle} ink={ink} soft={soft} accent={accent} line={line} />, false, gsd === 'sonora' || gsd === 'namib' || gsd === 'thar' || gsd === 'kalahari')
         }
         const rad = t.portfolio.radius === 'round' ? 28 : t.portfolio.radius === 'soft' ? 14 : 0
         const gapX = t.portfolio.spacing === 'tight' ? '6px' : t.portfolio.spacing === 'airy' ? 'calc(var(--gap) + 36px)' : 'calc(var(--gap) + 8px)'
@@ -1058,7 +1058,7 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
         }
         const gim = (u: string | null) => (u ? <img src={u} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105" /> : null)
         const shade = <div className="absolute inset-0" style={{ background: 'linear-gradient(transparent 50%, rgba(0,0,0,0.6))' }} />
-        return sec('portfolio', L === 'checker' || GL.includes(L) ? null : t.titles.portfolio,
+        return sec(page === 'galleries' ? 'galpage' : 'portfolio', L === 'checker' || GL.includes(L) ? null : t.titles.portfolio,
           <>
             {GL.includes(L) ? (
               <div className="mx-auto" style={{ maxWidth: ['amber', 'garnet'].includes(L) ? 1280 : 1600 }}>
@@ -4106,7 +4106,7 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
         )}
 
         {visible.map((k, i) => (
-          <React.Fragment key={k}>{((hid: boolean) => { curSec.k = k; const sk = page === 'about' && k === 'about' ? 'aboutpage' : page === 'galleries' && k === 'galsec' ? 'galpage' : k; const zv = Number(secZoom[sk]); const zk = zv > 0.39 && zv < 0.995 ? zv : 1; const bgv = hexOk(secStyles[sk]?.bg); const outer: React.CSSProperties = { background: bgv ?? undefined }; const inner = <div style={zk < 1 ? ({ zoom: zk } as React.CSSProperties) : undefined}>{renderSection(k, i % 2 === 1)}</div>; return isPreview ? (<div data-sec={sk} data-secbg={sk} {...(sk === 'galpage' ? { id: 'galpage' } : {})} data-sc={zk} style={hid ? { display: 'none' } : outer}>{hid ? null : inner}</div>) : hid ? null : (zk < 1 || bgv) ? (<div data-secbg={sk} {...(sk === 'galpage' ? { id: 'galpage' } : {})} style={outer}>{inner}</div>) : renderSection(k, i % 2 === 1) })(((r as any).site_settings?.hiddenSecs ?? []).includes(k))}</React.Fragment>
+          <React.Fragment key={k}>{((hid: boolean) => { curSec.k = k; const sk = page === 'about' && k === 'about' ? 'aboutpage' : page === 'galleries' && k === 'portfolio' ? 'galpage' : k; const zv = Number(secZoom[sk]); const zk = zv > 0.39 && zv < 0.995 ? zv : 1; const bgv = hexOk(secStyles[sk]?.bg); const outer: React.CSSProperties = { background: bgv ?? undefined }; const inner = <div style={zk < 1 ? ({ zoom: zk } as React.CSSProperties) : undefined}>{renderSection(k, i % 2 === 1)}</div>; return isPreview ? (<div data-sec={sk} data-secbg={sk} data-sc={zk} style={hid ? { display: 'none' } : outer}>{hid ? null : inner}</div>) : hid ? null : (zk < 1 || bgv) ? (<div data-secbg={sk} style={outer}>{inner}</div>) : renderSection(k, i % 2 === 1) })(((r as any).site_settings?.hiddenSecs ?? []).includes(k))}</React.Fragment>
         ))}
 
         {page === 'galleries' && visible.length > 0 && (
