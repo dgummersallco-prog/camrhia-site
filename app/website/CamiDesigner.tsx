@@ -1436,8 +1436,8 @@ export default function CamiDesigner() {
           {kitNow.done && (
             <div className="min-h-0 flex-1 overflow-y-auto border-b border-black/10 bg-[#f1e9e0] px-5 py-4">
               <div className="inline-flex rounded-full border border-black/10 bg-white p-1">
-                {([['design', 'Design tools'], ['setup', ({ about: 'About layouts', blog: 'Blog layouts', booking: 'Booking layouts', galleries: 'Galleries page layouts', gpages: 'Gallery layout pages', bpages: 'Blog post layouts', pricing: 'Pricing layouts' } as Record<string, string>)[curPage] ?? 'Your setup']] as const).map(([k, t]) => (
-                  <button key={k} type="button" onClick={() => setLeftTab(k)} className={'rounded-full px-4 py-1.5 text-sm transition ' + (leftTab === k ? 'bg-twilight font-medium text-white' : 'text-ink hover:bg-black/5')}>{t}</button>
+                {([['design', 'Design tools'], ['setup', ({ about: 'About layouts', blog: 'Blog layouts', booking: 'Booking layouts', galleries: 'Galleries layouts', gpages: 'Gallery layouts', bpages: 'Post layouts', pricing: 'Pricing layouts' } as Record<string, string>)[curPage] ?? 'Your setup']] as const).map(([k, t]) => (
+                  <button key={k} type="button" onClick={() => setLeftTab(k)} className={'whitespace-nowrap rounded-full px-4 py-1.5 text-sm transition ' + (leftTab === k ? 'bg-twilight font-medium text-white' : 'text-ink hover:bg-black/5')}>{t}</button>
                 ))}
               </div>
               {leftTab === 'design' && curPage === 'bpages' && (() => {
