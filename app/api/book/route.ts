@@ -125,15 +125,15 @@ export async function POST(request: Request) {
       })
     }
 
+    const instant = (p as any).auto_send_booking_email === true
     await db.from('notifications').insert({
       user_id: photographerId,
       type: 'booking',
-      title: 'New booking from ' + name,
-      body: (pkg?.name ? pkg.name + ' · ' : '') + (note ? note.slice(0, 100) + ' · ' : '') + 'Waiting on their contract, questionnaire and deposit.',
+      title: (instant ? 'New session from ' : 'New booking from ') + name,
+      body: (pkg?.name ? pkg.name + ' · ' : '') + (note ? note.slice(0, 100) + ' · ' : '') + (instant ? 'Booking email sent. Waiting on their contract, questionnaire and deposit.' : 'Waiting on their contract, questionnaire and deposit.'),
       wedding_id: w.id,
     })
 
-    const instant = (p as any).auto_send_booking_email === true
     if (instant) {
       try { await sendClientEmail({ weddingId: w.id, key: 'booking' }) } catch (e) { console.error('booking email failed', e) }
     }
