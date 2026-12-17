@@ -303,9 +303,9 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
   }
 
   const GROUPS: { label: string | null; tabs: string[] }[] = [
-    { label: null, tabs: ['dashboard', 'sessions', 'edit', 'galleries'] },
-    { label: 'Clients', tabs: ['requests', 'clients', 'messages', 'calendar'] },
-    { label: 'Work', tabs: ['packages', 'contracts', 'questionnaires', 'emails', 'reminders', 'team'] },
+    { label: null, tabs: ['dashboard', 'sessions', 'edit', 'galleries', 'calendar'] },
+    { label: 'Clients', tabs: ['requests', 'clients', 'messages'] },
+    { label: 'Work', tabs: ['packages', 'contracts', 'questionnaires', 'emails', 'team'] },
     { label: 'Marketing', tabs: ['website', 'specials', 'campaigns', 'domains'] },
     { label: 'Money', tabs: ['payments', 'goals'] },
   ]

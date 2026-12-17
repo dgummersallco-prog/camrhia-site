@@ -1,5 +1,6 @@
 'use client'
 
+import { APP_STORE_URL } from '@/lib/appStore'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
@@ -175,6 +176,10 @@ export default function SettingsPage() {
                 {pfMsg && <p className={'text-sm ' + (pfMsg.ok ? 'text-emerald-700' : 'text-red-700')}>{pfMsg.text}</p>}
                 <button type="submit" className={btn} disabled={pfBusy}>{pfBusy ? 'Saving…' : 'Save profile'}</button>
               </form>
+            </Card>
+
+            <Card title="Get the app" hint="Run your sessions from anywhere.">
+              <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" className="flex items-center justify-between rounded-xl border border-line px-4 py-3 text-sm text-ink transition hover:border-twilight">Camrhia on your iPhone<span className="text-ink-soft">›</span></a>
             </Card>
 
             <Card title="Help and extras" hint="Get answers, or earn by sharing Camrhia.">
