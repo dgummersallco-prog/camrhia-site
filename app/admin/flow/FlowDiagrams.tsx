@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type PointerEvent as RPE } from 'react'
 
-type Col = 'gray' | 'purple' | 'teal'
+type Col = 'gray' | 'purple' | 'teal' | 'amber'
 type Box = { c?: Col; dashed?: boolean; plain?: boolean; x: number; y: number; w: number; h: number; t: string; s?: string | string[] }
 type Arr = { x1: number; y1: number; x2: number; y2: number; dashed?: boolean; both?: boolean }
 type Lbl = { x: number; y: number; t: string }
@@ -12,11 +12,13 @@ const PAL: Record<Col, { f: string; s: string; t: string; u: string }> = {
   gray: { f: '#EFEFEF', s: '#5E5E5E', t: '#444444', u: '#5E5E5E' },
   purple: { f: '#EEEDFE', s: '#534AB7', t: '#3C3489', u: '#534AB7' },
   teal: { f: '#E1F5EE', s: '#0F6E56', t: '#085041', u: '#0F6E56' },
+  amber: { f: '#FBF1DC', s: '#A87B1F', t: '#6B4A0B', u: '#8A6112' },
 }
 
 const gy = (x: number, y: number, w: number, h: number, t: string, s?: string | string[]): Box => ({ c: 'gray', x, y, w, h, t, s })
 const pu = (x: number, y: number, w: number, h: number, t: string, s?: string | string[]): Box => ({ c: 'purple', x, y, w, h, t, s })
 const te = (x: number, y: number, w: number, h: number, t: string, s?: string | string[]): Box => ({ c: 'teal', x, y, w, h, t, s })
+const am = (x: number, y: number, w: number, h: number, t: string, s?: string | string[]): Box => ({ c: 'amber', x, y, w, h, t, s })
 const ds = (x: number, y: number, w: number, h: number, t: string, s?: string | string[], plain?: boolean): Box => ({ dashed: true, plain, x, y, w, h, t, s })
 const ar = (x1: number, y1: number, x2: number, y2: number, o?: { dashed?: boolean; both?: boolean }): Arr => ({ x1, y1, x2, y2, ...o })
 
@@ -160,88 +162,100 @@ const DIAGRAMS: Dia[] = [
 ]
 
 const FULL: Dia = {
-  id: 'fullmix',
+  id: 'fullmix3',
   w: 760,
   title: 'Full flow, post to delivered gallery',
-  desc: 'The whole flow as nine steps, each with its purpose, the micro steps, who does what, and how the app and dashboard work.',
-  h: 3612,
-  labels: [{ x: 380, y: 16, t: 'Purple: photographer leads. Teal: client leads. Gray: system, or both together. Dashed: step heading or optional.' }],
+  desc: 'The whole flow as nine steps, showing the purpose, what the photographer does, what the client goes through, and what Camrhia is responsible for at every step.',
+  h: 3968,
   boxes: [
-    ds(40, 40, 680, 56, "1. Get the lead", ["Purpose: get a client to the booking page"]),
-    pu(40, 142, 330, 76, "Social post", ["Photographer: posts their work", "Client: sees it, taps the link"]),
-    pu(390, 142, 330, 76, "Paid ad", ["Photographer: runs the ad", "Client: sees it, taps the ad"]),
-    te(40, 264, 330, 76, "Photographer website", ["Client: lands on it, taps book", "Dashboard: built in the website designer"]),
-    te(390, 264, 330, 76, "Ad landing page", ["Client: lands on it, taps book", "Photographer: a special offer page"]),
-    ds(40, 386, 680, 56, "2. Booking request", ["Purpose: capture who they are and the date"]),
-    te(40, 488, 680, 76, "Booking page", ["Client: fills in name, email, phone and date", "Dashboard: the booking form lives on the photographer website"]),
-    gy(40, 610, 680, 116, "Session created, pending", ["System: creates the session and the contract", "Photographer: gets a notification", "Client: sees a confirmation", "App and dashboard: one shared database, so it shows in both"]),
-    ds(40, 772, 680, 56, "3. Accept or decline", ["Purpose: you choose who you work with"]),
-    pu(40, 874, 330, 76, "Send right away", ["Photographer setting: email goes out now", "Client: gets the booking email"]),
-    pu(390, 874, 330, 76, "Review first", ["Photographer setting: you check each request", "Client: waits"]),
-    pu(390, 996, 330, 96, "Booking requests", ["Photographer: opens the request", "Dashboard: Booking requests page", "Client: waits for an answer"]),
-    pu(390, 1138, 160, 56, "Accept", ["Photographer decides"]),
-    pu(560, 1138, 160, 56, "Decline", ["Photographer decides"]),
-    gy(560, 1240, 160, 76, "Declined email", ["System: sends it", "Lead stops here"]),
-    ds(40, 1362, 680, 56, "4. Booking email", ["Purpose: get the client set up"]),
-    gy(40, 1464, 680, 96, "Booking email to client", ["System: sends the email with only the ticked steps", "Photographer: ticks the steps on the Emails page", "Client: opens it with one button"]),
-    ds(40, 1606, 680, 56, "5. Client steps", ["Purpose: lock in the booking"]),
-    te(40, 1708, 680, 116, "Client session page", ["Client: opens it, no login needed", "Client: answers questions, signs contract, pays deposit", "Photographer: sees each one come in on the session", "System: deposit paid marks the session booked"]),
-    ds(40, 1870, 680, 76, "Left out a step?", ["Photographer: sends it later from the session", "Client: gets it by email"]),
-    ds(40, 1992, 680, 56, "6. Camrhia account", ["Purpose: a home for galleries and messages"]),
-    te(40, 2094, 680, 96, "Account invite", ["System: invites the client when their steps end", "Client: creates a Camrhia account", "Dashboard: client dashboard shows sessions, messages and galleries"]),
-    ds(40, 2236, 680, 56, "Messages", ["Photographer and client can message each other any time"]),
-    ds(40, 2338, 680, 56, "7. Before the shoot", ["Purpose: everything ready before shoot day"]),
-    gy(40, 2440, 680, 76, "Reminder emails", ["System: sends reminders before the shoot and when balance is due", "Client: gets them"]),
-    te(40, 2562, 680, 96, "Balance paid", ["Client: pays the balance", "Photographer: sees it paid", "App and dashboard: payment status updates in both"]),
-    ds(40, 2704, 680, 56, "8. Shoot and editing", ["Purpose: capture and edit the photos"]),
-    gy(40, 2806, 680, 76, "Shoot day", ["Photographer: shoots", "Client: shows up"]),
-    pu(40, 2928, 680, 96, "Shoot complete", ["Photographer: marks it complete", "System: emails the client that photos are being edited", "Client: gets the email"]),
-    pu(40, 3070, 680, 96, "In editing", ["Photographer: uploads photos and edits", "Dashboard: attaching a gallery also marks the shoot complete", "App and dashboard: session moves from Upcoming to Editing"]),
-    ds(40, 3212, 680, 56, "9. Gallery delivery", ["Purpose: hand the photos to the client"]),
-    pu(40, 3314, 330, 116, "Camrhia gallery", ["Photographer: photos, layout, PIN, expiry", "Photographer: publishes it", "Client: gets an email with the PIN", "Dashboard: also shows on the client session page"]),
-    pu(390, 3314, 330, 96, "Own link in the app", ["Photographer: adds own link in the app", "App: Shoot complete popup, Send gallery?", "Client: gets the link by text or email"]),
-    gy(40, 3476, 680, 96, "Delivered", ["System: session marked delivered", "Client: opens the gallery from email or dashboard", "App and dashboard: session shows Delivered in both"]),
+    pu(27, 14, 120, 36, "Photographer", []),
+    te(161, 14, 90, 36, "Client", []),
+    am(265, 14, 110, 36, "Camrhia", []),
+    gy(389, 14, 160, 36, "Both or all three", []),
+    ds(563, 14, 170, 36, "Heading or optional", []),
+    ds(40, 96, 680, 76, "1. Get the lead", ["Purpose: get a client to the booking page", "Camrhia responsibility: an easy site builder that leads to a professional booking flow"]),
+    gy(40, 218, 330, 96, "Social post", ["Photographer: posts their work", "Client: sees it, taps the link", "Camrhia: gives a booking link to post"]),
+    gy(390, 218, 330, 96, "Paid ad", ["Photographer: runs the ad", "Client: sees it, taps the ad", "Camrhia: a ready landing page for the ad"]),
+    gy(40, 360, 330, 96, "Photographer website", ["Photographer: builds it in the site builder", "Client: lands on it, taps book", "Camrhia: easy site builder, leads to booking"]),
+    gy(390, 360, 330, 96, "Ad landing page", ["Photographer: shares the offer", "Client: lands on it, taps book", "Camrhia: hosts the special offer page"]),
+    ds(40, 502, 680, 76, "2. Booking request", ["Purpose: capture who they are and the date", "Camrhia responsibility: a booking flow that feels professional and never loses a lead"]),
+    gy(40, 624, 680, 76, "Booking page", ["Client: fills in name, email, phone and date", "Camrhia: a professional booking flow, already built into the site"]),
+    gy(40, 746, 680, 116, "Session created, pending", ["Photographer: gets a notification", "Client: sees a confirmation", "Camrhia: creates the session and contract, and notifies the photographer", "Camrhia: one shared database, so the app and dashboard always match"]),
+    ds(40, 908, 680, 76, "3. Accept or decline", ["Purpose: you choose who you work with", "Camrhia responsibility: make accept or decline one tap, with the right email sent"]),
+    gy(40, 1030, 330, 96, "Send right away", ["Photographer setting: email goes out now", "Client: gets the booking email", "Camrhia: sends it for them"]),
+    gy(390, 1030, 330, 96, "Review first", ["Photographer setting: you check each request", "Client: waits", "Camrhia: holds it in Booking requests"]),
+    gy(390, 1172, 330, 96, "Booking requests", ["Photographer: opens the request", "Client: waits for an answer", "Camrhia: lists every request in one place"]),
+    gy(390, 1314, 160, 76, "Accept", ["Photographer decides", "Camrhia: sends email"]),
+    gy(560, 1314, 160, 76, "Decline", ["Photographer decides", "Camrhia: sends email"]),
+    gy(560, 1436, 160, 96, "Declined email", ["Client: gets it", "Camrhia: sends it", "Lead stops here"]),
+    ds(40, 1578, 680, 76, "4. Booking email", ["Purpose: get the client set up", "Camrhia responsibility: a branded email that gets the client started in one tap"]),
+    gy(40, 1700, 680, 96, "Booking email to client", ["Photographer: ticks the steps on the Emails page", "Client: opens it with one button", "Camrhia: sends it branded, with only the ticked steps"]),
+    ds(40, 1842, 680, 76, "5. Client steps", ["Purpose: lock in the booking", "Camrhia responsibility: make signing, answering and paying simple, no app and no login"]),
+    gy(40, 1964, 680, 116, "Client session page", ["Client: opens it, no login needed", "Client: answers questions, signs contract, pays deposit", "Photographer: sees each one come in", "Camrhia: runs the page, and a paid deposit marks the session booked"]),
+    ds(40, 2126, 680, 96, "Left out a step?", ["Photographer: sends it later from the session", "Client: gets it by email", "Camrhia: sends the email for them"]),
+    ds(40, 2268, 680, 76, "6. Camrhia account", ["Purpose: a home for galleries and messages", "Camrhia responsibility: one home for the client, their galleries and their messages"]),
+    gy(40, 2390, 680, 96, "Account invite", ["Client: creates a Camrhia account", "Camrhia: invites the client when their steps end", "Camrhia: client dashboard holds sessions, messages and galleries"]),
+    ds(40, 2532, 680, 76, "Messages", ["Both: message each other any time", "Camrhia: keeps the conversation in one place"]),
+    ds(40, 2654, 680, 76, "7. Before the shoot", ["Purpose: everything ready before shoot day", "Camrhia responsibility: reminders and payments that run themselves"]),
+    gy(40, 2776, 680, 76, "Reminder emails", ["Client: gets them", "Camrhia: sends reminders before the shoot and when the balance is due"]),
+    gy(40, 2898, 680, 96, "Balance paid", ["Client: pays the balance", "Photographer: sees it paid", "Camrhia: takes the payment and updates the app and dashboard"]),
+    ds(40, 3040, 680, 76, "8. Shoot and editing", ["Purpose: capture and edit the photos", "Camrhia responsibility: keep the client informed while the photographer edits"]),
+    gy(40, 3162, 680, 96, "Shoot day", ["Photographer: shoots", "Client: shows up", "Camrhia: the session is ready in the app"]),
+    gy(40, 3304, 680, 96, "Shoot complete", ["Photographer: marks it complete", "Client: gets an email that photos are being edited", "Camrhia: sends that email automatically"]),
+    gy(40, 3446, 680, 76, "In editing", ["Photographer: uploads photos and edits", "Camrhia: moves the session to Editing, and attaching a gallery marks the shoot complete"]),
+    ds(40, 3568, 680, 76, "9. Gallery delivery", ["Purpose: hand the photos to the client", "Camrhia responsibility: a gallery that is easy to deliver and easy to open"]),
+    gy(40, 3690, 330, 116, "Camrhia gallery", ["Photographer: photos, layout, PIN, expiry", "Photographer: publishes it", "Client: gets an email with the PIN", "Camrhia: hosts it, also on the client page"]),
+    gy(390, 3690, 330, 96, "Own link in the app", ["Photographer: adds own link in the app", "Client: gets the link by text or email", "Camrhia: Shoot complete popup, Send gallery?"]),
+    gy(40, 3852, 680, 76, "Delivered", ["Client: opens the gallery from email or dashboard", "Camrhia: marks the session Delivered in the app and dashboard"]),
   ],
   arrows: [
-    ar(205, 96, 205, 140),
-    ar(555, 96, 555, 140),
-    ar(205, 218, 205, 262),
-    ar(555, 218, 555, 262),
-    ar(245, 218, 515, 262),
-    ar(515, 218, 245, 262),
-    ar(205, 340, 205, 384),
-    ar(555, 340, 555, 384),
-    ar(380, 442, 380, 486),
-    ar(380, 564, 380, 608),
-    ar(380, 726, 380, 770),
-    ar(205, 828, 205, 872),
-    ar(555, 828, 555, 872),
-    ar(555, 950, 555, 994),
-    ar(470, 1092, 470, 1136),
-    ar(640, 1092, 640, 1136),
-    ar(640, 1194, 640, 1238),
-    ar(205, 950, 205, 1360),
-    ar(470, 1194, 470, 1360),
-    ar(380, 1418, 380, 1462),
-    ar(380, 1560, 380, 1604),
-    ar(380, 1662, 380, 1706),
-    ar(380, 1824, 380, 1868, { dashed: true }),
-    ar(380, 1946, 380, 1990),
-    ar(380, 2048, 380, 2092),
-    ar(380, 2190, 380, 2234),
-    ar(380, 2292, 380, 2336),
-    ar(380, 2394, 380, 2438),
-    ar(380, 2516, 380, 2560),
-    ar(380, 2658, 380, 2702),
-    ar(380, 2760, 380, 2804),
-    ar(380, 2882, 380, 2926),
-    ar(380, 3024, 380, 3068),
-    ar(380, 3166, 380, 3210),
-    ar(205, 3268, 205, 3312),
-    ar(555, 3268, 555, 3312),
-    ar(205, 3430, 205, 3474),
-    ar(555, 3410, 555, 3474),
+    ar(205, 172, 205, 216),
+    ar(555, 172, 555, 216),
+    ar(205, 314, 205, 358),
+    ar(555, 314, 555, 358),
+    ar(245, 314, 515, 358),
+    ar(515, 314, 245, 358),
+    ar(205, 456, 205, 500),
+    ar(555, 456, 555, 500),
+    ar(380, 578, 380, 622),
+    ar(380, 700, 380, 744),
+    ar(380, 862, 380, 906),
+    ar(205, 984, 205, 1028),
+    ar(555, 984, 555, 1028),
+    ar(555, 1126, 555, 1170),
+    ar(470, 1268, 470, 1312),
+    ar(640, 1268, 640, 1312),
+    ar(640, 1390, 640, 1434),
+    ar(205, 1126, 205, 1576),
+    ar(470, 1390, 470, 1576),
+    ar(380, 1654, 380, 1698),
+    ar(380, 1796, 380, 1840),
+    ar(380, 1918, 380, 1962),
+    ar(380, 2080, 380, 2124, { dashed: true }),
+    ar(380, 2222, 380, 2266),
+    ar(380, 2344, 380, 2388),
+    ar(380, 2486, 380, 2530),
+    ar(380, 2608, 380, 2652),
+    ar(380, 2730, 380, 2774),
+    ar(380, 2852, 380, 2896),
+    ar(380, 2994, 380, 3038),
+    ar(380, 3116, 380, 3160),
+    ar(380, 3258, 380, 3302),
+    ar(380, 3400, 380, 3444),
+    ar(380, 3522, 380, 3566),
+    ar(205, 3644, 205, 3688),
+    ar(555, 3644, 555, 3688),
+    ar(205, 3806, 205, 3850),
+    ar(555, 3786, 555, 3850),
   ],
+}
+
+function subFill(t: string, dflt: string) {
+  if (t.startsWith('Photographer')) return '#534AB7'
+  if (t.startsWith('Client')) return '#0F6E56'
+  if (t.startsWith('Camrhia')) return '#8A6112'
+  if (t.startsWith('Purpose')) return '#5E5E5E'
+  return dflt
 }
 
 function wrapLines(txt: string, max: number): { t: string; first: boolean }[] {
@@ -297,6 +311,7 @@ function spreadDia(d: Dia, fx: number, fy: number): Dia {
 const FULL_WIDE = spreadDia(FULL, 1, 1)
 
 const EXTRA = 1800
+const PAD = 250
 
 function Diagram({ d }: { d: Dia }) {
   const mk = 'arrow-' + d.id
@@ -339,13 +354,7 @@ function Diagram({ d }: { d: Dia }) {
 
   const off = (i: number) => (i >= 0 && pos[i] ? pos[i] : { dx: 0, dy: 0 })
   const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
-  const grow = (i: number) => {
-    if (sel === i) return 130
-    const t = notes[i] ?? ''
-    if (!t.trim()) return 0
-    const n = wrapLines(t, Math.max(8, Math.floor(Math.max(d.boxes[i].w - 16, 100) / 6.2))).length
-    return n * 16 + 10
-  }
+  const grow = (_i: number) => 0
   const gAdj = (i: number, y: number) => (i >= 0 && y > d.boxes[i].y + d.boxes[i].h / 2 ? grow(i) : 0)
 
   function toSvg(e: RPE) {
@@ -360,7 +369,7 @@ function Diagram({ d }: { d: Dia }) {
 
   return (
     <div>
-      <svg ref={svgRef} viewBox={'0 0 ' + (d.w ?? 680) + ' ' + (d.h + EXTRA)} width="100%" role="img" aria-label={d.desc} style={{ display: 'block', maxWidth: d.w ?? 760, margin: '0 auto' }}>
+      <svg ref={svgRef} viewBox={'-' + PAD + ' 0 ' + ((d.w ?? 680) + 2 * PAD) + ' ' + (d.h + EXTRA)} width="100%" role="img" aria-label={d.desc} style={{ display: 'block', maxWidth: (d.w ?? 760) + 2 * PAD, margin: '0 auto' }}>
         <defs>
           <marker id={mk} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M2 1L8 5L2 9" fill="none" stroke="#5E5E5E" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -420,7 +429,7 @@ function Diagram({ d }: { d: Dia }) {
               )}
               <text x={cx} y={y0} textAnchor="middle" dominantBaseline="central" fontSize={b.plain ? 12 : 14} fontWeight={b.plain ? 400 : 500} fill={col ? col.t : b.plain ? '#5E5E5E' : '#444444'} style={{ pointerEvents: 'none' }}>{b.t}</text>
               {sub.map((s, j) => (
-                <text key={j} x={cx} y={y0 + 20 * (j + 1)} textAnchor="middle" dominantBaseline="central" fontSize={12} fill={col ? col.u : '#5E5E5E'} style={{ pointerEvents: 'none' }}>{s}</text>
+                <text key={j} x={cx} y={y0 + 20 * (j + 1)} textAnchor="middle" dominantBaseline="central" fontSize={12} fill={subFill(s, col ? col.u : '#5E5E5E')} style={{ pointerEvents: 'none' }}>{s}</text>
               ))}
               
             </g>
@@ -431,13 +440,14 @@ function Diagram({ d }: { d: Dia }) {
           const txt = notes[i] ?? ''
           if (!isSel && !txt.trim()) return null
           const o = off(i)
-          const w = Math.max(b.w - 16, 100)
-          const px = b.x + 8
-          const top = b.y + b.h
+          const NW = 230
+          const right = b.x + b.w / 2 > (d.w ?? 680) / 2 + 10
+          const nx = right ? b.x + b.w + 14 : b.x - 14 - NW
+          const ny = b.y
           if (isSel) {
             return (
               <g key={'n' + i} transform={'translate(' + o.dx + ' ' + o.dy + ')'}>
-                <foreignObject x={px} y={top} width={w} height={128}>
+                <foreignObject x={nx} y={ny} width={NW} height={132}>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                     <textarea
                       autoFocus
@@ -448,7 +458,7 @@ function Diagram({ d }: { d: Dia }) {
                         save(pos, nn)
                       }}
                       placeholder="Add a note (one bullet per line)"
-                      style={{ width: '100%', height: 88, fontSize: 13, padding: 6, border: '1px solid #C9C2B8', borderRadius: 8, background: '#fff', color: '#2A1F24', resize: 'none', boxSizing: 'border-box' }}
+                      style={{ width: '100%', height: 92, fontSize: 13, padding: 6, border: '1px solid #C9C2B8', borderRadius: 8, background: '#fff', color: '#2A1F24', resize: 'none', boxSizing: 'border-box' }}
                     />
                     <button type="button" onClick={() => setSel(null)} style={{ alignSelf: 'flex-end', fontSize: 12, padding: '2px 12px', border: '1px solid #C9C2B8', borderRadius: 999, background: '#fff', color: '#2A1F24' }}>Done</button>
                   </div>
@@ -456,11 +466,13 @@ function Diagram({ d }: { d: Dia }) {
               </g>
             )
           }
-          const lines = wrapLines(txt, Math.max(8, Math.floor(w / 6.2)))
+          const lines = wrapLines(txt, 30)
+          const nh = lines.length * 16 + 18
           return (
             <g key={'n' + i} transform={'translate(' + o.dx + ' ' + o.dy + ')'}>
+              <rect x={nx} y={ny} width={NW} height={nh} rx={8} fill="#FFF8E1" stroke="#E0C16A" strokeWidth={0.8} />
               {lines.map((ln, k) => (
-                <text key={k} x={px + (ln.first ? 2 : 12)} y={top + 8 + k * 16} fontSize={12} fill="#444444" dominantBaseline="central" style={{ pointerEvents: 'none' }}>{(ln.first ? '\u2022 ' : '') + ln.t}</text>
+                <text key={k} x={nx + (ln.first ? 10 : 20)} y={ny + 16 + k * 16} fontSize={12} fill="#5A4A1A" dominantBaseline="central" style={{ pointerEvents: 'none' }}>{(ln.first ? '\u2022 ' : '') + ln.t}</text>
               ))}
             </g>
           )
