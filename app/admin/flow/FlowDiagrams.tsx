@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as RPE } from 'react'
 
 type Col = 'gray' | 'purple' | 'teal' | 'amber'
-type Box = { c?: Col; dashed?: boolean; plain?: boolean; x: number; y: number; w: number; h: number; t: string; s?: string | string[] }
+type Box = { head?: boolean; c?: Col; dashed?: boolean; plain?: boolean; x: number; y: number; w: number; h: number; t: string; s?: string | string[] }
 type Arr = { x1: number; y1: number; x2: number; y2: number; dashed?: boolean; both?: boolean }
 type Lbl = { x: number; y: number; t: string }
 type Dia = { w?: number; id: string; title: string; desc: string; h: number; boxes: Box[]; arrows: Arr[]; labels?: Lbl[] }
@@ -19,6 +19,7 @@ const gy = (x: number, y: number, w: number, h: number, t: string, s?: string | 
 const pu = (x: number, y: number, w: number, h: number, t: string, s?: string | string[]): Box => ({ c: 'purple', x, y, w, h, t, s })
 const te = (x: number, y: number, w: number, h: number, t: string, s?: string | string[]): Box => ({ c: 'teal', x, y, w, h, t, s })
 const am = (x: number, y: number, w: number, h: number, t: string, s?: string | string[]): Box => ({ c: 'amber', x, y, w, h, t, s })
+const hd = (x: number, y: number, w: number, h: number, t: string, s?: string | string[]): Box => ({ head: true, x, y, w, h, t, s })
 const ds = (x: number, y: number, w: number, h: number, t: string, s?: string | string[], plain?: boolean): Box => ({ dashed: true, plain, x, y, w, h, t, s })
 const ar = (x1: number, y1: number, x2: number, y2: number, o?: { dashed?: boolean; both?: boolean }): Arr => ({ x1, y1, x2, y2, ...o })
 
@@ -162,48 +163,49 @@ const DIAGRAMS: Dia[] = [
 ]
 
 const FULL: Dia = {
-  id: 'fullmix3',
+  id: 'fullmix4',
   w: 760,
   title: 'Full flow, post to delivered gallery',
   desc: 'The whole flow as nine steps, showing the purpose, what the photographer does, what the client goes through, and what Camrhia is responsible for at every step.',
   h: 3968,
   boxes: [
-    pu(27, 14, 120, 36, "Photographer", []),
-    te(161, 14, 90, 36, "Client", []),
-    am(265, 14, 110, 36, "Camrhia", []),
-    gy(389, 14, 160, 36, "Both or all three", []),
-    ds(563, 14, 170, 36, "Heading or optional", []),
-    ds(40, 96, 680, 76, "1. Get the lead", ["Purpose: get a client to the booking page", "Camrhia responsibility: an easy site builder that leads to a professional booking flow"]),
+    pu(20, 14, 110, 36, "Photographer", []),
+    te(142, 14, 80, 36, "Client", []),
+    am(234, 14, 100, 36, "Camrhia", []),
+    gy(346, 14, 150, 36, "Both or all three", []),
+    hd(508, 14, 120, 36, "Step heading", []),
+    ds(640, 14, 100, 36, "Optional", []),
+    hd(40, 96, 680, 76, "1. Get the lead", ["Purpose: get a client to the booking page", "Camrhia responsibility: an easy site builder that leads to a professional booking flow"]),
     gy(40, 218, 330, 96, "Social post", ["Photographer: posts their work", "Client: sees it, taps the link", "Camrhia: gives a booking link to post"]),
     gy(390, 218, 330, 96, "Paid ad", ["Photographer: runs the ad", "Client: sees it, taps the ad", "Camrhia: a ready landing page for the ad"]),
     gy(40, 360, 330, 96, "Photographer website", ["Photographer: builds it in the site builder", "Client: lands on it, taps book", "Camrhia: easy site builder, leads to booking"]),
     gy(390, 360, 330, 96, "Ad landing page", ["Photographer: shares the offer", "Client: lands on it, taps book", "Camrhia: hosts the special offer page"]),
-    ds(40, 502, 680, 76, "2. Booking request", ["Purpose: capture who they are and the date", "Camrhia responsibility: a booking flow that feels professional and never loses a lead"]),
+    hd(40, 502, 680, 76, "2. Booking request", ["Purpose: capture who they are and the date", "Camrhia responsibility: a booking flow that feels professional and never loses a lead"]),
     gy(40, 624, 680, 76, "Booking page", ["Client: fills in name, email, phone and date", "Camrhia: a professional booking flow, already built into the site"]),
     gy(40, 746, 680, 116, "Session created, pending", ["Photographer: gets a notification", "Client: sees a confirmation", "Camrhia: creates the session and contract, and notifies the photographer", "Camrhia: one shared database, so the app and dashboard always match"]),
-    ds(40, 908, 680, 76, "3. Accept or decline", ["Purpose: you choose who you work with", "Camrhia responsibility: make accept or decline one tap, with the right email sent"]),
+    hd(40, 908, 680, 76, "3. Accept or decline", ["Purpose: you choose who you work with", "Camrhia responsibility: make accept or decline one tap, with the right email sent"]),
     gy(40, 1030, 330, 96, "Send right away", ["Photographer setting: email goes out now", "Client: gets the booking email", "Camrhia: sends it for them"]),
     gy(390, 1030, 330, 96, "Review first", ["Photographer setting: you check each request", "Client: waits", "Camrhia: holds it in Booking requests"]),
     gy(390, 1172, 330, 96, "Booking requests", ["Photographer: opens the request", "Client: waits for an answer", "Camrhia: lists every request in one place"]),
     gy(390, 1314, 160, 76, "Accept", ["Photographer decides", "Camrhia: sends email"]),
     gy(560, 1314, 160, 76, "Decline", ["Photographer decides", "Camrhia: sends email"]),
     gy(560, 1436, 160, 96, "Declined email", ["Client: gets it", "Camrhia: sends it", "Lead stops here"]),
-    ds(40, 1578, 680, 76, "4. Booking email", ["Purpose: get the client set up", "Camrhia responsibility: a branded email that gets the client started in one tap"]),
+    hd(40, 1578, 680, 76, "4. Booking email", ["Purpose: get the client set up", "Camrhia responsibility: a branded email that gets the client started in one tap"]),
     gy(40, 1700, 680, 96, "Booking email to client", ["Photographer: ticks the steps on the Emails page", "Client: opens it with one button", "Camrhia: sends it branded, with only the ticked steps"]),
-    ds(40, 1842, 680, 76, "5. Client steps", ["Purpose: lock in the booking", "Camrhia responsibility: make signing, answering and paying simple, no app and no login"]),
+    hd(40, 1842, 680, 76, "5. Client steps", ["Purpose: lock in the booking", "Camrhia responsibility: make signing, answering and paying simple, no app and no login"]),
     gy(40, 1964, 680, 116, "Client session page", ["Client: opens it, no login needed", "Client: answers questions, signs contract, pays deposit", "Photographer: sees each one come in", "Camrhia: runs the page, and a paid deposit marks the session booked"]),
     ds(40, 2126, 680, 96, "Left out a step?", ["Photographer: sends it later from the session", "Client: gets it by email", "Camrhia: sends the email for them"]),
-    ds(40, 2268, 680, 76, "6. Camrhia account", ["Purpose: a home for galleries and messages", "Camrhia responsibility: one home for the client, their galleries and their messages"]),
+    hd(40, 2268, 680, 76, "6. Camrhia account", ["Purpose: a home for galleries and messages", "Camrhia responsibility: one home for the client, their galleries and their messages"]),
     gy(40, 2390, 680, 96, "Account invite", ["Client: creates a Camrhia account", "Camrhia: invites the client when their steps end", "Camrhia: client dashboard holds sessions, messages and galleries"]),
     ds(40, 2532, 680, 76, "Messages", ["Both: message each other any time", "Camrhia: keeps the conversation in one place"]),
-    ds(40, 2654, 680, 76, "7. Before the shoot", ["Purpose: everything ready before shoot day", "Camrhia responsibility: reminders and payments that run themselves"]),
+    hd(40, 2654, 680, 76, "7. Before the shoot", ["Purpose: everything ready before shoot day", "Camrhia responsibility: reminders and payments that run themselves"]),
     gy(40, 2776, 680, 76, "Reminder emails", ["Client: gets them", "Camrhia: sends reminders before the shoot and when the balance is due"]),
     gy(40, 2898, 680, 96, "Balance paid", ["Client: pays the balance", "Photographer: sees it paid", "Camrhia: takes the payment and updates the app and dashboard"]),
-    ds(40, 3040, 680, 76, "8. Shoot and editing", ["Purpose: capture and edit the photos", "Camrhia responsibility: keep the client informed while the photographer edits"]),
+    hd(40, 3040, 680, 76, "8. Shoot and editing", ["Purpose: capture and edit the photos", "Camrhia responsibility: keep the client informed while the photographer edits"]),
     gy(40, 3162, 680, 96, "Shoot day", ["Photographer: shoots", "Client: shows up", "Camrhia: the session is ready in the app"]),
     gy(40, 3304, 680, 96, "Shoot complete", ["Photographer: marks it complete", "Client: gets an email that photos are being edited", "Camrhia: sends that email automatically"]),
     gy(40, 3446, 680, 76, "In editing", ["Photographer: uploads photos and edits", "Camrhia: moves the session to Editing, and attaching a gallery marks the shoot complete"]),
-    ds(40, 3568, 680, 76, "9. Gallery delivery", ["Purpose: hand the photos to the client", "Camrhia responsibility: a gallery that is easy to deliver and easy to open"]),
+    hd(40, 3568, 680, 76, "9. Gallery delivery", ["Purpose: hand the photos to the client", "Camrhia responsibility: a gallery that is easy to deliver and easy to open"]),
     gy(40, 3690, 330, 116, "Camrhia gallery", ["Photographer: photos, layout, PIN, expiry", "Photographer: publishes it", "Client: gets an email with the PIN", "Camrhia: hosts it, also on the client page"]),
     gy(390, 3690, 330, 96, "Own link in the app", ["Photographer: adds own link in the app", "Client: gets the link by text or email", "Camrhia: Shoot complete popup, Send gallery?"]),
     gy(40, 3852, 680, 76, "Delivered", ["Client: opens the gallery from email or dashboard", "Camrhia: marks the session Delivered in the app and dashboard"]),
@@ -313,9 +315,36 @@ const FULL_WIDE = spreadDia(FULL, 1, 1)
 const EXTRA = 1800
 const PAD = 250
 
+const GRAD: Record<Col, [string, string]> = {
+  gray: ['#F8F8F8', '#E8E8E8'],
+  purple: ['#F5F4FF', '#E3E0FB'],
+  teal: ['#EEFBF6', '#CFEBE1'],
+  amber: ['#FFF8E8', '#F7E4B8'],
+}
+
+function dotFill(t: string) {
+  if (t.startsWith('Photographer')) return '#534AB7'
+  if (t.startsWith('Client')) return '#0F6E56'
+  if (t.startsWith('Camrhia')) return '#C08A1E'
+  return '#A8A29A'
+}
+
+function curve(x1: number, y1: number, x2: number, y2: number) {
+  const dx = x2 - x1
+  const dy = y2 - y1
+  if (Math.abs(dx) > Math.abs(dy)) {
+    const k = Math.min(70, Math.abs(dx) / 2) * (dx >= 0 ? 1 : -1)
+    return 'M' + x1 + ' ' + y1 + ' C' + (x1 + k) + ' ' + y1 + ' ' + (x2 - k) + ' ' + y2 + ' ' + x2 + ' ' + y2
+  }
+  const k = Math.min(70, Math.abs(dy) / 2) * (dy >= 0 ? 1 : -1)
+  return 'M' + x1 + ' ' + y1 + ' C' + x1 + ' ' + (y1 + k) + ' ' + x2 + ' ' + (y2 - k) + ' ' + x2 + ' ' + y2
+}
+
 function Diagram({ d }: { d: Dia }) {
   const mk = 'arrow-' + d.id
   const key = 'flow-' + d.id
+  const rich = d.id.startsWith('full')
+  const W = d.w ?? 680
   const svgRef = useRef<SVGSVGElement>(null)
   const [pos, setPos] = useState<Record<number, { dx: number; dy: number }>>({})
   const [notes, setNotes] = useState<Record<number, string>>({})
@@ -354,8 +383,6 @@ function Diagram({ d }: { d: Dia }) {
 
   const off = (i: number) => (i >= 0 && pos[i] ? pos[i] : { dx: 0, dy: 0 })
   const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
-  const grow = (_i: number) => 0
-  const gAdj = (i: number, y: number) => (i >= 0 && y > d.boxes[i].y + d.boxes[i].h / 2 ? grow(i) : 0)
 
   function toSvg(e: RPE) {
     const svg = svgRef.current
@@ -369,17 +396,34 @@ function Diagram({ d }: { d: Dia }) {
 
   return (
     <div>
-      <svg ref={svgRef} viewBox={'-' + PAD + ' 0 ' + ((d.w ?? 680) + 2 * PAD) + ' ' + (d.h + EXTRA)} width="100%" role="img" aria-label={d.desc} style={{ display: 'block', maxWidth: (d.w ?? 760) + 2 * PAD, margin: '0 auto' }}>
+      <svg ref={svgRef} viewBox={'-' + PAD + ' 0 ' + (W + 2 * PAD) + ' ' + (d.h + EXTRA)} width="100%" role="img" aria-label={d.desc} style={{ display: 'block', maxWidth: (d.w ?? 760) + 2 * PAD, margin: '0 auto' }}>
         <defs>
           <marker id={mk} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M2 1L8 5L2 9" fill="none" stroke="#5E5E5E" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
           </marker>
+          <filter id={'sh-' + d.id} x="-10%" y="-10%" width="120%" height="150%">
+            <feDropShadow dx="0" dy="2" stdDeviation="3" floodColor="#2A1F24" floodOpacity="0.14" />
+          </filter>
+          {(Object.keys(GRAD) as Col[]).map((c) => (
+            <linearGradient key={c} id={'g-' + d.id + '-' + c} x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor={GRAD[c][0]} />
+              <stop offset="100%" stopColor={GRAD[c][1]} />
+            </linearGradient>
+          ))}
+          <linearGradient id={'hg-' + d.id} x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stopColor="#3B2A31" />
+            <stop offset="100%" stopColor="#2A1F24" />
+          </linearGradient>
+          <pattern id={'dots-' + d.id} width="22" height="22" patternUnits="userSpaceOnUse">
+            <circle cx="2" cy="2" r="1.2" fill="#E6DCCD" />
+          </pattern>
         </defs>
+        <rect x={-PAD} y={0} width={W + 2 * PAD} height={d.h + EXTRA} fill={'url(#dots-' + d.id + ')'} />
         {d.arrows.map((a, i) => {
           const o1 = off(bind[i].a)
           const o2 = off(bind[i].b)
           return (
-            <line key={i} x1={a.x1 + o1.dx} y1={a.y1 + o1.dy + gAdj(bind[i].a, a.y1)} x2={a.x2 + o2.dx} y2={a.y2 + o2.dy + gAdj(bind[i].b, a.y2)} stroke="#5E5E5E" strokeWidth={1.5} strokeDasharray={a.dashed ? '3 4' : undefined} markerEnd={'url(#' + mk + ')'} markerStart={a.both ? 'url(#' + mk + ')' : undefined} />
+            <path key={i} d={curve(a.x1 + o1.dx, a.y1 + o1.dy, a.x2 + o2.dx, a.y2 + o2.dy)} fill="none" stroke="#5E5E5E" strokeWidth={1.6} strokeLinecap="round" strokeDasharray={a.dashed ? '3 4' : undefined} markerEnd={'url(#' + mk + ')'} markerStart={a.both ? 'url(#' + mk + ')' : undefined} />
           )
         })}
         {(d.labels ?? []).map((l, i) => (
@@ -392,6 +436,11 @@ function Diagram({ d }: { d: Dia }) {
           const cx = b.x + b.w / 2
           const col = b.c ? PAL[b.c] : null
           const o = off(i)
+          const isHead = !!b.head
+          const num = isHead ? b.t.match(/^(\d+)\.\s*(.*)$/) : null
+          const title = num ? num[2] : b.t
+          const left = rich && !isHead && sub.length > 0
+          const rx = isHead ? Math.min(b.h / 2, 30) : rich ? 20 : 14
           return (
             <g
               key={i}
@@ -410,7 +459,7 @@ function Diagram({ d }: { d: Dia }) {
                 const my = p.y - g.py
                 if (Math.abs(mx) + Math.abs(my) > 3) g.moved = true
                 if (!g.moved) return
-                const nx = clamp(g.ox + mx, -b.x, (d.w ?? 680) - b.w - b.x)
+                const nx = clamp(g.ox + mx, -b.x, W - b.w - b.x)
                 const ny = clamp(g.oy + my, -b.y, d.h + EXTRA - b.h - b.y)
                 setPos((p0) => ({ ...p0, [i]: { dx: nx, dy: ny } }))
               }}
@@ -422,16 +471,36 @@ function Diagram({ d }: { d: Dia }) {
                 else setSel(i)
               }}
             >
-              {b.dashed ? (
-                <rect x={b.x} y={b.y} width={b.w} height={b.h + grow(i)} rx={8} fill="#FDFBF7" stroke="#5E5E5E" strokeWidth={sel === i ? 2 : 1} strokeDasharray="5 4" />
+              {isHead ? (
+                <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={rx} fill={'url(#hg-' + d.id + ')'} stroke="#C9A27A" strokeWidth={sel === i ? 2 : 0} filter={'url(#sh-' + d.id + ')'} />
+              ) : b.dashed ? (
+                <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={rx} fill="#FDFBF7" stroke="#8A8178" strokeWidth={sel === i ? 2 : 1} strokeDasharray="5 4" />
               ) : (
-                <rect x={b.x} y={b.y} width={b.w} height={b.h + grow(i)} rx={8} fill={col!.f} stroke={col!.s} strokeWidth={sel === i ? 2 : 0.5} />
+                <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={rx} fill={'url(#g-' + d.id + '-' + b.c + ')'} stroke={col!.s} strokeWidth={sel === i ? 2 : 0.8} filter={'url(#sh-' + d.id + ')'} />
               )}
-              <text x={cx} y={y0} textAnchor="middle" dominantBaseline="central" fontSize={b.plain ? 12 : 14} fontWeight={b.plain ? 400 : 500} fill={col ? col.t : b.plain ? '#5E5E5E' : '#444444'} style={{ pointerEvents: 'none' }}>{b.t}</text>
-              {sub.map((s, j) => (
-                <text key={j} x={cx} y={y0 + 20 * (j + 1)} textAnchor="middle" dominantBaseline="central" fontSize={12} fill={subFill(s, col ? col.u : '#5E5E5E')} style={{ pointerEvents: 'none' }}>{s}</text>
-              ))}
-              
+              {num ? (
+                <g style={{ pointerEvents: 'none' }}>
+                  <circle cx={b.x + 34} cy={b.y + b.h / 2} r={16} fill="#D9B98A" />
+                  <text x={b.x + 34} y={b.y + b.h / 2} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={700} fill="#2A1F24">{num[1]}</text>
+                </g>
+              ) : null}
+              <text x={left ? b.x + 20 : cx} y={y0} textAnchor={left ? 'start' : 'middle'} dominantBaseline="central" fontSize={isHead ? 15 : b.plain ? 12 : 14} fontWeight={isHead ? 600 : b.plain ? 400 : 500} fill={isHead ? '#FFF6EA' : col ? col.t : b.plain ? '#5E5E5E' : '#444444'} style={{ pointerEvents: 'none' }}>{title}</text>
+              {sub.map((t, j) => {
+                const yy = y0 + 20 * (j + 1)
+                if (isHead) {
+                  const hf = t.startsWith('Camrhia') ? '#F2C879' : t.startsWith('Purpose') ? '#D9C7B0' : '#E9D9C4'
+                  return <text key={j} x={cx} y={yy} textAnchor="middle" dominantBaseline="central" fontSize={12} fill={hf} style={{ pointerEvents: 'none' }}>{t}</text>
+                }
+                if (left) {
+                  return (
+                    <g key={j} style={{ pointerEvents: 'none' }}>
+                      <circle cx={b.x + 26} cy={yy} r={3.5} fill={dotFill(t)} />
+                      <text x={b.x + 38} y={yy} textAnchor="start" dominantBaseline="central" fontSize={12} fill={subFill(t, col ? col.u : '#5E5E5E')}>{t}</text>
+                    </g>
+                  )
+                }
+                return <text key={j} x={cx} y={yy} textAnchor="middle" dominantBaseline="central" fontSize={12} fill={subFill(t, col ? col.u : '#5E5E5E')} style={{ pointerEvents: 'none' }}>{t}</text>
+              })}
             </g>
           )
         })}
@@ -441,7 +510,7 @@ function Diagram({ d }: { d: Dia }) {
           if (!isSel && !txt.trim()) return null
           const o = off(i)
           const NW = 230
-          const right = b.x + b.w / 2 > (d.w ?? 680) / 2 + 10
+          const right = b.x + b.w / 2 > W / 2 + 10
           const nx = right ? b.x + b.w + 14 : b.x - 14 - NW
           const ny = b.y
           if (isSel) {
@@ -458,7 +527,7 @@ function Diagram({ d }: { d: Dia }) {
                         save(pos, nn)
                       }}
                       placeholder="Add a note (one bullet per line)"
-                      style={{ width: '100%', height: 92, fontSize: 13, padding: 6, border: '1px solid #C9C2B8', borderRadius: 8, background: '#fff', color: '#2A1F24', resize: 'none', boxSizing: 'border-box' }}
+                      style={{ width: '100%', height: 92, fontSize: 13, padding: 6, border: '1px solid #C9C2B8', borderRadius: 12, background: '#fff', color: '#2A1F24', resize: 'none', boxSizing: 'border-box' }}
                     />
                     <button type="button" onClick={() => setSel(null)} style={{ alignSelf: 'flex-end', fontSize: 12, padding: '2px 12px', border: '1px solid #C9C2B8', borderRadius: 999, background: '#fff', color: '#2A1F24' }}>Done</button>
                   </div>
@@ -470,9 +539,9 @@ function Diagram({ d }: { d: Dia }) {
           const nh = lines.length * 16 + 18
           return (
             <g key={'n' + i} transform={'translate(' + o.dx + ' ' + o.dy + ')'}>
-              <rect x={nx} y={ny} width={NW} height={nh} rx={8} fill="#FFF8E1" stroke="#E0C16A" strokeWidth={0.8} />
+              <rect x={nx} y={ny} width={NW} height={nh} rx={14} fill="#FFF8E1" stroke="#E0C16A" strokeWidth={0.8} filter={'url(#sh-' + d.id + ')'} />
               {lines.map((ln, k) => (
-                <text key={k} x={nx + (ln.first ? 10 : 20)} y={ny + 16 + k * 16} fontSize={12} fill="#5A4A1A" dominantBaseline="central" style={{ pointerEvents: 'none' }}>{(ln.first ? '\u2022 ' : '') + ln.t}</text>
+                <text key={k} x={nx + (ln.first ? 12 : 22)} y={ny + 16 + k * 16} fontSize={12} fill="#5A4A1A" dominantBaseline="central" style={{ pointerEvents: 'none' }}>{(ln.first ? '\u2022 ' : '') + ln.t}</text>
               ))}
             </g>
           )
