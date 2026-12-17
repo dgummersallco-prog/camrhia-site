@@ -346,10 +346,14 @@ function Diagram({ d }: { d: Dia }) {
   const rich = d.id.startsWith('full')
   const W = d.w ?? 680
   const svgRef = useRef<SVGSVGElement>(null)
+  const wrapRef = useRef<HTMLDivElement>(null)
   const [pos, setPos] = useState<Record<number, { dx: number; dy: number }>>({})
   const [notes, setNotes] = useState<Record<number, string>>({})
+  const [edits, setEdits] = useState<Record<number, string>>({})
   const [sel, setSel] = useState<number | null>(null)
+  const [zoom, setZoom] = useState(1.4)
   const drag = useRef<{ i: number; px: number; py: number; ox: number; oy: number; moved: boolean } | null>(null)
+  const SC = 0.9 * zoom
 
   useEffect(() => {
     try {
@@ -358,12 +362,38 @@ function Diagram({ d }: { d: Dia }) {
         const j = JSON.parse(raw)
         setPos(j.pos ?? {})
         setNotes(j.notes ?? {})
+        setEdits(j.edits ?? {})
       }
+      const z = parseFloat(localStorage.getItem('flow-zoom') || '')
+      if (z >= 0.6 && z <= 2.4) setZoom(z)
     } catch {}
   }, [key])
 
-  function save(p: Record<number, { dx: number; dy: number }>, n: Record<number, string>) {
-    try { localStorage.setItem(key, JSON.stringify({ pos: p, notes: n })) } catch {}
+  useEffect(() => {
+    const box = wrapRef.current
+    if (!box) return
+    box.scrollLeft = Math.max(0, (PAD + W / 2) * SC - box.clientWidth / 2)
+  }, [SC, W])
+
+  useEffect(() => {
+    if (sel === null) return
+    const box = wrapRef.current
+    const bx = d.boxes[sel]
+    if (!box || !bx) return
+    const right = bx.x + bx.w / 2 > W / 2 + 10
+    const x1 = (right ? bx.x : bx.x - 14 - 240) + PAD
+    const x2 = (right ? bx.x + bx.w + 14 + 240 : bx.x + bx.w) + PAD
+    box.scrollTo({ left: Math.max(0, ((x1 + x2) / 2) * SC - box.clientWidth / 2), behavior: 'smooth' })
+  }, [sel])
+
+  function setZ(z: number) {
+    const v = Math.max(0.6, Math.min(2.4, Math.round(z * 10) / 10))
+    setZoom(v)
+    try { localStorage.setItem('flow-zoom', String(v)) } catch {}
+  }
+
+  function save(p: Record<number, { dx: number; dy: number }>, n: Record<number, string>, e: Record<number, string>) {
+    try { localStorage.setItem(key, JSON.stringify({ pos: p, notes: n, edits: e })) } catch {}
   }
 
   const bind = useMemo(() => {
@@ -384,6 +414,21 @@ function Diagram({ d }: { d: Dia }) {
   const off = (i: number) => (i >= 0 && pos[i] ? pos[i] : { dx: 0, dy: 0 })
   const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v))
 
+  const defSub = (i: number) => {
+    const b = d.boxes[i]
+    return b.s === undefined ? [] : Array.isArray(b.s) ? b.s : [b.s]
+  }
+  const defaultText = (i: number) => [d.boxes[i].t, ...defSub(i)].join('\n')
+  const view = (i: number) => {
+    const b = d.boxes[i]
+    const raw = edits[i]
+    if (raw === undefined) return { title: b.t, sub: defSub(i), h: b.h }
+    const ls = raw.split('\n').map((x) => x.trim()).filter(Boolean)
+    const sub = ls.slice(1)
+    return { title: ls[0] ?? '', sub, h: Math.max(b.h, 16 + 20 * (1 + sub.length)) }
+  }
+  const gAdj = (i: number, y: number) => (i >= 0 && y > d.boxes[i].y + d.boxes[i].h / 2 ? view(i).h - d.boxes[i].h : 0)
+
   function toSvg(e: RPE) {
     const svg = svgRef.current
     const m = svg ? svg.getScreenCTM() : null
@@ -396,7 +441,14 @@ function Diagram({ d }: { d: Dia }) {
 
   return (
     <div>
-      <svg ref={svgRef} viewBox={'-' + PAD + ' 0 ' + (W + 2 * PAD) + ' ' + (d.h + EXTRA)} width="100%" role="img" aria-label={d.desc} style={{ display: 'block', maxWidth: (d.w ?? 760) + 2 * PAD, margin: '0 auto' }}>
+      <div className="mb-3 flex items-center gap-2 text-xs text-ink-soft">
+        <span>Text size</span>
+        <button type="button" onClick={() => setZ(zoom - 0.2)} className="rounded-full border border-line px-3 py-1 text-sm hover:text-ink">A-</button>
+        <span>{Math.round(zoom * 100)}%</span>
+        <button type="button" onClick={() => setZ(zoom + 0.2)} className="rounded-full border border-line px-3 py-1 text-sm hover:text-ink">A+</button>
+      </div>
+      <div ref={wrapRef} style={{ overflowX: 'auto' }}>
+      <svg ref={svgRef} viewBox={'-' + PAD + ' 0 ' + (W + 2 * PAD) + ' ' + (d.h + EXTRA)} role="img" aria-label={d.desc} style={{ display: 'block', width: Math.round((W + 2 * PAD) * SC), maxWidth: 'none' }}>
         <defs>
           <marker id={mk} viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M2 1L8 5L2 9" fill="none" stroke="#5E5E5E" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -423,24 +475,26 @@ function Diagram({ d }: { d: Dia }) {
           const o1 = off(bind[i].a)
           const o2 = off(bind[i].b)
           return (
-            <path key={i} d={curve(a.x1 + o1.dx, a.y1 + o1.dy, a.x2 + o2.dx, a.y2 + o2.dy)} fill="none" stroke="#5E5E5E" strokeWidth={1.6} strokeLinecap="round" strokeDasharray={a.dashed ? '3 4' : undefined} markerEnd={'url(#' + mk + ')'} markerStart={a.both ? 'url(#' + mk + ')' : undefined} />
+            <path key={i} d={curve(a.x1 + o1.dx, a.y1 + o1.dy + gAdj(bind[i].a, a.y1), a.x2 + o2.dx, a.y2 + o2.dy + gAdj(bind[i].b, a.y2))} fill="none" stroke="#5E5E5E" strokeWidth={1.6} strokeLinecap="round" strokeDasharray={a.dashed ? '3 4' : undefined} markerEnd={'url(#' + mk + ')'} markerStart={a.both ? 'url(#' + mk + ')' : undefined} />
           )
         })}
         {(d.labels ?? []).map((l, i) => (
           <text key={i} x={l.x} y={l.y} textAnchor="middle" dominantBaseline="central" fontSize={12} fill="#5E5E5E">{l.t}</text>
         ))}
         {d.boxes.map((b, i) => {
-          const sub = b.s === undefined ? [] : Array.isArray(b.s) ? b.s : [b.s]
+          const v = view(i)
+          const sub = v.sub
+          const bh = v.h
           const n = 1 + sub.length
-          const y0 = b.y + b.h / 2 - (n - 1) * 10
+          const y0 = b.y + bh / 2 - (n - 1) * 10
           const cx = b.x + b.w / 2
           const col = b.c ? PAL[b.c] : null
           const o = off(i)
           const isHead = !!b.head
-          const num = isHead ? b.t.match(/^(\d+)\.\s*(.*)$/) : null
-          const title = num ? num[2] : b.t
+          const num = isHead ? v.title.match(/^(\d+)\.\s*(.*)$/) : null
+          const title = num ? num[2] : v.title
           const left = rich && !isHead && sub.length > 0
-          const rx = isHead ? Math.min(b.h / 2, 30) : rich ? 20 : 14
+          const rx = isHead ? Math.min(bh / 2, 30) : rich ? 20 : 14
           return (
             <g
               key={i}
@@ -467,21 +521,21 @@ function Diagram({ d }: { d: Dia }) {
                 const g = drag.current
                 drag.current = null
                 if (!g) return
-                if (g.moved) save(pos, notes)
+                if (g.moved) save(pos, notes, edits)
                 else setSel(i)
               }}
             >
               {isHead ? (
-                <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={rx} fill={'url(#hg-' + d.id + ')'} stroke="#C9A27A" strokeWidth={sel === i ? 2 : 0} filter={'url(#sh-' + d.id + ')'} />
+                <rect x={b.x} y={b.y} width={b.w} height={bh} rx={rx} fill={'url(#hg-' + d.id + ')'} stroke="#C9A27A" strokeWidth={sel === i ? 2 : 0} filter={'url(#sh-' + d.id + ')'} />
               ) : b.dashed ? (
-                <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={rx} fill="#FDFBF7" stroke="#8A8178" strokeWidth={sel === i ? 2 : 1} strokeDasharray="5 4" />
+                <rect x={b.x} y={b.y} width={b.w} height={bh} rx={rx} fill="#FDFBF7" stroke="#8A8178" strokeWidth={sel === i ? 2 : 1} strokeDasharray="5 4" />
               ) : (
-                <rect x={b.x} y={b.y} width={b.w} height={b.h} rx={rx} fill={'url(#g-' + d.id + '-' + b.c + ')'} stroke={col!.s} strokeWidth={sel === i ? 2 : 0.8} filter={'url(#sh-' + d.id + ')'} />
+                <rect x={b.x} y={b.y} width={b.w} height={bh} rx={rx} fill={'url(#g-' + d.id + '-' + b.c + ')'} stroke={col!.s} strokeWidth={sel === i ? 2 : 0.8} filter={'url(#sh-' + d.id + ')'} />
               )}
               {num ? (
                 <g style={{ pointerEvents: 'none' }}>
-                  <circle cx={b.x + 34} cy={b.y + b.h / 2} r={16} fill="#D9B98A" />
-                  <text x={b.x + 34} y={b.y + b.h / 2} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={700} fill="#2A1F24">{num[1]}</text>
+                  <circle cx={b.x + 34} cy={b.y + bh / 2} r={16} fill="#D9B98A" />
+                  <text x={b.x + 34} y={b.y + bh / 2} textAnchor="middle" dominantBaseline="central" fontSize={15} fontWeight={700} fill="#2A1F24">{num[1]}</text>
                 </g>
               ) : null}
               <text x={left ? b.x + 20 : cx} y={y0} textAnchor={left ? 'start' : 'middle'} dominantBaseline="central" fontSize={isHead ? 15 : b.plain ? 12 : 14} fontWeight={isHead ? 600 : b.plain ? 400 : 500} fill={isHead ? '#FFF6EA' : col ? col.t : b.plain ? '#5E5E5E' : '#444444'} style={{ pointerEvents: 'none' }}>{title}</text>
@@ -509,27 +563,52 @@ function Diagram({ d }: { d: Dia }) {
           const txt = notes[i] ?? ''
           if (!isSel && !txt.trim()) return null
           const o = off(i)
-          const NW = 230
+          const NW = 240
           const right = b.x + b.w / 2 > W / 2 + 10
           const nx = right ? b.x + b.w + 14 : b.x - 14 - NW
           const ny = b.y
           if (isSel) {
+            const ta = { width: '100%', fontSize: 13, padding: 6, border: '1px solid #C9C2B8', borderRadius: 12, background: '#fff', color: '#2A1F24', resize: 'none' as const, boxSizing: 'border-box' as const }
+            const pill = { fontSize: 12, padding: '2px 12px', border: '1px solid #C9C2B8', borderRadius: 999, background: '#fff', color: '#2A1F24' }
             return (
               <g key={'n' + i} transform={'translate(' + o.dx + ' ' + o.dy + ')'}>
-                <foreignObject x={nx} y={ny} width={NW} height={132}>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                <foreignObject x={nx} y={ny} width={NW} height={310}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 4, fontSize: 11, color: '#6B5F58' }}>
+                    <span>Card text (first line is the title)</span>
+                    <textarea
+                      value={edits[i] ?? defaultText(i)}
+                      onChange={(e) => {
+                        const ne = { ...edits, [i]: e.target.value }
+                        setEdits(ne)
+                        save(pos, notes, ne)
+                      }}
+                      style={{ ...ta, height: 120 }}
+                    />
+                    <span>Note (one bullet per line)</span>
                     <textarea
                       autoFocus
                       value={txt}
                       onChange={(e) => {
                         const nn = { ...notes, [i]: e.target.value }
                         setNotes(nn)
-                        save(pos, nn)
+                        save(pos, nn, edits)
                       }}
-                      placeholder="Add a note (one bullet per line)"
-                      style={{ width: '100%', height: 92, fontSize: 13, padding: 6, border: '1px solid #C9C2B8', borderRadius: 12, background: '#fff', color: '#2A1F24', resize: 'none', boxSizing: 'border-box' }}
+                      placeholder="Add a note"
+                      style={{ ...ta, height: 84 }}
                     />
-                    <button type="button" onClick={() => setSel(null)} style={{ alignSelf: 'flex-end', fontSize: 12, padding: '2px 12px', border: '1px solid #C9C2B8', borderRadius: 999, background: '#fff', color: '#2A1F24' }}>Done</button>
+                    <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const ne = { ...edits }
+                          delete ne[i]
+                          setEdits(ne)
+                          save(pos, notes, ne)
+                        }}
+                        style={pill}
+                      >Reset text</button>
+                      <button type="button" onClick={() => setSel(null)} style={pill}>Done</button>
+                    </div>
                   </div>
                 </foreignObject>
               </g>
@@ -547,9 +626,10 @@ function Diagram({ d }: { d: Dia }) {
           )
         })}
       </svg>
+      </div>
       <div className="mt-3 flex items-center justify-between gap-3 text-xs text-ink-soft">
-        <span>Drag a box to move it. Click a box to add a note.</span>
-        <button type="button" onClick={() => { setPos({}); save({}, notes) }} className="rounded-full border border-line px-3 py-1 hover:text-ink">Reset layout</button>
+        <span>Drag a box to move it. Click a box to edit it or add a note.</span>
+        <button type="button" onClick={() => { setPos({}); save({}, notes, edits) }} className="rounded-full border border-line px-3 py-1 hover:text-ink">Reset layout</button>
       </div>
     </div>
   )
