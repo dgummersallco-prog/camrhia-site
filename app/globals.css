@@ -341,3 +341,8 @@ input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:non
 input[type="range"]::-moz-range-track{height:2px;border-radius:2px;background:#E4D3B6}
 input[type="range"]::-moz-range-progress{height:2px;border-radius:2px;background:#B08D57}
 input[type="range"]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#FFFDF9;border:1.5px solid #B08D57;box-shadow:0 3px 8px rgba(140,107,63,0.35)}
+
+/* ios-no-zoom: stop iPhone zooming into small text boxes */
+@media (max-width: 767px) {
+  input, textarea, select { font-size: 16px !important; }
+}

@@ -107,7 +107,7 @@ export function AvailabilityView({ initial, token }: { initial: Record<string, a
     applyBoxFx(ss?.boxFx)
     document.body.dataset.camGroups = JSON.stringify(ss?.boxGroups ?? [])
     applySecAccent(ss?.secStyle, accent)
-  })
+  }, [r, accent, sent, isPreview])
   const bkSt = ((r as any).site_settings?.secStyle?.booking ?? {}) as { bg?: string; text?: string; pic?: string; amt?: number; form?: string }
   const okHex = (v?: string) => (v && /^#[0-9a-fA-F]{3,8}$/.test(v) ? v : null)
   const pageBg = okHex(bkSt.bg) ?? bg

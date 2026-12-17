@@ -8,7 +8,7 @@ import { APP_STORE_URL } from '@/lib/appStore'
 import { supabase } from '@/lib/supabase'
 
 const field =
-  'w-full rounded-xl border border-line bg-card px-4 py-3 text-sm text-ink placeholder:text-ink-soft/50 focus:border-twilight focus:outline-none focus:ring-2 focus:ring-twilight/25'
+  'w-full rounded-xl border border-line bg-card px-4 py-3 text-base text-ink placeholder:text-ink-soft/50 focus:border-twilight focus:outline-none focus:ring-2 focus:ring-twilight/25'
 
 function SignupForm() {
   const router = useRouter()
@@ -72,7 +72,6 @@ function SignupForm() {
                 </div>
                 <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="Email" autoComplete="email" className={field} />
                 <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required placeholder="Password (8+ characters)" autoComplete="new-password" className={field} />
-                <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} placeholder="Session code from your photographer (optional)" className={`${field} font-mono`} />
                 {error && <p className="text-sm text-red-600">{error}</p>}
                 <button type="submit" disabled={busy} className="w-full rounded-xl bg-twilight px-4 py-3 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-60">
                   {busy ? 'Creating account…' : 'Create account'}

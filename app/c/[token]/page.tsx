@@ -224,7 +224,7 @@ export default function ClientSessionPage() {
       <main className="mx-auto max-w-2xl px-5 pb-16 pt-1">
         {cur === 'sign' && con && (
           <Card title="Sign your contract">
-            <article className="max-h-[50vh] overflow-y-auto whitespace-pre-wrap rounded-xl border border-line bg-paper p-4 text-sm leading-relaxed text-ink">
+            <article className="max-h-[50vh] overflow-y-auto overflow-x-hidden whitespace-pre-wrap [overflow-wrap:anywhere] rounded-xl border border-line bg-paper p-4 text-sm leading-relaxed text-ink">
               <ContractText
                 body={con.body ?? ''}
                 photographer={con.photographer_signature_name ? { name: con.photographer_signature_name, style: con.photographer_signature_style, date: fmt(con.photographer_signed_at ?? con.sent_at) } : null}
@@ -293,7 +293,7 @@ export default function ClientSessionPage() {
                         value={answers[q.id] ?? ''}
                         onChange={(e) => setAnswers((x) => ({ ...x, [q.id]: e.target.value }))}
                         onBlur={(e) => saveAnswer(q.id, e.target.value)}
-                        className="mt-2 w-full rounded-xl border border-line bg-paper px-4 py-2.5 text-sm text-ink focus:border-twilight focus:outline-none focus:ring-2 focus:ring-twilight/25"
+                        className="mt-2 w-full rounded-xl border border-line bg-paper px-4 py-2.5 text-base text-ink focus:border-twilight focus:outline-none focus:ring-2 focus:ring-twilight/25"
                       />
                     </div>
                   ))}
