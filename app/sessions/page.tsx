@@ -476,8 +476,8 @@ export default function SessionsPage() {
               const qDone = qAnswered[s.id] ?? 0
               const steps: { text: string; cls: string }[] = []
               steps.push(s.couple_user_id ? { text: 'Client connected', cls: OK } : s.client_invited_at ? { text: 'Invited to session', cls: WAIT } : { text: 'Invite client', cls: WAIT })
-              if (tcfg?.t ?? true) {
-                steps.push(s.timeline_approved ? { text: 'Time approved', cls: OK } : s.timeline_shared_at ? { text: 'Time awaiting approval', cls: WAIT } : { text: 'Time not approved yet', cls: WAIT })
+              if ((tcfg?.t ?? true) && (!s.session_type || s.session_type === 'wedding')) {
+                steps.push(s.timeline_approved ? { text: 'Timeline approved', cls: OK } : s.timeline_shared_at ? { text: 'Timeline awaiting approval', cls: WAIT } : { text: 'Timeline not approved yet', cls: WAIT })
               }
               if ((tcfg?.q ?? true) && qTotal > 0) {
                 steps.push(qDone >= qTotal ? { text: 'Questionnaire complete', cls: OK } : qDone > 0 ? { text: 'Questionnaire in progress', cls: WAIT } : { text: 'Questionnaire not started', cls: WAIT })
