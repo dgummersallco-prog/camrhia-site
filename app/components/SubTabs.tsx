@@ -14,6 +14,7 @@ const GROUPS: Record<string, { key: string; href: string; label: string }[]> = {
     { key: 'templates', href: '/contracts/templates', label: 'Master contract' },
   ],
   account: [
+    { key: 'walkthrough', href: '/walkthrough', label: 'Walkthrough' },
     { key: 'settings', href: '/settings', label: 'Settings' },
     { key: 'billing', href: '/billing', label: 'Billing' },
   ],
