@@ -50,10 +50,11 @@ export function AvailabilityView({ initial, token }: { initial: Record<string, a
   const [inquiryId, setInquiryId] = useState<string | null>(null)
   const [count, setCount] = useState(5)
   const [blocked, setBlocked] = useState<string[]>([])
+  const [rules, setRules] = useState<{ start?: string; end?: string; notice?: number }>({})
   useEffect(() => {
     const pid = initial?.photographer_id
     if (!pid) return
-    fetch('/api/book/blocked?pid=' + encodeURIComponent(pid)).then((x) => x.json()).then((j) => setBlocked(j.dates ?? [])).catch(() => {})
+    fetch('/api/book/blocked?pid=' + encodeURIComponent(pid)).then((x) => x.json()).then((j) => { setBlocked(j.dates ?? []); setRules({ start: j.hours?.start, end: j.hours?.end, notice: j.notice ?? undefined }) }).catch(() => {})
   }, [initial?.photographer_id])
 
   useEffect(() => {
@@ -287,9 +288,9 @@ export function AvailabilityView({ initial, token }: { initial: Record<string, a
           </Select></div>
       )}
       <div style={hideRow('date')}><label className="el-book_lab" style={label}>Date</label>
-        <DateInput style={input} value={date} disabledDates={blocked} onChange={(e) => setDate(e.target.value)} /></div>
+        <DateInput style={input} value={date} disabledDates={blocked} min={rules.notice ? (() => { const d = new Date(); d.setDate(d.getDate() + (rules.notice as number)); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') })() : undefined} onChange={(e) => setDate(e.target.value)} /></div>
       <div><label className="el-book_lab" style={label}>Preferred time (optional)</label>
-        <input style={input} type="time" value={time} onChange={(e) => setTime(e.target.value)} /></div>
+        <input style={input} type="time" value={time} min={rules.start} max={rules.end} onChange={(e) => { let v = e.target.value; if (v && rules.start && v < rules.start) v = rules.start; if (v && rules.end && v > rules.end) v = rules.end; setTime(v) }} /></div>
       <div style={hideRow('city')}><label className="el-book_lab" style={label}>Location (city)</label>
         <input style={input} value={city} onChange={(e) => setCity(e.target.value)} maxLength={100} placeholder="Where would the session be?" /></div>
       <div className="bk-wide" style={hideRow('message')}><label className="el-book_lab" style={label}>Message</label>

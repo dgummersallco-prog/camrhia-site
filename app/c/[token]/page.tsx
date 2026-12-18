@@ -345,7 +345,44 @@ export default function ClientSessionPage() {
             {!a.done[cur] && <button onClick={() => setCur(nextKey)} className={linkBtn}>Skip for now</button>}
           </div>
         )}
+        <RescheduleBox token={token} />
       </main>
+    </div>
+  )
+}
+
+function RescheduleBox({ token }: { token: string }) {
+  const [open, setOpen] = useState(false)
+  const [date, setDate] = useState('')
+  const [time, setTime] = useState('')
+  const [note, setNote] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [msg, setMsg] = useState('')
+  async function send() {
+    if (!date) { setMsg('Pick a day first.'); return }
+    setBusy(true)
+    setMsg('')
+    try {
+      const r = await fetch('/api/book/reschedule', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token, date, time: time || null, note: note || null }) })
+      if (r.ok) { setOpen(false); setMsg('Sent. Your photographer will get back to you.') } else setMsg('Could not send. Please try again.')
+    } catch { setMsg('Could not send. Please try again.') }
+    setBusy(false)
+  }
+  const field = 'w-full rounded-xl border border-line bg-white px-3 py-2 text-base text-ink'
+  return (
+    <div className="mt-8 text-center">
+      {!open && <button type="button" onClick={() => { setOpen(true); setMsg('') }} className="text-sm text-ink-soft underline">Need a different time?</button>}
+      {open && (
+        <div className="space-y-3 rounded-2xl border border-line bg-card p-5 text-left">
+          <p className="font-fraunces text-lg font-semibold text-ink">Ask for a different time</p>
+          <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={field} />
+          <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className={field} />
+          <textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} placeholder="Anything to add (optional)" className={field + ' min-h-[80px]'} />
+          <button type="button" disabled={busy} onClick={send} className="w-full rounded-full bg-twilight px-6 py-3 text-sm font-semibold text-white disabled:opacity-60">{busy ? 'Sending…' : 'Send request'}</button>
+          <button type="button" onClick={() => setOpen(false)} className="block w-full text-center text-sm text-ink-soft">Cancel</button>
+        </div>
+      )}
+      {msg && <p className="mt-3 text-sm text-ink-soft">{msg}</p>}
     </div>
   )
 }

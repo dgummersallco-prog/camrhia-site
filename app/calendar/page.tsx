@@ -52,6 +52,12 @@ export default function CalendarPage() {
   const [selDay, setSelDay] = useState<string | null>(null)
   const [dayBusy, setDayBusy] = useState(false)
   const [recSaving, setRecSaving] = useState(false)
+  const [hStart, setHStart] = useState('')
+  const [hEnd, setHEnd] = useState('')
+  const [notice, setNotice] = useState('')
+  const [maxDay, setMaxDay] = useState('')
+  const [avSaving, setAvSaving] = useState(false)
+  const [avMsg, setAvMsg] = useState('')
   const [recMsg, setRecMsg] = useState<string | null>(null)
   const [avatarBy, setAvatarBy] = useState<Record<string, string>>({})
 
@@ -66,7 +72,7 @@ export default function CalendarPage() {
       const [wed, bl, pr] = await Promise.all([
         sb.from('weddings').select('id, names, wedding_date, session_type, status, booked_start, booked_end, couple_user_id').not('wedding_date', 'is', null),
         sb.from('availability_blocks').select('id, block_date, type, is_recurring').eq('owner_id', me),
-        sb.from('profiles').select('cal_color_booked, cal_color_hold, cal_color_blocked, recurring_blocked_days').eq('id', me).maybeSingle(),
+        sb.from('profiles').select('cal_color_booked, cal_color_hold, cal_color_blocked, recurring_blocked_days, avail_hours, avail_notice_days, avail_max_per_day').eq('id', me).maybeSingle(),
       ])
       if (wed.error) { setError(wed.error.message); return }
       setRows((wed.data ?? []) as Row[])
@@ -94,6 +100,11 @@ export default function CalendarPage() {
           blocked: pd.cal_color_blocked ?? DEF_COLORS.blocked,
         })
         setRecurring(pd.recurring_blocked_days ?? [])
+        const av = pd as any
+        setHStart(av.avail_hours?.start ?? '')
+        setHEnd(av.avail_hours?.end ?? '')
+        setNotice(av.avail_notice_days != null ? String(av.avail_notice_days) : '')
+        setMaxDay(av.avail_max_per_day != null ? String(av.avail_max_per_day) : '')
       }
     }
     load()
@@ -296,6 +307,21 @@ export default function CalendarPage() {
     const sb = supabase
     if (!sb || !uid) return
     sb.from('profiles').update({ cal_color_booked: DEF_COLORS.booked, cal_color_hold: DEF_COLORS.hold, cal_color_blocked: DEF_COLORS.blocked }).eq('id', uid).then(() => {})
+  }
+
+  async function saveAvail() {
+    const sb = supabase
+    if (!sb || !uid) return
+    setAvSaving(true)
+    setAvMsg('')
+    const hours = hStart && hEnd ? { start: hStart, end: hEnd } : null
+    const { error: e } = await sb.from('profiles').update({
+      avail_hours: hours,
+      avail_notice_days: notice === '' ? null : parseInt(notice, 10),
+      avail_max_per_day: maxDay === '' ? null : parseInt(maxDay, 10),
+    }).eq('id', uid)
+    setAvSaving(false)
+    setAvMsg(e ? 'Could not save' : 'Saved')
   }
 
   async function saveRecurring(daysOverride?: number[]) {
@@ -600,6 +626,22 @@ export default function CalendarPage() {
                   {recSaving ? 'Saving…' : 'Save recurring days'}
                 </button>
                 {recMsg && <span className="text-sm text-ink-soft">{recMsg}</span>}
+              </div>
+            </div>
+            <div>
+              <p className="text-sm font-medium text-ink">Hours and limits for booking</p>
+              <p className="mb-3 text-xs text-ink-soft">What clients can pick on your booking form. Leave blank for no limit.</p>
+              <div className="flex flex-wrap items-center gap-3">
+                <label className="flex items-center gap-2 text-sm text-ink">Earliest start <input type="time" value={hStart} onChange={(e) => setHStart(e.target.value)} className="rounded-xl border border-line bg-card px-3 py-1.5 text-sm text-ink" /></label>
+                <label className="flex items-center gap-2 text-sm text-ink">Latest start <input type="time" value={hEnd} onChange={(e) => setHEnd(e.target.value)} className="rounded-xl border border-line bg-card px-3 py-1.5 text-sm text-ink" /></label>
+                <label className="flex items-center gap-2 text-sm text-ink">Days of notice <input type="number" min="0" max="365" value={notice} onChange={(e) => setNotice(e.target.value)} className="w-20 rounded-xl border border-line bg-card px-3 py-1.5 text-sm text-ink" /></label>
+                <label className="flex items-center gap-2 text-sm text-ink">Max sessions a day <input type="number" min="1" max="50" value={maxDay} onChange={(e) => setMaxDay(e.target.value)} className="w-20 rounded-xl border border-line bg-card px-3 py-1.5 text-sm text-ink" /></label>
+              </div>
+              <div className="mt-3 flex flex-wrap items-center gap-3">
+                <button type="button" disabled={avSaving} onClick={() => saveAvail()} className="rounded-full bg-twilight px-5 py-1.5 text-sm font-medium text-white hover:opacity-90 disabled:opacity-60">
+                  {avSaving ? 'Saving…' : 'Save hours and limits'}
+                </button>
+                {avMsg && <span className="text-sm text-ink-soft">{avMsg}</span>}
               </div>
             </div>
           </div>

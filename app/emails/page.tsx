@@ -180,7 +180,7 @@ export default function EmailsPage() {
             <div className="rounded-2xl border border-line bg-card p-5">
               <h2 className="font-fraunces text-xl text-ink">When someone books</h2>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                {([[false, 'Let me review first', 'The request lands in Booking requests, and the booking email goes out when you press Accept.'], [true, 'Send the booking email right away', 'Best for mini sessions and quick bookings.']] as [boolean, string, string][]).map(([v, title, text]) => (
+                {([[false, 'Let me review first', 'The request lands in Booking requests, and the booking email goes out when you press Accept.'], [true, 'Send the booking email right away for mini sessions', 'Mini sessions skip Booking requests and the client gets the email at once. Every other session type waits for you.']] as [boolean, string, string][]).map(([v, title, text]) => (
                   <button key={title} type="button" onClick={() => chooseAutoSend(v)} className={'rounded-xl border p-4 text-left transition ' + (autoSend === v ? 'border-twilight bg-twilight/10' : 'border-line bg-card hover:border-twilight/60')}>
                     <span className="flex items-center gap-2 text-sm font-semibold text-ink">
                       <span className={'flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ' + (autoSend === v ? 'border-twilight bg-twilight' : 'border-line')}>{autoSend === v && <span className="h-1.5 w-1.5 rounded-full bg-white" />}</span>

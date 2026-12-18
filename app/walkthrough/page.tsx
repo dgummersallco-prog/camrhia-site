@@ -17,7 +17,7 @@ const STEPS: Step[] = [
   { title: 'Check your contract', why: 'Clients sign this after you accept a request.', links: [{ label: 'Open Master contract', href: '/contracts/templates' }] },
   { title: 'Check your questionnaire', why: 'Clients answer these before their session.', links: [{ label: 'Open Questionnaires', href: '/questionnaires' }] },
   { title: 'Check your booking emails', why: 'This is what clients get when you accept a request.', links: [{ label: 'Open Booking emails', href: '/emails' }] },
-  { title: 'Set the days and times you take sessions', why: 'Clients can only pick from these. You can skip this and approve each request yourself.', links: [], soon: true },
+  { title: 'Set the days and times you take sessions', why: 'Clients can only pick from these. You can skip this and approve each request yourself.', links: [{ label: 'Open Calendar', href: '/calendar' }] },
   { title: 'Build your website or ad special', why: 'This is where clients find you and send requests.', links: [{ label: 'Open Website', href: '/website' }, { label: 'Open Ad specials', href: '/specials' }] },
   { title: 'Share your link', why: 'Put your link in your Instagram bio, your ads and your messages.', links: [] },
   { title: 'Get the iPhone app', why: 'Get a ping the moment a request comes in.', links: [{ label: 'Get the app', href: APP_STORE_URL, external: true }] },
@@ -29,6 +29,7 @@ const PILL = 'rounded-full border border-line bg-white px-3 py-1.5 text-xs font-
 export default function WalkthroughPage() {
   const router = useRouter()
   const [done, setDone] = useState<number[]>([])
+  const [auto, setAuto] = useState<number[]>([])
   const [ready, setReady] = useState(false)
 
   useEffect(() => {
@@ -37,6 +38,21 @@ export default function WalkthroughPage() {
       if (!sb) return
       const { data } = await sb.auth.getSession()
       if (!data.session) { router.replace('/login?next=/walkthrough'); return }
+      try {
+        const uid = data.session.user.id
+        const [pr, pk, fp] = await Promise.all([
+          sb.from('profiles').select('studio_name, recurring_blocked_days, avail_hours, avail_notice_days, avail_max_per_day').eq('id', uid).maybeSingle(),
+          sb.from('packages').select('id').eq('owner_id', uid).limit(1),
+          sb.from('funnel_pages').select('id').eq('owner_id', uid).limit(1),
+        ])
+        const pf: any = pr.data
+        const a: number[] = []
+        if (pf?.studio_name) a.push(0)
+        if ((pk.data ?? []).length) a.push(1)
+        if ((pf?.recurring_blocked_days ?? []).length || pf?.avail_hours || pf?.avail_notice_days != null || pf?.avail_max_per_day != null) a.push(6)
+        if ((fp.data ?? []).length) a.push(7)
+        setAuto(a)
+      } catch {}
       try { setDone(JSON.parse(localStorage.getItem(KEY) || '[]')) } catch {}
       setReady(true)
     }
@@ -57,10 +73,10 @@ export default function WalkthroughPage() {
       <SubTabs group="account" active="walkthrough" />
       <main className="mx-auto max-w-2xl px-6 py-10">
         <h1 className="font-fraunces text-4xl font-bold text-ink">Walkthrough</h1>
-        <p className="mt-1 h-5 text-sm text-ink-soft">{ready ? done.length + ' of ' + STEPS.length + ' done' : ''}</p>
+        <p className="mt-1 h-5 text-sm text-ink-soft">{ready ? new Set([...done, ...auto]).size + ' of ' + STEPS.length + ' done' : ''}</p>
         <ol className="mt-6 space-y-3">
           {STEPS.map((s, i) => {
-            const on = done.includes(i)
+            const on = done.includes(i) || auto.includes(i)
             return (
               <li key={s.title} className="flex items-start gap-4 rounded-2xl border border-line bg-card p-5">
                 <button type="button" onClick={() => toggle(i)} aria-label={on ? 'Mark as not done' : 'Mark as done'} className={'mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-sm ' + (on ? 'border-twilight bg-twilight text-white' : 'border-line text-transparent')}>✓</button>

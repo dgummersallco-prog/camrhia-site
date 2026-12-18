@@ -180,8 +180,6 @@ const P_WEEK: [string, string][] = [
 ]
 
 const P_TODO: string[] = [
-  "Weekly hours, notice needed and a daily limit for each photographer.",
-  "Instant booking for mini sessions.",
   "Clients asking to reschedule.",
   "Two way sync with Google Calendar.",
   "The Walkthrough ticking itself off from real data.",
