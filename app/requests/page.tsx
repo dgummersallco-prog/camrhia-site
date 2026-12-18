@@ -7,6 +7,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import { DashboardHeader } from '@/app/components/DashboardHeader'
+import { PageHeader } from '@/app/components/PageHeader'
 
 type Req = { id: string; names: string | null; client_email: string | null; client_phone: string | null; wedding_date: string | null; session_type: string | null; package_name: string | null; city: string | null; session_start_time: string | null; created_at: string }
 type LeadRow = { id: string; funnel_id: string; name: string; email: string; phone: string | null; note: string | null; created_at: string; handled_at: string | null }
@@ -137,22 +138,16 @@ export default function RequestsPage() {
   return (
     <div className="min-h-screen bg-paper xl:pl-60">
       <DashboardHeader active="requests" />
-      <main className="mx-auto max-w-5xl px-6 py-10">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h1 className="font-fraunces text-4xl font-bold text-ink">Booking requests</h1>
-            <p className="mt-1 h-5 text-sm text-ink-soft">{reqs === null ? '' : total + (total === 1 ? ' waiting on you' : ' waiting on you')}</p>
-          </div>
-          <HowItWorks page="requests" />
-        </div>
+      <main className="mx-auto max-w-6xl px-6 pb-12 pt-12">
+        <PageHeader eyebrow="Clients" title="Booking requests" sub={reqs === null ? undefined : total + ' waiting on you'} help="requests" />
 
         {msg && <p className="mt-4 text-sm text-ink">{msg}</p>}
         {err && <p className="mt-4 text-sm text-red-700">{err}</p>}
 
         {reqs === null ? (
-          <p className="mt-8 text-sm text-ink-soft">Loading...</p>
+          <p className="text-sm text-ink-soft">Loading...</p>
         ) : total === 0 ? (
-          <section className="mt-8 rounded-2xl border border-line bg-card p-8 text-center">
+          <section className="rounded-2xl border border-line bg-card p-8 text-center">
             <p className="font-fraunces text-lg font-semibold text-ink">No requests right now</p>
             <p className="mt-2 text-sm text-ink-soft">When someone books from your website or signs up on a special, they show up here.</p>
           </section>

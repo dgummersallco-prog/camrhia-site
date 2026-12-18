@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import { DashboardHeader } from '@/app/components/DashboardHeader'
+import { PageHeader } from '@/app/components/PageHeader'
 import ColorInput from '@/app/components/ColorInput'
 import { BannerFields, BodyFields, FONT_HREF, uploadEmailLogo } from '@/app/components/EmailDesignFields'
 import { renderEmail, esc, type EmailDesign } from '@/lib/emailRender'
@@ -189,17 +190,14 @@ export default function CampaignsPage() {
   return (
     <div className="min-h-screen bg-paper xl:pl-60">
       <DashboardHeader active="campaigns" />
-      <main className="mx-auto max-w-6xl px-6 py-10">
+      <main className="mx-auto max-w-6xl px-6 pb-12 pt-12">
         <link rel="stylesheet" href={FONT_HREF} />
-        <div className="flex items-start justify-between gap-4">
-          <h1 className="font-fraunces text-3xl font-semibold text-ink">Email campaigns</h1>
-          <HowItWorks page="campaigns" />
-        </div>
+        <PageHeader eyebrow="Marketing" title="Email campaigns" help="campaigns" />
 
         {!ready ? (
-          <p className="mt-8 text-sm text-ink-soft">Loading…</p>
+          <p className="text-sm text-ink-soft">Loading…</p>
         ) : (
-          <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
             <div className="space-y-4">
               <div className="rounded-2xl border border-line bg-card p-5">
                 <div className="mb-2 flex items-center justify-between gap-3">

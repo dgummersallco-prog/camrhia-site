@@ -8,6 +8,23 @@ export const PAGE_HELP: Record<string, { title: string; steps: string[] }> = {
       'Anything you unchecked can be sent later from that session.',
     ],
   },
+  sessions: {
+    title: 'Sessions, explained',
+    steps: [
+      'Every shoot lives here, from the first booking to delivered photos.',
+      'The steps under each session show what is left: the client, the questionnaire, the contract and payments.',
+      'Needs attention counts sessions that still have something to do. Tap a session to open it.',
+      'Use the tabs to see upcoming, editing and delivered work, and search to find a client, venue or city.',
+    ],
+  },
+  domains: {
+    title: 'Domains and links, explained',
+    steps: [
+      'Your website already works at your free camrhia.com address. You do not need to buy anything.',
+      'Want an address with no Camrhia in it? Buy a domain from a seller like GoDaddy or Namecheap, then connect it here. We walk you through each step.',
+      'Your special links are the pages for your offers, like holiday minis. Copy one to share it.',
+    ],
+  },
   contracts: {
     title: 'Contracts, explained',
     steps: [

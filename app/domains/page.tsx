@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import { DashboardHeader } from '@/app/components/DashboardHeader'
+import { PageHeader } from '@/app/components/PageHeader'
 
 type Dom = { domain: string | null; status?: 'pending' | 'ssl' | 'active' }
 type Row = { id: string; slug: string; name: string; published: boolean }
@@ -77,12 +78,10 @@ export default function DomainsPage() {
   return (
     <div className="min-h-screen bg-paper xl:pl-60">
       <DashboardHeader active="domains" />
-      <main className="mx-auto max-w-3xl px-6 py-10">
-        <p className="mb-2 font-mono text-xs uppercase tracking-widest text-brass">Your brand</p>
-        <h1 className="font-fraunces text-3xl font-semibold text-ink md:text-4xl">Domains and links</h1>
-        <p className="mt-2 text-sm text-ink-soft">Your website address and every special link, all in one place.</p>
+      <main className="mx-auto max-w-6xl px-6 pb-12 pt-12">
+        <PageHeader eyebrow="Marketing" title="Domains and links" sub="Your website address and every special link, all in one place." help="domains" />
 
-        <section className={card + ' mt-8'}>
+        <section className={card}>
           <p className="font-fraunces text-xl font-semibold text-ink">Do I need to buy a domain? No.</p>
           <p className="mt-1 text-sm text-ink-soft">Your website already works. There are two ways to have an address, and you can start with the free one.</p>
           <div className="mt-4 grid gap-3 md:grid-cols-2">

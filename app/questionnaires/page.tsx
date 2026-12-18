@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import { DashboardHeader } from '@/app/components/DashboardHeader'
+import { PageHeader } from '@/app/components/PageHeader'
 
 type T = { key: string; label: string; accent_color: string | null; count: number }
 
@@ -43,17 +44,15 @@ export default function QuestionnairesPage() {
   return (
     <div className="min-h-screen bg-paper xl:pl-60">
       <DashboardHeader active="questionnaires" />
-      <main className="mx-auto max-w-3xl px-6 py-10" style={hold ? { visibility: 'hidden' } : undefined}>
-        <p className="mb-2 font-mono text-xs uppercase tracking-widest text-brass">Work</p>
-        <h1 className="font-fraunces text-3xl font-semibold text-ink">Questionnaires</h1>
-        <p className="mt-2 text-sm text-ink-soft">Each session type has its own intake questions. Pick one to view, add, edit or remove questions. Changes also appear in the Camrhia app.</p>
+      <main className="mx-auto max-w-6xl px-6 pb-12 pt-12" style={hold ? { visibility: 'hidden' } : undefined}>
+        <PageHeader eyebrow="Work" title="Questionnaires" sub="Each session type has its own intake questions. Pick one to view, add, edit or remove questions. Changes also appear in the Camrhia app." help="questionnaires" />
 
         {types === null ? (
-          <p className="mt-8 text-sm text-ink-soft">Loading…</p>
+          <p className="text-sm text-ink-soft">Loading…</p>
         ) : types.length === 0 ? (
-          <p className="mt-8 rounded-2xl border border-line bg-card p-6 text-sm text-ink-soft">No session types with a questionnaire yet.</p>
+          <p className="rounded-2xl border border-line bg-card p-6 text-sm text-ink-soft">No session types with a questionnaire yet.</p>
         ) : (
-          <div className="mt-8 grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-3 sm:grid-cols-2">
             {types.map((t) => (
               <Link
                 key={t.key}

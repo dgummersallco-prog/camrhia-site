@@ -11,6 +11,7 @@ import { supabase } from '@/lib/supabase'
 import { makeVersions } from '@/lib/galleryImages'
 import { FONT_OPTIONS } from '@/lib/siteTheme'
 import { DashboardHeader } from '@/app/components/DashboardHeader'
+import { PageHeader } from '@/app/components/PageHeader'
 import DesignGroup from '@/app/components/DesignGroup'
 import { useEntitlements } from '@/lib/useEntitlements'
 import FreeCanvas, { type FreeBox } from '@/app/go/[slug]/FreeCanvas'
@@ -1247,18 +1248,10 @@ export default function SpecialsPage() {
   return (
     <div className="min-h-screen bg-paper xl:pl-60">
       <DashboardHeader active="specials" />
-      <main className="mx-auto max-w-6xl px-6 py-8">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <p className="mb-2 font-mono text-xs uppercase tracking-widest text-brass">Ad specials</p>
-            <h1 className="font-fraunces text-3xl font-semibold text-ink">Ad specials</h1>
-            <p className="mt-1 text-sm text-ink-soft">A simple page for an offer, like holiday minis. Sign-ups land here.</p>
-          </div>
-          <div className="flex items-center gap-2 self-start">
-            <HowItWorks page="specials" />
-            {form?.id && <button type="button" onClick={() => { setForm(toForm(null)); window.scrollTo({ top: 0 }) }} className="rounded-full border border-line px-5 py-2.5 text-sm text-ink transition hover:border-twilight">+ New special</button>}
-          </div>
-        </div>
+      <main className="mx-auto max-w-6xl px-6 pb-12 pt-12">
+        <PageHeader eyebrow="Marketing" title="Ad specials" sub="A simple page for an offer, like holiday minis. Sign-ups land here." help="specials">
+          {form?.id && <button type="button" onClick={() => { setForm(toForm(null)); window.scrollTo({ top: 0 }) }} className="rounded-full border border-line px-5 py-2.5 text-sm text-ink transition hover:border-twilight">+ New special</button>}
+        </PageHeader>
 
         {message && <p className="mb-4 text-sm text-ink-soft">{message}</p>}
 

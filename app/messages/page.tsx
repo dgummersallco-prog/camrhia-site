@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import { DashboardHeader } from '@/app/components/DashboardHeader'
+import { PageHeader } from '@/app/components/PageHeader'
 import { HowItWorks } from '@/app/components/HowItWorks'
 
 type Thread = { key: string; kind: 'inq' | 'wed'; id: string; name: string; snippet: string; lastAt: string; unread: boolean; waiting: boolean; lastMine: boolean; avatar: string | null; convertedId: string | null }
@@ -359,22 +360,15 @@ export default function MessagesPage() {
   return (
     <div className="min-h-screen bg-paper xl:pl-60">
       <DashboardHeader active="messages" />
-      <main className="mx-auto max-w-5xl px-6 py-10">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="mb-2 font-mono text-xs uppercase tracking-widest text-brass">Messages</p>
-            <h1 className="font-fraunces text-3xl font-semibold text-ink md:text-4xl">Messages and inquiries</h1>
-            {unreadCount > 0 && <p className="mt-2 text-sm text-ink-soft">{unreadCount} unread</p>}
-          </div>
-          <HowItWorks page="messages" />
-        </div>
+      <main className="mx-auto max-w-6xl px-6 pb-12 pt-12">
+        <PageHeader eyebrow="Clients" title="Messages" sub={unreadCount > 0 ? unreadCount + ' unread' : undefined} help="messages" />
 
         {!ready ? (
-          <p className="mt-8 text-sm text-ink-soft">Loading…</p>
+          <p className="text-sm text-ink-soft">Loading…</p>
         ) : threads.length === 0 ? (
-          <p className="mt-8 text-sm text-ink-soft">No conversations yet. Inquiries from your website and messages from clients show up here.</p>
+          <p className="text-sm text-ink-soft">No conversations yet. Inquiries from your website and messages from clients show up here.</p>
         ) : (
-          <div className="mt-8 grid h-[calc(100vh-18rem)] min-h-[460px] gap-6 lg:grid-cols-[320px_1fr]">
+          <div className="grid h-[calc(100vh-20rem)] min-h-[460px] gap-6 lg:grid-cols-[320px_1fr]">
             <div className={`min-h-0 flex-col gap-3 ${sel ? 'hidden lg:flex' : 'flex'}`}>
               <input
                 value={q}
@@ -383,7 +377,7 @@ export default function MessagesPage() {
                 className="w-full rounded-xl border border-line bg-card px-3 py-2 text-sm text-ink focus:border-twilight focus:outline-none focus:ring-2 focus:ring-twilight/25"
               />
               <div className="flex gap-1 rounded-full border border-line bg-card p-1">
-                {([['all', 'All'], ['unread', `Unread${unreadCount ? ` (${unreadCount})` : ''}`], ['waiting', `Needs reply${waitingCount ? ` (${waitingCount})` : ''}`], ['inq', 'Inquiries']] as [Filter, string][]).map(([v, label]) => (
+                {([['all', 'All'], ['unread', `Unread${unreadCount ? ` (${unreadCount})` : ''}`], ['waiting', `Needs reply${waitingCount ? ` (${waitingCount})` : ''}`], ['inq', 'Leads']] as [Filter, string][]).map(([v, label]) => (
                   <button key={v} type="button" onClick={() => setFilter(v)}
                     className={`flex-1 rounded-full whitespace-nowrap px-2 py-1.5 text-xs transition ${filter === v ? 'bg-twilight text-white' : 'text-ink-soft hover:text-ink'}`}>{label}</button>
                 ))}
@@ -407,7 +401,7 @@ export default function MessagesPage() {
                           <span className="shrink-0 text-xs text-ink-soft">{when(t.lastAt)}</span>
                         </span>
                         <span className="flex items-center justify-between gap-2 text-xs text-ink-soft">
-                          <span className="truncate">{t.kind === 'inq' ? 'Inquiry · ' : ''}{t.lastMine ? 'You: ' : ''}{t.snippet}</span>
+                          <span className="truncate">{t.kind === 'inq' ? 'Lead · ' : ''}{t.lastMine ? 'You: ' : ''}{t.snippet}</span>
                           {t.waiting && <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-medium text-amber-700">Needs reply</span>}
                         </span>
                       </span>

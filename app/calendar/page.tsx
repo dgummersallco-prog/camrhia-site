@@ -9,6 +9,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import { DashboardHeader } from '@/app/components/DashboardHeader'
+import { PageHeader } from '@/app/components/PageHeader'
 
 type Row = { id: string; names: string | null; wedding_date: string | null; session_type: string | null; status: string | null; booked_start: string | null; booked_end: string | null; couple_user_id?: string | null }
 type Block = { id: string; block_date: string; type: string; is_recurring: boolean }
@@ -373,14 +374,8 @@ export default function CalendarPage() {
   return (
     <div className="min-h-screen bg-paper xl:pl-60">
       <DashboardHeader active="calendar" />
-      <main className="mx-auto max-w-5xl px-6 py-10">
-        <div className="mb-6 flex items-start justify-between gap-4">
-          <div>
-            <p className="mb-2 font-mono text-xs uppercase tracking-widest text-brass">Studio</p>
-            <h1 className="font-fraunces text-3xl font-semibold text-ink">Calendar</h1>
-          </div>
-          <HowItWorks page="calendar" />
-        </div>
+      <main className="mx-auto max-w-6xl px-6 pb-12 pt-12">
+        <PageHeader eyebrow="Studio" title="Calendar" help="calendar" />
 
         <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
           <div>

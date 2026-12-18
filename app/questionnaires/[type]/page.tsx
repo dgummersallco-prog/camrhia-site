@@ -8,6 +8,7 @@ import { useParams, useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import { DashboardHeader } from '@/app/components/DashboardHeader'
+import { PageHeader } from '@/app/components/PageHeader'
 import { DEFAULTS_BY_TYPE } from '@/lib/questionnaireDefaults'
 import TypeRail, { railLabel } from '../TypeRail'
 
@@ -252,13 +253,9 @@ export default function QuestionnaireEditorPage() {
   return (
     <div className="min-h-screen bg-paper xl:pl-60">
       <DashboardHeader active="questionnaires" />
-      <div className="mx-auto flex max-w-6xl flex-wrap items-start gap-6 px-6 pb-10 pt-[4.5rem]">
-      <div className="flex w-full flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="mb-2 font-mono text-xs uppercase tracking-widest text-brass">Work</p>
-          <h1 className="font-fraunces text-3xl font-semibold text-ink md:text-4xl">Questionnaires</h1>
-        </div>
-        <HowItWorks page="questionnaires" />
+      <div className="mx-auto flex max-w-6xl flex-wrap items-start gap-x-6 px-6 pb-12 pt-12">
+      <div className="w-full">
+        <PageHeader eyebrow="Work" title="Questionnaires" help="questionnaires" />
       </div>
       <TypeRail active={type} />
       <main className="relative min-w-0 flex-1 rounded-3xl bg-[#FBF7F2]/85 px-8 py-10 shadow-[0_8px_40px_rgba(60,40,30,0.10)] backdrop-blur-md">

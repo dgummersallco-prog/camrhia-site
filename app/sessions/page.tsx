@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import { DashboardHeader } from '@/app/components/DashboardHeader'
+import { PageHeader } from '@/app/components/PageHeader'
 import { DateInput } from '@/app/components/DateInput'
 
 type Session = {
@@ -341,12 +342,10 @@ export default function SessionsPage() {
   return (
     <div className="min-h-screen bg-paper xl:pl-60">
       <DashboardHeader active="sessions" />
-      <main className="mx-auto max-w-5xl px-6 py-10">
-        <p className="mb-2 font-mono text-xs uppercase tracking-widest text-brass">Studio</p>
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-          <h1 className="font-fraunces text-3xl font-semibold text-ink">Sessions</h1>
+      <main className="mx-auto max-w-6xl px-6 pb-12 pt-12">
+        <PageHeader eyebrow="Studio" title="Sessions" help="sessions">
           <Link href="/sessions/new" className="rounded-xl bg-twilight px-4 py-2.5 text-sm font-medium text-white transition hover:opacity-90">+ New session</Link>
-        </div>
+        </PageHeader>
 
         {rows && (
           <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3">

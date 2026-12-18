@@ -7,6 +7,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import { DashboardHeader } from '@/app/components/DashboardHeader'
+import { PageHeader } from '@/app/components/PageHeader'
 import { DateInput } from '@/app/components/DateInput'
 
 type S = { id: string; names: string | null; wedding_date: string | null; session_type: string | null; status: string | null; couple_user_id?: string | null }
@@ -605,10 +606,11 @@ export default function ClientsPage() {
   return (
     <div className="min-h-screen bg-paper xl:pl-60">
       <DashboardHeader active="clients" />
-      <main className={'relative mx-auto px-6 py-10 ' + (view === 'cards' ? 'max-w-7xl' : 'max-w-4xl')}>
-        <div className="flex flex-wrap items-end justify-between gap-3">
+      <main className="relative mx-auto max-w-6xl px-6 pb-12 pt-12">
+        <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h1 className="font-fraunces text-4xl font-bold text-ink">{mode === 'leads' ? 'Leads' : 'Clients'}</h1>
+            <p className="mb-2 font-mono text-xs uppercase tracking-widest text-brass">Clients</p>
+            <h1 className="font-fraunces text-3xl font-semibold text-ink md:text-4xl">{mode === 'leads' ? 'Leads' : 'Clients'}</h1>
             <p className="mt-1 h-5 text-sm text-ink-soft">{mode === 'leads' ? leadsNew + ' new ' + (leadsNew === 1 ? 'lead' : 'leads') : !loading ? clients.length + ' ' + (clients.length === 1 ? 'client' : 'clients') : ''}</p>
             <div className="mt-3 hidden w-fit overflow-hidden rounded-xl border border-white/70 bg-white/60 text-sm">
               {(['clients', 'leads'] as const).map((m) => (
@@ -618,7 +620,7 @@ export default function ClientsPage() {
               ))}
             </div>
           </div>
-          <div className="flex gap-2 self-start">
+          <div className="flex flex-row-reverse items-center gap-3 self-start">
             <HowItWorks page="clients" />
             {mode === 'clients' && !loading && clients.length === 0 && <button type="button" onClick={() => setAdding((v) => !v)} className="rounded-xl bg-[color-mix(in_srgb,rgb(var(--scene-a,201_133_136))_65%,#e6e6e6)] px-4 py-2.5 text-sm font-medium text-white transition hover:opacity-90">+ Add client</button>}
           </div>

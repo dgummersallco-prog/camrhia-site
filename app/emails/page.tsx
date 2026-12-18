@@ -26,6 +26,7 @@ import ColorInput from '@/app/components/ColorInput'
 
 const EMAIL_SWATCHES = ['#FFFFFF', '#F4F0EC', '#FAF7F2', '#B59882', '#2A1F24', '#111111', '#9CC4E4', '#A9545F', '#1F3A2E', '#2F6DB5']
 import { DashboardHeader } from '@/app/components/DashboardHeader'
+import { PageHeader } from '@/app/components/PageHeader'
 import { DEFAULT_EMAIL_TEMPLATES, EMAIL_FIELDS, EMAIL_TITLES, fillEmail, type EmailTemplate } from '@/lib/emailDefaults'
 import { renderEmail, type EmailDesign } from '@/lib/emailRender'
 
@@ -187,16 +188,10 @@ export default function EmailsPage() {
     <div className="min-h-screen bg-paper xl:pl-60">
       <link rel="stylesheet" href={FONT_HREF} />
       <DashboardHeader active="emails" />
-      <main className="mx-auto max-w-6xl px-4 py-8">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h1 className="font-fraunces text-3xl text-ink">Booking emails</h1>
-            <p className="mt-1 text-sm text-ink-soft">What your clients get, from your studio name. They never need an account or the app.</p>
-          </div>
-          <HowItWorks page="emails" />
-        </div>
+      <main className="mx-auto max-w-6xl px-6 pb-12 pt-12">
+        <PageHeader eyebrow="Work" title="Booking emails" sub="What your clients get, from your studio name. They never need an account or the app." help="emails" />
 
-        <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
           <div className="space-y-6">
             <div className="rounded-2xl border border-line bg-card p-5">
               <h2 className="font-fraunces text-xl text-ink">What your client does after you accept</h2>

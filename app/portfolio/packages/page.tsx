@@ -8,6 +8,7 @@ import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, r
 import { CSS } from '@dnd-kit/utilities'
 import { supabase } from '@/lib/supabase'
 import { DashboardHeader } from '@/app/components/DashboardHeader'
+import { PageHeader } from '@/app/components/PageHeader'
 import { SubTabs } from '@/app/components/SubTabs'
 import { HowItWorks } from '@/app/components/HowItWorks'
 
@@ -231,18 +232,10 @@ export default function PackagesEditor() {
     <div className="min-h-screen bg-paper xl:pl-60">
       <DashboardHeader active="packages" />
       <SubTabs group="packages" active="packages" />
-      <main className="mx-auto max-w-6xl px-6 py-8">
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="mb-2 font-mono text-xs uppercase tracking-widest text-brass">Work</p>
-            <h1 className="font-fraunces text-3xl font-semibold text-ink">Packages</h1>
-            <p className="mt-1 text-sm text-ink-soft">Use the switch to show or hide a package on your site. Drag the dots to change the order. Changes also appear in the Camrhia app.</p>
-          </div>
-          <div className="flex items-center gap-3">
-            <HowItWorks page="packages" />
-            {!draft && <button className={btn} onClick={() => startNew()}>+ New package</button>}
-          </div>
-        </div>
+      <main className="mx-auto max-w-6xl px-6 pb-12 pt-12">
+        <PageHeader eyebrow="Work" title="Packages" sub="Use the switch to show or hide a package on your site. Drag the dots to change the order. Changes also appear in the Camrhia app." help="packages">
+          {!draft && <button className={btn} onClick={() => startNew()}>+ New package</button>}
+        </PageHeader>
 
         {msg && <p className="mb-4 rounded-xl bg-blush-wash px-4 py-2 text-sm text-twilight">{msg}</p>}
 
