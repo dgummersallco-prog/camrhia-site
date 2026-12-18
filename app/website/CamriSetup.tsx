@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { type Struct, type Links, cleanStruct } from './PageBuilder'
 import ArrangeStep from './ArrangeStep'
 import TONES from '@/lib/designTones.json'
@@ -148,8 +148,12 @@ function CamriSetupInner({ styles, palettes, typeSets, pages, fam, structure, li
 }) {
   const [step, setStep] = useState<number>(() => {
     try { const raw = window.localStorage.getItem('camriStep2'); if (raw !== null) { const v = Number(raw); if (Number.isInteger(v) && v >= 0 && v <= 4) return Math.max(v, 1) } } catch {}
-    return Math.max(startStep ?? 1, 1)
+    return startStep === undefined ? 0 : Math.max(startStep, 1)
   })
+  const stepRef = useRef(step)
+  stepRef.current = step
+  const [backTo, setBackTo] = useState(0)
+  useLayoutEffect(() => { const h = () => { if (stepRef.current > 0) setBackTo(stepRef.current); setStep(0) }; window.addEventListener('camri-home', h); return () => window.removeEventListener('camri-home', h) }, [])
   const [layouts, setLayouts] = useState<string[]>(() => { const d = draftGet('layouts'); return Array.isArray(d) && d.length > 0 ? d : (initial?.layouts ?? []) })
   const [startIdx, setStartIdx] = useState(0)
   useLayoutEffect(() => { const el = document.getElementById('camri-scroll'); if (el) el.scrollTop = 0 }, [step])
@@ -237,7 +241,7 @@ function CamriSetupInner({ styles, palettes, typeSets, pages, fam, structure, li
 
   return (
     <div className="mx-auto w-full max-w-[1400px] py-6">
-      <div className={(step >= 1 ? 'hidden ' : '') + 'flex items-start gap-4'}>
+      <div className={'hidden flex items-start gap-4'}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={step === 0 ? '/camri/01_waving.png' : '/camri/13_face_avatar.png'} alt="" className={(step === 0 ? 'h-32' : 'h-14') + ' w-auto shrink-0'} />
         <div className="rounded-2xl rounded-tl-sm bg-[#EBDDCF] px-5 py-4 text-ink">
@@ -247,20 +251,21 @@ function CamriSetupInner({ styles, palettes, typeSets, pages, fam, structure, li
 
       <div className={step >= 1 ? '' : 'mt-6'}>
         {step === 0 && (
-          <div className="flex flex-col gap-10">
-            <div className="mx-auto grid w-full max-w-4xl grid-cols-3 gap-6">
+          <div className="mx-auto flex max-w-4xl flex-col items-center gap-10 py-10 text-center">
+            <h2 className="font-fraunces text-4xl tracking-tight text-ink md:text-5xl">Let&apos;s build your website</h2>
+            <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-3">
               {[['1', 'Layouts', 'Pick the looks you love'], ['2', 'Build', 'Pick a look for each part'], ['3', 'Arrange', 'See it all and move things around']].map(([n, ttl, d]) => (
-                <div key={n} className="flex aspect-square flex-col items-center justify-center rounded-3xl border border-black/10 bg-white/70 p-6 text-center">
+                <div key={n} className="flex flex-col items-center rounded-3xl border border-black/10 bg-white/70 p-6 text-center">
                   <span className="flex h-12 w-12 items-center justify-center rounded-full bg-twilight text-lg font-semibold text-white">{n}</span>
-                  <p className="mt-5 font-fraunces text-2xl text-ink">{ttl}</p>
+                  <p className="mt-4 font-fraunces text-2xl text-ink">{ttl}</p>
                   <p className="mt-2 text-sm text-ink-soft">{d}</p>
                 </div>
               ))}
             </div>
-            <div className="flex flex-wrap items-center gap-4">
-            <button type="button" onClick={() => setStep(1)} className="rounded-full bg-twilight px-7 py-3 text-sm font-medium text-white transition hover:opacity-90">Let&apos;s start</button>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <button type="button" onClick={() => setStep(1)} className="rounded-full bg-twilight px-7 py-3 text-sm font-medium text-white transition hover:opacity-90">Let&apos;s start</button>
+              {backTo > 0 && (<button type="button" onClick={() => setStep(backTo)} className="rounded-full border border-black/15 bg-white px-6 py-3 text-sm text-ink transition hover:bg-black/5">Continue where you left off</button>)}
             </div>
-            
           </div>
         )}
 
@@ -411,7 +416,8 @@ export default function CamriSetup(props: Parameters<typeof CamriSetupInner>[0])
   const [saved, setSaved] = useState(false)
   return (
     <div id="camri-scroll" className="fixed inset-0 z-[100] overflow-y-auto bg-[#F6F1EA] px-6 pb-16 md:px-12">
-      <div className="mx-auto flex max-w-[1400px] items-center justify-end py-4">
+      <div className="mx-auto flex max-w-[1400px] items-center justify-between py-4">
+        <button type="button" onClick={() => window.dispatchEvent(new Event('camri-home'))} className="inline-flex items-center gap-2 rounded-full border border-black/15 bg-white px-4 py-2 text-sm text-ink transition hover:bg-black/5">Home</button>
         <a href="/dashboard" onClick={(e) => { e.preventDefault(); setSaved(true); setTimeout(() => { window.location.href = '/dashboard' }, 700) }} className="inline-flex items-center gap-2 rounded-full border border-black/15 bg-white px-5 py-2 text-sm font-medium text-ink shadow-sm transition hover:border-twilight">
           <svg viewBox="0 0 16 16" className="h-4 w-4 text-twilight" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8" /></svg>
           {saved ? 'Progress saved' : 'Save & exit'}
