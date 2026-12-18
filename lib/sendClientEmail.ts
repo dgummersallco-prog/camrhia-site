@@ -4,7 +4,7 @@ import { renderEmail } from '@/lib/emailRender'
 
 const FROM_ADDRESS = process.env.EMAIL_FROM_ADDRESS || 'bookings@camrhia.com'
 
-export async function sendClientEmail(opts: { weddingId: string; key: string; lineId?: string; suggestion?: string }): Promise<{ sent: boolean; reason?: string }> {
+export async function sendClientEmail(opts: { weddingId: string; key: string; lineId?: string; suggestion?: string; bodyOverride?: string }): Promise<{ sent: boolean; reason?: string }> {
   const apiKey = process.env.RESEND_API_KEY
   if (!apiKey) return { sent: false, reason: 'no api key' }
   const db = adminDb()
@@ -24,7 +24,9 @@ export async function sendClientEmail(opts: { weddingId: string; key: string; li
   ])
   const p: any = profR.data
   const row: any = tplR.data
-  const def = DEFAULT_EMAIL_TEMPLATES.find((d) => d.key === opts.key)
+  const def: any = opts.key === 'message'
+    ? { key: 'message', trigger: 'on_booking', days: null, enabled: true, subject: 'A message from {studio_name}', body: '' }
+    : DEFAULT_EMAIL_TEMPLATES.find((d) => d.key === opts.key)
   if (!def) return { sent: false, reason: 'unknown template' }
   const enabled = row ? row.enabled !== false : def.enabled
   if (!enabled) return { sent: false, reason: 'turned off' }
@@ -53,7 +55,7 @@ export async function sendClientEmail(opts: { weddingId: string; key: string; li
     }
   }
   const subject = fillEmail(subjectT, vars)
-  let bodyText = fillEmail(bodyT, vars)
+  let bodyText = opts.bodyOverride ?? fillEmail(bodyT, vars)
   if (opts.key === 'booking' && !row?.body) {
     const want: string[] = []
     if (w.ask_contract !== false) want.push('sign your contract')
@@ -82,7 +84,7 @@ export async function sendClientEmail(opts: { weddingId: string; key: string; li
     design: p?.email_design ?? null,
   })
 
-  const replyTo: string | undefined = (userR as any)?.data?.user?.email || undefined
+  const replyTo: string | undefined = 's-' + opts.weddingId + '@reply.camrhia.com'
   const fromName = studio.replace(/["<>]/g, '')
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
