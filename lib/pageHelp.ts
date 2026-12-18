@@ -8,6 +8,15 @@ export const PAGE_HELP: Record<string, { title: string; steps: string[] }> = {
       'Anything you unchecked can be sent later from that session.',
     ],
   },
+  messages: {
+    title: 'Messages, explained',
+    steps: [
+      'Every message from a client lands here, so you never miss one.',
+      'If a client replies to one of your emails, their reply shows up here and a copy is sent to your inbox too.',
+      'If a client messages you through the Camrhia app, it lands here as well, along with inquiries from your website.',
+      'Reply here. Clients with the app see it in the app, and everyone else gets it as an email from you. Needs reply marks anyone waiting on you.',
+    ],
+  },
   questionnaires: {
     title: 'Questionnaires, explained',
     steps: [

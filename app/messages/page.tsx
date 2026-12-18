@@ -5,9 +5,10 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import { DashboardHeader } from '@/app/components/DashboardHeader'
+import { HowItWorks } from '@/app/components/HowItWorks'
 
 type Thread = { key: string; kind: 'inq' | 'wed'; id: string; name: string; snippet: string; lastAt: string; unread: boolean; waiting: boolean; lastMine: boolean; avatar: string | null; convertedId: string | null }
-type Msg = { id: string; body: string; at: string; mine: boolean; type: string | null }
+type Msg = { id: string; body: string; at: string; mine: boolean; type: string | null; via?: string | null }
 type Filter = 'all' | 'unread' | 'waiting' | 'inq'
 
 function isUnread(otherAt: string | undefined, readAt: string | undefined): boolean {
@@ -157,8 +158,8 @@ export default function MessagesPage() {
       const { data } = await sb.from('inquiry_messages').select('id, body, sender_id, created_at, message_type').eq('inquiry_id', id).is('deleted_at', null).order('created_at', { ascending: true })
       setMsgs(((data ?? []) as any[]).map((m) => ({ id: m.id, body: m.body, at: m.created_at, mine: m.sender_id === me, type: m.message_type })))
     } else {
-      const { data } = await sb.from('messages').select('id, body, sender, created_at').eq('wedding_id', id).order('created_at', { ascending: true })
-      setMsgs(((data ?? []) as any[]).map((m) => ({ id: m.id, body: m.body, at: m.created_at, mine: m.sender === 'photographer', type: null })))
+      const { data } = await sb.from('messages').select('id, body, sender, created_at, via').eq('wedding_id', id).order('created_at', { ascending: true })
+      setMsgs(((data ?? []) as any[]).map((m) => ({ id: m.id, body: m.body, at: m.created_at, mine: m.sender === 'photographer', type: null, via: m.via ?? null })))
     }
   }, [])
 
@@ -359,9 +360,14 @@ export default function MessagesPage() {
     <div className="min-h-screen bg-paper xl:pl-60">
       <DashboardHeader active="messages" />
       <main className="mx-auto max-w-5xl px-6 py-10">
-        <p className="mb-2 font-mono text-xs uppercase tracking-widest text-brass">Messages</p>
-        <h1 className="font-fraunces text-3xl font-semibold text-ink md:text-4xl">Messages and inquiries</h1>
-        {unreadCount > 0 && <p className="mt-2 text-sm text-ink-soft">{unreadCount} unread</p>}
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="mb-2 font-mono text-xs uppercase tracking-widest text-brass">Messages</p>
+            <h1 className="font-fraunces text-3xl font-semibold text-ink md:text-4xl">Messages and inquiries</h1>
+            {unreadCount > 0 && <p className="mt-2 text-sm text-ink-soft">{unreadCount} unread</p>}
+          </div>
+          <HowItWorks page="messages" />
+        </div>
 
         {!ready ? (
           <p className="mt-8 text-sm text-ink-soft">Loading…</p>
@@ -453,7 +459,7 @@ export default function MessagesPage() {
                           <div className={`flex ${m.mine ? 'justify-end' : 'justify-start'}`}>
                             <div className={`max-w-[80%] whitespace-pre-wrap rounded-2xl px-3 py-2 text-sm ${m.mine ? 'bg-twilight text-white' : 'bg-card text-ink'}`}>
                               <Body m={m} />
-                              <div className={`mt-1 text-[10px] ${m.mine ? 'text-white/70' : 'text-ink-soft'}`}>{when(m.at)}</div>
+                              <div className={`mt-1 text-[10px] ${m.mine ? 'text-white/70' : 'text-ink-soft'}`}>{when(m.at)}{m.via === 'email' ? ' · Email' : ''}</div>
                             </div>
                           </div>
                         </Fragment>
