@@ -13,13 +13,14 @@ export const EMAIL_TITLES: Record<string, string> = {
   booking: 'Booking confirmation',
   reminder: 'Session reminder',
   declined: 'Decline email',
+  suggest_time: 'Suggest another time email',
   nudge: 'Finish your booking reminder',
   balance: 'Balance due reminder',
   gallery: 'Gallery ready email',
   shoot_done: 'Shoot complete email',
 }
 
-export const EMAIL_FIELDS = ['{client_first_name}', '{studio_name}', '{photographer_name}', '{session_type}', '{session_date}', '{balance_amount}', '{balance_due}']
+export const EMAIL_FIELDS = ['{client_first_name}', '{studio_name}', '{photographer_name}', '{session_type}', '{session_date}', '{balance_amount}', '{balance_due}', '{suggested_time}']
 
 export const DEFAULT_EMAIL_TEMPLATES: EmailTemplate[] = [
   {
@@ -56,6 +57,18 @@ export const DEFAULT_EMAIL_TEMPLATES: EmailTemplate[] = [
       'Hi {client_first_name},\n\n' +
       'Thank you so much for thinking of {studio_name} for your {session_type} session. Unfortunately I am not able to take on your {session_date} date.\n\n' +
       'I wish you all the best and hope our paths cross again.\n\n' +
+      'Warmly,\n{photographer_name}',
+  },
+  {
+    key: 'suggest_time',
+    trigger: 'on_booking',
+    days: null,
+    enabled: true,
+    subject: 'Another time for your session, {client_first_name}?',
+    body:
+      'Hi {client_first_name},\n\n' +
+      'Thank you for reaching out to {studio_name}! I am not able to do your {session_type} session at the time you asked for. Would {suggested_time} work instead?\n\n' +
+      "Just reply to this email to let me know, and I'll get everything set up.\n\n" +
       'Warmly,\n{photographer_name}',
   },
   {

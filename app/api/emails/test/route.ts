@@ -40,7 +40,7 @@ export async function POST(req: Request) {
     studio,
     bodyText: fillEmail(bodyT, vars),
     buttonLabel: design?.button_labels?.[key] || (key === 'booking' ? 'Sign, answer & pay' : key === 'nudge' ? 'Finish my booking' : key === 'balance' ? 'Pay my balance' : key === 'gallery' ? 'View my gallery' : 'Open my session'),
-    link: key === 'declined' ? '' : 'https://camrhia.com',
+    link: key === 'declined' || key === 'suggest_time' ? '' : 'https://camrhia.com',
     design,
   })
   const res = await fetch('https://api.resend.com/emails', {

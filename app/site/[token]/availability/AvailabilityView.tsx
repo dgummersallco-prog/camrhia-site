@@ -42,6 +42,7 @@ export function AvailabilityView({ initial, token }: { initial: Record<string, a
   const [sessionType, setSessionType] = useState('')
   const [packageId, setPackageId] = useState('')
   const [date, setDate] = useState('')
+  const [time, setTime] = useState('')
   const [city, setCity] = useState('')
   const [message, setMessage] = useState('')
   const [website, setWebsite] = useState('')
@@ -174,7 +175,7 @@ export function AvailabilityView({ initial, token }: { initial: Record<string, a
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           photographerId: r.photographer_id, name, email, phone: phone || null,
-          sessionType: sessionType || null, date: date || null, packageId: packageId || null,
+          sessionType: sessionType || null, date: date || null, time: time || null, packageId: packageId || null,
           city: city || null, message: message || null, website: website || null,
         }),
       })
@@ -281,6 +282,8 @@ export function AvailabilityView({ initial, token }: { initial: Record<string, a
       )}
       <div style={hideRow('date')}><label className="el-book_lab" style={label}>Date</label>
         <DateInput style={input} value={date} onChange={(e) => setDate(e.target.value)} /></div>
+      <div><label className="el-book_lab" style={label}>Preferred time (optional)</label>
+        <input style={input} type="time" value={time} onChange={(e) => setTime(e.target.value)} /></div>
       <div style={hideRow('city')}><label className="el-book_lab" style={label}>Location (city)</label>
         <input style={input} value={city} onChange={(e) => setCity(e.target.value)} maxLength={100} placeholder="Where would the session be?" /></div>
       <div className="bk-wide" style={hideRow('message')}><label className="el-book_lab" style={label}>Message</label>

@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import { DashboardHeader } from '@/app/components/DashboardHeader'
 
-type Req = { id: string; names: string | null; client_email: string | null; client_phone: string | null; wedding_date: string | null; session_type: string | null; package_name: string | null; created_at: string }
+type Req = { id: string; names: string | null; client_email: string | null; client_phone: string | null; wedding_date: string | null; session_type: string | null; package_name: string | null; city: string | null; session_start_time: string | null; created_at: string }
 type LeadRow = { id: string; funnel_id: string; name: string; email: string; phone: string | null; note: string | null; created_at: string; handled_at: string | null }
 
 const BTN = 'bg-[color-mix(in_srgb,rgb(var(--scene-a,201_133_136))_65%,#e6e6e6)]'
@@ -22,6 +22,13 @@ function typeLabel(t: string | null) {
   return t.charAt(0).toUpperCase() + t.slice(1).replace(/_/g, ' ')
 }
 
+function to12(v: string) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(v)
+  if (!m) return null
+  const h = Number(m[1])
+  return ((h % 12) || 12) + ':' + m[2] + ' ' + (h >= 12 ? 'PM' : 'AM')
+}
+
 export default function RequestsPage() {
   const router = useRouter()
   const [reqs, setReqs] = useState<Req[] | null>(null)
@@ -31,6 +38,9 @@ export default function RequestsPage() {
   const [confirmId, setConfirmId] = useState<string | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
   const [err, setErr] = useState<string | null>(null)
+  const [sugId, setSugId] = useState<string | null>(null)
+  const [sugDate, setSugDate] = useState('')
+  const [sugTime, setSugTime] = useState('')
 
   useEffect(() => {
     async function run() {
@@ -39,7 +49,7 @@ export default function RequestsPage() {
       const { data: sess } = await sb.auth.getSession()
       if (!sess.session) { router.replace('/login?next=/requests'); return }
       const uid = sess.session.user.id
-      const { data } = await sb.from('weddings').select('id, names, client_email, client_phone, wedding_date, session_type, package_name, created_at').eq('owner_id', uid).eq('status', 'pending').not('client_email', 'is', null).is('booking_email_sent_at', null).is('canceled_at', null).order('created_at', { ascending: false })
+      const { data } = await sb.from('weddings').select('id, names, client_email, client_phone, wedding_date, session_type, package_name, city, session_start_time, created_at').eq('owner_id', uid).eq('status', 'pending').not('client_email', 'is', null).is('booking_email_sent_at', null).is('canceled_at', null).order('created_at', { ascending: false })
       setReqs((data ?? []) as Req[])
       const { data: fp } = await sb.from('funnel_pages').select('id, name').eq('owner_id', uid)
       const pages = (fp ?? []) as { id: string; name: string }[]
@@ -68,6 +78,25 @@ export default function RequestsPage() {
       window.dispatchEvent(new Event('camrhia-requests'))
     } catch {
       setErr('Could not send the booking email. Try again.')
+    }
+    setBusy(null)
+  }
+
+  async function suggest(r: Req) {
+    const sb = supabase
+    if (!sb || !sugDate) return
+    setBusy(r.id); setErr(null); setMsg(null)
+    try {
+      const { data: sess } = await sb.auth.getSession()
+      const token = sess.session?.access_token
+      const res = await fetch('/api/book/suggest', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ weddingId: r.id, date: sugDate, time: sugTime || null }) })
+      const j = await res.json().catch(() => ({}))
+      if (!res.ok || !j.ok) { setErr(j.error ?? 'Could not send that suggestion. Try again.'); setBusy(null); return }
+      setReqs((rs) => (rs ?? []).map((x) => (x.id === r.id ? { ...x, wedding_date: sugDate, session_start_time: sugTime ? to12(sugTime) : null } : x)))
+      setSugId(null); setSugDate(''); setSugTime('')
+      setMsg('Suggestion sent to ' + (r.client_email ?? 'your client') + '. When they reply, press Accept to send the booking email.')
+    } catch {
+      setErr('Could not send that suggestion. Try again.')
     }
     setBusy(null)
   }
@@ -132,7 +161,8 @@ export default function RequestsPage() {
                         <p className="min-w-0 break-words font-fraunces text-xl font-bold leading-tight text-ink">{r.names || 'New client'}</p>
                         <span className="shrink-0 rounded-full bg-line px-2.5 py-1 text-[11px] font-semibold text-ink-soft">{typeLabel(r.session_type)}</span>
                       </div>
-                      <p className="mt-2 text-sm text-ink">{fmtDate(r.wedding_date)}</p>
+                      <p className="mt-2 text-sm text-ink">{fmtDate(r.wedding_date)}{r.session_start_time ? ' · ' + r.session_start_time : ''}</p>
+                      {r.city && <p className="mt-1 text-sm text-ink-soft">{r.city}</p>}
                       {r.package_name && <p className="mt-1 text-sm text-ink-soft">{r.package_name}</p>}
                       <p className="mt-1.5 text-xs text-ink-soft">Requested {fmtDate(r.created_at)}</p>
                       <div className="mt-3">
@@ -141,6 +171,7 @@ export default function RequestsPage() {
                       </div>
                       <div className="mt-4 flex flex-wrap items-center gap-3">
                         <button type="button" disabled={busy === r.id} onClick={() => accept(r)} className={'rounded-2xl px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-60 ' + BTN}>{busy === r.id ? 'Sending...' : 'Accept and send booking email'}</button>
+                        <button type="button" onClick={() => { setSugId(sugId === r.id ? null : r.id); setSugDate(''); setSugTime('') }} className="text-xs font-medium text-ink-soft transition hover:text-ink">Suggest another time</button>
                         {confirmId === r.id ? (
                           <span className="flex items-center gap-3 text-xs">
                             <button type="button" disabled={busy === r.id} onClick={() => decline(r, true)} className="font-semibold text-red-700 transition hover:underline">Decline and email them</button>
@@ -149,6 +180,13 @@ export default function RequestsPage() {
                           </span>
                         ) : (
                           <button type="button" onClick={() => setConfirmId(r.id)} className="text-xs font-medium text-ink-soft transition hover:text-red-700">Decline</button>
+                        )}
+                        {sugId === r.id && (
+                          <div className="flex w-full flex-wrap items-center gap-2">
+                            <input type="date" value={sugDate} onChange={(e) => setSugDate(e.target.value)} className="rounded-xl border border-line bg-paper px-3 py-2 text-sm text-ink" />
+                            <input type="time" value={sugTime} onChange={(e) => setSugTime(e.target.value)} className="rounded-xl border border-line bg-paper px-3 py-2 text-sm text-ink" />
+                            <button type="button" disabled={!sugDate || busy === r.id} onClick={() => suggest(r)} className={'rounded-2xl px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-60 ' + BTN}>{busy === r.id ? 'Sending...' : 'Send suggestion'}</button>
+                          </div>
                         )}
                       </div>
                     </div>

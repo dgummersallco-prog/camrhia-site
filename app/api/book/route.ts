@@ -71,6 +71,7 @@ export async function POST(request: Request) {
       owner_id: photographerId,
       names: name,
       wedding_date: dateStr,
+      session_start_time: (() => { const m = /^(\d{1,2}):(\d{2})$/.exec(String(b.time ?? '').trim()); if (!m) return null; const h = Number(m[1]); if (h > 23) return null; return ((h % 12) || 12) + ':' + m[2] + ' ' + (h >= 12 ? 'PM' : 'AM') })(),
       session_type: sessionType,
       package_name: pkg?.name ?? null,
       coverage: pkg?.covers ?? null,
@@ -125,7 +126,7 @@ export async function POST(request: Request) {
       })
     }
 
-    const instant = (p as any).auto_send_booking_email === true
+    const instant = false // request-first: the photographer accepts in Booking requests
     await db.from('notifications').insert({
       user_id: photographerId,
       type: 'booking',

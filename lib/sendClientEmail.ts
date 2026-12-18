@@ -4,7 +4,7 @@ import { renderEmail } from '@/lib/emailRender'
 
 const FROM_ADDRESS = process.env.EMAIL_FROM_ADDRESS || 'bookings@camrhia.com'
 
-export async function sendClientEmail(opts: { weddingId: string; key: string; lineId?: string }): Promise<{ sent: boolean; reason?: string }> {
+export async function sendClientEmail(opts: { weddingId: string; key: string; lineId?: string; suggestion?: string }): Promise<{ sent: boolean; reason?: string }> {
   const apiKey = process.env.RESEND_API_KEY
   if (!apiKey) return { sent: false, reason: 'no api key' }
   const db = adminDb()
@@ -42,6 +42,7 @@ export async function sendClientEmail(opts: { weddingId: string; key: string; li
     photographer_name: photographer,
     session_type: String(w.session_type || 'photo').replace(/_/g, ' '),
     session_date: dateStr,
+    suggested_time: opts.suggestion || 'another time',
   }
   if (opts.key === 'balance' && opts.lineId) {
     const { data: ln } = await db.from('payment_schedule').select('amount, due_date').eq('id', opts.lineId).maybeSingle()
@@ -66,7 +67,7 @@ export async function sendClientEmail(opts: { weddingId: string; key: string; li
     }
   }
   if (opts.key === 'gallery' && w.gallery_password) bodyText += '\n\nYour gallery PIN: ' + w.gallery_password
-  const link = opts.key === 'declined' ? '' : opts.key === 'gallery' && w.gallery_url ? w.gallery_url : 'https://camrhia.com/c/' + w.client_token
+  const link = opts.key === 'declined' || opts.key === 'suggest_time' ? '' : opts.key === 'gallery' && w.gallery_url ? w.gallery_url : 'https://camrhia.com/c/' + w.client_token
   const steps: string[] = []
   if (w.ask_contract !== false) steps.push('sign')
   if (w.ask_questions !== false) steps.push('answer')
