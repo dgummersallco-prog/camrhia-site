@@ -54,17 +54,22 @@ export async function POST(req: Request) {
 
   const d = event.data || {}
   const emailId: string = d.email_id
-  let weddingId = ''
+  let kind = ''
+  let refId = ''
   for (const t of Array.isArray(d.to) ? d.to : []) {
-    const m = /s-([0-9a-f-]{36})@reply\.camrhia\.com/i.exec(String(t))
-    if (m) { weddingId = m[1]; break }
+    const m = /([si])-([0-9a-f-]{36})@reply\.camrhia\.com/i.exec(String(t))
+    if (m) { kind = m[1].toLowerCase(); refId = m[2]; break }
   }
-  if (!emailId || !weddingId) return Response.json({ ok: true, skipped: 'no match' })
+  if (!emailId || !refId) return Response.json({ ok: true, skipped: 'no match' })
+  const isLead = kind === 'i'
 
   const db = adminDb()
-  const { data: dup } = await db.from('messages').select('id').eq('email_id', emailId).maybeSingle()
+  const { data: dup } = await db.from(isLead ? 'inquiry_messages' : 'messages').select('id').eq('email_id', emailId).maybeSingle()
   if (dup) return Response.json({ ok: true, skipped: 'duplicate' })
-  const { data: w } = await db.from('weddings').select('id, owner_id, names').eq('id', weddingId).maybeSingle()
+  const found: any = isLead
+    ? await db.from('inquiries').select('id, photographer_id, couple_names').eq('id', refId).maybeSingle()
+    : await db.from('weddings').select('id, owner_id, names').eq('id', refId).maybeSingle()
+  const w: any = found.data ? (isLead ? { id: found.data.id, owner_id: found.data.photographer_id, names: found.data.couple_names } : found.data) : null
   if (!w) return Response.json({ ok: true, skipped: 'no session' })
 
   const r = await fetch('https://api.resend.com/emails/receiving/' + emailId, { headers: { Authorization: 'Bearer ' + apiKey } })
@@ -74,12 +79,14 @@ export async function POST(req: Request) {
   const body = (cleanReply(full) || full.trim()).slice(0, 8000)
   if (!body) return Response.json({ ok: true, skipped: 'empty' })
 
-  const { error } = await db.from('messages').insert({ wedding_id: weddingId, sender: 'couple', body, via: 'email', email_id: emailId })
+  const { error } = isLead
+    ? await db.from('inquiry_messages').insert({ inquiry_id: refId, sender_id: null, body, via: 'email', email_id: emailId })
+    : await db.from('messages').insert({ wedding_id: refId, sender: 'couple', body, via: 'email', email_id: emailId })
   if (error) { console.error('inbound insert failed', error.message); return Response.json({ error: 'Save failed' }, { status: 500 }) }
 
   const who = String(w.names || 'Your client')
   try {
-    await db.from('notifications').insert({ user_id: w.owner_id, type: 'message', title: 'Message from ' + who, body: body.slice(0, 140), wedding_id: weddingId })
+    await db.from('notifications').insert({ user_id: w.owner_id, type: 'message', title: 'Message from ' + who, body: body.slice(0, 140), ...(isLead ? {} : { wedding_id: refId }) })
   } catch (e) { console.error('notify failed', e) }
   try {
     const { data: u } = await db.auth.admin.getUserById(w.owner_id)

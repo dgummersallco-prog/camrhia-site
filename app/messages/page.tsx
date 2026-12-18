@@ -315,9 +315,9 @@ export default function MessagesPage() {
       : await sb.from('messages').insert({ wedding_id: id, sender: 'photographer', body })
     setSending(false)
     if (e) { setError(e.message); return }
-    if (kind === 'wed') {
+    if (kind === 'wed' || kind === 'inq') {
       const { data: s } = await sb.auth.getSession()
-      const mr = await fetch('/api/session/message-email', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (s.session?.access_token ?? '') }, body: JSON.stringify({ weddingId: id, body }) })
+      const mr = await fetch('/api/session/message-email', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (s.session?.access_token ?? '') }, body: JSON.stringify(kind === 'wed' ? { weddingId: id, body } : { inquiryId: id, body }) })
       if (!mr.ok) { const j: any = await mr.json().catch(() => ({})); setError(j.error || 'Saved, but the email did not reach your client.') }
     }
     setReply('')

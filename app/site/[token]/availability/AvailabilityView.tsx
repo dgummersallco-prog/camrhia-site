@@ -46,6 +46,13 @@ export function AvailabilityView({ initial, token }: { initial: Record<string, a
   const [city, setCity] = useState('')
   const [message, setMessage] = useState('')
   const [website, setWebsite] = useState('')
+  const [msgOpen, setMsgOpen] = useState(false)
+  const [msgBusy, setMsgBusy] = useState(false)
+  const [msgSent, setMsgSent] = useState(false)
+  const [msgErr, setMsgErr] = useState<string | null>(null)
+  const [mName, setMName] = useState('')
+  const [mEmail, setMEmail] = useState('')
+  const [mText, setMText] = useState('')
   const [isClient, setIsClient] = useState(false)
   const [inquiryId, setInquiryId] = useState<string | null>(null)
   const [count, setCount] = useState(5)
@@ -194,6 +201,26 @@ export function AvailabilityView({ initial, token }: { initial: Record<string, a
     setSent(true)
   }
 
+  async function sendMsg(e: React.FormEvent) {
+    e.preventDefault()
+    setMsgBusy(true)
+    setMsgErr(null)
+    let ok = false
+    let err = ''
+    try {
+      const res = await fetch('/api/book/message', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ photographerId: r.photographer_id, name: mName, email: mEmail, message: mText, website: website || null }),
+      })
+      ok = res.ok
+      if (!ok) { const j = await res.json().catch(() => ({})); err = j.error || '' }
+    } catch {}
+    setMsgBusy(false)
+    if (!ok) { setMsgErr(err || 'Something went wrong. Please try again.'); return }
+    setMsgSent(true)
+  }
+
   const cal = t.calendar.sync
     ? {
         dayColor: (r as any).site_settings?.calendar?.day ?? r.openings_cal_day_color, selectedColor: (r as any).site_settings?.calendar?.selected ?? r.openings_cal_selected_color, monthColor: (r as any).site_settings?.calendar?.month ?? r.openings_cal_month_color,
@@ -300,6 +327,26 @@ export function AvailabilityView({ initial, token }: { initial: Record<string, a
       {error && <p style={{ margin: 0, color: '#B83232', fontSize: 14 }}>{error}</p>}
       {!between && sendBtn}
     </form>
+    {!isClient && (
+      <div id="book-msg" style={{ marginTop: 28, textAlign: 'center', fontFamily: t.body }}>
+        {msgSent ? (
+          <p style={{ margin: 0, fontSize: 14, color: soft, lineHeight: 1.6 }}>Thank you. Your message is on its way to {studio}, and they will reply to {mEmail}.</p>
+        ) : !msgOpen ? (
+          <button type="button" onClick={() => { setMName(name); setMEmail(email); setMsgOpen(true) }} style={{ background: 'none', border: 0, cursor: 'pointer', color: soft, textDecoration: 'underline', fontSize: 14, fontFamily: t.body }}>Not ready to book? Send a message</button>
+        ) : (
+          <form onSubmit={sendMsg} className="grid gap-3" style={{ textAlign: 'left' }}>
+            <div><label className="el-book_lab" style={label}>Your name *</label>
+              <input style={input} value={mName} onChange={(e) => setMName(e.target.value)} required maxLength={100} autoComplete="name" /></div>
+            <div><label className="el-book_lab" style={label}>Email *</label>
+              <input style={input} type="email" value={mEmail} onChange={(e) => setMEmail(e.target.value)} required maxLength={200} autoComplete="email" /></div>
+            <div><label className="el-book_lab" style={label}>Message *</label>
+              <textarea style={{ ...input, minHeight: 100, resize: 'vertical' }} value={mText} onChange={(e) => setMText(e.target.value)} required maxLength={2000} placeholder="What would you like to ask?" /></div>
+            {msgErr && <p style={{ margin: 0, color: '#B83232', fontSize: 14 }}>{msgErr}</p>}
+            <button type="submit" disabled={msgBusy} className="cr-btn" style={{ ...primary, opacity: msgBusy ? 0.6 : 1 }}>{msgBusy ? 'Sending…' : 'Send message'}</button>
+          </form>
+        )}
+      </div>
+    )}
     </div>
   )
 
