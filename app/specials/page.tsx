@@ -1,6 +1,7 @@
 'use client'
 
 import CamriTyping from '@/app/components/CamriTyping'
+import { HowItWorks } from '@/app/components/HowItWorks'
 import MicButton from '@/app/components/MicButton'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
@@ -1249,11 +1250,14 @@ export default function SpecialsPage() {
       <main className="mx-auto max-w-6xl px-6 py-8">
         <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="mb-2 font-mono text-xs uppercase tracking-widest text-brass">Specials</p>
-            <h1 className="font-fraunces text-3xl font-semibold text-ink">Specials</h1>
+            <p className="mb-2 font-mono text-xs uppercase tracking-widest text-brass">Ad specials</p>
+            <h1 className="font-fraunces text-3xl font-semibold text-ink">Ad specials</h1>
             <p className="mt-1 text-sm text-ink-soft">A simple page for an offer, like holiday minis. Sign-ups land here.</p>
           </div>
-          {form?.id && <button type="button" onClick={() => { setForm(toForm(null)); window.scrollTo({ top: 0 }) }} className="rounded-full border border-line px-5 py-2.5 text-sm text-ink transition hover:border-twilight">+ New special</button>}
+          <div className="flex items-center gap-2 self-start">
+            <HowItWorks page="specials" />
+            {form?.id && <button type="button" onClick={() => { setForm(toForm(null)); window.scrollTo({ top: 0 }) }} className="rounded-full border border-line px-5 py-2.5 text-sm text-ink transition hover:border-twilight">+ New special</button>}
+          </div>
         </div>
 
         {message && <p className="mb-4 text-sm text-ink-soft">{message}</p>}
@@ -1264,39 +1268,6 @@ export default function SpecialsPage() {
 
                                 
 
-            <div className="relative mb-6 mt-2 rounded-2xl border border-[#E8DDD0] bg-white/90 px-4 py-3 shadow-sm">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              
-              <div className="flex items-center gap-2">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/camri/13_face_avatar.png" alt="" className="h-6 w-6 rounded-full" />
-                <p className="font-fraunces text-base font-semibold text-ink">Design with Camri</p>
-              </div>
-              <div className="mt-2 space-y-2">
-                {spMsgs.slice(-2).map((m, i) => (
-                  <div key={i} className={'max-w-[88%] rounded-2xl px-3 py-2 text-sm ' + (m.from === 'you' ? 'ml-auto bg-twilight text-white' : 'bg-[#EBDDCF] text-ink')}>{m.text}</div>
-                ))}
-                {spBusy && (
-                  <div className="flex items-center gap-2 text-sm text-ink-soft">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src="/camri/04_thinking.png" alt="" className="h-10 w-auto" /> <CamriTyping />
-                  </div>
-                )}
-              </div>
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                {spTour === null && <button type="button" className="px-1 text-xs text-ink-soft underline" onClick={() => { spSay(SP_Q[0]); setSpTour(0) }}>Walk me through it</button>}
-                {spTour === 0 && EXAMPLES.map((ex) => <button key={ex.name} type="button" className={spChip} onClick={() => { spMe(ex.name); setSpUndo(form); makeItForMe(ex.name); spSay(SP_Q[1]); setSpTour(1) }}>{DECOR_EMOJI[ex.theme.decor ?? 'none']} {ex.name}</button>)}
-                {spTour === 1 && SP_PALS.map((pl) => <button key={pl.name} type="button" className={spChip} onClick={() => spPatch(pl.name, (f) => ({ ...f, theme: { ...f.theme, ...pl.theme } }), 2)}>{pl.name}</button>)}
-                {spTour === 2 && (['square', 'rounded', 'pill'] as const).map((k) => <button key={k} type="button" className={spChip} onClick={() => spPatch(k === 'square' ? 'Square' : k === 'rounded' ? 'Soft' : 'Pill', (f) => ({ ...f, theme: { ...f.theme, shape: k } }), 3)}>{k === 'square' ? 'Square' : k === 'rounded' ? 'Soft' : 'Pill'}</button>)}
-                {spTour !== null && <button type="button" className="px-2 text-xs text-ink-soft underline" onClick={() => { setSpTour(null); spSay('Okay, I am here whenever you want to change something.') }}>Skip</button>}
-              </div>
-              {spUndo && <button type="button" onClick={() => { setForm(spUndo); setSpUndo(null) }} className="mt-2 text-xs text-twilight underline">Undo Camri&apos;s last change</button>}
-              <form onSubmit={(e) => { e.preventDefault(); spAsk(spInput) }} className="mt-3 flex gap-2">
-                <input value={spInput} onChange={(e) => setSpInput(e.target.value)} placeholder={spTour === 3 ? 'Describe your offer' : 'Ask Camri to write, restyle or advise'} className="min-w-0 flex-1 rounded-xl border border-black/10 bg-white px-3 py-2.5 text-sm text-ink outline-none focus:border-twilight" />
-                <MicButton disabled={spBusy} onText={setSpInput} onDone={(t) => { void spAsk(t) }} />
-                <button type="submit" disabled={spBusy} className="rounded-xl bg-twilight px-4 py-2 text-sm font-medium text-white disabled:opacity-60">Send</button>
-              </form>
-            </div>
 
             <div className="mb-10 grid gap-8 lg:grid-cols-[minmax(0,1fr)_420px]">
               <div className="space-y-6">

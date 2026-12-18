@@ -1,4 +1,6 @@
 'use client'
+
+import { HowItWorks } from '@/app/components/HowItWorks'
 import DesignGroup from '@/app/components/DesignGroup'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
@@ -189,8 +191,10 @@ export default function CampaignsPage() {
       <DashboardHeader active="campaigns" />
       <main className="mx-auto max-w-6xl px-6 py-10">
         <link rel="stylesheet" href={FONT_HREF} />
-        <h1 className="font-fraunces text-3xl font-semibold text-ink">Email campaigns</h1>
-        <p className="mt-2 max-w-xl text-ink-soft">Send an email to your clients. It starts from your Booking emails design, you can change anything for this campaign, and everyone gets an unsubscribe link.</p>
+        <div className="flex items-start justify-between gap-4">
+          <h1 className="font-fraunces text-3xl font-semibold text-ink">Email campaigns</h1>
+          <HowItWorks page="campaigns" />
+        </div>
 
         {!ready ? (
           <p className="mt-8 text-sm text-ink-soft">Loading…</p>
