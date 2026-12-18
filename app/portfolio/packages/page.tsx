@@ -9,6 +9,7 @@ import { CSS } from '@dnd-kit/utilities'
 import { supabase } from '@/lib/supabase'
 import { DashboardHeader } from '@/app/components/DashboardHeader'
 import { SubTabs } from '@/app/components/SubTabs'
+import { HowItWorks } from '@/app/components/HowItWorks'
 
 import { MINI_PACKS } from '@/lib/miniPackages'
 const MINI_NAMES = new Set(MINI_PACKS.map((m) => m.name))
@@ -237,7 +238,10 @@ export default function PackagesEditor() {
             <h1 className="font-fraunces text-3xl font-semibold text-ink">Packages</h1>
             <p className="mt-1 text-sm text-ink-soft">Use the switch to show or hide a package on your site. Drag the dots to change the order. Changes also appear in the Camrhia app.</p>
           </div>
-          {!draft && <button className={btn} onClick={() => startNew()}>+ New package</button>}
+          <div className="flex items-center gap-3">
+            <HowItWorks page="packages" />
+            {!draft && <button className={btn} onClick={() => startNew()}>+ New package</button>}
+          </div>
         </div>
 
         {msg && <p className="mb-4 rounded-xl bg-blush-wash px-4 py-2 text-sm text-twilight">{msg}</p>}

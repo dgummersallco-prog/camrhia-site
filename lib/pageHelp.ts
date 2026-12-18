@@ -8,6 +8,24 @@ export const PAGE_HELP: Record<string, { title: string; steps: string[] }> = {
       'Anything you unchecked can be sent later from that session.',
     ],
   },
+  contracts: {
+    title: 'Contracts, explained',
+    steps: [
+      'Every contract for every client lives here: drafts, waiting for a signature, and signed.',
+      'Review and send opens the contract right here. Sending emails your client a link to sign, even if they do not use the app.',
+      'Send reminder emails them again if they have not signed yet.',
+      'Signed copies include both signatures and the date. Use Master contract to edit the wording every new contract starts from.',
+    ],
+  },
+  packages: {
+    title: 'Packages, explained',
+    steps: [
+      'Packages are what you offer, grouped by session type. They show on your website and booking page.',
+      'Use the switch to show or hide a package on your site. Drag the dots to change the order.',
+      'When a client picks a package, its price and details carry into their session and contract.',
+      'Edit to change a package, or add a new one for any session type. Changes also appear in the Camrhia app.',
+    ],
+  },
   messages: {
     title: 'Messages, explained',
     steps: [

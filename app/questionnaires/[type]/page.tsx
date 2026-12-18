@@ -252,19 +252,20 @@ export default function QuestionnaireEditorPage() {
   return (
     <div className="min-h-screen bg-paper xl:pl-60">
       <DashboardHeader active="questionnaires" />
-      <div className="mx-auto flex max-w-6xl items-start gap-6 px-6 pb-10 pt-[4.5rem]">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-start gap-6 px-6 pb-10 pt-[4.5rem]">
+      <div className="flex w-full flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="mb-2 font-mono text-xs uppercase tracking-widest text-brass">Work</p>
+          <h1 className="font-fraunces text-3xl font-semibold text-ink md:text-4xl">Questionnaires</h1>
+        </div>
+        <HowItWorks page="questionnaires" />
+      </div>
       <TypeRail active={type} />
       <main className="relative min-w-0 flex-1 rounded-3xl bg-[#FBF7F2]/85 px-8 py-10 shadow-[0_8px_40px_rgba(60,40,30,0.10)] backdrop-blur-md">
         <Link href="/questionnaires" className="text-sm text-ink-soft hover:text-ink lg:hidden">← All questionnaires</Link>
         <div className="mb-4 mt-3 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="mb-2 font-mono text-xs uppercase tracking-widest text-brass">Work</p>
-            <h1 className="font-fraunces text-4xl font-semibold capitalize text-ink">{label} questionnaire</h1>
-          </div>
-          <div className="flex items-center gap-3">
-            <HowItWorks page="questionnaires" />
-            {saveBtn}
-          </div>
+          <h2 className="font-fraunces text-4xl font-semibold capitalize text-ink">{label}</h2>
+          {saveBtn}
         </div>
         <p className="mb-6 text-sm text-ink-soft">These questions are sent to every {label.toLowerCase()} client. Their answers appear on each session in the Camrhia app.</p>
 

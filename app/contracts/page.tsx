@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import { DashboardHeader } from '@/app/components/DashboardHeader'
 import { SubTabs } from '@/app/components/SubTabs'
+import { HowItWorks } from '@/app/components/HowItWorks'
 import { signedHtml } from '@/lib/contractSign'
 import { ContractPanel } from '@/app/sessions/[id]/ContractPanel'
 
@@ -138,8 +139,13 @@ export default function ContractsPage() {
       <DashboardHeader active="contracts" />
       <SubTabs group="contracts" active="contracts" />
       <main className="mx-auto max-w-4xl px-6 py-8">
-        <h1 className="font-fraunces text-3xl font-semibold text-ink">Contracts</h1>
-        <p className="mt-1 text-sm text-ink-soft">Every contract in one place. Signed copies include both signatures and the date.</p>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h1 className="font-fraunces text-3xl font-semibold text-ink">Contracts</h1>
+            <p className="mt-1 text-sm text-ink-soft">Every contract in one place. Signed copies include both signatures and the date.</p>
+          </div>
+          <HowItWorks page="contracts" />
+        </div>
 
         <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
           <div className="rounded-2xl border border-line bg-card p-5">
