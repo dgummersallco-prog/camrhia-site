@@ -8,6 +8,15 @@ export const PAGE_HELP: Record<string, { title: string; steps: string[] }> = {
       'Anything you unchecked can be sent later from that session.',
     ],
   },
+  questionnaires: {
+    title: 'Questionnaires, explained',
+    steps: [
+      'These are the questions your clients answer about their session, like the people, places and timing.',
+      'Tick Questionnaire in Booking emails and it goes out when you accept a request. Uncheck it and you can send it later from the session.',
+      'Drag to reorder, Edit to reword, Remove to drop one. Tap Save questionnaire to publish your changes.',
+      'Their answers show up on each session in the Camrhia app.',
+    ],
+  },
   payments: {
     title: 'Payments, explained',
     steps: [

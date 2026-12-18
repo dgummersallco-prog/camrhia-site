@@ -195,9 +195,17 @@ export function ContractPanel({ weddingId, w, onChanged }: { weddingId: string; 
   async function doSend() {
     const sb = supabase
     if (!sb || !c) return
-    if (!window.confirm('This will share the contract with your client for signing. Continue?')) return
+    if (!window.confirm('This will email the contract to your client for signing. Continue?')) return
     setBusy(true)
     setErr(null)
+    const { data: sess } = await sb.auth.getSession()
+    const mail = await fetch('/api/session/contract-email', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (sess.session?.access_token ?? '') }, body: JSON.stringify({ weddingId, kind: 'send' }) })
+    if (!mail.ok && !w.couple_user_id) {
+      const j: any = await mail.json().catch(() => ({}))
+      setBusy(false)
+      setErr((j.error || 'Could not email the contract') + '. Add an email address for this client on the session, then try again.')
+      return
+    }
     const sentAt = new Date().toISOString()
     const { error } = await sb.from('contracts').update({ status: 'sent', sent_at: sentAt }).eq('id', c.id)
     setBusy(false)
@@ -228,6 +236,15 @@ export function ContractPanel({ weddingId, w, onChanged }: { weddingId: string; 
     const sb = supabase
     if (!sb || !c || sameDay(c.reminder_sent_at)) return
     setBusy(true)
+    setErr(null)
+    const { data: sess } = await sb.auth.getSession()
+    const mail = await fetch('/api/session/contract-email', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (sess.session?.access_token ?? '') }, body: JSON.stringify({ weddingId, kind: 'reminder' }) })
+    if (!mail.ok && !w.couple_user_id) {
+      const j: any = await mail.json().catch(() => ({}))
+      setBusy(false)
+      setErr((j.error || 'Could not email the contract') + '. Add an email address for this client on the session, then try again.')
+      return
+    }
     const now = new Date().toISOString()
     await sb.from('contracts').update({ reminder_sent_at: now }).eq('id', c.id)
     if (w.couple_user_id) {

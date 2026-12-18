@@ -10,6 +10,8 @@ export type EmailTemplate = {
 }
 
 export const EMAIL_TITLES: Record<string, string> = {
+  contract: 'Contract to sign',
+  contract_reminder: 'Contract reminder',
   booking: 'Booking confirmation',
   reminder: 'Session reminder',
   declined: 'Decline email',
@@ -82,6 +84,30 @@ export const DEFAULT_EMAIL_TEMPLATES: EmailTemplate[] = [
       'Just a friendly nudge from {studio_name}. To lock in your {session_type} session on {session_date}, there are still a couple of things left to finish: your contract, your questionnaire, or your deposit.\n\n' +
       'It only takes a couple of minutes using the button below.\n\n' +
       'Talk soon,\n{photographer_name}',
+  },
+  {
+    key: 'contract',
+    trigger: 'on_booking',
+    days: null,
+    enabled: true,
+    subject: 'Your contract is ready to sign, {client_first_name}',
+    body:
+      'Hi {client_first_name},\n\n' +
+      'Your contract for your {session_type} session with {studio_name} on {session_date} is ready for you to review and sign.\n\n' +
+      'It only takes a minute using the button below.\n\n' +
+      'Warmly,\n{photographer_name}',
+  },
+  {
+    key: 'contract_reminder',
+    trigger: 'on_booking',
+    days: null,
+    enabled: true,
+    subject: 'A quick reminder to sign your contract, {client_first_name}',
+    body:
+      'Hi {client_first_name},\n\n' +
+      'Just a friendly reminder that your contract for your {session_type} session with {studio_name} on {session_date} is still waiting for your signature.\n\n' +
+      'You can sign it any time using the button below.\n\n' +
+      'Thank you,\n{photographer_name}',
   },
   {
     key: 'balance',

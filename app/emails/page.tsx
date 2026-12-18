@@ -12,6 +12,8 @@ const EMAIL_WHEN: Record<string, string> = {
   balance: 'Reminds a client their balance is coming due',
   shoot_done: 'Sent after the session',
   gallery: 'Sent when your gallery is ready',
+  contract: 'Sent when you send a contract to sign',
+  contract_reminder: 'Sent when you press Send reminder on a contract',
 }
 const FILL_BASE = ['client_first_name', 'studio_name', 'photographer_name', 'session_type', 'session_date']
 const FILL_EXTRA: Record<string, string[]> = { suggest_time: ['suggested_time'], balance: ['balance_amount', 'balance_due'] }
@@ -175,7 +177,7 @@ export default function EmailsPage() {
     ? renderEmail({
         studio,
         bodyText: fillEmail(cur.body, vars),
-        buttonLabel: design.button_labels?.[cur.key] || (cur.key === 'booking' ? 'Sign, answer & pay' : 'Open my session'),
+        buttonLabel: design.button_labels?.[cur.key] || (cur.key === 'booking' ? 'Sign, answer & pay' : cur.key.startsWith('contract') ? 'Sign my contract' : 'Open my session'),
         link: 'https://camrhia.com/c/preview',
         design,
       })
@@ -275,7 +277,7 @@ export default function EmailsPage() {
                     )}
                     <label className="block"><Label>Subject</Label><input className={inputCls} value={t.subject} onChange={(e) => patch(t.key, { subject: e.target.value })} /></label>
                     <label className="block"><Label>Message</Label><textarea rows={8} className={inputCls} value={t.body} onChange={(e) => patch(t.key, { body: e.target.value })} /></label>
-                    <label className="block"><Label>Button</Label><input className={inputCls} value={design.button_labels?.[t.key] ?? (t.key === 'booking' ? 'Sign, answer & pay' : 'Open my session')} onChange={(e) => setD({ button_labels: { ...(design.button_labels || {}), [t.key]: e.target.value } })} /></label>
+                    <label className="block"><Label>Button</Label><input className={inputCls} value={design.button_labels?.[t.key] ?? (t.key === 'booking' ? 'Sign, answer & pay' : t.key.startsWith('contract') ? 'Sign my contract' : 'Open my session')} onChange={(e) => setD({ button_labels: { ...(design.button_labels || {}), [t.key]: e.target.value } })} /></label>
                     <div>
                       <p className="text-xs text-ink-soft">Filled in automatically when the email sends. Type them in curly braces.</p>
                       <div className="mt-2 flex flex-wrap gap-1.5">

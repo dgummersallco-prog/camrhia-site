@@ -77,7 +77,7 @@ export async function sendClientEmail(opts: { weddingId: string; key: string; li
   const { html, text } = renderEmail({
     studio,
     bodyText,
-    buttonLabel: (p as any)?.email_design?.button_labels?.[opts.key] || (opts.key === 'booking' ? bookingLabel : opts.key === 'nudge' ? 'Finish my booking' : opts.key === 'balance' ? 'Pay my balance' : opts.key === 'gallery' ? 'View my gallery' : 'Open my session'),
+    buttonLabel: (p as any)?.email_design?.button_labels?.[opts.key] || (opts.key === 'booking' ? bookingLabel : opts.key.startsWith('contract') ? 'Sign my contract' : opts.key === 'nudge' ? 'Finish my booking' : opts.key === 'balance' ? 'Pay my balance' : opts.key === 'gallery' ? 'View my gallery' : 'Open my session'),
     link,
     design: p?.email_design ?? null,
   })

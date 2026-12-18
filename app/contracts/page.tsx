@@ -7,6 +7,7 @@ import { supabase } from '@/lib/supabase'
 import { DashboardHeader } from '@/app/components/DashboardHeader'
 import { SubTabs } from '@/app/components/SubTabs'
 import { signedHtml } from '@/lib/contractSign'
+import { ContractPanel } from '@/app/sessions/[id]/ContractPanel'
 
 type Row = {
   id: string
@@ -46,6 +47,25 @@ function printSigned(c: Row) {
   setTimeout(() => { w2.focus(); w2.print() }, 900)
 }
 
+function ContractModal({ weddingId, onClose, onChanged }: { weddingId: string; onClose: () => void; onChanged: () => void }) {
+  const [w, setW] = useState<Record<string, any> | null>(null)
+  useEffect(() => {
+    const sb = supabase
+    if (!sb) return
+    sb.from('weddings').select('*').eq('id', weddingId).maybeSingle().then(({ data }) => setW(data as Record<string, any> | null))
+  }, [weddingId])
+  return (
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/30 p-4 backdrop-blur-sm sm:p-8" onClick={onClose}>
+      <div className="w-full max-w-2xl" onClick={(e) => e.stopPropagation()}>
+        <div className="mb-3 flex justify-end">
+          <button type="button" onClick={onClose} className="rounded-full bg-white px-4 py-1.5 text-sm font-medium text-ink shadow-sm transition hover:opacity-90">Close</button>
+        </div>
+        {w ? <ContractPanel weddingId={weddingId} w={w} onChanged={onChanged} /> : <p className="rounded-2xl bg-white p-6 text-sm text-ink-soft">Loading…</p>}
+      </div>
+    </div>
+  )
+}
+
 export default function ContractsPage() {
   const router = useRouter()
   const [rows, setRows] = useState<Row[] | null>(null)
@@ -53,6 +73,8 @@ export default function ContractsPage() {
   const [filter, setFilter] = useState<'all' | 'signed' | 'waiting' | 'draft'>('all')
   const [error, setError] = useState<string | null>(null)
   const [q, setQ] = useState('')
+  const [openId, setOpenId] = useState<string | null>(null)
+  const [tick, setTick] = useState(0)
 
   useEffect(() => {
     async function load() {
@@ -77,7 +99,7 @@ export default function ContractsPage() {
       }
     }
     load()
-  }, [router])
+  }, [router, tick])
 
   const shown = useMemo(() => {
     if (!rows) return []
@@ -188,9 +210,12 @@ export default function ContractsPage() {
                         <button type="button" onClick={() => printSigned(c)} className="rounded-full bg-twilight px-4 py-1.5 text-sm font-medium text-white transition hover:opacity-90">Print signed copy</button>
                       </>
                     ) : waiting ? (
-                      <Link href={'/sessions/' + c.wedding_id} className="rounded-full border border-line px-4 py-1.5 text-sm text-ink transition hover:border-twilight">Open session</Link>
+                      <>
+                        <Link href={'/sessions/' + c.wedding_id} className="rounded-full border border-line px-4 py-1.5 text-sm text-ink transition hover:border-twilight">Open session</Link>
+                        <button type="button" onClick={() => setOpenId(c.wedding_id)} className="rounded-full bg-twilight px-4 py-1.5 text-sm font-medium text-white transition hover:opacity-90">Send reminder</button>
+                      </>
                     ) : (
-                      <Link href={'/sessions/' + c.wedding_id} className="rounded-full bg-twilight px-4 py-1.5 text-sm font-medium text-white transition hover:opacity-90">Review and send</Link>
+                      <button type="button" onClick={() => setOpenId(c.wedding_id)} className="rounded-full bg-twilight px-4 py-1.5 text-sm font-medium text-white transition hover:opacity-90">Review and send</button>
                     )}
                   </div>
                 </li>
@@ -198,6 +223,7 @@ export default function ContractsPage() {
             })}
           </ul>
         )}
+        {openId && <ContractModal weddingId={openId} onClose={() => setOpenId(null)} onChanged={() => setTick((t) => t + 1)} />}
       </main>
     </div>
   )
