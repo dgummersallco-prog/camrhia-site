@@ -202,6 +202,28 @@ function ClientDetails({ c, fam, cts, notes, api }: { c: Client; fam: Fam[]; cts
   )
 }
 
+function CopyField({ label, value, href }: { label: string; value: string; href: string }) {
+  const [done, setDone] = useState(false)
+  const copy = () => {
+    try { navigator.clipboard.writeText(value) } catch {}
+    setDone(true)
+    setTimeout(() => setDone(false), 1500)
+  }
+  return (
+    <div>
+      <p className="text-[11px] font-semibold uppercase tracking-widest text-ink-soft">{label}</p>
+      <div className="mt-0.5 flex items-center gap-2">
+        <a href={href} className="min-w-0 flex-1 truncate text-sm text-ink hover:underline">{value}</a>
+        <button type="button" onClick={copy} aria-label={'Copy ' + label.toLowerCase()} title={done ? 'Copied' : 'Copy'} className="shrink-0 rounded-lg p-1.5 text-ink-soft transition hover:bg-black/5 hover:text-ink">
+          {done
+            ? <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><path d="M5 12l5 5 9-10" /></svg>
+            : <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h9" /></svg>}
+        </button>
+      </div>
+    </div>
+  )
+}
+
 function ClientCard({ c, fam, cts, notes, api }: { c: Client; fam: Fam[]; cts: Ct[]; notes: Note[]; api: Api }) {
   const [flipped, setFlipped] = useState(false)
   const stop = (e: React.MouseEvent) => e.stopPropagation()
@@ -235,20 +257,11 @@ function ClientCard({ c, fam, cts, notes, api }: { c: Client; fam: Fam[]; cts: C
         <div className={face} style={{ ...faceStyle, ...GLASS }}>
           {due && <span className="absolute right-3 top-3 rounded-full px-2.5 py-1 text-[11px] font-semibold text-white" style={{ background: ROSE }}>Reminder</span>}
           <div className="flex h-full flex-col items-center px-4 pb-3 pt-5 text-center">
-            {c.avatar
-              // eslint-disable-next-line @next/next/no-img-element
-              ? <img src={AVATAR_BASE + c.avatar} alt="" className="h-16 w-16 shrink-0 rounded-full object-cover" />
-              : <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-[color-mix(in_srgb,rgb(var(--scene-a,201_133_136))_65%,#e6e6e6)] font-fraunces text-2xl font-semibold text-white">{c.name.split(/[\s&]+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase()}</div>}
             <p className="mt-3 line-clamp-2 shrink-0 break-words font-fraunces text-lg font-semibold leading-tight text-ink">{c.name}</p>
             <div className="my-3 h-px w-10 shrink-0 bg-black/10" />
-            <div className="w-full min-w-0 space-y-1.5" onClick={stop}>
-              {phone && (
-                <div className="flex gap-1.5">
-                  <a href={`tel:${phone}`} className={ctaOut + ' min-w-0 flex-1'}>{phone}</a>
-                  <a href={`sms:${phone}`} className={ctaOut}>Text</a>
-                </div>
-              )}
-              {email && <a href={`mailto:${email}`} className={ctaOut + ' w-full'}>{email}</a>}
+            <div className="w-full min-w-0 space-y-3 text-left" onClick={stop}>
+              {phone && <CopyField label="Phone" value={phone} href={`tel:${phone}`} />}
+              {email && <CopyField label="Email" value={email} href={`mailto:${email}`} />}
             </div>
             <p className="mt-auto pt-2 text-xs font-medium text-ink-soft">Flip for notes ↻</p>
           </div>
@@ -593,7 +606,6 @@ export default function ClientsPage() {
     <div className="min-h-screen bg-paper xl:pl-60">
       <DashboardHeader active="clients" />
       <main className={'relative mx-auto px-6 py-10 ' + (view === 'cards' ? 'max-w-7xl' : 'max-w-4xl')}>
-        <div className="absolute right-6 top-10 z-30"><HowItWorks page="clients" /></div>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h1 className="font-fraunces text-4xl font-bold text-ink">{mode === 'leads' ? 'Leads' : 'Clients'}</h1>
@@ -606,8 +618,9 @@ export default function ClientsPage() {
               ))}
             </div>
           </div>
-          <div className="flex gap-2">
-            {mode === 'clients' && <button type="button" onClick={() => setAdding((v) => !v)} className="rounded-xl bg-[color-mix(in_srgb,rgb(var(--scene-a,201_133_136))_65%,#e6e6e6)] px-4 py-2.5 text-sm font-medium text-white transition hover:opacity-90">+ Add client</button>}
+          <div className="flex gap-2 self-start">
+            <HowItWorks page="clients" />
+            {mode === 'clients' && !loading && clients.length === 0 && <button type="button" onClick={() => setAdding((v) => !v)} className="rounded-xl bg-[color-mix(in_srgb,rgb(var(--scene-a,201_133_136))_65%,#e6e6e6)] px-4 py-2.5 text-sm font-medium text-white transition hover:opacity-90">+ Add client</button>}
           </div>
         </div>
 
@@ -667,6 +680,7 @@ export default function ClientsPage() {
                   </button>
                 ))}
               </div>
+              <button type="button" onClick={() => setAdding((v) => !v)} className="rounded-xl bg-[color-mix(in_srgb,rgb(var(--scene-a,201_133_136))_65%,#e6e6e6)] px-4 py-2.5 text-sm font-medium text-white transition hover:opacity-90">+ Add client</button>
             </div>
 
             {shown.length === 0 && <p className="mt-5 text-sm text-ink-soft">No clients match that search.</p>}
