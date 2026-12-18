@@ -4,6 +4,18 @@ import { HowItWorks } from '@/app/components/HowItWorks'
 import { FontPicker, BannerFields, BodyFields } from '@/app/components/EmailDesignFields'
 import DesignGroup from '@/app/components/DesignGroup'
 
+const EMAIL_WHEN: Record<string, string> = {
+  booking: 'Sent when you accept a booking request',
+  declined: 'Sent when you decline a request. If this is off, the client gets nothing.',
+  suggest_time: 'Sent when you suggest another time',
+  nudge: 'Reminds a client who has not finished their booking',
+  balance: 'Reminds a client their balance is coming due',
+  shoot_done: 'Sent after the session',
+  gallery: 'Sent when your gallery is ready',
+}
+const FILL_BASE = ['client_first_name', 'studio_name', 'photographer_name', 'session_type', 'session_date']
+const FILL_EXTRA: Record<string, string[]> = { suggest_time: ['suggested_time'], balance: ['balance_amount', 'balance_due'] }
+
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
@@ -199,7 +211,7 @@ export default function EmailsPage() {
               </div>
             </div>
             <div className="rounded-2xl border border-line bg-card p-5">
-              <h2 className="font-fraunces text-xl text-ink">1 Design your email</h2>
+              <h2 className="font-fraunces text-xl text-ink">Design your email</h2>
               <div className="mt-4 space-y-3">
                 <Section title="Banner">
                   <BannerFields design={design} setD={setD} swatches={EMAIL_SWATCHES} logoBusy={logoBusy} onLogoFile={uploadLogo} />
@@ -210,9 +222,6 @@ export default function EmailsPage() {
                 </Section>
                 <Section title="Button">
                   <ColorRow label="Button color" value={design.button_color || '#2A1F24'} onChange={(v) => setD({ button_color: v })} />
-                  {defs.map((t) => (
-                    <label key={t.key} className="block"><Label>Button wording: {(EMAIL_TITLES as any)[t.key] ?? t.key}</Label><input className={inputCls} value={design.button_labels?.[t.key] ?? (t.key === 'booking' ? 'Sign, answer & pay' : 'Open my session')} onChange={(e) => setD({ button_labels: { ...(design.button_labels || {}), [t.key]: e.target.value } })} /></label>
-                  ))}
                 </Section>
                 <Section title="Footer">
                   <ColorRow label="Footer color" value={design.footer_color || '#F4F0EC'} onChange={(v) => setD({ footer_color: v })} />
@@ -230,25 +239,53 @@ export default function EmailsPage() {
             </div>
 
             <div className="rounded-2xl border border-line bg-card p-5">
-              <h2 className="font-fraunces text-xl text-ink">2 Write your emails</h2>
+              <h2 className="font-fraunces text-xl text-ink">Write your emails</h2>
               <div className="mt-4 space-y-4">
                 {(list || []).map((t) => (
-                  <DesignGroup key={t.key} title={(EMAIL_TITLES as any)[t.key] ?? t.key} stay onOpen={() => setPreviewKey(t.key)}>
-                    <label className="flex items-center gap-2 text-sm text-ink">
-                      <input type="checkbox" className="accent-twilight" checked={!!t.enabled} onChange={(e) => patch(t.key, { enabled: e.target.checked })} /> Send this email
-                    </label>
+                  <DesignGroup
+                    key={t.key}
+                    title={(EMAIL_TITLES as any)[t.key] ?? t.key}
+                    hint={t.key === 'reminder' ? `Sent ${t.days ?? 7} days before the session` : EMAIL_WHEN[t.key]}
+                    dim={!t.enabled}
+                    right={
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={!!t.enabled}
+                        aria-label="Send this email"
+                        onClick={() => { const next = !t.enabled; patch(t.key, { enabled: next }); saveTemplate({ ...t, enabled: next }) }}
+                        className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${t.enabled ? 'bg-twilight' : 'bg-line'}`}
+                      >
+                        <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${t.enabled ? 'left-[22px]' : 'left-0.5'}`} />
+                      </button>
+                    }
+                    stay
+                    onOpen={() => setPreviewKey(t.key)}
+                  >
                     {t.trigger === 'before_session' && (
-                      <label className="flex items-center gap-2 text-sm text-ink">
-                        Send
-                        <input type="number" min={1} max={60} value={t.days ?? 7} onChange={(e) => patch(t.key, { days: Number(e.target.value) })} className="w-20 rounded-xl border border-line bg-paper px-3 py-1.5 text-sm" />
-                        days before the session
-                      </label>
+                      <div className="flex items-center gap-3 text-sm text-ink">
+                        <span>Send</span>
+                        <span className="inline-flex items-center rounded-full border border-line bg-paper">
+                          <button type="button" aria-label="One day earlier" onClick={() => patch(t.key, { days: Math.max(1, (t.days ?? 7) - 1) })} className="px-3 py-1.5 text-lg leading-none text-ink-soft">−</button>
+                          <span className="w-8 text-center font-medium">{t.days ?? 7}</span>
+                          <button type="button" aria-label="One day later" onClick={() => patch(t.key, { days: Math.min(60, (t.days ?? 7) + 1) })} className="px-3 py-1.5 text-lg leading-none text-ink-soft">+</button>
+                        </span>
+                        <span>days before the session</span>
+                      </div>
                     )}
                     <label className="block"><Label>Subject</Label><input className={inputCls} value={t.subject} onChange={(e) => patch(t.key, { subject: e.target.value })} /></label>
                     <label className="block"><Label>Message</Label><textarea rows={8} className={inputCls} value={t.body} onChange={(e) => patch(t.key, { body: e.target.value })} /></label>
-                    <p className="text-xs text-ink-soft">Fill-ins: {String(EMAIL_FIELDS)}</p>
+                    <label className="block"><Label>Button</Label><input className={inputCls} value={design.button_labels?.[t.key] ?? (t.key === 'booking' ? 'Sign, answer & pay' : 'Open my session')} onChange={(e) => setD({ button_labels: { ...(design.button_labels || {}), [t.key]: e.target.value } })} /></label>
+                    <div>
+                      <p className="text-xs text-ink-soft">Filled in automatically when the email sends. Type them in curly braces.</p>
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {[...FILL_BASE, ...(FILL_EXTRA[t.key] || [])].map((f) => (
+                          <span key={f} className="rounded-full bg-paper px-2.5 py-1 text-xs text-ink-soft">{'{' + f + '}'}</span>
+                        ))}
+                      </div>
+                    </div>
                     <div className="flex items-center gap-3">
-                      <button type="button" onClick={() => saveTemplate(t)} className="rounded-full bg-twilight px-5 py-2 text-sm font-medium text-white">Save</button>
+                      <button type="button" onClick={() => { saveTemplate(t); saveDesign() }} className="rounded-full bg-twilight px-5 py-2 text-sm font-medium text-white">Save</button>
                       <button type="button" onClick={() => resetTemplate(t)} className="text-sm text-ink-soft underline">Reset to default</button>
                       {note[t.key] && <span className="text-sm text-ink-soft">{note[t.key]}</span>}
                     </div>
@@ -275,7 +312,7 @@ export default function EmailsPage() {
             </div>
             {preview && (
               <div className="mt-3 flex items-center justify-center gap-3">
-                <button type="button" disabled={testBusy} onClick={sendTest} className="rounded-full border border-line px-3 py-1 text-xs text-ink-soft transition hover:border-twilight hover:text-twilight disabled:opacity-60">{testBusy ? 'Sending...' : 'Send me a test'}</button>
+                <button type="button" disabled={testBusy} onClick={sendTest} className="rounded-full bg-twilight px-8 py-3 text-base font-medium text-white transition hover:opacity-90 disabled:opacity-60">{testBusy ? 'Sending...' : 'Send me a test'}</button>
                 {testNote && <span className="text-xs text-ink-soft">{testNote}</span>}
               </div>
             )}
