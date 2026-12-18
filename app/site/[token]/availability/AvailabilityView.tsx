@@ -49,6 +49,12 @@ export function AvailabilityView({ initial, token }: { initial: Record<string, a
   const [isClient, setIsClient] = useState(false)
   const [inquiryId, setInquiryId] = useState<string | null>(null)
   const [count, setCount] = useState(5)
+  const [blocked, setBlocked] = useState<string[]>([])
+  useEffect(() => {
+    const pid = initial?.photographer_id
+    if (!pid) return
+    fetch('/api/book/blocked?pid=' + encodeURIComponent(pid)).then((x) => x.json()).then((j) => setBlocked(j.dates ?? [])).catch(() => {})
+  }, [initial?.photographer_id])
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get('preview') !== '1') return
@@ -281,7 +287,7 @@ export function AvailabilityView({ initial, token }: { initial: Record<string, a
           </Select></div>
       )}
       <div style={hideRow('date')}><label className="el-book_lab" style={label}>Date</label>
-        <DateInput style={input} value={date} onChange={(e) => setDate(e.target.value)} /></div>
+        <DateInput style={input} value={date} disabledDates={blocked} onChange={(e) => setDate(e.target.value)} /></div>
       <div><label className="el-book_lab" style={label}>Preferred time (optional)</label>
         <input style={input} type="time" value={time} onChange={(e) => setTime(e.target.value)} /></div>
       <div style={hideRow('city')}><label className="el-book_lab" style={label}>Location (city)</label>

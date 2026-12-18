@@ -11,6 +11,7 @@ type Props = {
   style?: CSSProperties
   min?: string
   max?: string
+  disabledDates?: string[]
   disabled?: boolean
   id?: string
   title?: string
@@ -28,7 +29,7 @@ function parse(v?: string): { y: number; m: number; d: number } | null {
   return mm ? { y: +mm[1], m: +mm[2] - 1, d: +mm[3] } : null
 }
 
-export function DateInput({ value = '', onChange, onBlur, className = '', style, min, max, disabled, id, title, ...rest }: Props) {
+export function DateInput({ value = '', onChange, onBlur, className = '', style, min, max, disabledDates, disabled, id, title, ...rest }: Props) {
   const cur = parse(value)
   const now = new Date()
   const todayIso = iso(now.getFullYear(), now.getMonth(), now.getDate())
@@ -124,7 +125,7 @@ export function DateInput({ value = '', onChange, onBlur, className = '', style,
             {cells.map((d, i) => {
               if (d === null) return <span key={i} />
               const v = iso(view.y, view.m, d)
-              const off = (!!min && v < min) || (!!max && v > max)
+              const off = (!!min && v < min) || (!!max && v > max) || !!disabledDates?.includes(v)
               const sel = v === value
               return (
                 <button
