@@ -157,10 +157,73 @@ function Lane({ label, items }: { label: string; items: string[] }) {
   )
 }
 
+const P_SETUP: [string, string][] = [
+  ["Adds their name and studio name", "Shows it on their site, emails and contracts."],
+  ["Sets up their packages", "Shows them on the booking form and sets the payment schedule."],
+  ["Connects payments", "Collects deposits and balances from clients."],
+  ["Picks a contract", "Fills it in and sends it to each client."],
+  ["Picks a questionnaire", "Sends it to each client and keeps the answers."],
+  ["Checks the booking emails", "Sends them to clients with a button. Replies go to the photographer."],
+  ["Blocks days they do not work", "Greys those days out on the booking form."],
+  ["Builds a website or an ad special", "Hosts it and leads clients to the booking form."],
+  ["Shares their link", "Gives them one link for their bio, posts and ads."],
+  ["Gets the iPhone app", "Puts their sessions and pings in their pocket."],
+]
+
+const P_WEEK: [string, string][] = [
+  ["Clears Booking requests: Accept, Suggest another time, or Decline.", "Pings them when a request comes in and sends the right email to the client."],
+  ["Looks at the week ahead in Sessions and Calendar.", "Shows every session with its contract, questions and payment status."],
+  ["Follows up on anything unsigned or unpaid.", "Sends the client reminders, including the balance reminder."],
+  ["Blocks days off and editing days.", "Keeps those days off the booking form."],
+  ["Marks shoots done.", "Sends the client the shoot done email."],
+  ["Delivers galleries.", "Sends the client their gallery."],
+]
+
+const P_TODO: string[] = [
+  "Weekly hours, notice needed and a daily limit for each photographer.",
+  "Instant booking for mini sessions.",
+  "Clients asking to reschedule.",
+  "Two way sync with Google Calendar.",
+  "The Walkthrough ticking itself off from real data.",
+]
+
+function PhotographerSystem() {
+  const Rows = ({ rows, a, b }: { rows: [string, string][]; a: string; b: string }) => (
+    <div className="space-y-2">
+      <div className="grid grid-cols-2 gap-4 font-mono text-xs uppercase tracking-widest text-ink-soft/70"><span>{a}</span><span>{b}</span></div>
+      {rows.map(([x, y]) => (
+        <div key={x} className="grid grid-cols-2 gap-4 border-t border-line pt-2 text-sm leading-snug">
+          <span className="text-ink">{x}</span><span className="text-ink-soft">{y}</span>
+        </div>
+      ))}
+    </div>
+  )
+  return (
+    <div className="mt-6 space-y-6">
+      <section className="rounded-2xl border border-line bg-card p-6">
+        <h2 className="mb-1 font-fraunces text-xl text-ink">Set up once</h2>
+        <p className="mb-4 text-sm text-ink-soft">This is the Walkthrough tab in their account. About ten minutes.</p>
+        <Rows rows={P_SETUP} a="The photographer" b="Camrhia" />
+      </section>
+      <section className="rounded-2xl border border-line bg-card p-6">
+        <h2 className="mb-1 font-fraunces text-xl text-ink">Every week</h2>
+        <p className="mb-4 text-sm text-ink-soft">A short check, about five minutes. The rest runs on its own.</p>
+        <Rows rows={P_WEEK} a="The photographer" b="Camrhia" />
+      </section>
+      <section className="rounded-2xl border border-line bg-card p-6">
+        <h2 className="mb-1 font-fraunces text-xl text-ink">Not built yet</h2>
+        <ul className="mt-3 space-y-2">
+          {P_TODO.map((t) => <li key={t} className="text-sm text-ink">{t}</li>)}
+        </ul>
+      </section>
+    </div>
+  )
+}
+
 export default function SystemFlowPage() {
   const router = useRouter()
   const [ok, setOk] = useState(false)
-  const [view, setView] = useState<'diagram' | 'steps'>('diagram')
+  const [view, setView] = useState<'diagram' | 'steps' | 'photographer'>('diagram')
 
   useEffect(() => {
     ;(async () => {
@@ -179,11 +242,12 @@ export default function SystemFlowPage() {
       <p className="mt-1 text-sm text-ink-soft">How a lead becomes a delivered gallery, for the photographer, the client and the system behind them.</p>
 
       <div className="mt-5 inline-flex rounded-full border border-line bg-card p-1">
-        {([['diagram', 'Diagram'], ['steps', 'Steps']] as ['diagram' | 'steps', string][]).map(([k, l]) => (
+        {([['diagram', 'Diagram'], ['steps', 'Steps'], ['photographer', 'Understanding the photographer system using Camrhia']] as ['diagram' | 'steps' | 'photographer', string][]).map(([k, l]) => (
           <button key={k} type="button" onClick={() => setView(k)} className={'rounded-full px-5 py-1.5 text-sm font-medium transition ' + (view === k ? 'bg-twilight text-white' : 'text-ink-soft hover:text-ink')}>{l}</button>
         ))}
       </div>
       {view === 'diagram' && <FlowDiagrams />}
+      {view === 'photographer' && <PhotographerSystem />}
       <div className={view === 'steps' ? 'block' : 'hidden'}>
         <section className="mb-10 rounded-2xl border border-line bg-card p-6">
           <h2 className="mb-4 font-fraunces text-xl text-ink">Booking to delivery, in plain words</h2>
