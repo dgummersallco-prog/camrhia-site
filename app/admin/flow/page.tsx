@@ -17,7 +17,7 @@ const STAGES: Stage[] = [
     client: [
       'Sees the post or ad',
       'Opens her website or the ad landing page',
-      'Fills in the booking form: name, email, phone, date, package',
+      'Fills in the booking form: name, email, phone, date, time, place, package',
     ],
     system: [
       'A new session is created as pending, with its own private client link',
@@ -32,8 +32,7 @@ const STAGES: Stage[] = [
     title: 'Booking request',
     photographer: [
       'Sees the request in Booking requests',
-      'Review first (default): presses Accept to send the booking email, or Decline',
-      'Send right away: the booking email goes out at once, no review',
+      'Presses Accept to send the booking email, Suggest another time, or Decline',
     ],
     client: [
       'Sees a thank-you screen',
@@ -186,6 +185,30 @@ export default function SystemFlowPage() {
       </div>
       {view === 'diagram' && <FlowDiagrams />}
       <div className={view === 'steps' ? 'block' : 'hidden'}>
+        <section className="mb-10 rounded-2xl border border-line bg-card p-6">
+          <h2 className="mb-4 font-fraunces text-xl text-ink">Booking to delivery, in plain words</h2>
+          <ol className="space-y-3">
+            {[
+              'Find. A client finds the photographer\'s website or ad special.',
+              'Ask. They pick a session, a day, a time and a place, then press send.',
+              'Wait. The photographer gets a ping, and the request sits in Booking requests.',
+              'Choose. The photographer picks one: Accept, Suggest another time, or Decline.',
+              'Email. If they accept, the client gets an email with one button. No app or account needed.',
+              'Three jobs. The client signs the contract, answers a few questions and pays the deposit.',
+              'Booked. The photographer gets a ping for each job. Once the deposit is paid, the session is booked.',
+              'Reminders. The client gets friendly emails before the shoot, including one about the balance.',
+              'Shoot day. The photographer takes the photos. Weddings also get a day timeline.',
+              'Thanks. When the photographer marks the shoot done, the client gets a thank-you email.',
+              'Delivery. The photographer edits and adds the gallery. The client gets an email with a link and a PIN.',
+              'Keep. The client can make a free account to keep everything in one place. It links to their session by email.',
+            ].map((t, i) => (
+              <li key={i} className="flex items-start gap-3 text-sm text-ink">
+                <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-line text-xs font-semibold text-ink-soft">{i + 1}</span>
+                <span>{t}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
       <div className="mt-6 grid gap-3 sm:grid-cols-3">
         {[
           ['Review first or send right away', 'Photographer setting in Booking emails'],

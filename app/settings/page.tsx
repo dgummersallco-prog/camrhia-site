@@ -178,6 +178,29 @@ export default function SettingsPage() {
               </form>
             </Card>
 
+            <Card title="How booking works" hint="From request to delivery, step by step.">
+              <ol className="space-y-3">
+                {[
+                  'Your client finds your website or ad special.',
+                  'They pick a session, a day, a time and a place, then send a request.',
+                  'You get a notification. The request waits in Booking requests.',
+                  'You choose: Accept, Suggest another time, or Decline.',
+                  'If you accept, your client gets an email with one button. They do not need an app or an account.',
+                  'They sign the contract, answer a few questions and pay the deposit.',
+                  'You get a notification for each one. Once the deposit is paid, the session is booked.',
+                  'Your client gets friendly reminders before the shoot, including one about the balance.',
+                  'You do the shoot. When you mark it done, they get a thank-you email.',
+                  'You edit and add the gallery. They get an email with a link and a PIN.',
+                  'They can make a free account to keep everything in one place.',
+                ].map((t, i) => (
+                  <li key={i} className="flex items-start gap-3 text-sm text-ink">
+                    <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-line text-xs font-semibold text-ink-soft">{i + 1}</span>
+                    <span>{t}</span>
+                  </li>
+                ))}
+              </ol>
+            </Card>
+
             <Card title="Get the app" hint="Run your sessions from anywhere.">
               <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer" className="flex items-center justify-between rounded-xl border border-line px-4 py-3 text-sm text-ink transition hover:border-twilight">Camrhia on your iPhone<span className="text-ink-soft">›</span></a>
             </Card>
