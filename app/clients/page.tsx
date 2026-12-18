@@ -1,5 +1,7 @@
 'use client'
 
+import { HowItWorks } from '@/app/components/HowItWorks'
+
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -247,7 +249,6 @@ function ClientCard({ c, fam, cts, notes, api }: { c: Client; fam: Fam[]; cts: C
                 </div>
               )}
               {email && <a href={`mailto:${email}`} className={ctaOut + ' w-full'}>{email}</a>}
-              <Link href="/messages" className={ctaFill + ' w-full'}>Message on Camrhia</Link>
             </div>
             <p className="mt-auto pt-2 text-xs font-medium text-ink-soft">Flip for notes ↻</p>
           </div>
@@ -591,7 +592,8 @@ export default function ClientsPage() {
   return (
     <div className="min-h-screen bg-paper xl:pl-60">
       <DashboardHeader active="clients" />
-      <main className={'mx-auto px-6 py-10 ' + (view === 'cards' ? 'max-w-7xl' : 'max-w-4xl')}>
+      <main className={'relative mx-auto px-6 py-10 ' + (view === 'cards' ? 'max-w-7xl' : 'max-w-4xl')}>
+        <div className="absolute right-6 top-10 z-30"><HowItWorks page="clients" /></div>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h1 className="font-fraunces text-4xl font-bold text-ink">{mode === 'leads' ? 'Leads' : 'Clients'}</h1>

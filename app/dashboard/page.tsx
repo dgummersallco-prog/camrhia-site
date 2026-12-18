@@ -47,6 +47,14 @@ export default function DashboardPage() {
   const [portCount, setPortCount] = useState(0)
   const [siteShared, setSiteShared] = useState(false)
   const [hideSetup, setHideSetup] = useState(false)
+  const [welcomed, setWelcomed] = useState(true)
+  useEffect(() => {
+    try { if (!localStorage.getItem('camrhia-welcomed')) setWelcomed(false) } catch {}
+  }, [])
+  const closeWelcome = () => {
+    try { localStorage.setItem('camrhia-welcomed', '1') } catch {}
+    setWelcomed(true)
+  }
   const [recentFavs, setRecentFavs] = useState(0)
   const [sessions, setSessions] = useState<Sess[]>([])
   const [usedBytes, setUsedBytes] = useState(0)
@@ -289,6 +297,25 @@ export default function DashboardPage() {
   return (
     <div className="min-h-screen bg-paper xl:pl-60">
       <DashboardHeader active="dashboard" />
+      {ready && showSetup && !welcomed && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 px-5">
+          <div className="w-full max-w-md rounded-3xl bg-card p-8 shadow-2xl">
+            <h2 className="font-fraunces text-3xl font-semibold text-ink">Welcome to Camrhia{name ? ', ' + name : ''}.</h2>
+            <p className="mt-2 text-sm text-ink-soft">You&apos;re about to run your photography the way the best studios do.</p>
+            <ul className="mt-5 space-y-3">
+              {[
+                ['Organized.', 'Every client, session and payment in one place.'],
+                ['Structured.', 'A clear path from first inquiry to delivered gallery.'],
+                ['Stress-free.', 'Reminders, contracts and payments handle themselves.'],
+                ['Creative.', 'More of your week behind the camera, less behind a screen.'],
+              ].map(([t, d]) => (
+                <li key={t} className="text-sm text-ink"><span className="font-semibold">{t}</span> {d}</li>
+              ))}
+            </ul>
+            <button type="button" onClick={closeWelcome} className="mt-6 block w-full rounded-full bg-twilight px-6 py-3 text-center text-sm font-semibold text-white">Let&apos;s get started</button>
+          </div>
+        </div>
+      )}
       <main className="mx-auto max-w-5xl px-6 py-10">
         {!ready ? (
           <p className="text-sm text-ink-soft">{error ?? 'Loading…'}</p>

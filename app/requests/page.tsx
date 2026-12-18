@@ -1,5 +1,7 @@
 'use client'
 
+import { HowItWorks } from '@/app/components/HowItWorks'
+
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -136,8 +138,13 @@ export default function RequestsPage() {
     <div className="min-h-screen bg-paper xl:pl-60">
       <DashboardHeader active="requests" />
       <main className="mx-auto max-w-5xl px-6 py-10">
-        <h1 className="font-fraunces text-4xl font-bold text-ink">Booking requests</h1>
-        <p className="mt-1 h-5 text-sm text-ink-soft">{reqs === null ? '' : total + (total === 1 ? ' waiting on you' : ' waiting on you')}</p>
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <h1 className="font-fraunces text-4xl font-bold text-ink">Booking requests</h1>
+            <p className="mt-1 h-5 text-sm text-ink-soft">{reqs === null ? '' : total + (total === 1 ? ' waiting on you' : ' waiting on you')}</p>
+          </div>
+          <HowItWorks page="requests" />
+        </div>
 
         {msg && <p className="mt-4 text-sm text-ink">{msg}</p>}
         {err && <p className="mt-4 text-sm text-red-700">{err}</p>}
