@@ -1,4 +1,6 @@
 'use client'
+
+import { HowItWorks } from '@/app/components/HowItWorks'
 import { FontPicker, BannerFields, BodyFields } from '@/app/components/EmailDesignFields'
 import DesignGroup from '@/app/components/DesignGroup'
 
@@ -172,27 +174,19 @@ export default function EmailsPage() {
       <link rel="stylesheet" href={FONT_HREF} />
       <DashboardHeader active="emails" />
       <main className="mx-auto max-w-6xl px-4 py-8">
-        <h1 className="font-fraunces text-3xl text-ink">Booking emails</h1>
-        <p className="mt-1 text-sm text-ink-soft">What your clients get, from your studio name. They never need an account or the app.</p>
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <h1 className="font-fraunces text-3xl text-ink">Booking emails</h1>
+            <p className="mt-1 text-sm text-ink-soft">What your clients get, from your studio name. They never need an account or the app.</p>
+          </div>
+          <HowItWorks page="emails" />
+        </div>
 
         <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
           <div className="space-y-6">
             <div className="rounded-2xl border border-line bg-card p-5">
-              <h2 className="font-fraunces text-xl text-ink">When someone books</h2>
-              <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                {([[false, 'Let me review first', 'The request lands in Booking requests, and the booking email goes out when you press Accept.'], [true, 'Send the booking email right away for mini sessions', 'Mini sessions skip Booking requests and the client gets the email at once. Every other session type waits for you.']] as [boolean, string, string][]).map(([v, title, text]) => (
-                  <button key={title} type="button" onClick={() => chooseAutoSend(v)} className={'rounded-xl border p-4 text-left transition ' + (autoSend === v ? 'border-twilight bg-twilight/10' : 'border-line bg-card hover:border-twilight/60')}>
-                    <span className="flex items-center gap-2 text-sm font-semibold text-ink">
-                      <span className={'flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ' + (autoSend === v ? 'border-twilight bg-twilight' : 'border-line')}>{autoSend === v && <span className="h-1.5 w-1.5 rounded-full bg-white" />}</span>
-                      {title}
-                    </span>
-                    <span className="mt-1 block text-xs text-ink-soft">{text}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="rounded-2xl border border-line bg-card p-5">
-              <h2 className="font-fraunces text-xl text-ink">What the client does first</h2>
+              <h2 className="font-fraunces text-xl text-ink">What your client does after you accept</h2>
+              <p className="mt-1 text-sm text-ink-soft">Uncheck anything you would rather handle yourself, like taking payment through Venmo. The email only asks for what is checked, and you can send an unchecked step later from the session.</p>
               <div className="mt-3 grid gap-3 sm:grid-cols-3">
                 {([['questions', 'Questionnaire'], ['contract', 'Contract'], ['payment', 'Payment']] as ['questions' | 'contract' | 'payment', string][]).map(([k, label]) => (
                   <button key={k} type="button" onClick={() => chooseInclude(k, !inc[k])} className={'rounded-xl border p-4 text-left text-sm font-semibold text-ink transition ' + (inc[k] ? 'border-twilight bg-twilight/10' : 'border-line bg-card hover:border-twilight/60')}>

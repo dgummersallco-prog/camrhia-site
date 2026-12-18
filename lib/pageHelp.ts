@@ -1,4 +1,22 @@
 export const PAGE_HELP: Record<string, { title: string; steps: string[] }> = {
+  emails: {
+    title: 'Booking emails, explained',
+    steps: [
+      'When you accept a booking request, your client gets this email.',
+      'Tick what you want them to do: questionnaire, contract and payment. Uncheck any you would rather handle yourself.',
+      'If you uncheck all three, the email simply confirms their session with a button to view it.',
+      'Anything you unchecked can be sent later from that session.',
+    ],
+  },
+  payments: {
+    title: 'Payments, explained',
+    steps: [
+      'Everything your clients owe you and everything you have collected is here.',
+      'Use the button at the top to turn on card payments and add ways like Venmo or Zelle.',
+      'Clients pay by card from the link in their email.',
+      'Outstanding is what is still owed, and Overdue is what is past its due date.',
+    ],
+  },
   calendar: {
     title: 'Calendar, explained',
     steps: [

@@ -126,7 +126,7 @@ export async function POST(request: Request) {
       })
     }
 
-    const instant = p.auto_send_booking_email === true && /mini/i.test(sessionType + ' ' + (pkg?.name ?? '')) // minis can send right away; everything else is request-first
+    const instant = false // the booking email goes out when the photographer accepts
     await db.from('notifications').insert({
       user_id: photographerId,
       type: 'booking',
