@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import { DashboardHeader } from '@/app/components/DashboardHeader'
+import { PageHeader } from '@/app/components/PageHeader'
 
 type Pkg = { id: string; name: string; price: string | null; session_type: string | null; is_mini: boolean | null }
 type Wed = { id: string; names: string | null; wedding_date: string | null; session_type: string | null; status: string | null; total_price?: number | null; package_name?: string | null }
@@ -433,9 +434,9 @@ export default function GoalSetterPage() {
   return (
     <div className="min-h-screen bg-paper xl:pl-60">
       <DashboardHeader active="goals" />
-      <main className="mx-auto max-w-4xl px-6 py-10">
-        <h1 className="font-fraunces text-3xl font-semibold text-ink">Goal Setter</h1>
-        <p className="mt-1 text-sm text-ink">Pick what you want to make this month. The plan maps out the sessions and editing days it would take.</p>
+      <main className="mx-auto max-w-6xl px-6 pb-12 pt-12">
+        <PageHeader eyebrow="Studio" title="Goal Setter" sub="Pick what you want to make this month. The plan maps out the sessions and editing days it would take." help="goals" />
+        <div className="mx-auto max-w-4xl">
 
         {error && <p className="mt-6 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{error}</p>}
         {loading ? (
@@ -545,6 +546,7 @@ export default function GoalSetterPage() {
 
           </>
         )}
+      </div>
       </main>
       {offDlg && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setOffDlg(null)}>

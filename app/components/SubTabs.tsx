@@ -20,10 +20,11 @@ const GROUPS: Record<string, { key: string; href: string; label: string }[]> = {
   ],
 }
 
-export function SubTabs({ group, active }: { group: 'money' | 'packages' | 'account' | 'contracts'; active: string }) {
+export function SubTabs({ group, active, floating }: { group: 'money' | 'packages' | 'account' | 'contracts'; active: string; floating?: boolean }) {
   return (
-    <div className="flex justify-center px-6 pt-8">
-      <nav className="inline-flex rounded-full border border-line bg-white p-1">
+    <div className={floating ? 'md:relative md:h-0' : ''}>
+    <div className={'flex justify-center px-6 pt-8' + (floating ? ' md:pointer-events-none md:absolute md:inset-x-0 md:top-0 md:z-10 md:pt-12' : '')}>
+      <nav className={'inline-flex rounded-full border border-line bg-white p-1' + (floating ? ' md:pointer-events-auto' : '')}>
         {GROUPS[group].map((t) => (
           <Link
             key={t.key}
@@ -34,6 +35,7 @@ export function SubTabs({ group, active }: { group: 'money' | 'packages' | 'acco
           </Link>
         ))}
       </nav>
+    </div>
     </div>
   )
 }

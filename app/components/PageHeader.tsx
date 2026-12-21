@@ -11,8 +11,8 @@ export function PageHeader({ eyebrow, title, sub, help, children }: {
   children?: ReactNode
 }) {
   return (
-    <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
-      <div className="min-w-0">
+    <div className="mb-8 flex items-start justify-between gap-4">
+      <div className="min-w-0 flex-1">
         <p className="mb-2 font-mono text-xs uppercase tracking-widest text-brass">{eyebrow}</p>
         <h1 className="font-fraunces text-3xl font-semibold text-ink md:text-4xl">{title}</h1>
         {sub && <p className="mt-1 text-sm text-ink-soft">{sub}</p>}

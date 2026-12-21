@@ -104,7 +104,7 @@ export default function MinisPage() {
   return (
     <div className="min-h-screen bg-paper xl:pl-60">
       <DashboardHeader active="packages" />
-      <SubTabs group="packages" active="minis" />
+      <SubTabs group="packages" active="minis" floating />
       <main className="mx-auto max-w-3xl px-6 py-8">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
           <div>

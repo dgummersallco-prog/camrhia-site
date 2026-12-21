@@ -17,6 +17,15 @@ export const PAGE_HELP: Record<string, { title: string; steps: string[] }> = {
       'Use the tabs to see upcoming, editing and delivered work, and search to find a client, venue or city.',
     ],
   },
+  goals: {
+    title: 'Goal Setter, explained',
+    steps: [
+      'Type what you want to make this month, and how many editing days you keep after each shoot.',
+      'The goal shows what is booked, what you have planned, and what is left to book.',
+      'Tap the open days on the calendar to plan shoots or minis. Editing days are held after each one.',
+      'Planned days are a plan for you. They do not book anyone.',
+    ],
+  },
   domains: {
     title: 'Domains and links, explained',
     steps: [
