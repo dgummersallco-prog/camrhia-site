@@ -207,6 +207,89 @@ export default function GalleryManagePage() {
     if (!sb || !gid || !shareOpen || sTab !== 'privacy') return
     void sb.from('gallery_viewers').select('email, created_at').eq('gallery_id', gid).order('created_at', { ascending: false }).then(({ data }) => setViewers((data ?? []) as { email: string; created_at: string }[]))
   }, [gallery?.id, shareOpen, sTab])
+  const [webOpen, setWebOpen] = useState(false)
+  const [webDest, setWebDest] = useState<string>('library')
+  const [webNew, setWebNew] = useState('')
+  const [webGals, setWebGals] = useState<{ id: string; title: string; n: number }[]>([])
+  const [webBusy, setWebBusy] = useState('')
+  useEffect(() => {
+    const sb = supabase
+    if (!webOpen || !sb) return
+    void (async () => {
+      const { data: u } = await sb.auth.getUser()
+      const uid = u.user?.id
+      if (!uid) return
+      const [g, p] = await Promise.all([
+        sb.from('website_galleries').select('id, title').eq('photographer_id', uid).order('sort_order', { ascending: true }),
+        sb.from('website_photos').select('gallery_id').eq('photographer_id', uid),
+      ])
+      const counts: Record<string, number> = {}
+      for (const r of (p.data ?? []) as { gallery_id: string }[]) counts[r.gallery_id] = (counts[r.gallery_id] ?? 0) + 1
+      setWebGals(((g.data ?? []) as { id: string; title: string }[]).map((x) => ({ ...x, n: counts[x.id] ?? 0 })))
+    })()
+  }, [webOpen])
+  async function addToWebsite() {
+    const sb = supabase
+    if (!sb) return
+    const chosen = photos.filter((p) => selected.has(p.id) && p.web_path)
+    if (chosen.length === 0) { setMessage('No photos selected.'); return }
+    const { data: u } = await sb.auth.getUser()
+    const uid = u.user?.id
+    if (!uid) return
+    setWebBusy('Adding…')
+    try {
+      let galId: string | null = null
+      let list = chosen
+      let base = 0
+      if (webDest === 'new') {
+        const nm = webNew.trim()
+        if (!nm) { setMessage('Name the new gallery.'); return }
+        const cnt = await sb.from('website_galleries').select('id', { count: 'exact', head: true }).eq('photographer_id', uid)
+        const ins = await sb.from('website_galleries').insert({ photographer_id: uid, title: nm, sort_order: cnt.count ?? 0 }).select('id').single()
+        if (ins.error || !ins.data) throw ins.error
+        galId = (ins.data as { id: string }).id
+        list = chosen.slice(0, 50)
+      } else if (webDest !== 'library') {
+        galId = webDest
+        const have = webGals.find((x) => x.id === webDest)?.n ?? 0
+        list = chosen.slice(0, Math.max(0, 50 - have))
+        base = have
+      }
+      let done = 0
+      let failed = 0
+      const queue = list.map((p, i) => ({ p, i }))
+      const worker = async () => {
+        for (let it = queue.shift(); it; it = queue.shift()) {
+          try {
+            const dl = await sb.storage.from('galleries').download(it.p.web_path as string)
+            if (dl.error || !dl.data) throw dl.error
+            const path = galId ? `${uid}/web_${galId}_${Date.now()}_${it.i}.jpg` : `${uid}/lib_${Date.now()}_${it.i}.jpg`
+            const up = await sb.storage.from('portfolio').upload(path, dl.data, { contentType: 'image/jpeg', upsert: true })
+            if (up.error) throw up.error
+            const r = galId
+              ? await sb.from('website_photos').insert({ gallery_id: galId, photographer_id: uid, section_id: null, storage_path: path, sort_order: base + it.i })
+              : await sb.from('website_library').insert({ photographer_id: uid, storage_path: path, section: 'hero' })
+            if (r.error) { await sb.storage.from('portfolio').remove([path]); throw r.error }
+          } catch { failed++ }
+          done++
+          setWebBusy(`Adding ${done} of ${list.length}…`)
+        }
+      }
+      await Promise.all([worker(), worker(), worker()])
+      const skipped = chosen.length - list.length
+      setWebOpen(false); setSelecting(false); setSelected(new Set()); setWebNew('')
+      flash(failed ? `${failed} could not be added` : skipped > 0 ? `Added ${list.length}. ${skipped} did not fit (50 per gallery)` : 'Added to your website')
+    } catch (e) {
+      setMessage((e as { message?: string })?.message ?? 'Could not add photos.')
+    } finally { setWebBusy('') }
+  }
+  const [favNotesList, setFavNotesList] = useState<{ photo_id: string; note: string }[]>([])
+  useEffect(() => {
+    const sb = supabase
+    const gid = gallery?.id
+    if (!sb || !gid || !shareOpen || sTab !== 'favorites') return
+    void sb.from('gallery_favorite_notes').select('photo_id, note').eq('gallery_id', gid).order('created_at', { ascending: false }).then(({ data }) => setFavNotesList((data ?? []) as { photo_id: string; note: string }[]))
+  }, [gallery?.id, shareOpen, sTab])
   const [slug, setSlug] = useState('')
   const barRef = useRef<HTMLDivElement>(null)
   const [leftHost, setLeftHost] = useState<HTMLDivElement | null>(null)
@@ -1645,10 +1728,11 @@ export default function GalleryManagePage() {
                       <p className="hidden text-xs text-ink-soft sm:block">Drag photos to reorder</p>
                     )}
                     {!selecting ? (
-                      null
+                      <button className={btnGhost} onClick={() => setSelecting(true)}>Select</button>
                     ) : (
                       <>
                         <button className={btnGhost} onClick={() => setSelected(new Set(shown.map((p) => p.id)))}>Select all ({shown.length})</button>
+                        <button className={btnGhost} disabled={selected.size === 0} onClick={() => setWebOpen(true)}>Add to website{selected.size ? ` (${selected.size})` : ''}</button>
                         <button className={`${btnGhost} text-red-600`} disabled={selected.size === 0} onClick={bulkDelete}>Delete{selected.size ? ` (${selected.size})` : ''}</button>
                         <button className={btnGhost} onClick={() => { setSelecting(false); setSelected(new Set()) }}>Cancel</button>
                       </>
@@ -1827,6 +1911,8 @@ export default function GalleryManagePage() {
                 <h2 className="font-fraunces text-3xl font-semibold text-ink">Download settings</h2>
                 <div className="mt-2" />
                 <SwitchRow title="Photo download" hint="Let visitors download photos from the gallery." on={gallery.allow_downloads} onChange={(v) => saveSettings({ allow_downloads: v })} />
+                <SwitchRow title="High resolution" hint="Offer full-size downloads." on={gs.dlHigh !== false} onChange={(v) => setGs({ dlHigh: v })} />
+                <SwitchRow title="Web size" hint="Offer smaller downloads for sharing online." on={gs.dlWeb !== false} onChange={(v) => setGs({ dlWeb: v })} />
               </>
             )}
             {sTab === 'favorites' && (
@@ -1834,8 +1920,58 @@ export default function GalleryManagePage() {
                 <h2 className="font-fraunces text-3xl font-semibold text-ink">Favorites settings</h2>
                 <div className="mt-2" />
                 <SwitchRow title="Favorite photos" hint="Let visitors favorite photos. You'll see them under Client favorites." on={gs.favorites !== false} onChange={(v) => setGs({ favorites: v })} />
+                <SwitchRow title="Favorite notes" hint="Let clients add a note to photos they favorite." on={gs.favNotes !== false} onChange={(v) => setGs({ favNotes: v })} />
+                {gs.favorites !== false && gs.favNotes !== false && (
+                  <div className="-mt-2 mb-4 rounded-xl bg-paper px-4 py-3">
+                    <p className="text-sm font-medium text-ink">{favNotesList.length} {favNotesList.length === 1 ? 'note' : 'notes'} from clients</p>
+                    {favNotesList.length > 0 && (
+                      <ul className="mt-3 max-h-72 space-y-3 overflow-y-auto">
+                        {favNotesList.map((n, i) => {
+                          const ph = photos.find((p) => p.id === n.photo_id)
+                          const th = ph?.thumb_path ? thumbs[ph.thumb_path] : undefined
+                          return (
+                            <li key={i} className="flex items-start gap-3 text-xs text-ink-soft">
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              {th && <img src={th} alt="" className="h-12 w-12 shrink-0 rounded-lg object-cover" />}
+                              <span>{n.note}</span>
+                            </li>
+                          )
+                        })}
+                      </ul>
+                    )}
+                  </div>
+                )}
               </>
             )}
+          </div>
+        )}
+        {gallery && webOpen && (
+          <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4" onClick={() => { if (!webBusy) setWebOpen(false) }}>
+            <div className={`${card} max-h-[90vh] w-full max-w-md overflow-y-auto`} onClick={(e) => e.stopPropagation()}>
+              <div className="mb-4 flex items-center justify-between">
+                <p className="font-fraunces text-xl text-ink">Add to your website</p>
+                <button className="text-2xl leading-none text-ink-soft" onClick={() => setWebOpen(false)} aria-label="Close">×</button>
+              </div>
+              <p className="text-sm text-ink-soft">{selected.size} {selected.size === 1 ? 'photo' : 'photos'} selected. Copies go to your website, and this gallery stays private.</p>
+              <div className="mt-4 space-y-2">
+                <label className={'flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 text-sm transition ' + (webDest === 'library' ? 'border-twilight bg-twilight/10' : 'border-line bg-white/70 hover:border-twilight')}>
+                  <input type="radio" name="webdest" checked={webDest === 'library'} onChange={() => setWebDest('library')} className="accent-[var(--color-twilight)]" />
+                  <span className="min-w-0 flex-1"><span className="block font-medium text-ink">Website photos</span><span className="block text-xs text-ink-soft">Use them anywhere on your site</span></span>
+                </label>
+                {webGals.map((g) => (
+                  <label key={g.id} className={'flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 text-sm transition ' + (webDest === g.id ? 'border-twilight bg-twilight/10' : 'border-line bg-white/70 hover:border-twilight')}>
+                    <input type="radio" name="webdest" checked={webDest === g.id} onChange={() => setWebDest(g.id)} className="accent-[var(--color-twilight)]" />
+                    <span className="min-w-0 flex-1"><span className="block truncate font-medium text-ink">{g.title}</span><span className="block text-xs text-ink-soft">{g.n} of 50 photos</span></span>
+                  </label>
+                ))}
+                <label className={'flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 text-sm transition ' + (webDest === 'new' ? 'border-twilight bg-twilight/10' : 'border-line bg-white/70 hover:border-twilight')}>
+                  <input type="radio" name="webdest" checked={webDest === 'new'} onChange={() => setWebDest('new')} className="accent-[var(--color-twilight)]" />
+                  <span className="font-medium text-ink">New gallery</span>
+                </label>
+                {webDest === 'new' && <input value={webNew} onChange={(e) => setWebNew(e.target.value)} placeholder="Gallery name" className={input} />}
+              </div>
+              <button className={`${btn} mt-5 w-full`} disabled={!!webBusy || selected.size === 0} onClick={addToWebsite}>{webBusy || 'Add photos'}</button>
+            </div>
           </div>
         )}
         {gallery && accessOpen && (

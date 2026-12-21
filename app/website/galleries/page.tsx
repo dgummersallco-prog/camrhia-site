@@ -20,7 +20,7 @@ const btn = 'rounded-xl bg-twilight px-4 py-2.5 text-sm font-medium text-white t
 const btnGhost = 'rounded-xl border border-line px-3 py-2 text-sm text-ink transition hover:border-twilight disabled:opacity-40'
 const SUGGEST = ['Weddings', 'Engagements', 'Couples', 'Families', 'Seniors', 'Newborn', 'Maternity', 'Portraits', 'Branding']
 
-const MAX_PER_GALLERY = 24
+const MAX_PER_GALLERY = 50
 
 export default function WebsiteGalleries() {
   const [backHref, setBackHref] = useState('/website')

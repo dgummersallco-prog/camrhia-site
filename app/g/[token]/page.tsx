@@ -86,8 +86,24 @@ export default function GalleryViewPage() {
   const [emailErr, setEmailErr] = useState('')
   const [emailBusy, setEmailBusy] = useState(false)
   useEffect(() => { try { if (localStorage.getItem('g_email_' + token)) setEmailOk(true) } catch {} }, [token])
+  const [dlSize, setDlSize] = useState<'high' | 'web'>('high')
   const [brand, setBrand] = useState<Brand | null>(null)
   const [designPreview, setDesignPreview] = useState<GalleryDesign | null>(null)
+  const dlCfg = ((designPreview ?? data?.design ?? null) as unknown as { settings?: { dlHigh?: boolean; dlWeb?: boolean } } | null)?.settings ?? {}
+  const dlBoth = dlCfg.dlHigh !== false && dlCfg.dlWeb !== false
+  const dlSizeEff: 'high' | 'web' = dlCfg.dlHigh === false ? 'web' : dlCfg.dlWeb === false ? 'high' : dlSize
+  const favNotesOn = (((designPreview ?? data?.design ?? null) as unknown as { settings?: { favNotes?: boolean } } | null)?.settings?.favNotes) !== false
+  const [notes, setNotes] = useState<Record<string, string>>({})
+  useEffect(() => {
+    if (!data?.access) return
+    fetch(`/api/gallery/favorite-note?access=${encodeURIComponent(data.access)}&visitorId=${encodeURIComponent(visitorId())}`).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j?.notes) setNotes(j.notes as Record<string, string>) }).catch(() => {})
+  }, [data?.access])
+  async function saveNote(photoId: string, text: string) {
+    if (!data) return
+    const note = text.trim()
+    setNotes((n) => ({ ...n, [photoId]: note }))
+    await fetch('/api/gallery/favorite-note', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ access: data.access, photoId, note, visitorId: visitorId() }) }).catch(() => {})
+  }
   const [momentText, setMomentText] = useState<Record<string, string>>({})
   const [liveMoments, setLiveMoments] = useState<{ id: string; name: string; startId: string; line?: boolean }[] | null>(null)
   const [focusMode, setFocusMode] = useState(false)
@@ -223,7 +239,7 @@ export default function GalleryViewPage() {
         }
       }
 
-      const res = await fetch(`/api/gallery/download-all?access=${encodeURIComponent(data.access)}`)
+      const res = await fetch(`/api/gallery/download-all?access=${encodeURIComponent(data.access)}&size=${dlSizeEff}`)
       if (!res.ok) {
         throw new Error(res.status === 403 ? 'Downloads are turned off for this gallery.' : 'Could not prepare your download. Please try again.')
       }
@@ -1272,7 +1288,7 @@ export default function GalleryViewPage() {
   const current = openIndex !== null ? list[openIndex] : null
   const isTouch = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches
   async function savePhoto(p: { id: string; filename: string | null }) {
-    const url = `/api/gallery/download?access=${encodeURIComponent(data!.access)}&photo=${p.id}`
+    const url = `/api/gallery/download?access=${encodeURIComponent(data!.access)}&photo=${p.id}&size=${dlSizeEff}`
     if (isTouch) {
       try {
         const res = await fetch(url)
@@ -1306,7 +1322,7 @@ export default function GalleryViewPage() {
       const files: File[] = []
       for (const p of data.photos) {
         if (!ids.has(p.id)) continue
-        const res = await fetch(`/api/gallery/download?access=${encodeURIComponent(data.access)}&photo=${p.id}`)
+        const res = await fetch(`/api/gallery/download?access=${encodeURIComponent(data.access)}&photo=${p.id}&size=${dlSizeEff}`)
         if (!res.ok) throw new Error('Could not prepare your photos. Please try again.')
         const blob = await res.blob()
         const type = blob.type || 'image/jpeg'
@@ -2012,6 +2028,12 @@ coverSub ? bx('brand', { x: 450.5, y: 433.8, fs: 7.9, maxW: 147, track: 0.77, te
           <span data-gk="count" className="text-sm" style={{ color: pal.soft }}>{countText || `${data.photos.length} photos`}</span>
         )}
         <div className="flex items-center gap-2 text-sm">
+          {data.allowDownloads && list.length > 0 && dlBoth && (
+            <span className="flex items-center gap-1">
+              <button onClick={() => setDlSize('high')} className="rounded-full px-3 py-1.5 text-xs transition" style={pill(dlSize === 'high')}>High res</button>
+              <button onClick={() => setDlSize('web')} className="rounded-full px-3 py-1.5 text-xs transition" style={pill(dlSize === 'web')}>Web size</button>
+            </span>
+          )}
           {data.allowDownloads && list.length > 0 && (
             <button data-gk="download" onClick={() => downloadAll()} disabled={zip.busy} className="rounded-full px-4 py-1.5 transition disabled:opacity-60" style={pill(false)}>
               {zip.busy ? (zip.total ? `Zipping ${zip.done}/${zip.total}` : 'Preparing…') : onlyFavs ? 'Download favorites' : 'Download all'}
@@ -2107,7 +2129,7 @@ coverSub ? bx('brand', { x: 450.5, y: 433.8, fs: 7.9, maxW: 147, track: 0.77, te
             {data.allowDownloads && (
               <img
                 key={current.id}
-                src={`/api/gallery/download?access=${encodeURIComponent(data.access)}&photo=${current.id}`}
+                src={`/api/gallery/download?access=${encodeURIComponent(data.access)}&photo=${current.id}&size=${dlSizeEff}`}
                 alt=""
                 onLoad={() => setFullReady(current.id)}
                 onClick={(e) => e.stopPropagation()}
@@ -2125,6 +2147,11 @@ coverSub ? bx('brand', { x: 450.5, y: 433.8, fs: 7.9, maxW: 147, track: 0.77, te
               </button>
             )}
           </div>
+          {favNotesOn && favsOn && favs.has(current.id) && (
+            <div className="px-4 pb-4" onClick={(e) => e.stopPropagation()}>
+              <textarea key={current.id} defaultValue={notes[current.id] ?? ''} maxLength={500} rows={2} placeholder="Add a note about this photo" onBlur={(e) => void saveNote(current.id, e.target.value)} className="mx-auto block w-full max-w-xl rounded-xl border border-white/30 bg-white/10 px-4 py-3 text-sm text-white placeholder-white/50 outline-none focus:border-white/60" />
+            </div>
+          )}
         </div>
       )}
     </div>
