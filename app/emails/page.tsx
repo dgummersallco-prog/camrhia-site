@@ -293,20 +293,18 @@ export default function EmailsPage() {
           </div>
 
           <div className="lg:sticky lg:top-6 lg:self-start">
-            <div className="rounded-2xl border border-line bg-card p-4">
-              <div className="mb-3 flex items-center justify-between">
-                <span className="text-sm font-medium text-ink">Preview</span>
-                <div className="flex gap-1">
-                  <button type="button" onClick={() => setPhone(true)} className={`rounded-full border px-3 py-1 text-xs ${phone ? 'border-twilight text-twilight' : 'border-line text-ink-soft'}`}>Phone</button>
-                  <button type="button" onClick={() => setPhone(false)} className={`rounded-full border px-3 py-1 text-xs ${!phone ? 'border-twilight text-twilight' : 'border-line text-ink-soft'}`}>Computer</button>
+            {preview && (
+              <div className={'mx-auto max-w-full ' + (phone ? 'w-[390px]' : 'w-full')}>
+                <div className="mb-2 flex items-center justify-between">
+                  <p className="font-mono text-xs uppercase tracking-widest text-ink-soft/60">Live preview</p>
+                  <div className="flex gap-1">
+                    <button type="button" onClick={() => setPhone(true)} className={'rounded-full border px-3 py-1 text-xs ' + (phone ? 'border-twilight text-twilight' : 'border-line text-ink-soft')}>Phone</button>
+                    <button type="button" onClick={() => setPhone(false)} className={'rounded-full border px-3 py-1 text-xs ' + (!phone ? 'border-twilight text-twilight' : 'border-line text-ink-soft')}>Computer</button>
+                  </div>
                 </div>
+                <iframe title="Email preview" srcDoc={preview.html} className={'block h-[720px] w-full overflow-hidden bg-white ' + (phone ? 'rounded-[44px] border-[6px] border-[#3a3438]' : 'rounded-2xl border border-line')} />
               </div>
-              {preview && (
-                <>
-                <iframe title="Email preview" srcDoc={preview.html} className="mx-auto block rounded-lg border border-line bg-white" style={{ width: phone ? 320 : '100%', maxWidth: '100%', height: 640 }} />
-                </>
-              )}
-            </div>
+            )}
             {preview && (
               <div className="mt-3 flex items-center justify-center gap-3">
                 <button type="button" disabled={testBusy} onClick={sendTest} className="rounded-full bg-twilight px-8 py-3 text-base font-medium text-white transition hover:opacity-90 disabled:opacity-60">{testBusy ? 'Sending...' : 'Send me a test'}</button>
