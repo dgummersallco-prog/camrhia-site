@@ -10,7 +10,6 @@ import { makeVersions } from '@/lib/galleryImages'
 import { getBoard, starter, blank, newItem, hasBoard, galleryStarter, exploreStarter } from '@/lib/aboutCanvas'
 import type { CItem } from '@/lib/aboutCanvas'
 import { DashboardHeader } from '@/app/components/DashboardHeader'
-import { SubTabs } from '@/app/components/SubTabs'
 import CamiDesigner from './CamiDesigner'
 import { FONT_OPTIONS, PAIR_PRESETS, NAV_DEFAULTS, DEFAULT_TITLES, resolveTheme } from '@/lib/siteTheme'
 import { HexColorPicker } from 'react-colorful'
@@ -1680,7 +1679,6 @@ export default function WebsitePage() {
       <style>{SLIDER_CSS}</style>
       <link rel="stylesheet" href={ALL_FONTS_HREF} />
       <DashboardHeader active="website" hideNav />
-      <SubTabs group="website" active="design" floating />
       <main className="px-6 py-8">
         {!form || !T ? (
           <p className="text-sm text-ink-soft">{message ?? 'Loading…'}</p>

@@ -1,5 +1,6 @@
 'use client'
 
+import SearchPanel from './SearchPanel'
 import { useState, useRef } from 'react'
 import { PageHeader } from '@/app/components/PageHeader'
 import { type Struct, type Links, cleanStruct } from './PageBuilder'
@@ -266,35 +267,7 @@ function CamriSetupInner({ styles, palettes, typeSets, pages, fam, structure, li
               <button type="button" onClick={() => setStep(1)} className="rounded-full bg-twilight px-7 py-3 text-sm font-medium text-white transition hover:opacity-90">Let&apos;s start</button>
               {backTo > 0 && (<button type="button" onClick={() => setStep(backTo)} className="rounded-full border border-black/15 bg-white px-6 py-3 text-sm text-ink transition hover:bg-black/5">Continue where you left off</button>)}
             </div>
-            <div className="mt-12 rounded-3xl border border-black/10 bg-white/70 p-6">
-              <h2 className="font-fraunces text-2xl text-ink">Show up on Google</h2>
-              <div className="mt-4 grid gap-6 md:grid-cols-2">
-                <div>
-                  <p className="font-mono text-xs uppercase tracking-widest text-ink-soft/60">We do this for you</p>
-                  <ul className="mt-3 space-y-2 text-sm text-ink">
-                    <li>A page title and description on every page, built from your studio name and city.</li>
-                    <li>A description on every gallery photo.</li>
-                    <li>Local business details, so Google knows where you work.</li>
-                    <li>A sitemap once you connect your own domain.</li>
-                  </ul>
-                </div>
-                <div>
-                  <p className="font-mono text-xs uppercase tracking-widest text-ink-soft/60">Your part</p>
-                  <ul className="mt-3 space-y-2 text-sm text-ink">
-                    <li>Put your city in your headline and your about text.</li>
-                    <li>Claim your free Google Business Profile.</li>
-                    <li>Connect your own domain. <a href="/domains" className="underline">Open Domains</a></li>
-                  </ul>
-                </div>
-              </div>
-              <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-black/10 pt-5">
-                <div>
-                  <p className="font-mono text-xs uppercase tracking-widest text-ink-soft/60">We track it for you</p>
-                  <p className="mt-2 text-sm text-ink">Once your site is live, you see your visitors, where they came from, your most viewed pages, and how many came from search engines.</p>
-                </div>
-                <a href="/website/search" className="shrink-0 rounded-full border border-black/15 bg-white px-5 py-2.5 text-sm text-ink transition hover:bg-black/5">See your numbers</a>
-              </div>
-            </div>
+            <div className="mt-12"><SearchPanel /></div>
           </div>
         )}
 
