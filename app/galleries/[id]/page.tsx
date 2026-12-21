@@ -1405,6 +1405,41 @@ export default function GalleryManagePage() {
                 {isPublished && coupleUserId && !openedAt && <button type="button" onClick={sendReminder} className="mt-2 w-full rounded-xl border border-line bg-white/70 px-4 py-2 text-sm text-ink transition hover:border-twilight">Send reminder</button>}
               </div>
               <div className="mt-6 border-t border-line pt-5">
+                <section
+                  className={`rounded-2xl border-2 border-dashed p-4 text-center transition ${dragging ? 'border-twilight bg-twilight/5' : 'border-line bg-white/60'}`}
+                  onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
+                  onDragLeave={() => setDragging(false)}
+                  onDrop={onDrop}
+                >
+                  <p className="font-fraunces text-lg text-ink">Add photos</p>
+                  <p className="mt-1 text-xs text-ink-soft">Drop photos or a whole folder here. JPG, PNG, WebP, HEIC and RAW, up to 250 MB each. Keep this tab open until they finish.</p>
+                  <input
+                    ref={fileInput}
+                    type="file"
+                    multiple
+                    accept="image/jpeg,image/png,image/webp,.heic,.heif,.cr2,.cr3,.crw,.nef,.nrw,.arw,.srf,.sr2,.dng,.orf,.rw2,.raf,.pef,.3fr,.erf,.kdc,.mrw,.raw,.rwl,.iiq"
+                    className="hidden"
+                    onChange={(e) => { if (e.target.files) uploadFiles(Array.from(e.target.files)); e.target.value = '' }}
+                  />
+                  <input
+                    ref={folderInput}
+                    type="file"
+                    multiple
+                    className="hidden"
+                    {...({ webkitdirectory: '' } as Record<string, string>)}
+                    onChange={(e) => { if (e.target.files) uploadFiles(Array.from(e.target.files)); e.target.value = '' }}
+                  />
+                  <div className="mt-3 flex flex-col gap-2">
+                    <button className={`${btn} w-full`} disabled={active} onClick={() => fileInput.current?.click()}>
+                      {active ? 'Uploading…' : 'Choose photos'}
+                    </button>
+                    <button className={`${btnGhost} w-full`} disabled={active} onClick={() => folderInput.current?.click()}>
+                      Choose folder
+                    </button>
+                  </div>
+                </section>
+              </div>
+              <div className="mt-6 border-t border-line pt-5">
                 <p className="text-sm font-medium text-ink">Upload and storage</p>
                 <p className="mt-2 text-xs text-ink-soft">{photos.length} {photos.length === 1 ? 'photo' : 'photos'} · {(photos.reduce((n, p) => n + (p.size_bytes ?? 0), 0) / (1024 * 1024 * 1024)).toFixed(2)} GB</p>
                 {uploads.length > 0 && (
@@ -1553,42 +1588,6 @@ export default function GalleryManagePage() {
               {/* Left: upload + photos */}
               <div className="min-w-0">
 
-
-                <section
-                  className={`mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-dashed px-5 ${photos.length > 0 ? 'py-4' : 'py-10'} transition ${dragging ? 'border-twilight bg-twilight/5' : 'border-line bg-white/60'}`}
-                  onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
-                  onDragLeave={() => setDragging(false)}
-                  onDrop={onDrop}
-                >
-                  <div className="min-w-0">
-                    <p className="font-fraunces text-lg text-ink">Add photos</p>
-                    <p className="text-xs text-ink-soft">Drop photos or a whole folder here. JPG, PNG, WebP, HEIC and RAW, up to 250 MB each. Keep this tab open until they finish.</p>
-                  </div>
-                  <input
-                    ref={fileInput}
-                    type="file"
-                    multiple
-                    accept="image/jpeg,image/png,image/webp,.heic,.heif,.cr2,.cr3,.crw,.nef,.nrw,.arw,.srf,.sr2,.dng,.orf,.rw2,.raf,.pef,.3fr,.erf,.kdc,.mrw,.raw,.rwl,.iiq"
-                    className="hidden"
-                    onChange={(e) => { if (e.target.files) uploadFiles(Array.from(e.target.files)); e.target.value = '' }}
-                  />
-                  <input
-                    ref={folderInput}
-                    type="file"
-                    multiple
-                    className="hidden"
-                    {...({ webkitdirectory: '' } as Record<string, string>)}
-                    onChange={(e) => { if (e.target.files) uploadFiles(Array.from(e.target.files)); e.target.value = '' }}
-                  />
-                  <div className="flex gap-2">
-                    <button className={btn} disabled={active} onClick={() => fileInput.current?.click()}>
-                      {active ? 'Uploading…' : 'Choose photos'}
-                    </button>
-                    <button className={btnGhost} disabled={active} onClick={() => folderInput.current?.click()}>
-                      Choose folder
-                    </button>
-                  </div>
-                </section>
 
                 {uploads.length > 0 && (
                   <div className="mb-6">
