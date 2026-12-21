@@ -1,6 +1,6 @@
 'use client'
 
-import GalleryDesigner, { LayoutPicker } from './GalleryDesigner'
+import GalleryDesigner from './GalleryDesigner'
 import type { GalleryDesign } from '@/lib/galleryDesign'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -139,7 +139,7 @@ export default function GalleryManagePage() {
   const [favCounts, setFavCounts] = useState<Record<string, number>>({})
   const [uploads, setUploads] = useState<UploadItem[]>([])
   const [designOpen, setDesignOpen] = useState(false)
-  const [photoView, setPhotoView] = useState<'photos' | 'preview'>('photos')
+  const [dTab, setDTab] = useState<'layout' | 'cover'>('layout')
   useEffect(() => {
     const q = new URLSearchParams(window.location.search)
     if (q.get('design')) setDesignOpen(true)
@@ -1371,11 +1371,12 @@ export default function GalleryManagePage() {
           {gallery && (
             <nav className="mb-6 flex flex-col gap-1 border-b border-line pb-5">
               {[
-                { label: 'Photos', on: !designOpen && !shareOpen, n: 0, off: false, icon: <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="10" r="1.6" /><path d="M21 16l-5-5-8 8" /></svg> },
-                { label: 'Design', on: designOpen, n: 1, off: photos.length === 0, icon: <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"><path d="M12 3l2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4z" /></svg> },
-                { label: 'Settings', on: shareOpen, n: 2, off: photos.length === 0, icon: <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><circle cx="12" cy="12" r="3" /><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" /></svg> },
+                { label: 'Photos', on: !designOpen && !shareOpen, off: false, go: () => goStep(0), icon: <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="10" r="1.6" /><path d="M21 16l-5-5-8 8" /></svg> },
+                { label: 'Grid layouts', on: designOpen && dTab === 'layout', off: photos.length === 0, go: () => { setDTab('layout'); goStep(1) }, icon: <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5" /><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5" /><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5" /><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5" /></svg> },
+                { label: 'Cover design', on: designOpen && dTab === 'cover', off: photos.length === 0, go: () => { setDTab('cover'); goStep(1) }, icon: <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"><path d="M12 3l2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4z" /></svg> },
+                { label: 'Settings', on: shareOpen, off: photos.length === 0, go: () => goStep(2), icon: <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><circle cx="12" cy="12" r="3" /><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" /></svg> },
               ].map((it) => (
-                <button key={it.label} type="button" disabled={it.off} onClick={() => { if (it.n === 0 && !designOpen && !shareOpen) return; goStep(it.n) }} className={'flex items-center gap-3 rounded-xl px-4 py-3 text-left text-sm transition disabled:opacity-40 ' + (it.on ? 'bg-twilight/10 font-medium text-ink' : 'text-ink-soft hover:bg-white/70 hover:text-ink')}>
+                <button key={it.label} type="button" disabled={it.off} onClick={() => { if (!it.on) it.go() }} className={'flex items-center gap-3 rounded-xl px-4 py-3 text-left text-sm transition disabled:opacity-40 ' + (it.on ? 'bg-twilight/10 font-medium text-ink' : 'text-ink-soft hover:bg-white/70 hover:text-ink')}>
                   <span className={it.on ? 'text-twilight' : ''}>{it.icon}</span>{it.label}
                 </button>
               ))}
@@ -1391,20 +1392,6 @@ export default function GalleryManagePage() {
                   onChange={(e) => setTitle(e.target.value)}
                   onBlur={() => { if (title.trim() && title.trim() !== gallery.title) saveSettings({ title: title.trim() }) }}
                   className={input}
-                />
-              </div>
-              <div className="mt-6 border-t border-line pt-5">
-                <LayoutPicker
-                  design={gallery.design}
-                  onPatch={async (patch) => {
-                    const sb = supabase
-                    if (!sb || !gallery) return
-                    const design = { ...(gallery.design ?? {}), ...patch }
-                    const { error } = await sb.from('galleries').update({ design }).eq('id', gallery.id)
-                    if (error) { setMessage(error.message); return }
-                    setGallery({ ...gallery, design })
-                    setPhotoView('preview')
-                  }}
                 />
               </div>
               <div className="mt-6 border-t border-line pt-5">
@@ -1550,6 +1537,7 @@ export default function GalleryManagePage() {
                 onSend={() => setShareOpen(true)}
                 topOffset={topOff}
                 flushRef={designFlush}
+                mode={dTab}
                 leftHost={leftHost}
                 onAddSection={addSectionFromPreview}
                 onMoveSection={moveSectionTo}
@@ -1562,20 +1550,8 @@ export default function GalleryManagePage() {
             )}
 
             <div className={designOpen || shareOpen ? 'hidden' : ''}>
-              {photos.length > 0 && (
-                <div className="mb-5 inline-flex gap-1 rounded-full border border-black/10 bg-white/70 p-1">
-                  {([['photos', 'Photos'], ['preview', 'Preview']] as const).map(([k, l]) => (
-                    <button key={k} type="button" onClick={() => setPhotoView(k)} className={'rounded-full px-5 py-1.5 text-sm transition ' + (photoView === k ? 'bg-twilight text-white' : 'text-ink-soft hover:text-ink')}>{l}</button>
-                  ))}
-                </div>
-              )}
-              {photoView === 'preview' && photos.length > 0 && gallery && (
-                <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-sm" style={{ height: 'min(78vh, 760px)' }}>
-                  <iframe key={gallery.token + JSON.stringify(gallery.design ?? {})} src={`/g/${gallery.token}?preview=1`} title="Gallery preview" className="h-full w-full border-0" />
-                </div>
-              )}
               {/* Left: upload + photos */}
-              <div className={'min-w-0' + (photoView === 'preview' && photos.length > 0 ? ' hidden' : '')}>
+              <div className="min-w-0">
 
 
                 <section

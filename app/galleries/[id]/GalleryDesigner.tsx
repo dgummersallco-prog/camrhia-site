@@ -77,16 +77,16 @@ const PHOTO_SHAPES: { k: string; label: string; svg: ReactNode }[] = [
   { k: 'heart', label: 'Heart', svg: <path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.5-7 10-7 10z" /> },
 ]
 
-export default function GalleryDesigner({ galleryId, token, title, initial, coverUrl, photoChoices, coverPhotoId, onPickCover, onClose, onSaved, onSend, topOffset, flushRef, leftHost, onAddSection, onMoveSection, onMovePhoto, onSectionLine, onRemoveSection, onRenameSection }: {
+export default function GalleryDesigner({ galleryId, token, title, initial, coverUrl, photoChoices, coverPhotoId, onPickCover, mode, onClose, onSaved, onSend, topOffset, flushRef, leftHost, onAddSection, onMoveSection, onMovePhoto, onSectionLine, onRemoveSection, onRenameSection }: {
   galleryId: string; token: string; title: string; initial: GalleryDesign | null; coverUrl?: string
-  photoChoices?: { id: string; url: string }[]; coverPhotoId?: string | null; onPickCover?: (id: string) => void
+  photoChoices?: { id: string; url: string }[]; coverPhotoId?: string | null; onPickCover?: (id: string) => void; mode?: 'cover' | 'layout'
   onClose: () => void; onSaved: (d: GalleryDesign) => void; onSend?: () => void; topOffset?: number; flushRef?: { current: (() => void) | null }; leftHost?: HTMLElement | null
   onAddSection?: (pid?: string) => Promise<{ id: string; moments: SecM[] } | null>; onMoveSection?: (id: string, pid: string) => Promise<SecM[] | null>; onMovePhoto?: (id: string, to: string, nb?: string) => Promise<string[] | null>; onSectionLine?: (id: string, on: boolean) => Promise<SecM[] | null>; onRemoveSection?: (id: string) => Promise<SecM[] | null>; onRenameSection?: (id: string, name: string) => void
 }) {
   const [d, setD] = useState<GalleryDesign>(initial ?? {})
   const [device, setDevice] = useState<'desktop' | 'phone'>('desktop')
   const [slot, setSlot] = useState('main')
-  const [tab, setTab] = useState<'cover' | 'layout' | 'color' | 'spacing'>('cover')
+  const tab: 'cover' | 'layout' | 'color' | 'spacing' = mode === 'layout' ? 'layout' : 'cover'
   const [advOpen, setAdvOpen] = useState(false)
   const [saving, setSaving] = useState(false)
   const [err, setErr] = useState<string | null>(null)
@@ -500,11 +500,6 @@ export default function GalleryDesigner({ galleryId, token, title, initial, cove
         <h2 className="font-fraunces text-2xl font-semibold text-ink">Style this gallery</h2>
         <p className="mb-6 truncate text-sm text-ink-soft">{title}</p>
         {err && <p className="mb-4 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{err}</p>}
-        <div className="mb-5 grid grid-cols-2 gap-1 rounded-full border border-black/10 bg-white/70 p-1">
-          {([['cover', 'Cover'], ['color', 'Color']] as const).map(([k, l]) => (
-            <button key={k} type="button" onClick={() => setTab(k)} className={'rounded-full px-2 py-1.5 text-xs transition ' + (tab === k ? 'bg-twilight text-white' : 'text-ink-soft hover:text-ink')}>{l}</button>
-          ))}
-        </div>
 
 
         {tab === 'cover' && (
@@ -588,7 +583,7 @@ export default function GalleryDesigner({ galleryId, token, title, initial, cove
 
           </>
         )}
-        {tab === 'color' && (
+        {false && (
           <>
         <p className={head + ' mt-2'}>Color</p>
         <div className="mt-3 grid grid-cols-3 gap-2">
@@ -609,7 +604,7 @@ export default function GalleryDesigner({ galleryId, token, title, initial, cove
 
           </>
         )}
-        {tab === 'spacing' && (
+        {tab === 'layout' && (
           <>
         <p className={head + ' mt-2'}>Photo settings</p>
         <div className="mt-3 space-y-3 rounded-lg border border-line bg-white p-3">
