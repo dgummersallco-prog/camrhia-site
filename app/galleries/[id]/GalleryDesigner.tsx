@@ -523,7 +523,6 @@ export default function GalleryDesigner({ galleryId, token, title, initial, cove
         {photoChoices && photoChoices.length > 0 && onPickCover && (
           <>
             <p className={head + ' mt-8'}>Cover photo</p>
-            <p className="mt-2 text-xs text-ink-soft">Hover a photo in the gallery and press Set as cover.</p>
             <div className="mt-3 grid grid-cols-5 gap-2">
               {[...(slotKeys.length > 0 ? slotKeys : ['main']), ...phKeys].map((k) => {
                 const pid = k === 'main' ? coverPhotoId : eff.slots[k]
@@ -537,6 +536,19 @@ export default function GalleryDesigner({ galleryId, token, title, initial, cove
                     ) : (
                       <span className="text-lg text-ink-soft">+</span>
                     )}
+                  </button>
+                )
+              })}
+            </div>
+            <p className={head + ' mt-6'}>Choose photo</p>
+            <div className="mt-3 grid grid-cols-4 gap-2">
+              {photoChoices.map((c) => {
+                const cur = (slotKeys.length > 0 || phKeys.includes(curSlot)) ? curSlot : 'main'
+                const sel = (cur === 'main' ? coverPhotoId : eff.slots[cur]) === c.id
+                return (
+                  <button key={c.id} type="button" onClick={() => pickCover(c.id)} className={`aspect-square overflow-hidden rounded-lg border-2 bg-paper transition ${sel ? 'border-twilight ring-2 ring-twilight/40' : 'border-line hover:border-twilight'}`}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={c.url} alt="" className="h-full w-full object-cover" draggable={false} />
                   </button>
                 )
               })}

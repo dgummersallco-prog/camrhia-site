@@ -139,6 +139,7 @@ export default function GalleryManagePage() {
   const [favCounts, setFavCounts] = useState<Record<string, number>>({})
   const [uploads, setUploads] = useState<UploadItem[]>([])
   const [designOpen, setDesignOpen] = useState(false)
+  const [photoView, setPhotoView] = useState<'photos' | 'preview'>('photos')
   useEffect(() => {
     const q = new URLSearchParams(window.location.search)
     if (q.get('design')) setDesignOpen(true)
@@ -1402,6 +1403,7 @@ export default function GalleryManagePage() {
                     const { error } = await sb.from('galleries').update({ design }).eq('id', gallery.id)
                     if (error) { setMessage(error.message); return }
                     setGallery({ ...gallery, design })
+                    setPhotoView('preview')
                   }}
                 />
               </div>
@@ -1560,8 +1562,20 @@ export default function GalleryManagePage() {
             )}
 
             <div className={designOpen || shareOpen ? 'hidden' : ''}>
+              {photos.length > 0 && (
+                <div className="mb-5 inline-flex gap-1 rounded-full border border-black/10 bg-white/70 p-1">
+                  {([['photos', 'Photos'], ['preview', 'Preview']] as const).map(([k, l]) => (
+                    <button key={k} type="button" onClick={() => setPhotoView(k)} className={'rounded-full px-5 py-1.5 text-sm transition ' + (photoView === k ? 'bg-twilight text-white' : 'text-ink-soft hover:text-ink')}>{l}</button>
+                  ))}
+                </div>
+              )}
+              {photoView === 'preview' && photos.length > 0 && gallery && (
+                <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-sm" style={{ height: 'min(78vh, 760px)' }}>
+                  <iframe key={gallery.token + JSON.stringify(gallery.design ?? {})} src={`/g/${gallery.token}?preview=1`} title="Gallery preview" className="h-full w-full border-0" />
+                </div>
+              )}
               {/* Left: upload + photos */}
-              <div className="min-w-0">
+              <div className={'min-w-0' + (photoView === 'preview' && photos.length > 0 ? ' hidden' : '')}>
 
 
                 <section
