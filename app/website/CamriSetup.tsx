@@ -287,6 +287,13 @@ function CamriSetupInner({ styles, palettes, typeSets, pages, fam, structure, li
                   </ul>
                 </div>
               </div>
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-black/10 pt-5">
+                <div>
+                  <p className="font-mono text-xs uppercase tracking-widest text-ink-soft/60">We track it for you</p>
+                  <p className="mt-2 text-sm text-ink">Once your site is live, you see your visitors, where they came from, your most viewed pages, and how many came from search engines.</p>
+                </div>
+                <a href="/website/search" className="shrink-0 rounded-full border border-black/15 bg-white px-5 py-2.5 text-sm text-ink transition hover:bg-black/5">See your numbers</a>
+              </div>
             </div>
           </div>
         )}
