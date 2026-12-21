@@ -17,6 +17,15 @@ export const PAGE_HELP: Record<string, { title: string; steps: string[] }> = {
       'Use the tabs to see upcoming, editing and delivered work, and search to find a client, venue or city.',
     ],
   },
+  search: {
+    title: 'Search, explained',
+    steps: [
+      'Google reads the titles, descriptions and photo descriptions on your site. Camrhia fills these in for you.',
+      'The first list shows what Google can see right now. Nothing here is a grade.',
+      'Visitors counts people who open your site, where they came from, and which pages they looked at. It counts from the day this was turned on.',
+      'The things that help most are adding your city, writing your about text, and connecting your own domain.',
+    ],
+  },
   website: {
     title: 'Your website, explained',
     steps: [

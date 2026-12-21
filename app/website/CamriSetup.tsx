@@ -147,10 +147,10 @@ function CamriSetupInner({ styles, palettes, typeSets, pages, fam, structure, li
   onFinish: (kit: Kit, structure: Struct, links: Links, designs: Record<string, string>) => Promise<void>
   onSkip: () => void
 }) {
-  const [step, setStep] = useState<number>(() => startStep ?? 0)
+  const [step, setStep] = useState<number>(() => 0)
   const stepRef = useRef(step)
   stepRef.current = step
-  const [backTo, setBackTo] = useState<number>(() => { try { const raw = window.localStorage.getItem('camriStep2'); const v = Number(raw); if (raw !== null && Number.isInteger(v) && v >= 1 && v <= 4) return v } catch {} return 0 })
+  const [backTo, setBackTo] = useState<number>(() => { try { const raw = window.localStorage.getItem('camriStep2'); const v = Number(raw); if (raw !== null && Number.isInteger(v) && v >= 1 && v <= 4) return v } catch {} return startStep && startStep > 0 ? startStep : 0 })
   useLayoutEffect(() => { const h = () => { if (stepRef.current > 0) setBackTo(stepRef.current); setStep(0) }; window.addEventListener('camri-home', h); return () => window.removeEventListener('camri-home', h) }, [])
   useLayoutEffect(() => { (window as any).__camriStep = step; window.dispatchEvent(new CustomEvent('camri-step', { detail: step })) }, [step])
   useLayoutEffect(() => () => { (window as any).__camriStep = -1; window.dispatchEvent(new CustomEvent('camri-step', { detail: -1 })) }, [])
