@@ -500,8 +500,8 @@ export default function GalleryDesigner({ galleryId, token, title, initial, cove
         <h2 className="font-fraunces text-2xl font-semibold text-ink">Style this gallery</h2>
         <p className="mb-6 truncate text-sm text-ink-soft">{title}</p>
         {err && <p className="mb-4 rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700">{err}</p>}
-        <div className="mb-5 grid grid-cols-4 gap-1 rounded-full border border-black/10 bg-white/70 p-1">
-          {([['cover', 'Cover'], ['layout', 'Layout'], ['color', 'Color'], ['spacing', 'Spacing']] as const).map(([k, l]) => (
+        <div className="mb-5 grid grid-cols-2 gap-1 rounded-full border border-black/10 bg-white/70 p-1">
+          {([['cover', 'Cover'], ['color', 'Color']] as const).map(([k, l]) => (
             <button key={k} type="button" onClick={() => setTab(k)} className={'rounded-full px-2 py-1.5 text-xs transition ' + (tab === k ? 'bg-twilight text-white' : 'text-ink-soft hover:text-ink')}>{l}</button>
           ))}
         </div>
@@ -622,7 +622,7 @@ export default function GalleryDesigner({ galleryId, token, title, initial, cove
 
       <div className="flex min-w-0 flex-1 flex-col pb-1">
         <div style={TB_CARD} className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 rounded-2xl px-5 py-4">
-          <div className={'flex-wrap items-end gap-x-4 gap-y-2 ' + (advOpen ? 'flex' : 'hidden')}>
+          <div className="flex flex-wrap items-end gap-x-4 gap-y-2">
             {!['ticket', 'stack'].includes(eff.cover) && <div className="w-36"><ColorInput float label="Cover" value={eff.coverPal.bg} onChange={(v) => change({ coverBg: v })} /></div>}
             <div className="w-36"><ColorInput float label="Page" value={eff.pal.bg} onChange={(v) => change({ bg: v })} /></div>
             <div className="w-36"><ColorInput float label="Accent" value={eff.pal.accent} onChange={(v) => change({ accent: v })} /></div>
@@ -678,7 +678,6 @@ export default function GalleryDesigner({ galleryId, token, title, initial, cove
             </div>
           </div>
           <div className="ml-auto flex flex-wrap items-center gap-2">
-            <button type="button" onClick={() => setAdvOpen((o) => !o)} style={TB_PILL} className="inline-flex h-[41px] items-center gap-2 rounded-xl px-4 text-sm text-ink transition hover:brightness-[0.98]">Customize<span className="text-ink-soft">{advOpen ? <>&#9652;</> : <>&#9662;</>}</span></button>
             <button type="button" onClick={undo} disabled={histN === 0} style={TB_PILL} className="inline-flex h-[41px] items-center gap-2 rounded-xl px-4 text-sm text-ink transition hover:brightness-[0.98] disabled:cursor-default disabled:opacity-40"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" /></svg>Undo</button>
           <div style={TB_PILL} className="flex h-[41px] overflow-hidden rounded-xl p-[4px] text-sm">
             {(['desktop', 'phone'] as const).map((x) => (
@@ -785,6 +784,36 @@ export default function GalleryDesigner({ galleryId, token, title, initial, cove
             </div>
           )}
         </div>
+      </div>
+    </div>
+  )
+}
+
+export function LayoutPicker({ design, onPatch }: { design: unknown; onPatch: (patch: Partial<GalleryDesign>) => void }) {
+  const eff = resolveDesign((design ?? {}) as GalleryDesign)
+  const [gap, setGap] = useState<number>(eff.look.gap)
+  const [radius, setRadius] = useState<number>(eff.look.radius)
+  const ringCls = 'border-twilight ring-2 ring-twilight'
+  const headCls = 'text-xs font-semibold uppercase tracking-[0.18em] text-ink-soft'
+  return (
+    <div>
+      <p className={headCls}>Photo layout</p>
+      <div className="mt-3 grid grid-cols-2 gap-2">
+        {LAYOUTS.map((l) => (
+          <button key={l.k} type="button" onClick={() => onPatch({ layout: l.k, ...(LAYOUT_PRESETS[l.k] ?? {}) })} className={'rounded-lg border bg-white p-1.5 text-center transition hover:bg-paper ' + (eff.layout === l.k ? ringCls : 'border-line')}>
+            <div className="overflow-hidden rounded border border-black/5">{HAS_PNG.has(l.k) ? (/* eslint-disable-next-line @next/next/no-img-element */ <img src={'/gallery-layout/' + l.k + '.png'} alt="" className="block aspect-[3/2] w-full object-cover object-top" />) : <LayoutThumb k={l.k} />}</div>
+            <span className="mt-1 block text-[11px] text-ink">{l.name}</span>
+          </button>
+        ))}
+      </div>
+      <p className={headCls + ' mt-6'}>Spacing</p>
+      <div className="mt-3 space-y-3 rounded-lg border border-line bg-white p-3">
+        <label className="block text-sm font-medium text-ink">Space between photos
+          <input type="range" min={0} max={48} value={gap} onChange={(e) => setGap(Number(e.target.value))} onPointerUp={() => onPatch({ gap })} onKeyUp={() => onPatch({ gap })} className="mt-1 w-full accent-[var(--color-twilight)]" />
+        </label>
+        <label className="block text-sm font-medium text-ink">Rounded corners
+          <input type="range" min={0} max={40} value={radius} onChange={(e) => setRadius(Number(e.target.value))} onPointerUp={() => onPatch({ radius })} onKeyUp={() => onPatch({ radius })} className="mt-1 w-full accent-[var(--color-twilight)]" />
+        </label>
       </div>
     </div>
   )

@@ -1,6 +1,6 @@
 'use client'
 
-import GalleryDesigner from './GalleryDesigner'
+import GalleryDesigner, { LayoutPicker } from './GalleryDesigner'
 import type { GalleryDesign } from '@/lib/galleryDesign'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -1367,6 +1367,19 @@ export default function GalleryManagePage() {
 
       <div className="flex flex-col gap-6 px-6 py-6 lg:flex-row">
         <aside className="flex w-full shrink-0 flex-col overflow-y-auto rounded-2xl border border-line bg-white/50 px-5 pb-8 pt-6 lg:sticky lg:top-6 lg:h-[calc(100vh-3rem)] lg:w-[320px]">
+          {gallery && (
+            <nav className="mb-6 flex flex-col gap-1 border-b border-line pb-5">
+              {[
+                { label: 'Photos', on: !designOpen && !shareOpen, n: 0, off: false, icon: <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"><rect x="3" y="4" width="18" height="16" rx="2" /><circle cx="9" cy="10" r="1.6" /><path d="M21 16l-5-5-8 8" /></svg> },
+                { label: 'Design', on: designOpen, n: 1, off: photos.length === 0, icon: <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round"><path d="M12 3l2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4z" /></svg> },
+                { label: 'Settings', on: shareOpen, n: 2, off: photos.length === 0, icon: <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><circle cx="12" cy="12" r="3" /><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1" /></svg> },
+              ].map((it) => (
+                <button key={it.label} type="button" disabled={it.off} onClick={() => { if (it.n === 0 && !designOpen && !shareOpen) return; goStep(it.n) }} className={'flex items-center gap-3 rounded-xl px-4 py-3 text-left text-sm transition disabled:opacity-40 ' + (it.on ? 'bg-twilight/10 font-medium text-ink' : 'text-ink-soft hover:bg-white/70 hover:text-ink')}>
+                  <span className={it.on ? 'text-twilight' : ''}>{it.icon}</span>{it.label}
+                </button>
+              ))}
+            </nav>
+          )}
           <div ref={setLeftHost} className="flex flex-col" />
           {gallery && !designOpen && !shareOpen && (
             <div>
@@ -1377,6 +1390,19 @@ export default function GalleryManagePage() {
                   onChange={(e) => setTitle(e.target.value)}
                   onBlur={() => { if (title.trim() && title.trim() !== gallery.title) saveSettings({ title: title.trim() }) }}
                   className={input}
+                />
+              </div>
+              <div className="mt-6 border-t border-line pt-5">
+                <LayoutPicker
+                  design={gallery.design}
+                  onPatch={async (patch) => {
+                    const sb = supabase
+                    if (!sb || !gallery) return
+                    const design = { ...(gallery.design ?? {}), ...patch }
+                    const { error } = await sb.from('galleries').update({ design }).eq('id', gallery.id)
+                    if (error) { setMessage(error.message); return }
+                    setGallery({ ...gallery, design })
+                  }}
                 />
               </div>
               <div className="mt-6 border-t border-line pt-5">
@@ -1503,7 +1529,7 @@ export default function GalleryManagePage() {
 
             {gallery && (
               <div ref={barRef}>
-                <div className="mb-8">{stepsBar(designOpen ? 1 : shareOpen ? 2 : 0, { photos: () => goStep(0), style: () => goStep(1), publish: () => goStep(2) })}</div>
+                <div className="mb-4" />
               </div>
             )}
             {message && !shareOpen && <p className="mb-4 text-sm text-twilight">{message}</p>}
