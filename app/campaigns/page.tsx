@@ -345,7 +345,7 @@ export default function CampaignsPage() {
                     <button type="button" onClick={() => setPhone(false)} className={'rounded-full border px-3 py-1 text-xs ' + (!phone ? 'border-twilight text-twilight' : 'border-line text-ink-soft')}>Computer</button>
                   </div>
                 </div>
-                <iframe title="Campaign preview" srcDoc={preview} className={'block h-[720px] w-full overflow-hidden bg-white ' + (phone ? 'rounded-[44px] border-[6px] border-[#3a3438]' : 'rounded-2xl border border-line')} />
+                <iframe title="Campaign preview" srcDoc={preview} className={'block h-[720px] w-full overflow-hidden bg-white ' + (phone ? 'rounded-[32px] border-2 border-[#3a3438]' : 'rounded-2xl border border-line')} />
               </div>
               <div className="mt-3 flex justify-center">
                 <button type="button" disabled={busy || !subject.trim() || !body.trim()} onClick={sendTest} className="rounded-full border-2 border-twilight bg-card px-6 py-3 text-sm font-medium text-ink shadow-sm transition hover:bg-twilight hover:text-white disabled:opacity-50">Send me a test</button>
