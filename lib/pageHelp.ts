@@ -17,6 +17,15 @@ export const PAGE_HELP: Record<string, { title: string; steps: string[] }> = {
       'Use the tabs to see upcoming, editing and delivered work, and search to find a client, venue or city.',
     ],
   },
+  website: {
+    title: 'Your website, explained',
+    steps: [
+      'Pick the layouts you love and we build the first version of your site around them.',
+      'Then choose a look for each part, like your hero, galleries and about page.',
+      'Arrange everything, then publish. Your site works at a free camrhia address right away.',
+      'You can leave any time. Your picks are saved.',
+    ],
+  },
   goals: {
     title: 'Goal Setter, explained',
     steps: [
