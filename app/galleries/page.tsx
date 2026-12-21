@@ -327,8 +327,8 @@ export default function GalleriesPage() {
         </div>
 
         {showNew && (
-          <form onSubmit={createGallery} className="mb-8 rounded-2xl border border-line bg-white/60 p-5">
-            <p className="mb-4 font-fraunces text-lg font-semibold text-ink">New gallery</p>
+          <form onSubmit={createGallery} className="mb-10 rounded-3xl border border-black/10 bg-gradient-to-b from-white/90 to-white/50 p-8 shadow-[0_10px_40px_-18px_rgba(42,31,36,0.25)]">
+            <p className="mb-6 font-fraunces text-3xl text-ink">New gallery</p>
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label className="mb-1.5 block text-sm font-medium text-ink">Gallery name</label>
@@ -337,7 +337,7 @@ export default function GalleriesPage() {
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="e.g. The Cooks Wedding"
-                  className="w-full rounded-xl border border-line bg-paper px-4 py-2.5 text-sm text-ink placeholder:text-ink-soft/50 focus:border-twilight focus:outline-none focus:ring-2 focus:ring-twilight/25"
+                  className="w-full rounded-2xl border border-line bg-white px-5 py-3 text-sm text-ink placeholder:text-ink-soft/50 focus:border-twilight focus:outline-none focus:ring-2 focus:ring-twilight/25"
                 />
               </div>
               <div>
@@ -350,7 +350,7 @@ export default function GalleriesPage() {
                     const picked = sessions.find((x) => x.id === v)
                     if (picked?.names && !title.trim()) setTitle(picked.names)
                   }}
-                  className="w-full rounded-xl border border-line bg-paper px-3 py-2.5 text-sm text-ink focus:border-twilight focus:outline-none focus:ring-2 focus:ring-twilight/25"
+                  className="w-full rounded-2xl border border-line bg-white px-4 py-3 text-sm text-ink focus:border-twilight focus:outline-none focus:ring-2 focus:ring-twilight/25"
                 >
                   <option value="">No session yet</option>
                   {sessions.map((x) => (
@@ -368,17 +368,17 @@ export default function GalleriesPage() {
                 <button
                   type="button"
                   onClick={() => { setPhotoMode('upload'); setImportFrom('') }}
-                  className={'rounded-xl border p-4 text-left transition ' + (photoMode === 'upload' ? 'border-twilight bg-twilight/5' : 'border-line bg-paper hover:bg-white')}
+                  className={'rounded-2xl border p-5 text-left transition ' + (photoMode === 'upload' ? 'border-twilight bg-twilight/10 ring-2 ring-twilight/30' : 'border-black/10 bg-white/70 hover:bg-white')}
                 >
-                  <p className="text-sm font-medium text-ink">Upload from my computer</p>
+                  <p className="font-fraunces text-xl text-ink">Upload from my computer</p>
                   <p className="mt-1 text-xs text-ink-soft">Edited in Lightroom or any editor. You will pick your files on the next screen.</p>
                 </button>
                 <button
                   type="button"
                   onClick={() => setPhotoMode('import')}
-                  className={'rounded-xl border p-4 text-left transition ' + (photoMode === 'import' ? 'border-twilight bg-twilight/5' : 'border-line bg-paper hover:bg-white')}
+                  className={'rounded-2xl border p-5 text-left transition ' + (photoMode === 'import' ? 'border-twilight bg-twilight/10 ring-2 ring-twilight/30' : 'border-black/10 bg-white/70 hover:bg-white')}
                 >
-                  <p className="text-sm font-medium text-ink">Use edits from the Editing Room</p>
+                  <p className="font-fraunces text-xl text-ink">Use edits from the Editing Room</p>
                   <p className="mt-1 text-xs text-ink-soft">Copies the photos you kept. The original shoot stays in the Editing Room.</p>
                 </button>
               </div>
@@ -386,7 +386,7 @@ export default function GalleriesPage() {
                 <Select
                   value={importFrom}
                   onChange={(e) => setImportFrom(e.target.value)}
-                  className="mt-3 w-full rounded-xl border border-line bg-paper px-3 py-2.5 text-sm text-ink focus:border-twilight focus:outline-none focus:ring-2 focus:ring-twilight/25"
+                  className="mt-3 w-full rounded-2xl border border-line bg-white px-4 py-3 text-sm text-ink focus:border-twilight focus:outline-none focus:ring-2 focus:ring-twilight/25"
                 >
                   <option value="">Choose a shoot…</option>
                   {(rows ?? [])
@@ -404,11 +404,11 @@ export default function GalleriesPage() {
               <button
                 type="submit"
                 disabled={creating || !title.trim() || (photoMode === 'import' && !importFrom)}
-                className="whitespace-nowrap rounded-xl bg-twilight px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-50"
+                className="whitespace-nowrap rounded-full bg-twilight px-8 py-3 text-sm font-medium text-white shadow-[0_12px_28px_-12px_rgba(42,31,36,0.5)] transition hover:opacity-90 disabled:opacity-50"
               >
                 {creating ? 'Creating…' : 'Create gallery'}
               </button>
-              <button type="button" onClick={() => { setShowNew(false); setTitle(''); setSessionPick('') }} className="rounded-xl border border-line px-4 py-2.5 text-sm text-ink">
+              <button type="button" onClick={() => { setShowNew(false); setTitle(''); setSessionPick('') }} className="rounded-full border border-black/15 bg-white px-6 py-3 text-sm text-ink">
                 Cancel
               </button>
             </div>

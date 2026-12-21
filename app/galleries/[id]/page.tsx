@@ -1389,9 +1389,9 @@ export default function GalleryManagePage() {
                   className={input}
                 />
               </div>
-              <h2 className="mt-7 font-fraunces text-2xl font-semibold text-ink">Organize your photos</h2>
-              <p className="mt-1.5 text-sm leading-snug text-ink-soft">Choose how to sort this gallery.</p>
-              <div className="mt-5 grid grid-cols-2 gap-2.5">
+              <h2 className={'mt-7 font-fraunces text-2xl font-semibold text-ink' + (photos.length === 0 ? ' hidden' : '')}>Organize your photos</h2>
+              <p className={'mt-1.5 text-sm leading-snug text-ink-soft' + (photos.length === 0 ? ' hidden' : '')}>Choose how to sort this gallery.</p>
+              <div className={'mt-5 grid grid-cols-2 gap-2.5' + (photos.length === 0 ? ' hidden' : '')}>
                 {([['scenes', 'By scene', 'Groups photos into moments'], ['best', 'Best first', 'Strongest photos on top'], ['color', 'By color', 'Black and white, warm, bright'], ['name', 'By filename', 'Original shot order']] as const).map(([k, l, d]) => (
                   <button key={k} type="button" disabled={!!scan || photos.length === 0} onClick={() => pickOrg(k)} className={`rounded-2xl border p-3.5 text-left transition disabled:opacity-50 ${orgMode === k ? 'border-twilight bg-twilight/10 ring-1 ring-twilight' : 'border-line bg-white/70 hover:border-twilight hover:bg-white'}`}>
                     <span className="block text-sm font-medium text-ink">{l}</span>
@@ -1405,7 +1405,7 @@ export default function GalleryManagePage() {
                   <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-line"><div className="h-full bg-twilight transition-all" style={{ width: `${(scan.done / Math.max(1, scan.total)) * 100}%` }} /></div>
                 </div>
               )}
-              <div className="mt-6 border-t border-line pt-5">
+              <div className={'mt-6 border-t border-line pt-5' + (photos.length === 0 ? ' hidden' : '')}>
                 <p className="text-sm font-medium text-ink">Final check</p>
                 <p className="mt-1 text-xs text-ink-soft">A last look before you send it.</p>
                 <div className="mt-3 space-y-2">
