@@ -385,23 +385,13 @@ export default function GalleryManagePage() {
   }, [designOpen, shareOpen])
 
   const stepsBar = (active: number, nav: { photos: () => void; style: () => void; publish: () => void }) => (
-    <div className="grid overflow-hidden rounded-2xl border border-line bg-white/60 sm:grid-cols-3">
+    <div className="inline-flex rounded-full border border-black/10 bg-white/70 p-1 text-sm">
       {([
-        { label: 'Add photos', hint: 'Client-ready edited photos', done: photos.length > 0, go: nav.photos, off: false },
-        { label: 'Style', hint: 'Cover photo and photo layout', done: !!gallery?.design && Object.keys(gallery.design).length > 0, go: nav.style, off: photos.length === 0 },
-        { label: 'Publish and send', hint: openedAt ? `Opened by client ${new Date(openedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}` : 'Set a PIN, then send it to your client', done: !!openedAt || !!sentAt, go: nav.publish, off: photos.length === 0 },
-      ] as { label: string; hint: string; done: boolean; off: boolean; go: () => void }[]).map((st, i) => (
-        <button
-          key={st.label}
-          type="button"
-          disabled={st.off}
-          onClick={st.go}
-          className={'relative flex items-center gap-3 border-line px-5 py-4 text-left text-sm text-ink transition disabled:opacity-50 ' + (i > 0 ? 'border-t sm:border-l sm:border-t-0 ' : '') + (i === active ? 'bg-white' : 'hover:bg-white/80')}
-        >
-          <span className={'flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-medium ' + (st.done ? 'bg-twilight text-white' : i === active ? 'bg-twilight/15 text-twilight' : 'bg-line text-ink-soft')}>{st.done ? '✓' : i + 1}</span>
-          <span className="leading-tight"><span className="font-medium">{st.label}</span><span className="mt-0.5 block text-xs text-ink-soft">{st.hint}</span></span>
-          {i === active && <span className="absolute inset-x-0 bottom-0 h-0.5 bg-twilight" />}
-        </button>
+        { label: 'Photos', go: nav.photos, off: false },
+        { label: 'Design', go: nav.style, off: photos.length === 0 },
+        { label: 'Settings', go: nav.publish, off: photos.length === 0 },
+      ] as { label: string; off: boolean; go: () => void }[]).map((st, i) => (
+        <button key={st.label} type="button" disabled={st.off} onClick={st.go} className={'rounded-full px-6 py-2 transition disabled:opacity-40 ' + (i === active ? 'bg-twilight text-white' : 'text-ink-soft hover:text-ink')}>{st.label}</button>
       ))}
     </div>
   )
@@ -1389,86 +1379,6 @@ export default function GalleryManagePage() {
                   className={input}
                 />
               </div>
-              <h2 className={'mt-7 font-fraunces text-2xl font-semibold text-ink' + (photos.length === 0 ? ' hidden' : '')}>Organize your photos</h2>
-              <p className={'mt-1.5 text-sm leading-snug text-ink-soft' + (photos.length === 0 ? ' hidden' : '')}>Choose how to sort this gallery.</p>
-              <div className={'mt-5 grid grid-cols-2 gap-2.5' + (photos.length === 0 ? ' hidden' : '')}>
-                {([['scenes', 'By scene', 'Groups photos into moments'], ['best', 'Best first', 'Strongest photos on top'], ['color', 'By color', 'Black and white, warm, bright'], ['name', 'By filename', 'Original shot order']] as const).map(([k, l, d]) => (
-                  <button key={k} type="button" disabled={!!scan || photos.length === 0} onClick={() => pickOrg(k)} className={`rounded-2xl border p-3.5 text-left transition disabled:opacity-50 ${orgMode === k ? 'border-twilight bg-twilight/10 ring-1 ring-twilight' : 'border-line bg-white/70 hover:border-twilight hover:bg-white'}`}>
-                    <span className="block text-sm font-medium text-ink">{l}</span>
-                    <span className="mt-1 block text-xs leading-snug text-ink-soft">{d}</span>
-                  </button>
-                ))}
-              </div>
-              {scan && (
-                <div className="mt-4">
-                  <p className="text-xs text-ink-soft">Organizing {scan.done} of {scan.total}</p>
-                  <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-line"><div className="h-full bg-twilight transition-all" style={{ width: `${(scan.done / Math.max(1, scan.total)) * 100}%` }} /></div>
-                </div>
-              )}
-              <div className={'mt-6 border-t border-line pt-5' + (photos.length === 0 ? ' hidden' : '')}>
-                <p className="text-sm font-medium text-ink">Final check</p>
-                <p className="mt-1 text-xs text-ink-soft">A last look before you send it.</p>
-                <div className="mt-3 space-y-2">
-                  {([['dups', 'Find duplicates', 'Near-identical shots, best one kept'], ['flags', 'Blurry or closed eyes', 'Photos worth a second look'], ['social', 'Top 10 for social', 'Your strongest photos']] as const).map(([k, l, dsc]) => (
-                    <button key={k} type="button" disabled={!!scan || photos.length === 0} onClick={() => runCheck(k)} className={`w-full rounded-xl border px-3.5 py-3 text-left transition disabled:opacity-50 ${check?.kind === k ? 'border-twilight bg-twilight/10' : 'border-line bg-white/70 hover:border-twilight hover:bg-white'}`}>
-                      <span className="block text-sm font-medium text-ink">{l}</span>
-                      <span className="mt-0.5 block text-xs text-ink-soft">{dsc}</span>
-                    </button>
-                  ))}
-                </div>
-                {check && !scan && (
-                  <div className="mt-4">
-                    {check.kind === 'dups' && (() => {
-                      const gs = (check.groups ?? []).map((g) => ({ ...g, ids: liveIds(g.ids) })).filter((g) => g.ids.length > 1)
-                      return gs.length ? (
-                        <ul className="space-y-3">
-                          {gs.map((g) => (
-                            <li key={g.best} className="rounded-xl border border-line bg-white/60 p-2.5">
-                              <div className="flex flex-wrap gap-1.5">
-                                {g.ids.map((id) => (
-                                  <div key={id} className="relative">
-                                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                                    {thumbOf(id) && <img src={thumbOf(id)} alt="" className={`h-14 w-14 rounded object-cover ${id === g.best ? 'ring-2 ring-twilight' : ''}`} />}
-                                    {id === g.best && <span className="absolute inset-x-0 bottom-0 rounded-b bg-twilight/90 text-center text-[10px] text-white">Keep</span>}
-                                  </div>
-                                ))}
-                              </div>
-                              <button type="button" onClick={() => removeOthers(g.ids, g.best)} className="mt-2 text-xs text-red-600 underline">Remove the others</button>
-                            </li>
-                          ))}
-                        </ul>
-                      ) : <p className="text-xs text-ink-soft">No duplicates found.</p>
-                    })()}
-                    {check.kind === 'flags' && (() => {
-                      const its = (check.items ?? []).filter((it) => liveIds([it.id]).length)
-                      return its.length ? (
-                        <div className="grid grid-cols-3 gap-2">
-                          {its.map((it) => (
-                            <div key={it.id}>
-                              {/* eslint-disable-next-line @next/next/no-img-element */}
-                              {thumbOf(it.id) && <img src={thumbOf(it.id)} alt="" className="aspect-square w-full rounded object-cover" />}
-                              <p className="mt-1 text-[11px] leading-tight text-ink-soft">{it.why}</p>
-                              <button type="button" onClick={() => { const ph = photos.find((x) => x.id === it.id); if (ph) void deletePhoto(ph) }} className="text-[11px] text-red-600 underline">Delete</button>
-                            </div>
-                          ))}
-                        </div>
-                      ) : <p className="text-xs text-ink-soft">Nothing flagged. Everything looks sharp.</p>
-                    })()}
-                    {check.kind === 'social' && (
-                      <div>
-                        <div className="grid grid-cols-5 gap-1.5">
-                          {liveIds(check.ids ?? []).map((id) => (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            thumbOf(id) ? <img key={id} src={thumbOf(id)} alt="" className="aspect-square w-full rounded object-cover" /> : null
-                          ))}
-                        </div>
-                        <button type="button" onClick={() => { navigator.clipboard?.writeText(liveIds(check.ids ?? []).map((id) => photos.find((x) => x.id === id)?.filename ?? '').filter(Boolean).join('\n')); flash('Filenames copied') }} className="mt-2 text-xs text-ink underline">Copy filenames</button>
-                      </div>
-                    )}
-                    <button type="button" onClick={() => setCheck(null)} className="mt-3 block text-xs text-ink-soft underline">Close</button>
-                  </div>
-                )}
-              </div>
               <div className="mt-6 border-t border-line pt-5">
                 {(sentAt || openedAt) && (
                   <dl className="mt-4 space-y-2 text-sm">
@@ -1586,9 +1496,8 @@ export default function GalleryManagePage() {
                 />
               </div>
               <div className="flex shrink-0 gap-3">
-                <button className="rounded-xl border border-line bg-white/70 px-6 py-3 text-base text-ink transition hover:border-twilight" onClick={() => (designOpen || shareOpen ? goStep(designOpen ? 0 : 1) : router.push('/galleries'))}>Back</button>
-                {!shareOpen && photos.length > 0 && <button className="rounded-xl border border-twilight bg-white/70 px-6 py-3 text-base font-medium text-twilight transition hover:bg-twilight/10" onClick={() => goStep(designOpen ? 2 : 1)}>Next</button>}
-                {shareOpen && <button className="rounded-xl bg-twilight px-6 py-3 text-base font-medium text-white transition hover:opacity-90 disabled:opacity-50" disabled={finalBusy} onClick={publishAndSend}>{finalBusy ? 'Publishing…' : isPublished ? 'Update gallery' : 'Publish gallery'}</button>}
+                <button className="rounded-full border border-black/15 bg-white px-6 py-3 text-base text-ink transition hover:bg-black/5" onClick={() => router.push('/galleries')}>Back</button>
+                {photos.length > 0 && <button className="rounded-full bg-twilight px-7 py-3 text-base font-medium text-white shadow-[0_12px_28px_-12px_rgba(42,31,36,0.5)] transition hover:opacity-90 disabled:opacity-50" disabled={finalBusy} onClick={publishAndSend}>{finalBusy ? 'Publishing…' : isPublished ? 'Update gallery' : 'Publish gallery'}</button>}
               </div>
             </div>
 
