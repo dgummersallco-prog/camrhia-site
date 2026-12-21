@@ -1,7 +1,7 @@
 'use client'
 import CamriHelper from '@/app/components/CamriHelper'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useLayoutEffect } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
@@ -93,6 +93,8 @@ function Icon({ name }: { name: string }) {
 }
 
 function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: boolean }) {
+  const [campHome, setCampHome] = useState(false)
+  useLayoutEffect(() => { const h = (e: Event) => setCampHome((e as CustomEvent).detail === 0); setCampHome((window as any).__camriStep === 0); window.addEventListener('camri-step', h); return () => window.removeEventListener('camri-step', h) }, [])
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const [gear, setGear] = useState(false)
@@ -350,7 +352,7 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
     <>
       <DashScenes />
       {/* Desktop sidebar */}
-      <aside style={hideNav ? { display: 'none' } : undefined} className="fixed bottom-0 left-0 top-0 z-40 hidden w-60 flex-col border-r border-[#FFFFFF]/30 bg-[linear-gradient(180deg,rgb(var(--scene-a,204_138_140)/0.26)_0%,rgb(var(--scene-b,158_98_106)/0.3)_100%)] px-3 py-7 shadow-[8px_0_40px_-18px_rgba(0,0,0,0.45)] backdrop-blur-xl [text-shadow:0_1px_6px_rgba(0,0,0,0.35)] xl:flex">
+      <aside style={hideNav && !campHome ? { display: 'none' } : undefined} className="fixed bottom-0 left-0 top-0 z-40 hidden w-60 flex-col border-r border-[#FFFFFF]/30 bg-[linear-gradient(180deg,rgb(var(--scene-a,204_138_140)/0.26)_0%,rgb(var(--scene-b,158_98_106)/0.3)_100%)] px-3 py-7 shadow-[8px_0_40px_-18px_rgba(0,0,0,0.45)] backdrop-blur-xl [text-shadow:0_1px_6px_rgba(0,0,0,0.35)] xl:flex">
         <Link href="/" className="mb-8 block px-3 text-center"><Wordmark className="text-5xl text-[#FFFFFF]!" /></Link>
         <nav className="flex min-h-0 flex-1 flex-col overflow-y-auto [scrollbar-color:rgba(232,214,196,0.7)_transparent] [scrollbar-width:thin]">
           {groupedNav}

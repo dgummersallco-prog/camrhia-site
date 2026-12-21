@@ -148,12 +148,14 @@ function CamriSetupInner({ styles, palettes, typeSets, pages, fam, structure, li
 }) {
   const [step, setStep] = useState<number>(() => {
     try { const raw = window.localStorage.getItem('camriStep2'); if (raw !== null) { const v = Number(raw); if (Number.isInteger(v) && v >= 0 && v <= 4) return Math.max(v, 1) } } catch {}
-    return startStep === undefined ? 0 : Math.max(startStep, 1)
+    return startStep ?? 0
   })
   const stepRef = useRef(step)
   stepRef.current = step
   const [backTo, setBackTo] = useState(0)
   useLayoutEffect(() => { const h = () => { if (stepRef.current > 0) setBackTo(stepRef.current); setStep(0) }; window.addEventListener('camri-home', h); return () => window.removeEventListener('camri-home', h) }, [])
+  useLayoutEffect(() => { (window as any).__camriStep = step; window.dispatchEvent(new CustomEvent('camri-step', { detail: step })) }, [step])
+  useLayoutEffect(() => () => { (window as any).__camriStep = -1; window.dispatchEvent(new CustomEvent('camri-step', { detail: -1 })) }, [])
   const [layouts, setLayouts] = useState<string[]>(() => { const d = draftGet('layouts'); return Array.isArray(d) && d.length > 0 ? d : (initial?.layouts ?? []) })
   const [startIdx, setStartIdx] = useState(0)
   useLayoutEffect(() => { const el = document.getElementById('camri-scroll'); if (el) el.scrollTop = 0 }, [step])
@@ -414,8 +416,10 @@ function CamriSetupInner({ styles, palettes, typeSets, pages, fam, structure, li
 
 export default function CamriSetup(props: Parameters<typeof CamriSetupInner>[0]) {
   const [saved, setSaved] = useState(false)
+  const [home, setHome] = useState(false)
+  useLayoutEffect(() => { const h = (e: Event) => setHome((e as CustomEvent).detail === 0); setHome((window as any).__camriStep === 0); window.addEventListener('camri-step', h); return () => window.removeEventListener('camri-step', h) }, [])
   return (
-    <div id="camri-scroll" className="fixed inset-0 z-[100] overflow-y-auto bg-[#F6F1EA] px-6 pb-16 md:px-12">
+    <div id="camri-scroll" className={'fixed inset-0 z-[100] overflow-y-auto bg-[#F6F1EA] px-6 pb-16 md:px-12' + (home ? ' xl:left-60' : '')}>
       <div className="mx-auto flex max-w-[1400px] items-center justify-between py-4">
         <button type="button" onClick={() => window.dispatchEvent(new Event('camri-home'))} className="inline-flex items-center gap-2 rounded-full border border-black/15 bg-white px-4 py-2 text-sm text-ink transition hover:bg-black/5">Home</button>
         <a href="/dashboard" onClick={(e) => { e.preventDefault(); setSaved(true); setTimeout(() => { window.location.href = '/dashboard' }, 700) }} className="inline-flex items-center gap-2 rounded-full border border-black/15 bg-white px-5 py-2 text-sm font-medium text-ink shadow-sm transition hover:border-twilight">
