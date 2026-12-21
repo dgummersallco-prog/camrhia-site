@@ -18,7 +18,8 @@ type Prof = {
 type Visit = { path: string; source: string; device: string; visitor: string | null; created_at: string }
 
 const SEARCH_SOURCES = ['google', 'bing', 'duckduckgo', 'yahoo', 'ecosia', 'brave']
-const card = 'rounded-2xl border border-line bg-card p-6'
+const card = 'rounded-3xl border border-black/10 bg-white/70 p-6'
+const label = 'font-mono text-xs uppercase tracking-widest text-ink-soft/60'
 
 function tally<T>(items: T[], key: (x: T) => string): [string, number][] {
   const m = new Map<string, number>()
@@ -31,10 +32,10 @@ function Bars({ rows, empty }: { rows: [string, number][]; empty: string }) {
   const top = rows[0][1]
   return (
     <ul className="mt-3 space-y-2">
-      {rows.map(([label, n]) => (
-        <li key={label} className="text-sm">
+      {rows.map(([name, n]) => (
+        <li key={name} className="text-sm">
           <div className="flex items-center justify-between gap-3">
-            <span className="min-w-0 truncate text-ink">{label}</span>
+            <span className="min-w-0 truncate text-ink">{name}</span>
             <span className="shrink-0 text-ink-soft">{n}</span>
           </div>
           <div className="mt-1 h-1.5 rounded-full bg-black/5"><div className="h-1.5 rounded-full bg-twilight" style={{ width: Math.max(4, Math.round((n / top) * 100)) + '%' }} /></div>
@@ -108,76 +109,109 @@ export default function SearchPanel() {
     const st = prof.custom_domain_status
     items.push({ key: 'city', title: 'Your city', done: !!prof.service_city, note: prof.service_city ? [prof.service_city, prof.service_state].filter(Boolean).join(', ') : 'Google shows your site to people searching near you.', href: '/portfolio', action: 'Add city' })
     if (bio !== null) items.push({ key: 'about', title: 'About text', done: words > 0, note: words > 0 ? words + ' words' : 'A few sentences about you gives Google something to read.', href: '/portfolio', action: 'Write it' })
-    if (galleries) items.push({ key: 'photos', title: 'Photos on your site', done: galleries.photos > 0, note: galleries.photos > 0 ? galleries.photos + ' photos, each with a description added for you' : 'Photos help Google understand your work, and we describe each one for you.', href: '/website/galleries', action: 'Add photos' })
+    if (galleries) items.push({ key: 'photos', title: 'Photos', done: galleries.photos > 0, note: galleries.photos > 0 ? galleries.photos + ' photos, each described for you' : 'Photos help Google understand your work. We describe each one.', href: '/website/galleries', action: 'Add photos' })
     items.push({ key: 'domain', title: 'Your own domain', done: domain != null && st === 'active', note: domain ? (st === 'active' ? domain : 'Connecting. Finish the last steps to go live.') : 'Your own address builds search strength that belongs to you.', href: '/website/domain', action: domain ? 'Finish setup' : 'Connect a domain' })
   }
   const doneCount = items.filter((i) => i.done).length
 
   if (!prof) return msg ? <p className="text-sm text-ink-soft">{msg}</p> : null
 
+  const handled: [string, string][] = [
+    ['Page titles', 'Every page gets a title and description built from your studio name and city.'],
+    ['Photo descriptions', 'Every gallery photo gets a description that Google can read.'],
+    ['Local details', 'Your business name, city and area, so Google knows where you work.'],
+    ['Sitemap', 'A map of your pages for Google, once your own domain is connected.'],
+  ]
+
   return (
-    <div className="space-y-6">
-      <section className={card}>
+    <div className="space-y-12">
+      <section>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="font-fraunces text-2xl text-ink">Help Google find you</h2>
-            <p className="mt-1 text-sm text-ink-soft">A few quick things that make a difference. Each one takes a minute or two.</p>
+            <h2 className="font-fraunces text-3xl text-ink">Show up on Google</h2>
+            <p className="mt-1 text-sm text-ink-soft">A few things that help people find you. Each one takes a minute or two.</p>
           </div>
           <p className="text-sm text-twilight">{doneCount} of {items.length} done</p>
         </div>
-        <div className="mt-3 h-1.5 rounded-full bg-black/5"><div className="h-1.5 rounded-full bg-twilight transition-all" style={{ width: Math.round((doneCount / Math.max(items.length, 1)) * 100) + '%' }} /></div>
-        <ul className="mt-4 divide-y divide-line">
-          {items.map((it) => (
-            <li key={it.key} className="flex items-center gap-4 py-4">
-              <span className={'flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm ' + (it.done ? 'bg-twilight text-white' : 'border border-line text-transparent')}>✓</span>
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium text-ink">{it.title}</p>
-                <p className="mt-0.5 text-sm text-ink-soft">{it.note}</p>
-              </div>
-              {!it.done && <Link href={it.href} className="shrink-0 rounded-full bg-twilight px-4 py-2 text-sm font-medium text-white transition hover:opacity-90">{it.action}</Link>}
-            </li>
+        <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {items.map((it, i) => (
+            <div key={it.key} className={card + ' flex flex-col items-center text-center'}>
+              <span className={'flex h-12 w-12 items-center justify-center rounded-full text-lg font-semibold ' + (it.done ? 'bg-twilight text-white' : 'border-2 border-twilight text-twilight')}>{it.done ? '✓' : i + 1}</span>
+              <p className="mt-4 font-fraunces text-xl text-ink">{it.title}</p>
+              <p className="mt-2 flex-1 text-sm text-ink-soft">{it.note}</p>
+              {it.done ? (
+                <p className="mt-4 text-sm text-twilight">Done</p>
+              ) : (
+                <Link href={it.href} className="mt-4 rounded-full bg-twilight px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90">{it.action}</Link>
+              )}
+            </div>
           ))}
-        </ul>
-        <div className="mt-4 rounded-xl bg-black/[0.03] p-4 text-sm text-ink-soft">
-          <p className="font-medium text-ink">Camrhia already does these for you</p>
-          <p className="mt-1">Page titles and descriptions, a description on every photo, local business details once your city is added, and a sitemap once your own domain is connected.</p>
-          <p className="mt-3">One more you can do yourself: a free Google Business Profile helps you show up on maps. Set it up at business.google.com.</p>
         </div>
       </section>
 
-      <section className={card}>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="font-fraunces text-2xl text-ink">Visitors</h2>
+      <section>
+        <p className={label}>We handle these for you</p>
+        <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {handled.map(([t, d]) => (
+            <div key={t} className={card}>
+              <p className="font-fraunces text-lg text-ink">{t}</p>
+              <p className="mt-2 text-sm text-ink-soft">{d}</p>
+            </div>
+          ))}
+        </div>
+        <div className={card + ' mt-4 flex flex-wrap items-center justify-between gap-4'}>
+          <div>
+            <p className="font-fraunces text-lg text-ink">Google Business Profile</p>
+            <p className="mt-1 text-sm text-ink-soft">Free, and it puts you on Google Maps. Takes about ten minutes.</p>
+          </div>
+          <a href="https://business.google.com" target="_blank" rel="noopener noreferrer" className="shrink-0 rounded-full border border-black/15 bg-white px-5 py-2.5 text-sm text-ink transition hover:bg-black/5">Open Google Business Profile</a>
+        </div>
+      </section>
+
+      <section>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="font-fraunces text-3xl text-ink">Your visitors</h2>
+            <p className="mt-1 text-sm text-ink-soft">Counted from the day this was turned on. Your own visits to your live site count too. The designer preview does not.</p>
+          </div>
           <div className="flex gap-1">
             {[7, 30].map((n) => (
               <button key={n} type="button" onClick={() => setDays(n as 7 | 30)} className={'rounded-full border px-3 py-1 text-xs ' + (days === n ? 'border-twilight text-twilight' : 'border-line text-ink-soft')}>{n} days</button>
             ))}
           </div>
         </div>
+        <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
+          {([['Page views', shown.length], ['Visitors', visitors], ['From search engines', fromSearch]] as [string, number][]).map(([t, n]) => (
+            <div key={t} className={card + ' text-center'}>
+              <p className="font-fraunces text-5xl text-ink">{n}</p>
+              <p className="mt-2 text-sm text-ink-soft">{t}</p>
+            </div>
+          ))}
+        </div>
         {visits === null ? (
           <p className="mt-4 text-sm text-ink-soft">Loading…</p>
         ) : shown.length === 0 ? (
-          <p className="mt-4 text-sm text-ink-soft">No visits yet. Visits show up here as people open your site, counting from the day this was turned on.</p>
+          <div className="mt-4 rounded-3xl border border-dashed border-black/15 p-8 text-center">
+            <p className="font-fraunces text-xl text-ink">Waiting for your first visitor</p>
+            <p className="mt-2 text-sm text-ink-soft">Share your site link and the numbers fill in here: where people came from, which pages they viewed, and what device they used.</p>
+          </div>
         ) : (
           <>
-            <div className="mt-5 grid gap-4 sm:grid-cols-3">
-              <div className="rounded-xl border border-line p-4"><p className="text-xs uppercase tracking-wider text-ink-soft">Page views</p><p className="mt-1 font-fraunces text-3xl text-ink">{shown.length}</p></div>
-              <div className="rounded-xl border border-line p-4"><p className="text-xs uppercase tracking-wider text-ink-soft">Visitors</p><p className="mt-1 font-fraunces text-3xl text-ink">{visitors}</p></div>
-              <div className="rounded-xl border border-line p-4"><p className="text-xs uppercase tracking-wider text-ink-soft">From search engines</p><p className="mt-1 font-fraunces text-3xl text-ink">{fromSearch}</p></div>
+            <div className={card + ' mt-4'}>
+              <p className={label}>Views per day</p>
+              <div className="mt-4 flex h-24 items-end gap-[2px]">
+                {byDay.map((d, i) => (
+                  <div key={i} title={d.label + ': ' + d.n} className="flex-1 rounded-t bg-twilight/70" style={{ height: Math.max(2, Math.round((d.n / maxDay) * 100)) + '%' }} />
+                ))}
+              </div>
             </div>
-            <div className="mt-6 flex h-24 items-end gap-[2px]">
-              {byDay.map((d, i) => (
-                <div key={i} title={d.label + ': ' + d.n} className="flex-1 rounded-t bg-twilight/70" style={{ height: Math.max(2, Math.round((d.n / maxDay) * 100)) + '%' }} />
-              ))}
-            </div>
-            <div className="mt-6 grid gap-8 md:grid-cols-3">
-              <div><p className="font-mono text-xs uppercase tracking-widest text-ink-soft/60">Where they came from</p><Bars rows={sources} empty="Nothing yet." /></div>
-              <div><p className="font-mono text-xs uppercase tracking-widest text-ink-soft/60">Most viewed pages</p><Bars rows={pages} empty="Nothing yet." /></div>
-              <div><p className="font-mono text-xs uppercase tracking-widest text-ink-soft/60">Devices</p><Bars rows={devices} empty="Nothing yet." /></div>
+            <div className="mt-4 grid gap-4 md:grid-cols-3">
+              <div className={card}><p className={label}>Where they came from</p><Bars rows={sources} empty="Nothing yet." /></div>
+              <div className={card}><p className={label}>Most viewed pages</p><Bars rows={pages} empty="Nothing yet." /></div>
+              <div className={card}><p className={label}>Devices</p><Bars rows={devices} empty="Nothing yet." /></div>
             </div>
           </>
         )}
-        <p className="mt-5 text-xs text-ink-soft">Your own visits to your live site are counted too. The preview inside the designer is not.</p>
       </section>
     </div>
   )
