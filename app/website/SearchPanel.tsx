@@ -18,7 +18,7 @@ type Prof = {
 type Visit = { path: string; source: string; device: string; visitor: string | null; created_at: string }
 
 const SEARCH_SOURCES = ['google', 'bing', 'duckduckgo', 'yahoo', 'ecosia', 'brave']
-const card = 'rounded-3xl border border-black/10 bg-white/70 p-6'
+const card = 'rounded-3xl border border-black/10 bg-gradient-to-b from-white/90 to-white/50 p-6 shadow-[0_10px_40px_-18px_rgba(42,31,36,0.25)]'
 const label = 'font-mono text-xs uppercase tracking-widest text-ink-soft/60'
 
 function tally<T>(items: T[], key: (x: T) => string): [string, number][] {
@@ -124,76 +124,34 @@ export default function SearchPanel() {
   ]
 
   return (
-    <div className="space-y-12">
+    <div className="space-y-16">
       <section>
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 className="font-fraunces text-3xl text-ink">Show up on Google</h2>
-            <p className="mt-1 text-sm text-ink-soft">A few things that help people find you. Each one takes a minute or two.</p>
-          </div>
-          <p className="text-sm text-twilight">{doneCount} of {items.length} done</p>
-        </div>
-        <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {items.map((it, i) => (
-            <div key={it.key} className={card + ' flex flex-col items-center text-center'}>
-              <span className={'flex h-12 w-12 items-center justify-center rounded-full text-lg font-semibold ' + (it.done ? 'bg-twilight text-white' : 'border-2 border-twilight text-twilight')}>{it.done ? '✓' : i + 1}</span>
-              <p className="mt-4 font-fraunces text-xl text-ink">{it.title}</p>
-              <p className="mt-2 flex-1 text-sm text-ink-soft">{it.note}</p>
-              {it.done ? (
-                <p className="mt-4 text-sm text-twilight">Done</p>
-              ) : (
-                <Link href={it.href} className="mt-4 rounded-full bg-twilight px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90">{it.action}</Link>
-              )}
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section>
-        <p className={label}>We handle these for you</p>
-        <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {handled.map(([t, d]) => (
-            <div key={t} className={card}>
-              <p className="font-fraunces text-lg text-ink">{t}</p>
-              <p className="mt-2 text-sm text-ink-soft">{d}</p>
-            </div>
-          ))}
-        </div>
-        <div className={card + ' mt-4 flex flex-wrap items-center justify-between gap-4'}>
-          <div>
-            <p className="font-fraunces text-lg text-ink">Google Business Profile</p>
-            <p className="mt-1 text-sm text-ink-soft">Free, and it puts you on Google Maps. Takes about ten minutes.</p>
-          </div>
-          <a href="https://business.google.com" target="_blank" rel="noopener noreferrer" className="shrink-0 rounded-full border border-black/15 bg-white px-5 py-2.5 text-sm text-ink transition hover:bg-black/5">Open Google Business Profile</a>
-        </div>
-      </section>
-
-      <section>
+        <span className="mb-4 block h-px w-10 bg-twilight" />
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 className="font-fraunces text-3xl text-ink">Your visitors</h2>
             <p className="mt-1 text-sm text-ink-soft">Counted from the day this was turned on. Your own visits to your live site count too. The designer preview does not.</p>
           </div>
-          <div className="flex gap-1">
+          <div className="inline-flex rounded-full border border-black/10 bg-white/70 p-1">
             {[7, 30].map((n) => (
-              <button key={n} type="button" onClick={() => setDays(n as 7 | 30)} className={'rounded-full border px-3 py-1 text-xs ' + (days === n ? 'border-twilight text-twilight' : 'border-line text-ink-soft')}>{n} days</button>
+              <button key={n} type="button" onClick={() => setDays(n as 7 | 30)} className={'rounded-full px-4 py-1.5 text-xs transition ' + (days === n ? 'bg-twilight text-white' : 'text-ink-soft hover:text-ink')}>{n} days</button>
             ))}
           </div>
         </div>
-        <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
           {([['Page views', shown.length], ['Visitors', visitors], ['From search engines', fromSearch]] as [string, number][]).map(([t, n]) => (
-            <div key={t} className={card + ' text-center'}>
-              <p className="font-fraunces text-5xl text-ink">{n}</p>
-              <p className="mt-2 text-sm text-ink-soft">{t}</p>
+            <div key={t} className={card + ' py-8 text-center'}>
+              <p className="font-fraunces text-6xl text-ink">{n}</p>
+              <p className="mt-3 text-sm text-ink-soft">{t}</p>
             </div>
           ))}
         </div>
         {visits === null ? (
           <p className="mt-4 text-sm text-ink-soft">Loading…</p>
         ) : shown.length === 0 ? (
-          <div className="mt-4 rounded-3xl border border-dashed border-black/15 p-8 text-center">
-            <p className="font-fraunces text-xl text-ink">Waiting for your first visitor</p>
-            <p className="mt-2 text-sm text-ink-soft">Share your site link and the numbers fill in here: where people came from, which pages they viewed, and what device they used.</p>
+          <div className="mt-4 rounded-3xl border border-dashed border-black/15 bg-white/40 p-10 text-center">
+            <p className="font-fraunces text-2xl text-ink">Waiting for your first visitor</p>
+            <p className="mx-auto mt-2 max-w-xl text-sm text-ink-soft">Share your site link and the numbers fill in here: where people came from, which pages they viewed, and what device they used.</p>
           </div>
         ) : (
           <>
@@ -212,6 +170,52 @@ export default function SearchPanel() {
             </div>
           </>
         )}
+      </section>
+
+      <section>
+        <span className="mb-4 block h-px w-10 bg-twilight" />
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="font-fraunces text-3xl text-ink">Show up on Google</h2>
+            <p className="mt-1 text-sm text-ink-soft">A few things that help people find you. Each one takes a minute or two.</p>
+          </div>
+          <p className="text-sm text-twilight">{doneCount} of {items.length} done</p>
+        </div>
+        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {items.map((it, i) => (
+            <div key={it.key} className={card + ' flex flex-col items-center py-8 text-center' + (it.done ? ' !border-twilight/40' : '')}>
+              <span className={'flex h-14 w-14 items-center justify-center rounded-full text-xl font-semibold ring-8 ' + (it.done ? 'bg-twilight text-white ring-twilight/15' : 'border-2 border-twilight text-twilight ring-twilight/5')}>{it.done ? '✓' : i + 1}</span>
+              <p className="mt-5 font-fraunces text-2xl text-ink">{it.title}</p>
+              <p className="mt-2 flex-1 text-sm text-ink-soft">{it.note}</p>
+              {it.done ? (
+                <p className="mt-5 text-sm text-twilight">Done</p>
+              ) : (
+                <Link href={it.href} className="mt-5 rounded-full bg-twilight px-6 py-2.5 text-sm font-medium text-white shadow-[0_10px_24px_-10px_rgba(42,31,36,0.5)] transition hover:opacity-90">{it.action}</Link>
+              )}
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <span className="mb-4 block h-px w-10 bg-twilight" />
+        <p className={label}>We handle these for you</p>
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {handled.map(([t, d]) => (
+            <div key={t} className={card}>
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-twilight/15 text-sm text-twilight">✓</span>
+              <p className="mt-4 font-fraunces text-xl text-ink">{t}</p>
+              <p className="mt-2 text-sm text-ink-soft">{d}</p>
+            </div>
+          ))}
+        </div>
+        <div className={card + ' mt-4 flex flex-wrap items-center justify-between gap-4'}>
+          <div>
+            <p className="font-fraunces text-xl text-ink">Google Business Profile</p>
+            <p className="mt-1 text-sm text-ink-soft">Free, and it puts you on Google Maps. Takes about ten minutes.</p>
+          </div>
+          <a href="https://business.google.com" target="_blank" rel="noopener noreferrer" className="shrink-0 rounded-full border border-black/15 bg-white px-6 py-2.5 text-sm text-ink transition hover:bg-black/5">Open Google Business Profile</a>
+        </div>
       </section>
     </div>
   )

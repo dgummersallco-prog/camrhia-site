@@ -256,16 +256,16 @@ function CamriSetupInner({ styles, palettes, typeSets, pages, fam, structure, li
             <PageHeader eyebrow="Marketing" title="Let's build your website" sub="Three steps: pick your looks, build each part, then arrange and publish." help="website" />
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               {[['1', 'Layouts', 'Pick the looks you love'], ['2', 'Build', 'Pick a look for each part'], ['3', 'Arrange', 'See it all and move things around']].map(([n, ttl, d]) => (
-                <div key={n} className="flex flex-col items-center rounded-3xl border border-black/10 bg-white/70 p-6 text-center">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-full bg-twilight text-lg font-semibold text-white">{n}</span>
-                  <p className="mt-4 font-fraunces text-2xl text-ink">{ttl}</p>
+                <div key={n} className="flex flex-col items-center rounded-3xl border border-black/10 bg-gradient-to-b from-white/90 to-white/50 p-8 text-center shadow-[0_10px_40px_-18px_rgba(42,31,36,0.25)] transition hover:-translate-y-0.5">
+                  <span className="flex h-14 w-14 items-center justify-center rounded-full bg-twilight text-xl font-semibold text-white ring-8 ring-twilight/15">{n}</span>
+                  <p className="mt-5 font-fraunces text-3xl text-ink">{ttl}</p>
                   <p className="mt-2 text-sm text-ink-soft">{d}</p>
                 </div>
               ))}
             </div>
             <div className="mt-8 flex flex-wrap items-center gap-3">
-              <button type="button" onClick={() => setStep(1)} className="rounded-full bg-twilight px-7 py-3 text-sm font-medium text-white transition hover:opacity-90">Let&apos;s start</button>
-              {backTo > 0 && (<button type="button" onClick={() => setStep(backTo)} className="rounded-full border border-black/15 bg-white px-6 py-3 text-sm text-ink transition hover:bg-black/5">Continue where you left off</button>)}
+              <button type="button" onClick={() => setStep(1)} className="rounded-full bg-twilight px-9 py-3.5 text-sm font-medium text-white shadow-[0_12px_28px_-12px_rgba(42,31,36,0.5)] transition hover:opacity-90">Let&apos;s start</button>
+              {backTo > 0 && (<button type="button" onClick={() => setStep(backTo)} className="rounded-full border border-black/15 bg-white px-8 py-3.5 text-sm text-ink shadow-[0_8px_20px_-14px_rgba(42,31,36,0.4)] transition hover:bg-black/5">Continue where you left off</button>)}
             </div>
             <div className="mt-12"><SearchPanel /></div>
           </div>
