@@ -26,8 +26,10 @@ export async function generateMetadata({ params }: { params: Promise<{ token: st
   if (!gal) return { title: name }
   const first = gal.photos?.[0]?.storage_path as string | undefined
   const image = photoUrl(first)
+  const place = [r.service_city, r.service_state].filter(Boolean).join(', ')
+  const description = `${gal.title}: photos by ${name}${place ? ' in ' + place : ''}.`
   const title = `${gal.title} · ${name}`
-  return { title, openGraph: { title, type: 'website', ...(image ? { images: [{ url: image }] } : {}) } }
+  return { title, description, openGraph: { title, description, type: 'website', ...(image ? { images: [{ url: image }] } : {}) } }
 }
 
 export default async function SiteGalleryPage({ params }: { params: Promise<{ token: string; gid: string }> }) {

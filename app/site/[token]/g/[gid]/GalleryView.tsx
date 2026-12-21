@@ -188,6 +188,7 @@ export function GalleryView({ initial, token, gid }: { initial: Record<string, a
   const gpgT = (kIdx >= 0 ? 'el-gpt' + kIdx + ' ' : '') + (kIdx >= 0 ? '' : 'el-gpg_title')
   const gtx: any = (r.site_settings as any)?.text ?? {}
   const gt: any = (r.site_settings as any)?.galtext?.[kGid] ?? {}
+  const altText = [pageTitle, 'by ' + String((r as any).studio_name ?? (r as any).display_name ?? 'photographer'), [(r as any).service_city, (r as any).service_state].filter(Boolean).join(', ')].filter(Boolean).join(' · ')
   const gpgCount = (n: number) => { const v = String(gt.count ?? gtx.gpg_count ?? n + ' photos').trim(); return v ? <p className={(kIdx >= 0 ? 'el-gpc' + kIdx + ' ' : '') + (kIdx >= 0 ? '' : 'el-gpg_count ') + 'mt-3 text-[11px] uppercase tracking-[0.25em]'} style={{ color: soft }}>{v}</p> : null }
   const gpgDateTxt = String(gt.date ?? gtx.gpg_date ?? (phIdx >= 0 && !phReal ? 'June 21, 2024' : '')).trim()
   const gpgDate = gpgDateTxt ? <p className={(kIdx >= 0 ? 'el-gpd' + kIdx + ' ' : '') + (kIdx >= 0 ? '' : 'el-gpg_date ') + 'mt-3 text-[11px] uppercase tracking-[0.25em]'} style={{ color: soft }}>{gpgDateTxt}</p> : null
@@ -233,18 +234,18 @@ export function GalleryView({ initial, token, gid }: { initial: Record<string, a
       const u = photoUrl(p.storage_path)
       if (!u) return null
       // eslint-disable-next-line @next/next/no-img-element
-      if (layout === 'tall') return <img key={p.id} src={u} alt="" data-zoom="1" loading="lazy" className="block w-full object-cover" style={{ aspectRatio: '9/16', cursor: 'zoom-in' }} />
-      if (layout === 'editorial') return <img key={p.id} src={u} alt="" data-zoom="1" loading="lazy" className={'block w-full object-cover' + (i % 3 === 0 ? ' col-span-2' : '')} style={{ aspectRatio: i % 3 === 0 ? '3/2' : '4/5', cursor: 'zoom-in' }} />
+      if (layout === 'tall') return <img key={p.id} src={u} alt={altText} data-zoom="1" loading="lazy" className="block w-full object-cover" style={{ aspectRatio: '9/16', cursor: 'zoom-in' }} />
+      if (layout === 'editorial') return <img key={p.id} src={u} alt={altText} data-zoom="1" loading="lazy" className={'block w-full object-cover' + (i % 3 === 0 ? ' col-span-2' : '')} style={{ aspectRatio: i % 3 === 0 ? '3/2' : '4/5', cursor: 'zoom-in' }} />
       return layout === 'grid'
-        ? <img key={p.id} src={u} alt="" data-zoom="1" loading="lazy" className="block w-full object-cover" style={{ aspectRatio: '1/1', cursor: 'zoom-in' }} />
-        : <img key={p.id} src={u} alt="" data-zoom="1" loading="lazy" className="block w-full" style={{ cursor: 'zoom-in', marginBottom: layout === 'masonry' ? 'var(--gal-gap)' : 0 }} />
+        ? <img key={p.id} src={u} alt={altText} data-zoom="1" loading="lazy" className="block w-full object-cover" style={{ aspectRatio: '1/1', cursor: 'zoom-in' }} />
+        : <img key={p.id} src={u} alt={altText} data-zoom="1" loading="lazy" className="block w-full" style={{ cursor: 'zoom-in', marginBottom: layout === 'masonry' ? 'var(--gal-gap)' : 0 }} />
     })
 
   const pic = (p: any, cls = '', style: any = {}) => {
     const u = photoUrl(p.storage_path)
     if (!u) return null
     // eslint-disable-next-line @next/next/no-img-element
-    return <img key={p.id} src={u} alt="" data-zoom="1" loading="lazy" className={'block object-cover ' + cls} style={{ cursor: 'zoom-in', ...style }} />
+    return <img key={p.id} src={u} alt={altText} data-zoom="1" loading="lazy" className={'block object-cover ' + cls} style={{ cursor: 'zoom-in', ...style }} />
   }
   const gp = 'var(--gal-gap)'
 
