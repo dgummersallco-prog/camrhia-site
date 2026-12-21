@@ -80,6 +80,12 @@ export default function GalleryViewPage() {
   const [onlyFavs, setOnlyFavs] = useState(false)
   const [query, setQuery] = useState('')
   const [openIndex, setOpenIndex] = useState<number | null>(null)
+  const [playing, setPlaying] = useState(false)
+  const [emailOk, setEmailOk] = useState(false)
+  const [emailVal, setEmailVal] = useState('')
+  const [emailErr, setEmailErr] = useState('')
+  const [emailBusy, setEmailBusy] = useState(false)
+  useEffect(() => { try { if (localStorage.getItem('g_email_' + token)) setEmailOk(true) } catch {} }, [token])
   const [brand, setBrand] = useState<Brand | null>(null)
   const [designPreview, setDesignPreview] = useState<GalleryDesign | null>(null)
   const [momentText, setMomentText] = useState<Record<string, string>>({})
@@ -283,6 +289,12 @@ export default function GalleryViewPage() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [openIndex, list.length])
+  useEffect(() => {
+    if (openIndex === null) { if (playing) setPlaying(false); return }
+    if (!playing) return
+    const t = setInterval(() => setOpenIndex((i) => (i === null ? i : (i + 1) % Math.max(1, list.length))), 4000)
+    return () => clearInterval(t)
+  }, [playing, openIndex, list.length])
 
   // Inside the designer's preview, show design changes live.
   useEffect(() => {
@@ -1187,6 +1199,34 @@ export default function GalleryViewPage() {
   }
 
   if (!data) return null
+  const emailReqOn = (data.design as unknown as { settings?: { emailReq?: boolean } } | null | undefined)?.settings?.emailReq === true
+  if (emailReqOn && !emailOk && new URLSearchParams(window.location.search).get('preview') !== '1') {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#FAF7F2] px-6">
+        <form
+          className="w-full max-w-sm rounded-3xl bg-white p-8 text-center shadow-[0_20px_60px_-30px_rgba(42,31,36,0.4)]"
+          onSubmit={async (e) => {
+            e.preventDefault()
+            const em = emailVal.trim().toLowerCase()
+            if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { setEmailErr('Enter a valid email.'); return }
+            setEmailBusy(true); setEmailErr('')
+            try {
+              const r = await fetch('/api/gallery/viewer', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ access: data.access, email: em, visitorId: visitorId() }) })
+              if (!r.ok) { setEmailErr('Something went wrong. Please try again.'); return }
+              try { localStorage.setItem('g_email_' + token, '1') } catch {}
+              setEmailOk(true)
+            } finally { setEmailBusy(false) }
+          }}
+        >
+          <h1 className="font-fraunces text-3xl text-[#2A1F24]">{data.title}</h1>
+          <p className="mt-3 text-sm text-neutral-600">Enter your email to view the gallery.</p>
+          <input type="email" value={emailVal} onChange={(e) => setEmailVal(e.target.value)} placeholder="you@example.com" autoFocus className="mt-6 w-full rounded-xl border border-neutral-300 px-4 py-3 text-sm outline-none focus:border-[#2A1F24]" />
+          {emailErr && <p className="mt-2 text-xs text-red-600">{emailErr}</p>}
+          <button type="submit" disabled={emailBusy} className="mt-4 w-full rounded-full bg-[#2A1F24] px-5 py-3 text-sm font-medium text-white disabled:opacity-60">View gallery</button>
+        </form>
+      </div>
+    )
+  }
   const { look, cover: coverKind, pal, coverPal, focal, focals, zoom, zooms, layout, el, slots } = resolveDesign(designPreview ?? data.design ?? null)
   const elRules = elCss(el, (k) => FONT_OPTIONS[k]?.family)
   const fontHref = (() => {
@@ -1327,6 +1367,8 @@ export default function GalleryViewPage() {
     )
   }
   const heart = brand?.accent || '#fb7185'
+  const slideOn = (((designPreview ?? data.design ?? null) as { settings?: { slideshow?: boolean } } | null)?.settings?.slideshow) !== false
+  const favsOn = (((designPreview ?? data.design ?? null) as { settings?: { favorites?: boolean } } | null)?.settings?.favorites) !== false
   const wmCfg = (designPreview ?? data.design ?? null)?.watermark
   const wmText = wmCfg?.on ? String(wmCfg.text ?? '').trim() : ''
   const wmEl = wmText ? (() => {
@@ -1386,6 +1428,7 @@ export default function GalleryViewPage() {
           />
         )}
         {wmEl}
+        {favsOn && (
         <button
           onClick={() => toggleFav(p.id)}
           aria-label="Favorite"
@@ -1394,6 +1437,7 @@ export default function GalleryViewPage() {
         >
           <Heart filled={favs.has(p.id)} className="h-4 w-4" />
         </button>
+        )}
         {coverBtn(p)}
       </div>
     </Fragment>
@@ -1401,7 +1445,7 @@ export default function GalleryViewPage() {
   const coverBtn = (p: (typeof list)[number]) => isPreview ? (
     <button type="button" data-setcover={p.id} className="absolute bottom-3 left-3 z-10 flex items-center gap-2.5 rounded-full border border-[#EADFD6] bg-white px-6 py-3 text-xs font-medium uppercase tracking-[0.16em] text-[#2A1F24] opacity-0 shadow-[0_6px_20px_-8px_rgba(42,31,36,0.3)] transition hover:bg-[#B59882] hover:text-white group-hover:opacity-100"><svg viewBox="0 0 24 24" className="h-4 w-4 text-[#B59882]" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="16" rx="3" /><circle cx="9" cy="10" r="1.6" /><path d="m21 16-5-5-8 8" /></svg>Set as cover</button>
   ) : null
-  const heartBtn = (p: (typeof list)[number]) => (
+  const heartBtn = (p: (typeof list)[number]) => favsOn ? (
     <button
       onClick={() => toggleFav(p.id)}
       aria-label="Favorite"
@@ -1410,7 +1454,7 @@ export default function GalleryViewPage() {
     >
       <Heart filled={favs.has(p.id)} className="h-4 w-4" />
     </button>
-  )
+  ) : null
   const tile = (p: (typeof list)[number], i: number, o: { wrap?: string; style?: CSSProperties; fill?: boolean; ratio?: number; head?: boolean } = {}) => {
     const fill = !!o.fill || !!o.ratio
     return (
@@ -1976,11 +2020,14 @@ coverSub ? bx('brand', { x: 450.5, y: 433.8, fs: 7.9, maxW: 147, track: 0.77, te
           {data.photos.some((p) => p.tags && p.tags.length > 0) && (
             <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search photos" className="w-36 rounded-full px-4 py-1.5 text-sm outline-none sm:w-48" style={{ ...pill(false), cursor: 'text' }} />
           )}
+          {slideOn && list.length > 1 && (
+            <button onClick={() => { setPlaying(true); setOpenIndex(0) }} className="rounded-full px-4 py-1.5 transition" style={pill(false)}>Slideshow</button>
+          )}
           {selectBtn()}
           <button data-gk="all" onClick={() => setOnlyFavs(false)} className="rounded-full px-4 py-1.5 transition" style={pill(!onlyFavs)}>All</button>
-          <button data-gk="favs" onClick={() => setOnlyFavs(true)} className="flex items-center gap-1.5 rounded-full px-4 py-1.5 transition" style={pill(onlyFavs)}>
+          {favsOn && (<button data-gk="favs" onClick={() => setOnlyFavs(true)} className="flex items-center gap-1.5 rounded-full px-4 py-1.5 transition" style={pill(onlyFavs)}>
             <Heart filled={onlyFavs} className="h-4 w-4" /> {favs.size}
-          </button>
+          </button>)}
         </div>
       </div>
 
@@ -2021,9 +2068,12 @@ coverSub ? bx('brand', { x: 450.5, y: 433.8, fs: 7.9, maxW: 147, track: 0.77, te
           <div className="flex items-center justify-between p-4 text-white" onClick={(e) => e.stopPropagation()}>
             <span className="text-sm opacity-70">{openIndex + 1} / {list.length}</span>
             <div className="flex items-center gap-4">
-              <button onClick={() => toggleFav(current.id)} aria-label="Favorite" className="text-white" style={favs.has(current.id) ? { color: heart } : undefined}>
+              {slideOn && list.length > 1 && (
+                <button onClick={() => setPlaying((v) => !v)} className="rounded-full border border-white/40 px-4 py-1.5 text-sm hover:bg-white/10">{playing ? 'Pause' : 'Play'}</button>
+              )}
+              {favsOn && (<button onClick={() => toggleFav(current.id)} aria-label="Favorite" className="text-white" style={favs.has(current.id) ? { color: heart } : undefined}>
                 <Heart filled={favs.has(current.id)} className="h-6 w-6" />
-              </button>
+              </button>)}
               {data.allowDownloads && (
                 <button
                   type="button"

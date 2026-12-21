@@ -140,6 +140,7 @@ export default function GalleryManagePage() {
   const [uploads, setUploads] = useState<UploadItem[]>([])
   const [designOpen, setDesignOpen] = useState(false)
   const [dTab, setDTab] = useState<'layout' | 'cover'>('layout')
+  const [sTab, setSTab] = useState<'general' | 'privacy' | 'download' | 'favorites'>('general')
   useEffect(() => {
     const q = new URLSearchParams(window.location.search)
     if (q.get('design')) setDesignOpen(true)
@@ -199,6 +200,13 @@ export default function GalleryManagePage() {
   const [before, setBefore] = useState<{ id: string; url: string } | null>(null)
   const [accessOpen, setAccessOpen] = useState(false)
   const [shareOpen, setShareOpen] = useState(false)
+  const [viewers, setViewers] = useState<{ email: string; created_at: string }[]>([])
+  useEffect(() => {
+    const sb = supabase
+    const gid = gallery?.id
+    if (!sb || !gid || !shareOpen || sTab !== 'privacy') return
+    void sb.from('gallery_viewers').select('email, created_at').eq('gallery_id', gid).order('created_at', { ascending: false }).then(({ data }) => setViewers((data ?? []) as { email: string; created_at: string }[]))
+  }, [gallery?.id, shareOpen, sTab])
   const [slug, setSlug] = useState('')
   const barRef = useRef<HTMLDivElement>(null)
   const [leftHost, setLeftHost] = useState<HTMLDivElement | null>(null)
@@ -1332,6 +1340,16 @@ export default function GalleryManagePage() {
     if (error) { setMessage(error.message); return }
     setGallery({ ...gallery, design })
   }
+  type GS = { slideshow?: boolean; emailReq?: boolean; showOnSite?: boolean; dlHigh?: boolean; dlWeb?: boolean; favorites?: boolean; favNotes?: boolean }
+  const gs: GS = ((gallery?.design ?? null) as { settings?: GS } | null)?.settings ?? {}
+  async function setGs(patch: GS) {
+    const sb = supabase
+    if (!sb || !gallery) return
+    const design = { ...(gallery.design ?? {}), settings: { ...gs, ...patch } }
+    const { error } = await sb.from('galleries').update({ design }).eq('id', gallery.id)
+    if (error) { setMessage(error.message); return }
+    setGallery({ ...gallery, design })
+  }
   const wmTxt = wm?.on ? String(wm.text ?? '').trim() : ''
   const wmStyle = wmTxt ? (() => {
     const t = wmTxt.toUpperCase().replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -1453,78 +1471,19 @@ export default function GalleryManagePage() {
           )}
           {gallery && shareOpen && (
             <div>
-              <div className="mb-6 h-5" />
-              <h2 className="font-fraunces text-2xl font-semibold text-ink">Publish and send</h2>
-              <p className="mb-6 truncate text-sm text-ink-soft">{title}</p>
-              <div className="space-y-6">
-                <div>
-                  <label className={label}>Gallery name</label>
-                  <input value={title} onChange={(e) => setTitle(e.target.value)} onBlur={() => { if (title.trim() && title.trim() !== gallery.title) saveSettings({ title: title.trim() }) }} placeholder="Chloe's Graduation" className={input} />
-                  <p className="mt-2 text-xs text-ink-soft">This is the name your client sees on their dashboard.</p>
-                </div>
-                <div className="border-t border-line pt-6">
-                  <label className={label}>Gallery link</label>
-                  <div className="flex items-center overflow-hidden rounded-xl border border-line bg-paper focus-within:border-twilight">
-                    <span className="shrink-0 pl-3 text-xs text-ink-soft">{origin.replace(/^https?:\/\//, '')}/g/</span>
-                    <input value={slug} onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40))} className="min-w-0 flex-1 bg-transparent py-2.5 pr-3 text-sm text-ink outline-none" />
-                  </div>
-                  {slug !== gallery.token && (
-                    <div className="mt-2 flex items-center gap-3">
-                      <button className={btn} onClick={saveSlug}>Save link</button>
-                      <button className="text-xs text-ink-soft underline" onClick={() => setSlug(gallery.token)}>Cancel</button>
-                    </div>
-                  )}
-                  {sentAt && slug !== gallery.token && <p className="mt-2 text-xs text-ink-soft">Links you already sent will stop working.</p>}
-                </div>
-                <div className="border-t border-line pt-6">
-                  <label className={label}>Session</label>
-                  <select value={gallery.session_id ?? ''} onChange={(e) => void attachSession(e.target.value)} className={input}>
-                    <option value="">No session</option>
-                    {sessList.map((x) => (<option key={x.id} value={x.id}>{x.names || 'Untitled'}{x.wedding_date ? ' · ' + x.wedding_date : ''}</option>))}
-                  </select>
-                </div>
-                <div className="border-t border-line pt-6">
-                  <label className={label}>PIN {gallery.pin_hash ? <span className="text-twilight">(on)</span> : <span className="text-ink-soft">(required)</span>}</label>
-                  <input value={pin} onChange={(e) => setPin(e.target.value)} placeholder={gallery.pin_hash ? 'Type to change the PIN' : 'Choose a PIN'} className={input} />
-                </div>
-              <div className="border-t border-line pt-6">
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <p className="text-sm font-medium text-ink">Watermark</p>
-                    <p className="mt-0.5 text-xs text-ink-soft">Your text across each photo</p>
-                  </div>
-                  <button type="button" role="switch" aria-checked={!!wm?.on} onClick={() => setWm({ on: !wm?.on })} className={`relative h-6 w-11 shrink-0 rounded-full transition ${wm?.on ? 'bg-twilight' : 'bg-line'}`}>
-                    <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${wm?.on ? 'left-[22px]' : 'left-0.5'}`} />
+              <p className="mb-2 px-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-soft">Settings</p>
+              <div className="flex flex-col gap-1">
+                {([
+                  ['general', 'General', ''],
+                  ['privacy', 'Privacy', gallery.pin_hash ? 'ON' : ''],
+                  ['download', 'Download', gallery.allow_downloads ? 'ON' : ''],
+                  ['favorites', 'Favorites', gs.favorites === false ? '' : 'ON'],
+                ] as const).map(([k, l, b]) => (
+                  <button key={k} type="button" onClick={() => setSTab(k)} className={'flex items-center justify-between rounded-xl px-4 py-2.5 text-left text-sm transition ' + (sTab === k ? 'bg-twilight/10 font-medium text-ink' : 'text-ink-soft hover:bg-white/70 hover:text-ink')}>
+                    {l}
+                    {b && <span className="rounded-full bg-twilight/15 px-2 py-0.5 text-[10px] font-semibold text-twilight">{b}</span>}
                   </button>
-                </div>
-                {wm?.on && (
-                  <>
-                    <input value={wmDraft ?? wm?.text ?? ''} onChange={(e) => setWmDraft(e.target.value)} maxLength={40} placeholder="Your name or website" className={`${input} mt-3`} />
-                    <button type="button" disabled={wmDraft === null || wmDraft.trim() === (wm?.text ?? '')} onClick={async () => { await setWm({ text: (wmDraft ?? '').trim() }); setWmDraft(null) }} className="mt-2 w-full rounded-xl border border-twilight bg-white/70 px-4 py-2 text-sm font-medium text-twilight transition hover:bg-twilight/10 disabled:opacity-50">{wmDraft === null || wmDraft.trim() === (wm?.text ?? '') ? ((wm?.text ?? '') ? 'Saved' : 'Save') : 'Save'}</button>
-                  </>
-                )}
-              </div>
-                {((gallery.session_id && coupleUserId) || shareMsg) && (
-                <div className="border-t border-line pt-6">
-                  <label className={label}>Delivery</label>
-                  {gallery.session_id && coupleUserId && (
-                    <div className="mb-3 flex items-center gap-2 rounded-xl bg-twilight/10 px-3 py-2 text-sm text-ink">
-                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-twilight text-xs text-white">✓</span>
-                      Also goes to {clientName ?? 'your client'}&apos;s Camrhia dashboard
-                    </div>
-                  )}
-                  {shareMsg && (
-                    <div className="mt-4 rounded-xl bg-paper px-3 py-3">
-                      <p className="whitespace-pre-wrap text-sm text-ink-soft">{shareMsg}</p>
-                      <button type="button" className={`${btnGhost} mt-3 w-full`} onClick={() => { navigator.clipboard?.writeText(shareMsg); flash('Message copied') }}>Copy message</button>
-                    </div>
-                  )}
-                </div>
-                )}
-                {message && <p className="text-sm text-twilight">{message}</p>}
-                {isPublished && (
-                  <button className="text-xs text-ink-soft underline" onClick={async () => { if (await saveSettings({ status: 'draft' })) flash('Unpublished') }}>Unpublish</button>
-                )}
+                ))}
               </div>
             </div>
           )}
@@ -1772,8 +1731,111 @@ export default function GalleryManagePage() {
           </>
         )}
         {gallery && shareOpen && (
-          <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-sm" style={{ height: 'min(78vh, 760px)' }}>
-            <iframe key={gallery.token} src={`/g/${gallery.token}?preview=1`} title="Gallery preview" className="h-full w-full border-0" />
+          <div className="max-w-2xl">
+            {sTab === 'general' && (
+              <>
+                <h2 className="font-fraunces text-3xl font-semibold text-ink">General settings</h2>
+                <div className="mt-6">
+                  <label className={label}>Gallery name</label>
+                  <input value={title} onChange={(e) => setTitle(e.target.value)} onBlur={() => { if (title.trim() && title.trim() !== gallery.title) saveSettings({ title: title.trim() }) }} placeholder="Chloe's Graduation" className={input} />
+                  <p className="mt-2 text-xs text-ink-soft">This is the name your client sees on their dashboard.</p>
+                </div>
+                <div className="mt-6 border-t border-line pt-6">
+                  <label className={label}>Gallery link</label>
+                  <div className="flex items-center overflow-hidden rounded-xl border border-line bg-paper focus-within:border-twilight">
+                    <span className="shrink-0 pl-3 text-xs text-ink-soft">{origin.replace(/^https?:\/\//, '')}/g/</span>
+                    <input value={slug} onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 40))} className="min-w-0 flex-1 bg-transparent py-2.5 pr-3 text-sm text-ink outline-none" />
+                  </div>
+                  {slug !== gallery.token && (
+                    <div className="mt-2 flex items-center gap-3">
+                      <button className={btn} onClick={saveSlug}>Save link</button>
+                      <button className="text-xs text-ink-soft underline" onClick={() => setSlug(gallery.token)}>Cancel</button>
+                    </div>
+                  )}
+                  {sentAt && slug !== gallery.token && <p className="mt-2 text-xs text-ink-soft">Links you already sent will stop working.</p>}
+                </div>
+                <div className="mt-6 border-t border-line pt-6">
+                  <label className={label}>Session</label>
+                  <select value={gallery.session_id ?? ''} onChange={(e) => void attachSession(e.target.value)} className={input}>
+                    <option value="">No session</option>
+                    {sessList.map((x) => (<option key={x.id} value={x.id}>{x.names || 'Untitled'}{x.wedding_date ? ' · ' + x.wedding_date : ''}</option>))}
+                  </select>
+                </div>
+                <div className="mt-6 border-t border-line pt-6">
+                  <label className={label}>Auto expiry</label>
+                  <div className="flex items-center gap-3">
+                    <input type="date" value={expiry} onChange={(e) => setExpiry(e.target.value)} className={input} />
+                    <button type="button" className={btn} onClick={() => saveSettings({ expires_at: expiry ? new Date(`${expiry}T23:59:59`).toISOString() : null })}>Save</button>
+                  </div>
+                  <p className="mt-2 text-xs text-ink-soft">Automatically hide the gallery on a specific date. Leave empty for no expiry.</p>
+                </div>
+                <SwitchRow title="Slideshow" hint="Let visitors play the photos as a slideshow." on={gs.slideshow !== false} onChange={(v) => setGs({ slideshow: v })} />
+                {((gallery.session_id && coupleUserId) || shareMsg) && (
+                  <div className="mt-2 border-t border-line pt-6">
+                    <label className={label}>Delivery</label>
+                    {gallery.session_id && coupleUserId && (
+                      <div className="mb-3 flex items-center gap-2 rounded-xl bg-twilight/10 px-3 py-2 text-sm text-ink">
+                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-twilight text-xs text-white">✓</span>
+                        Also goes to {clientName ?? 'your client'}&apos;s Camrhia dashboard
+                      </div>
+                    )}
+                    {shareMsg && (
+                      <div className="mt-4 rounded-xl bg-paper px-3 py-3">
+                        <p className="whitespace-pre-wrap text-sm text-ink-soft">{shareMsg}</p>
+                        <button type="button" className={`${btnGhost} mt-3 w-full`} onClick={() => { navigator.clipboard?.writeText(shareMsg); flash('Message copied') }}>Copy message</button>
+                      </div>
+                    )}
+                  </div>
+                )}
+                {message && <p className="mt-4 text-sm text-twilight">{message}</p>}
+                {isPublished && (
+                  <button className="mt-6 text-xs text-ink-soft underline" onClick={async () => { if (await saveSettings({ status: 'draft' })) flash('Unpublished') }}>Unpublish</button>
+                )}
+              </>
+            )}
+            {sTab === 'privacy' && (
+              <>
+                <h2 className="font-fraunces text-3xl font-semibold text-ink">Privacy settings</h2>
+                <div className="mt-6">
+                  <label className={label}>PIN {gallery.pin_hash ? <span className="text-twilight">(on)</span> : <span className="text-ink-soft">(required)</span>}</label>
+                  <input value={pin} onChange={(e) => setPin(e.target.value)} placeholder={gallery.pin_hash ? 'Type to change the PIN' : 'Choose a PIN'} className={input} />
+                  <p className="mt-2 text-xs text-ink-soft">Your client enters this PIN to open the gallery. It saves when you publish.</p>
+                </div>
+                <SwitchRow title="Email required" hint="Ask visitors for their email before they can view the gallery." on={gs.emailReq === true} onChange={(v) => setGs({ emailReq: v })} />
+                {gs.emailReq === true && (
+                  <div className="-mt-2 mb-4 rounded-xl bg-paper px-4 py-3">
+                    <p className="text-sm font-medium text-ink">{viewers.length} {viewers.length === 1 ? 'email' : 'emails'} collected</p>
+                    {viewers.length > 0 && (
+                      <>
+                        <ul className="mt-2 max-h-40 space-y-1 overflow-y-auto text-xs text-ink-soft">{viewers.map((v) => (<li key={v.email}>{v.email}</li>))}</ul>
+                        <button type="button" className={`${btnGhost} mt-3 w-full`} onClick={() => { navigator.clipboard?.writeText(viewers.map((v) => v.email).join(', ')); flash('Emails copied') }}>Copy emails</button>
+                      </>
+                    )}
+                  </div>
+                )}
+                <SwitchRow title="Watermark" hint="Your text across each photo." on={!!wm?.on} onChange={() => setWm({ on: !wm?.on })} />
+                {wm?.on && (
+                  <div className="-mt-2 mb-4">
+                    <input value={wmDraft ?? wm?.text ?? ''} onChange={(e) => setWmDraft(e.target.value)} maxLength={40} placeholder="Your name or website" className={input} />
+                    <button type="button" disabled={wmDraft === null || wmDraft.trim() === (wm?.text ?? '')} onClick={async () => { await setWm({ text: (wmDraft ?? '').trim() }); setWmDraft(null) }} className={`${btnGhost} mt-2 w-full disabled:opacity-40`}>Save watermark</button>
+                  </div>
+                )}
+              </>
+            )}
+            {sTab === 'download' && (
+              <>
+                <h2 className="font-fraunces text-3xl font-semibold text-ink">Download settings</h2>
+                <div className="mt-2" />
+                <SwitchRow title="Photo download" hint="Let visitors download photos from the gallery." on={gallery.allow_downloads} onChange={(v) => saveSettings({ allow_downloads: v })} />
+              </>
+            )}
+            {sTab === 'favorites' && (
+              <>
+                <h2 className="font-fraunces text-3xl font-semibold text-ink">Favorites settings</h2>
+                <div className="mt-2" />
+                <SwitchRow title="Favorite photos" hint="Let visitors favorite photos. You'll see them under Client favorites." on={gs.favorites !== false} onChange={(v) => setGs({ favorites: v })} />
+              </>
+            )}
           </div>
         )}
         {gallery && accessOpen && (
@@ -1863,6 +1925,20 @@ export default function GalleryManagePage() {
         )}
       </main>
       </div>
+    </div>
+  )
+}
+
+function SwitchRow({ title, hint, on, onChange }: { title: string; hint: string; on: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <div className="flex items-start justify-between gap-4 border-t border-line py-5">
+      <div className="min-w-0">
+        <p className="text-sm font-medium text-ink">{title}</p>
+        <p className="mt-1 text-xs text-ink-soft">{hint}</p>
+      </div>
+      <button type="button" role="switch" aria-checked={on} onClick={() => onChange(!on)} className={`relative h-6 w-11 shrink-0 rounded-full transition ${on ? 'bg-twilight' : 'bg-line'}`}>
+        <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${on ? 'left-[22px]' : 'left-0.5'}`} />
+      </button>
     </div>
   )
 }
