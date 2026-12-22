@@ -367,7 +367,7 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
     </div>
   ))
 
-  const webItems: [string, string][] = [['Design', '/website'], ['SEO', '/website/search'], ['Domain', '/website/domain']]
+  const webItems: [string, string][] = [['Design', '/website'], ['SEO', '/website/search']]
   const websiteNav = (
     <div className="flex flex-col gap-1">
       <Link href="/dashboard" className="rounded-xl px-3 py-2.5 text-sm text-white/80 transition hover:bg-white/10 hover:text-white">← Back to Home</Link>
