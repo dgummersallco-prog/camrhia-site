@@ -317,7 +317,7 @@ export default function DashboardPage() {
           </div>
         </div>
       )}
-      <main className="mx-auto max-w-5xl px-6 py-10">
+      <main className="mx-auto max-w-[1800px] px-6 py-10 md:px-10 xl:px-14">
         {!ready ? (
           <p className="text-sm text-ink-soft">{error ?? 'Loading…'}</p>
         ) : (
