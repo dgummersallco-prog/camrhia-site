@@ -10,7 +10,7 @@ export function GallerySidebar({ active }: { active: 'galleries' | 'collections'
     <SceneSidebar
       groups={[
         { items: [{ href: '/dashboard', label: 'Home', icon: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z' }] },
-        { label: 'Galleries', items: [{ href: '/galleries', label: 'All galleries' }, { href: '/galleries/collections', label: 'Collections' }, { href: '/galleries/homepage', label: 'Homepage' }] },
+        { label: 'Galleries', items: [{ href: '/galleries', label: 'Client galleries' }, { href: '/galleries/collections', label: 'Collections' }, { href: '/galleries/homepage', label: 'Showcase' }] },
         { label: 'Website', items: [{ href: '/galleries/site', label: 'Website galleries' }, { href: '/galleries/photos', label: 'Website photos' }, { href: '/galleries/reviews', label: 'Reviews' }] },
         { label: 'Account', items: [{ href: '/storage', label: 'Storage' }] },
       ]}

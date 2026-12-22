@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import { GallerySidebar } from '@/app/components/GallerySidebar'
 
+type Style = { bg?: string; fg?: string; font?: 'serif' | 'sans' | 'classic'; cols?: 2 | 3 | 4; sort?: 'new' | 'old' | 'name'; logo?: string }
 type HP = {
   enabled: boolean
   slug: string | null
@@ -19,6 +20,7 @@ type HP = {
   facebook: string | null
   tiktok: string | null
   show: Record<string, boolean>
+  style: Style
 }
 type Design = Record<string, unknown> & { settings?: Record<string, unknown> }
 type G = { id: string; title: string; status: string; design: Design | null; created_at: string }
@@ -27,11 +29,13 @@ const EMPTY: HP = {
   enabled: false, slug: null, password_hash: null, title: null, bio: null, website: null, email: null,
   phone: null, address: null, instagram: null, facebook: null, tiktok: null,
   show: { bio: true, social: true, website: true, email: true, phone: true, address: true },
+  style: {},
 }
 const SHOW_KEYS: [string, string][] = [
   ['bio', 'Biography'], ['social', 'Social links'], ['website', 'Website'],
   ['email', 'Contact email'], ['phone', 'Phone number'], ['address', 'Business address'],
 ]
+const THEMES: [string, string, string][] = [['Cream', '#FAF7F2', '#2A1F24'], ['White', '#FFFFFF', '#111111'], ['Blush', '#F3E6E2', '#2A1F24'], ['Sage', '#E8ECE4', '#2A2A2A'], ['Black', '#111111', '#F5F5F5']]
 const card = 'rounded-2xl border border-black/10 bg-white/70 p-5'
 const input = 'mt-1 w-full rounded-xl border border-black/10 bg-white px-3 py-2 text-sm text-ink outline-none'
 
@@ -129,6 +133,23 @@ export default function HomepagePage() {
   const url = hp.slug ? `${typeof window !== 'undefined' ? window.location.origin : ''}/studio/${hp.slug}` : ''
   const shown = gals.filter((g) => g.design?.settings?.showOnSite === true && g.status === 'published')
   const on = (k: string) => hp.show[k] !== false
+  const st = hp.style || {}
+  const bg = st.bg || '#FAF7F2'
+  const fg = st.fg || '#2A1F24'
+  const cols = st.cols || 3
+  const fontCls = st.font === 'sans' ? 'font-sans' : st.font === 'classic' ? '' : 'font-fraunces'
+  const fontStyle = st.font === 'classic' ? { fontFamily: 'Georgia, serif' } : undefined
+  const setStyle = (p: Partial<Style>) => save({ style: { ...hp.style, ...p } })
+  async function uploadLogo(f: File) {
+    const sb = supabase
+    if (!sb || !uid) return
+    const ext = (f.name.split('.').pop() || 'png').toLowerCase().replace(/[^a-z0-9]/g, '') || 'png'
+    const path = `${uid}/showcase_logo_${Date.now()}.${ext}`
+    const { error } = await sb.storage.from('portfolio').upload(path, f, { contentType: f.type, upsert: true })
+    if (error) { setMsg('Could not upload the logo.'); return }
+    const { data } = sb.storage.from('portfolio').getPublicUrl(path)
+    await setStyle({ logo: data.publicUrl })
+  }
   const field = (k: keyof HP, label: string, ph?: string) => (
     <label className="block text-xs font-medium text-ink-soft">
       {label}
@@ -146,7 +167,7 @@ export default function HomepagePage() {
     <div className="min-h-screen bg-paper xl:pl-60">
       <GallerySidebar active="homepage" />
       <main className="mx-auto max-w-6xl px-6 py-8">
-        <h1 className="font-fraunces text-3xl font-semibold text-ink">Homepage</h1>
+        <h1 className="font-fraunces text-3xl font-semibold text-ink">Showcase</h1>
         <p className="mt-1 max-w-xl text-sm text-ink-soft">A public page that shows off the galleries you choose, with your bio and contact info.</p>
         {msg && <p className="mt-4 text-sm text-red-600">{msg}</p>}
 
@@ -155,7 +176,7 @@ export default function HomepagePage() {
             <div className={card}>
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <p className="text-sm font-semibold text-ink">Homepage status</p>
+                  <p className="text-sm font-semibold text-ink">Showcase status</p>
                   <p className="text-xs text-ink-soft">{hp.enabled ? 'On. Anyone with the link can see it.' : 'Off. Nobody can see it.'}</p>
                 </div>
                 <Toggle on={hp.enabled} onChange={setEnabled} />
@@ -195,7 +216,9 @@ export default function HomepagePage() {
                   />
                   <span className="text-[11px] font-normal">{(hp.bio ?? '').length} / 500</span>
                 </label>
-                <div className="grid gap-3 sm:grid-cols-2">
+                <details className="rounded-xl border border-black/10 bg-white/60 px-3 py-2">
+                <summary className="cursor-pointer text-xs font-medium text-ink-soft">Contact details</summary>
+                <div className="mt-3 grid gap-3 sm:grid-cols-2">
                   {field('website', 'Website', 'https://')}
                   {field('email', 'Contact email')}
                   {field('phone', 'Phone number')}
@@ -204,6 +227,7 @@ export default function HomepagePage() {
                   {field('facebook', 'Facebook link', 'https://facebook.com/')}
                   {field('tiktok', 'TikTok link', 'https://tiktok.com/@')}
                 </div>
+                </details>
               </div>
               <p className="mt-4 text-xs font-medium text-ink-soft">Show on the page</p>
               <div className="mt-2 grid gap-2 sm:grid-cols-2">
@@ -218,7 +242,63 @@ export default function HomepagePage() {
             </div>
 
             <div className={card}>
-              <p className="text-sm font-semibold text-ink">Galleries on your homepage</p>
+              <p className="text-sm font-semibold text-ink">Look</p>
+              <p className="text-xs text-ink-soft">Make the page match your brand.</p>
+              <div className="mt-4 space-y-4">
+                <div>
+                  <p className="text-xs font-medium text-ink-soft">Logo</p>
+                  <div className="mt-1 flex items-center gap-3">
+                    {st.logo && (
+                      <>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={st.logo} alt="" className="h-10 max-w-[8rem] rounded bg-black/5 object-contain p-1" />
+                      </>
+                    )}
+                    <label className="cursor-pointer rounded-xl border border-black/10 bg-white px-3 py-2 text-sm">
+                      {st.logo ? 'Replace' : 'Upload logo'}
+                      <input type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadLogo(f); e.target.value = '' }} />
+                    </label>
+                    {st.logo && <button type="button" className="text-xs text-ink-soft underline" onClick={() => setStyle({ logo: '' })}>Remove</button>}
+                  </div>
+                </div>
+                <div>
+                  <p className="text-xs font-medium text-ink-soft">Colors</p>
+                  <div className="mt-1 flex flex-wrap items-center gap-2">
+                    {THEMES.map(([n, b, f]) => (
+                      <button key={n} type="button" title={n} onClick={() => setStyle({ bg: b, fg: f })} className={`h-8 w-8 rounded-full border ${bg === b ? 'border-ink ring-2 ring-ink/30' : 'border-black/15'}`} style={{ background: b }} />
+                    ))}
+                    <label className="ml-2 flex items-center gap-1 text-xs text-ink-soft">Background <input type="color" value={bg} onChange={(e) => setStyle({ bg: e.target.value })} /></label>
+                    <label className="flex items-center gap-1 text-xs text-ink-soft">Text <input type="color" value={fg} onChange={(e) => setStyle({ fg: e.target.value })} /></label>
+                  </div>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <label className="block text-xs font-medium text-ink-soft">Font
+                    <select className={input} value={st.font || 'serif'} onChange={(e) => setStyle({ font: e.target.value as Style['font'] })}>
+                      <option value="serif">Serif</option>
+                      <option value="sans">Sans</option>
+                      <option value="classic">Classic</option>
+                    </select>
+                  </label>
+                  <label className="block text-xs font-medium text-ink-soft">Galleries across
+                    <select className={input} value={String(cols)} onChange={(e) => setStyle({ cols: Number(e.target.value) as Style['cols'] })}>
+                      <option value="2">2</option>
+                      <option value="3">3</option>
+                      <option value="4">4</option>
+                    </select>
+                  </label>
+                  <label className="block text-xs font-medium text-ink-soft">Sort order
+                    <select className={input} value={st.sort || 'new'} onChange={(e) => setStyle({ sort: e.target.value as Style['sort'] })}>
+                      <option value="new">Newest first</option>
+                      <option value="old">Oldest first</option>
+                      <option value="name">By name</option>
+                    </select>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div className={card}>
+              <p className="text-sm font-semibold text-ink">Galleries on your showcase</p>
               <p className="text-xs text-ink-soft">Tick the galleries to show. Visitors open the whole gallery with no PIN, so only pick ones you are happy to make public. Only published galleries can be shown.</p>
               <div className="mt-3 divide-y divide-black/5">
                 {gals.length === 0 && <p className="py-3 text-sm text-ink-soft">No galleries yet.</p>}
@@ -235,8 +315,15 @@ export default function HomepagePage() {
 
           <div className="lg:sticky lg:top-6 lg:self-start">
             <div className="rounded-2xl bg-black/5 p-4">
-              <div className="rounded-lg bg-white p-5 text-center shadow-sm">
-                <p className="text-sm font-semibold uppercase tracking-[0.12em] text-ink">{hp.title || studio || 'Your studio'}</p>
+              <div className="rounded-lg p-5 text-center shadow-sm" style={{ background: bg, color: fg }}>
+                {st.logo ? (
+                  <>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={st.logo} alt="" className="mx-auto h-8 object-contain" />
+                  </>
+                ) : (
+                  <p className={`text-sm font-semibold uppercase tracking-[0.12em] ${fontCls}`} style={fontStyle}>{hp.title || studio || 'Your studio'}</p>
+                )}
                 <div className="mt-3 space-y-1 text-[11px] text-ink-soft">
                   {on('website') && hp.website && <p>{hp.website}</p>}
                   {on('email') && hp.email && <p>{hp.email}</p>}
@@ -244,7 +331,7 @@ export default function HomepagePage() {
                   {on('address') && hp.address && <p>{hp.address}</p>}
                   {on('bio') && hp.bio && <p className="pt-1">{hp.bio.slice(0, 120)}{hp.bio.length > 120 ? '…' : ''}</p>}
                 </div>
-                <div className="mt-4 grid grid-cols-3 gap-2">
+                <div className="mt-4 grid gap-2" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
                   {(shown.length ? shown.slice(0, 6).map((g) => g.title) : ['', '', '', '', '', '']).map((t, i) => (
                     <div key={i}>
                       <div className="aspect-[4/3] bg-black/10" />
