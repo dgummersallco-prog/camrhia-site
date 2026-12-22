@@ -333,7 +333,6 @@ export default function DashboardPage() {
               </div>
               </div>
 
-            <HomeCards />
 
             <div className="mt-8 grid gap-6 lg:grid-cols-3">
               <div className="space-y-6 lg:col-span-2">
@@ -415,6 +414,8 @@ export default function DashboardPage() {
                 </section>
               </div>
             </div>
+
+            <div className="mt-6"><HomeCards /></div>
 
             {showSetup && (
               <section className={`${card} mt-6`}>

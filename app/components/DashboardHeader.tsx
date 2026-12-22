@@ -232,8 +232,8 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
 
   useEffect(() => {
     const root = document.documentElement
-    root.classList.add('dash-shell')
-    return () => root.classList.remove('dash-shell')
+    root.classList.add('dash-shell', 'dash-top')
+    return () => root.classList.remove('dash-shell', 'dash-top')
   }, [])
 
   useEffect(() => {
@@ -347,14 +347,42 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
   return (
     <>
       <DashScenes />
-      {/* Desktop sidebar */}
-      <aside style={hideNav && !campHome ? { display: 'none' } : undefined} className="fixed bottom-0 left-0 top-0 z-40 hidden w-60 flex-col border-r border-[#FFFFFF]/30 bg-[linear-gradient(180deg,rgb(var(--scene-a,204_138_140)/0.26)_0%,rgb(var(--scene-b,158_98_106)/0.3)_100%)] px-3 py-7 shadow-[8px_0_40px_-18px_rgba(0,0,0,0.45)] backdrop-blur-xl [text-shadow:0_1px_6px_rgba(0,0,0,0.35)] xl:flex">
-        <Link href="/" className="mb-8 block px-3 text-center"><Wordmark className="text-5xl text-[#FFFFFF]!" /></Link>
-        <nav className="flex min-h-0 flex-1 flex-col overflow-y-auto [scrollbar-color:rgba(232,214,196,0.7)_transparent] [scrollbar-width:thin]">
-          {groupedNav}
+      {/* Desktop top bar */}
+      <header style={hideNav && !campHome ? { display: 'none' } : undefined} className="sticky top-0 z-40 hidden items-center justify-between gap-6 border-b border-[#FFFFFF]/30 bg-[color-mix(in_srgb,rgb(var(--scene-a,185_122_126))_65%,#e6e6e6)] px-8 py-2.5 xl:flex">
+        <Link href="/" className="shrink-0"><Wordmark className="text-4xl text-[#FFFFFF]!" /></Link>
+        <nav className="flex items-center gap-1">
+          {GROUPS[0].tabs.map((t) => {
+            const it = ITEMS.find((i) => i.tab === t)!
+            const isActive = (COVERS[it.tab] ?? [it.tab]).includes(active)
+            return (
+              <Link
+                key={it.href}
+                href={it.href}
+                className={`relative flex items-center gap-2 rounded-full px-4 py-2 text-[15px] transition ${
+                  isActive
+                    ? 'bg-white/25 font-semibold text-[#FBF6EA] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.6)]'
+                    : 'text-[#FFFFFF] hover:bg-white/10'
+                }`}
+              >
+                <Icon name={it.tab} />
+                {it.label}
+                {it.tab === 'edit' && (
+                  <span className="rounded-full border border-white/70 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-white">Beta</span>
+                )}
+                {it.tab === 'messages' && unread > 0 && (
+                  <span className="rounded-full bg-white px-1.5 py-0.5 text-[11px] font-semibold text-[#A5646A]">{unread > 9 ? '9+' : unread}</span>
+                )}
+              </Link>
+            )
+          })}
         </nav>
-        {footer}
-      </aside>
+        <div className="flex shrink-0 items-center gap-1">
+          <Link href="/settings" aria-label="Settings" className="inline-flex h-10 w-10 items-center justify-center rounded-full text-white transition hover:bg-white/10">
+            <Icon name="settings" />
+          </Link>
+          <button onClick={signOut} className="rounded-full px-3 py-2 text-sm text-[#FFFFFF] transition hover:bg-white/10">Sign out</button>
+        </div>
+      </header>
 
       {/* Mobile top bar */}
       <header style={hideNav ? { display: 'none' } : undefined} className="sticky top-0 z-40 border-b border-[#FFFFFF]/30 bg-[color-mix(in_srgb,rgb(var(--scene-a,185_122_126))_65%,#e6e6e6)] xl:hidden">

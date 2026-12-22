@@ -346,3 +346,10 @@ input[type="range"]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;b
 @media (max-width: 767px) {
   input, textarea, select { font-size: 16px !important; }
 }
+
+/* Dashboard uses a top bar, not a left sidebar: drop the sidebar padding. */
+@media (min-width: 1280px) {
+  html.dash-top .xl\:pl-60 {
+    padding-left: 0 !important;
+  }
+}
