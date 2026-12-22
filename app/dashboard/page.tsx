@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import { DashboardHeader } from '@/app/components/DashboardHeader'
+import HomeCards from '@/app/components/HomeCards'
 import { storageLimitBytes, formatBytes } from '@/lib/storageLimit'
 import { fetchUnreadCount } from '@/lib/unreadMessages'
 
@@ -413,6 +414,8 @@ export default function DashboardPage() {
                 </section>
               </div>
             </div>
+
+            <div className="mt-6"><HomeCards /></div>
 
             {showSetup && (
               <section className={`${card} mt-6`}>
