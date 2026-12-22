@@ -319,9 +319,14 @@ export default function DashboardPage() {
       )}
       <main className="mx-auto max-w-[1800px] px-6 py-10 md:px-10 xl:px-14">
         {!ready ? (
-          <p className="text-sm text-ink-soft">{error ?? 'Loading…'}</p>
+          error ? <p className="text-sm text-ink-soft">{error}</p> : (
+          <div className="space-y-5">
+            <div className="fx-skel h-40" />
+            <div className="grid gap-5 md:grid-cols-3"><div className="fx-skel h-64 md:col-span-2" /><div className="fx-skel h-64" /></div>
+          </div>
+        )
         ) : (
-          <>
+          <div className="fx-reveal">
             <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
                 <p className="mb-2 font-mono text-xs uppercase tracking-widest text-brass">Home</p>
@@ -473,7 +478,7 @@ export default function DashboardPage() {
               </section>
             )}
 
-          </>
+          </div>
         )}
       </main>
     </div>

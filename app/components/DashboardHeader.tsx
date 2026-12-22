@@ -92,6 +92,8 @@ function Icon({ name }: { name: string }) {
   )
 }
 
+import FxGlobal from './fx/FxGlobal'
+
 function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: boolean }) {
   const [campHome, setCampHome] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
@@ -395,7 +397,7 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
           {menuOpen && (
             <>
               <button type="button" aria-label="Close menu" onClick={() => setMenuOpen(false)} className="fixed inset-0 z-40 cursor-default" />
-              <div className="absolute right-0 top-full z-50 mt-2 grid w-[34rem] grid-cols-3 gap-x-6 gap-y-4 rounded-2xl border border-line bg-white p-5 shadow-xl">
+              <div style={{ transformOrigin: 'calc(100% - 2.6rem) 0' }} className="fx-pop absolute right-0 top-full z-50 mt-2 grid w-[34rem] grid-cols-3 gap-x-6 gap-y-4 rounded-2xl border border-line bg-white p-5 shadow-xl">
                 {GROUPS.map((g, gi) => (
                   <div key={gi}>
                     <p className="mb-1 px-2 text-[11px] font-medium uppercase tracking-[0.2em] text-ink-soft">{g.label ?? 'Studio'}</p>
@@ -418,7 +420,7 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
           {acctOpen && (
             <>
               <button type="button" aria-label="Close menu" onClick={() => setAcctOpen(false)} className="fixed inset-0 z-40 cursor-default" />
-              <div className="absolute right-0 top-full z-50 mt-2 w-44 rounded-2xl border border-line bg-white p-2 shadow-xl">
+              <div style={{ transformOrigin: 'calc(100% - 1.1rem) 0' }} className="fx-pop absolute right-0 top-full z-50 mt-2 w-44 rounded-2xl border border-line bg-white p-2 shadow-xl">
                 <Link href="/settings" onClick={() => setAcctOpen(false)} className="block rounded-lg px-3 py-2 text-sm text-ink transition hover:bg-black/5">Settings</Link>
                 <button type="button" onClick={signOut} className="block w-full rounded-lg px-3 py-2 text-left text-sm text-ink transition hover:bg-black/5">Sign out</button>
               </div>
@@ -479,6 +481,7 @@ export function DashboardHeader(props: Parameters<typeof DashboardHeaderInner>[0
   return (
     <>
       <DashboardHeaderInner {...props} />
+      <FxGlobal />
       <CamriHelper />
     </>
   )

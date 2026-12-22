@@ -4,6 +4,8 @@ import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import { DashboardHeader } from '@/app/components/DashboardHeader'
+import { HoldButton } from '@/app/components/fx/HoldButton'
+import { FxButton } from '@/app/components/fx/FxButton'
 
 type Sess = { id: string; names: string; client_email: string | null; wedding_date: string | null; total_price: number | null }
 type Inv = { id: string; wedding_id: string; number: number; due_date: string | null; total: number; status: string; token: string; title: string | null }
@@ -140,14 +142,14 @@ export default function InvoicesPage() {
   }
   async function voidIt(i: Inv) {
     const sb = supabase
-    if (!sb || !confirm('Void invoice #' + i.number + '? Unpaid payments on it will be removed.')) return
+    if (!sb) return
     await sb.from('payment_schedule').delete().eq('invoice_id', i.id).eq('status', 'unpaid')
     await sb.from('invoices').update({ status: 'void' }).eq('id', i.id)
     await load()
   }
   async function remove(i: Inv) {
     const sb = supabase
-    if (!sb || !confirm('Delete draft invoice #' + i.number + '?')) return
+    if (!sb) return
     await sb.from('invoice_items').delete().eq('invoice_id', i.id)
     await sb.from('invoices').delete().eq('id', i.id)
     await load()
@@ -239,7 +241,7 @@ export default function InvoicesPage() {
               </div>
               <div className="flex gap-3">
                 <button type="button" disabled={busy} onClick={() => create(false)} className={btn + ' py-2 text-sm'}>Save draft</button>
-                <button type="button" disabled={busy} onClick={() => create(true)} className="rounded-full bg-twilight px-5 py-2 text-sm font-medium text-white transition hover:opacity-90">Create and send</button>
+                <FxButton type="button" busy={busy} onClick={() => create(true)} className="rounded-full bg-twilight px-5 py-2 text-sm font-medium text-white">Create and send</FxButton>
               </div>
             </div>
           </section>
@@ -265,8 +267,8 @@ export default function InvoicesPage() {
                     {st !== 'draft' && <button type="button" onClick={() => copy(i)} className={btn}>Copy link</button>}
                     {st !== 'void' && st !== 'paid' && <button type="button" disabled={busy} onClick={() => send(i.id)} className={btn}>{st === 'draft' ? 'Send' : 'Resend'}</button>}
                     {(st === 'sent' || st === 'overdue') && <button type="button" onClick={() => markPaid(i)} className={btn}>Mark paid</button>}
-                    {(st === 'sent' || st === 'overdue') && <button type="button" onClick={() => voidIt(i)} className={btn}>Void</button>}
-                    {st === 'draft' && <button type="button" onClick={() => remove(i)} className={btn}>Delete</button>}
+                    {(st === 'sent' || st === 'overdue') && <HoldButton onConfirm={() => voidIt(i)} className={btn}>Hold to void</HoldButton>}
+                    {st === 'draft' && <HoldButton onConfirm={() => remove(i)} className={btn}>Hold to delete</HoldButton>}
                   </div>
                 </div>
               )

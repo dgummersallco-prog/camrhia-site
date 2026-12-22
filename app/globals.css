@@ -363,3 +363,44 @@ input[type="range"]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;b
     padding-left: 0 !important;
   }
 }
+
+/* ===== Motion kit ===== */
+@keyframes fx-pop { from { opacity: 0; transform: scale(.86); } to { opacity: 1; transform: scale(1); } }
+.fx-pop { animation: fx-pop .2s cubic-bezier(.2,.9,.3,1.15) both; }
+
+@keyframes fx-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.fx-skel { border-radius: 16px; background: linear-gradient(100deg, rgba(120,100,90,.08) 30%, rgba(255,255,255,.75) 50%, rgba(120,100,90,.08) 70%); background-size: 200% 100%; animation: fx-shimmer 1.4s linear infinite; }
+@property --fx-p { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+@keyframes fx-wipe { from { --fx-p: -25%; } to { --fx-p: 110%; } }
+.fx-reveal {
+  -webkit-mask-image: linear-gradient(100deg, #000 var(--fx-p), transparent calc(var(--fx-p) + 25%));
+  mask-image: linear-gradient(100deg, #000 var(--fx-p), transparent calc(var(--fx-p) + 25%));
+  animation: fx-wipe .9s ease-out both;
+}
+
+.fx-switch { --fx-x: 0px; position: relative; display: inline-block; width: 46px; height: 26px; flex-shrink: 0; border: 0; border-radius: 999px; background: rgba(42,31,36,.16); cursor: pointer; transition: background-color .35s ease; }
+.fx-switch[aria-checked="true"] { --fx-x: 20px; background: color-mix(in srgb, rgb(var(--scene-a, 204 138 140)) 70%, #d9c3b3); }
+.fx-knob { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 999px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transform: translateX(var(--fx-x)) scaleX(var(--fx-sx, 1)); transition: transform .34s cubic-bezier(.34,1.45,.5,1); }
+.fx-switch.fx-moving { --fx-sx: 1.5; }
+
+.fx-hold { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+.fx-hold-fill { position: absolute; inset: 0 auto 0 0; width: 0; background: rgba(190,60,60,.28); transition-property: width; pointer-events: none; }
+
+.fx-btn { position: relative; overflow: hidden; transition: transform .32s cubic-bezier(.34,1.4,.5,1); }
+.fx-btn-label { display: inline-block; transition: opacity .15s; }
+.fx-btn-bar { position: absolute; inset: 0; opacity: 0; transition: opacity .15s; border-radius: inherit; overflow: hidden; }
+.fx-btn-bar i { position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,.7), transparent); background-size: 50% 100%; background-repeat: no-repeat; animation: fx-bar 1s linear infinite; }
+@keyframes fx-bar { from { background-position: -60% 0; } to { background-position: 160% 0; } }
+.fx-btn[data-busy="1"] { transform: scaleY(.22); }
+.fx-btn[data-busy="1"] .fx-btn-label { opacity: 0; }
+.fx-btn[data-busy="1"] .fx-btn-bar { opacity: 1; }
+
+.fx-liquid { transform: translateY(26px); transition: transform .6s cubic-bezier(.3,1.25,.5,1); }
+.fx-liquid[data-on="1"] { transform: translateY(0); }
+.fx-liquid path { animation: fx-wave 1.8s linear infinite; }
+@keyframes fx-wave { from { transform: translateX(0); } to { transform: translateX(-10px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-pop, .fx-reveal, .fx-skel, .fx-btn-bar i, .fx-liquid path { animation: none !important; }
+  .fx-knob, .fx-btn, .fx-liquid, .fx-switch, .fx-hold-fill { transition: none !important; }
+}
