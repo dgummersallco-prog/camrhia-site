@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import { DashboardHeader } from '@/app/components/DashboardHeader'
+import HomeCards from '@/app/components/HomeCards'
 import { storageLimitBytes, formatBytes } from '@/lib/storageLimit'
 import { fetchUnreadCount } from '@/lib/unreadMessages'
 
@@ -331,6 +332,8 @@ export default function DashboardPage() {
                 <div className="mt-4 h-px w-16 bg-brass/60" />
               </div>
               </div>
+
+            <HomeCards />
 
             <div className="mt-8 grid gap-6 lg:grid-cols-3">
               <div className="space-y-6 lg:col-span-2">

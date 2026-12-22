@@ -305,11 +305,7 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
   }
 
   const GROUPS: { label: string | null; tabs: string[] }[] = [
-    { label: null, tabs: ['dashboard', 'sessions', 'edit', 'galleries', 'calendar'] },
-    { label: 'Clients', tabs: ['requests', 'clients', 'messages'] },
-    { label: 'Work', tabs: ['packages', 'contracts', 'questionnaires', 'emails', 'team'] },
-    { label: 'Marketing', tabs: ['website', 'specials', 'campaigns', 'domains'] },
-    { label: 'Money', tabs: ['payments', 'goals'] },
+    { label: null, tabs: ['dashboard', 'sessions', 'calendar', 'messages', 'galleries', 'edit'] },
   ]
   const isOpen = (_g: { label: string | null; tabs: string[] }) => true
   const grpBadge = (g: { label: string | null; tabs: string[] }) =>
