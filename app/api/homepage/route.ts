@@ -13,12 +13,19 @@ export async function POST(req: Request) {
   if (!slug) return NextResponse.json({ error: 'Not found' }, { status: 404 })
 
   const { data: h } = await sb.from('gallery_homepages').select('*').eq('slug', slug).maybeSingle()
-  if (!h || !h.enabled) return NextResponse.json({ error: 'Not found' }, { status: 404 })
+  let isOwner = false
+  if (body.preview && h) {
+    try {
+      const jwt = (req.headers.get('authorization') ?? '').replace(/^Bearer\s+/i, '')
+      if (jwt) { const { data: u } = await sb.auth.getUser(jwt); isOwner = u.user?.id === h.owner_id }
+    } catch { /* ignore */ }
+  }
+  if (!h || (!h.enabled && !isOwner)) return NextResponse.json({ error: 'Not found' }, { status: 404 })
 
   const { data: prof } = await sb.from('profiles').select('studio_name, display_name').eq('id', h.owner_id).maybeSingle()
   const title = (h.title as string | null) || (prof?.studio_name as string | null) || (prof?.display_name as string | null) || 'Galleries'
 
-  if (h.password_hash && !(pw && checkPw(pw, h.password_hash as string))) {
+  if (h.password_hash && !isOwner && !(pw && checkPw(pw, h.password_hash as string))) {
     return NextResponse.json({ needsPassword: true, title, error: pw ? 'Wrong password' : undefined }, { status: 401 })
   }
 

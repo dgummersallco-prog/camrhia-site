@@ -52,9 +52,6 @@ export async function POST(req: Request) {
     const cs = body.collection ? String(body.collection).slice(0, 80) : ''
     const gset = ((g.design as { settings?: { showOnSite?: boolean } } | null)?.settings) ?? {}
     if (cs && gset.showOnSite) {
-      const { data: pc } = await sb.from('gallery_collections').select('owner_id, name, is_public').eq('slug', cs).maybeSingle()
-      const { data: gc } = await sb.from('galleries').select('collection').eq('id', g.id).maybeSingle()
-      publicOk = !!pc && !!pc.is_public && pc.owner_id === g.owner_id && gc?.collection === pc.name
       if (!publicOk) {
         const { data: hp } = await sb.from('gallery_homepages').select('owner_id, enabled, password_hash').eq('slug', cs).maybeSingle()
         publicOk = !!hp && !!hp.enabled && !hp.password_hash && hp.owner_id === g.owner_id
