@@ -44,7 +44,7 @@ export default function HomeCards() {
       title: 'Marketing',
       links: [['Website', '/website'], ['Ad specials', '/specials'], ['Email campaigns', '/campaigns'], ['Domains', '/domains'], ['Reviews', '/galleries/reviews']],
     },
-    { title: 'Payments', links: [['Payments', '/payments'], ['Goal setter', '/goals']] },
+    { title: 'Payments', links: [['Payments', '/payments'], ['Invoices', '/invoices'], ['Goal setter', '/goals']] },
   ]
 
   return (

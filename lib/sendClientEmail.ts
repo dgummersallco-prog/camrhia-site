@@ -4,7 +4,7 @@ import { renderEmail } from '@/lib/emailRender'
 
 const FROM_ADDRESS = process.env.EMAIL_FROM_ADDRESS || 'bookings@camrhia.com'
 
-export async function sendClientEmail(opts: { weddingId: string; key: string; lineId?: string; suggestion?: string; bodyOverride?: string }): Promise<{ sent: boolean; reason?: string }> {
+export async function sendClientEmail(opts: { weddingId: string; key: string; lineId?: string; suggestion?: string; bodyOverride?: string; linkOverride?: string; subjectOverride?: string; buttonOverride?: string }): Promise<{ sent: boolean; reason?: string }> {
   const apiKey = process.env.RESEND_API_KEY
   if (!apiKey) return { sent: false, reason: 'no api key' }
   const db = adminDb()
@@ -54,7 +54,7 @@ export async function sendClientEmail(opts: { weddingId: string; key: string; li
       vars.balance_due = l.due_date ? new Date(l.due_date + 'T00:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : 'soon'
     }
   }
-  const subject = fillEmail(subjectT, vars)
+  const subject = opts.subjectOverride ?? fillEmail(subjectT, vars)
   let bodyText = opts.bodyOverride ?? fillEmail(bodyT, vars)
   if (opts.key === 'booking' && !row?.body) {
     const want: string[] = []
@@ -69,7 +69,7 @@ export async function sendClientEmail(opts: { weddingId: string; key: string; li
     }
   }
   if (opts.key === 'gallery' && w.gallery_password) bodyText += '\n\nYour gallery PIN: ' + w.gallery_password
-  const link = opts.key === 'declined' || opts.key === 'suggest_time' ? '' : opts.key === 'gallery' && w.gallery_url ? w.gallery_url : 'https://camrhia.com/c/' + w.client_token
+  const link = opts.linkOverride ? opts.linkOverride : opts.key === 'declined' || opts.key === 'suggest_time' ? '' : opts.key === 'gallery' && w.gallery_url ? w.gallery_url : 'https://camrhia.com/c/' + w.client_token
   const steps: string[] = []
   if (w.ask_contract !== false) steps.push('sign')
   if (w.ask_questions !== false) steps.push('answer')
@@ -79,7 +79,7 @@ export async function sendClientEmail(opts: { weddingId: string; key: string; li
   const { html, text } = renderEmail({
     studio,
     bodyText,
-    buttonLabel: (p as any)?.email_design?.button_labels?.[opts.key] || (opts.key === 'booking' ? bookingLabel : opts.key.startsWith('contract') ? 'Sign my contract' : opts.key === 'nudge' ? 'Finish my booking' : opts.key === 'balance' ? 'Pay my balance' : opts.key === 'gallery' ? 'View my gallery' : 'Open my session'),
+    buttonLabel: opts.buttonOverride || (p as any)?.email_design?.button_labels?.[opts.key] || (opts.key === 'booking' ? bookingLabel : opts.key.startsWith('contract') ? 'Sign my contract' : opts.key === 'nudge' ? 'Finish my booking' : opts.key === 'balance' ? 'Pay my balance' : opts.key === 'gallery' ? 'View my gallery' : 'Open my session'),
     link,
     design: p?.email_design ?? null,
   })
