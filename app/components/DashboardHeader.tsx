@@ -94,6 +94,8 @@ function Icon({ name }: { name: string }) {
 
 import FxGlobal from './fx/FxGlobal'
 
+import { usePathname as useWebPath } from 'next/navigation'
+
 function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: boolean }) {
   const [campHome, setCampHome] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
@@ -249,9 +251,10 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
     run()
   }, [])
 
+  const webPath = useWebPath()
   useEffect(() => {
     const root = document.documentElement
-    const slim = active !== 'galleries' && active !== 'edit'
+    const slim = active !== 'galleries' && active !== 'edit' && active !== 'website'
     root.classList.add('dash-shell')
     if (slim) root.classList.add('dash-top')
     return () => { root.classList.remove('dash-shell'); root.classList.remove('dash-top') }
@@ -364,6 +367,17 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
     </div>
   ))
 
+  const webItems: [string, string][] = [['Design', '/website'], ['Search', '/website/search'], ['Domain', '/website/domain']]
+  const websiteNav = (
+    <div className="flex flex-col gap-1">
+      <Link href="/dashboard" className="rounded-xl px-3 py-2.5 text-sm text-white/80 transition hover:bg-white/10 hover:text-white">← Back to Home</Link>
+      <p className="mt-4 px-3 pb-1 text-[11px] uppercase tracking-widest text-white/70">Your website</p>
+      {webItems.map(([label, href]) => (
+        <Link key={href} href={href} className={'rounded-xl px-3 py-2.5 text-sm font-medium transition ' + (webPath === href ? 'bg-white/20 text-white' : 'text-white/90 hover:bg-white/10 hover:text-white')}>{label}</Link>
+      ))}
+    </div>
+  )
+
   const footer = (
     <div className="relative flex items-center justify-between">
       <button onClick={signOut} className="rounded-xl px-3 py-2.5 text-left text-sm text-[#FFFFFF] transition hover:bg-white/5 hover:text-white">Sign out</button>
@@ -380,7 +394,7 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
     <>
       <DashScenes />
       {/* Desktop sidebar */}
-      {hideNav && !campHome && (
+      {active === 'dashboard' && hideNav && !campHome && (
         <div className="absolute right-6 top-6 z-40 md:right-10 md:top-8 xl:right-14">
           <button type="button" aria-label="Account" onClick={() => setAcctOpen((o) => !o)} className="flex h-10 w-10 items-center justify-center rounded-full bg-twilight text-sm font-semibold text-white shadow-md transition hover:opacity-90">{initial || 'A'}</button>
           {acctOpen && (
@@ -394,16 +408,16 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
           )}
         </div>
       )}
-      <aside style={(hideNav && !campHome) || (active !== 'galleries' && active !== 'edit') ? { display: 'none' } : undefined} className="fixed bottom-0 left-0 top-0 z-40 hidden w-60 flex-col border-r border-[#FFFFFF]/30 bg-[linear-gradient(180deg,rgb(var(--scene-a,204_138_140)/0.26)_0%,rgb(var(--scene-b,158_98_106)/0.3)_100%)] px-3 py-7 shadow-[8px_0_40px_-18px_rgba(0,0,0,0.45)] backdrop-blur-xl [text-shadow:0_1px_6px_rgba(0,0,0,0.35)] xl:flex">
+      <aside style={(active === 'website' ? false : (hideNav && !campHome) || (active !== 'galleries' && active !== 'edit')) ? { display: 'none' } : undefined} className="fixed bottom-0 left-0 top-0 z-40 hidden w-60 flex-col border-r border-[#FFFFFF]/30 bg-[linear-gradient(180deg,rgb(var(--scene-a,204_138_140)/0.26)_0%,rgb(var(--scene-b,158_98_106)/0.3)_100%)] px-3 py-7 shadow-[8px_0_40px_-18px_rgba(0,0,0,0.45)] backdrop-blur-xl [text-shadow:0_1px_6px_rgba(0,0,0,0.35)] xl:flex">
         <Link href="/" className="mb-8 block px-3 text-center"><Wordmark className="text-5xl text-[#FFFFFF]!" /></Link>
         <nav className="flex min-h-0 flex-1 flex-col overflow-y-auto [scrollbar-color:rgba(232,214,196,0.7)_transparent] [scrollbar-width:thin]">
-          {groupedNav}
+          {active === 'website' ? websiteNav : groupedNav}
         </nav>
         {footer}
       </aside>
 
       {/* Desktop slim bar */}
-      <header style={hideNav && !campHome ? { display: 'none' } : undefined} className={'sticky top-0 z-40 hidden items-center gap-3 border-b border-[#FFFFFF]/30 bg-[color-mix(in_srgb,rgb(var(--scene-a,185_122_126))_65%,#e6e6e6)] px-8 py-2.5 ' + (active === 'galleries' || active === 'edit' ? '' : 'xl:flex')}>
+      <header style={hideNav && !campHome ? { display: 'none' } : undefined} className={'sticky top-0 z-40 hidden items-center gap-3 border-b border-[#FFFFFF]/30 bg-[color-mix(in_srgb,rgb(var(--scene-a,185_122_126))_65%,#e6e6e6)] px-8 py-2.5 ' + (active === 'galleries' || active === 'edit' || active === 'website' ? '' : 'xl:flex')}>
         <Link href="/dashboard" className="mr-auto"><Wordmark className="text-3xl text-[#FFFFFF]!" /></Link>
         <Link href="/dashboard" className="flex items-center gap-2 rounded-full bg-white/25 px-4 py-1.5 text-sm text-[#FBF6EA] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.6)]"><Icon name="dashboard" />Home</Link>
         <div className="relative">
