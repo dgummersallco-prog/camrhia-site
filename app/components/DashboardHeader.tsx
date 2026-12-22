@@ -380,6 +380,20 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
     <>
       <DashScenes />
       {/* Desktop sidebar */}
+      {hideNav && !campHome && (
+        <div className="absolute right-6 top-6 z-40 md:right-10 md:top-8 xl:right-14">
+          <button type="button" aria-label="Account" onClick={() => setAcctOpen((o) => !o)} className="flex h-10 w-10 items-center justify-center rounded-full bg-twilight text-sm font-semibold text-white shadow-md transition hover:opacity-90">{initial || 'A'}</button>
+          {acctOpen && (
+            <>
+              <button type="button" aria-label="Close menu" onClick={() => setAcctOpen(false)} className="fixed inset-0 z-40 cursor-default" />
+              <div style={{ transformOrigin: 'calc(100% - 1.25rem) 0' }} className="fx-pop absolute right-0 top-full z-50 mt-2 w-44 rounded-2xl border border-line bg-white p-2 shadow-xl">
+                <Link href="/settings" onClick={() => setAcctOpen(false)} className="block rounded-lg px-3 py-2 text-sm text-ink transition hover:bg-black/5">Settings</Link>
+                <button type="button" onClick={signOut} className="block w-full rounded-lg px-3 py-2 text-left text-sm text-ink transition hover:bg-black/5">Sign out</button>
+              </div>
+            </>
+          )}
+        </div>
+      )}
       <aside style={(hideNav && !campHome) || (active !== 'galleries' && active !== 'edit') ? { display: 'none' } : undefined} className="fixed bottom-0 left-0 top-0 z-40 hidden w-60 flex-col border-r border-[#FFFFFF]/30 bg-[linear-gradient(180deg,rgb(var(--scene-a,204_138_140)/0.26)_0%,rgb(var(--scene-b,158_98_106)/0.3)_100%)] px-3 py-7 shadow-[8px_0_40px_-18px_rgba(0,0,0,0.45)] backdrop-blur-xl [text-shadow:0_1px_6px_rgba(0,0,0,0.35)] xl:flex">
         <Link href="/" className="mb-8 block px-3 text-center"><Wordmark className="text-5xl text-[#FFFFFF]!" /></Link>
         <nav className="flex min-h-0 flex-1 flex-col overflow-y-auto [scrollbar-color:rgba(232,214,196,0.7)_transparent] [scrollbar-width:thin]">

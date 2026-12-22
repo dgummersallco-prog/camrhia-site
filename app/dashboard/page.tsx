@@ -336,10 +336,6 @@ export default function DashboardPage() {
                 <p className="mt-2 text-ink-soft">Here is what is happening with your studio.</p>
                 <div className="mt-4 h-px w-16 bg-brass/60" />
               </div>
-              <div className="flex items-center gap-4 text-sm text-ink-soft">
-                <Link href="/settings" className="hover:text-ink">Settings</Link>
-                <button type="button" onClick={async () => { if (supabase) await supabase.auth.signOut(); window.location.href = '/login' }} className="hover:text-ink">Sign out</button>
-              </div>
               </div>
 
 
