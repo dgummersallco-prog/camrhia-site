@@ -48,16 +48,7 @@ export default function HomeCards() {
   ]
 
   return (
-    <>
-    <div className="grid gap-4 md:grid-cols-2">
-      {([['Galleries', '/galleries'], ['Editing room', '/edit']] as [string, string][]).map(([label, href]) => (
-        <Link key={href} href={href} className="group flex h-40 items-end justify-between rounded-3xl bg-twilight p-7 text-white shadow-sm transition hover:shadow-lg">
-          <span className="font-fraunces text-3xl font-semibold" data-fx-label>{label}</span>
-          <span className="text-2xl transition group-hover:translate-x-1">→</span>
-        </Link>
-      ))}
-    </div>
-    <div className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-5">
+    <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-5">
       {cards.map((c) => (
         <section key={c.title} className="rounded-3xl border border-white/60 bg-white/55 p-5 shadow-sm backdrop-blur">
           <h2 className="font-fraunces text-xl font-semibold text-ink">{c.title}</h2>
@@ -73,6 +64,5 @@ export default function HomeCards() {
         </section>
       ))}
     </div>
-    </>
   )
 }

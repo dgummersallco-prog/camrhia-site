@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import { DashboardHeader } from '@/app/components/DashboardHeader'
 import HomeCards from '@/app/components/HomeCards'
+import HomeTiles from '@/app/components/HomeTiles'
 import { storageLimitBytes, formatBytes } from '@/lib/storageLimit'
 import { fetchUnreadCount } from '@/lib/unreadMessages'
 
@@ -382,7 +383,7 @@ export default function DashboardPage() {
               </section>
 
               </div>
-              <div>
+              <div className="space-y-6">
                 <section id="camri-dock" className={card}>
                   <div className="mb-3 flex items-center justify-between gap-3">
                     <p className="font-fraunces text-2xl font-semibold text-ink">To do</p>
@@ -417,6 +418,7 @@ export default function DashboardPage() {
                     </ul>
                   )}
                 </section>
+                <HomeTiles />
               </div>
             </div>
 
