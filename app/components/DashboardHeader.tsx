@@ -95,6 +95,22 @@ function Icon({ name }: { name: string }) {
 function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: boolean }) {
   const [campHome, setCampHome] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [acctOpen, setAcctOpen] = useState(false)
+  const [initial, setInitial] = useState('')
+  useEffect(() => {
+    async function run() {
+      const sb = supabase
+      if (!sb) return
+      const { data } = await sb.auth.getSession()
+      const u = data.session?.user
+      if (!u) return
+      const { data: pr } = await sb.from('profiles').select('display_name, studio_name').eq('id', u.id).maybeSingle()
+      const p = pr as { display_name?: string | null; studio_name?: string | null } | null
+      const n = (p?.display_name || p?.studio_name || u.email || '').trim()
+      setInitial(n ? n.charAt(0).toUpperCase() : '')
+    }
+    run().catch(() => {})
+  }, [])
   useLayoutEffect(() => { const h = (e: Event) => setCampHome((e as CustomEvent).detail === 0); setCampHome((window as any).__camriStep === 0); window.addEventListener('camri-step', h); return () => window.removeEventListener('camri-step', h) }, [])
   const router = useRouter()
   const [open, setOpen] = useState(false)
@@ -397,8 +413,18 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
             </>
           )}
         </div>
-        <Link href="/settings" className="rounded-full px-3 py-1.5 text-sm text-[#FFFFFF] transition hover:bg-white/10">Settings</Link>
-        <button type="button" onClick={signOut} className="rounded-full px-3 py-1.5 text-sm text-[#FFFFFF] transition hover:bg-white/10">Sign out</button>
+        <div className="relative">
+          <button type="button" aria-label="Account" onClick={() => setAcctOpen((o) => !o)} className="flex h-9 w-9 items-center justify-center rounded-full bg-white/25 text-sm font-semibold text-[#FBF6EA] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.6)] transition hover:bg-white/35">{initial || 'A'}</button>
+          {acctOpen && (
+            <>
+              <button type="button" aria-label="Close menu" onClick={() => setAcctOpen(false)} className="fixed inset-0 z-40 cursor-default" />
+              <div className="absolute right-0 top-full z-50 mt-2 w-44 rounded-2xl border border-line bg-white p-2 shadow-xl">
+                <Link href="/settings" onClick={() => setAcctOpen(false)} className="block rounded-lg px-3 py-2 text-sm text-ink transition hover:bg-black/5">Settings</Link>
+                <button type="button" onClick={signOut} className="block w-full rounded-lg px-3 py-2 text-left text-sm text-ink transition hover:bg-black/5">Sign out</button>
+              </div>
+            </>
+          )}
+        </div>
       </header>
 
       {/* Mobile top bar */}
