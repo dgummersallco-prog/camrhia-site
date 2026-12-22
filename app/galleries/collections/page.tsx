@@ -128,9 +128,9 @@ export default function CollectionsPage() {
                     </div>
                     {curCol?.is_public && (
                       <div className="mt-3 flex items-center gap-2">
-                        <input readOnly value={`${typeof window !== 'undefined' ? window.location.origin : ''}/c/${curCol.slug}`} onFocus={(e) => e.currentTarget.select()} className="min-w-0 flex-1 rounded-xl border border-line bg-paper px-3 py-2 text-xs text-ink" />
-                        <button type="button" className="rounded-xl border border-line bg-white px-3 py-2 text-xs text-ink hover:border-twilight" onClick={() => navigator.clipboard?.writeText(`${window.location.origin}/c/${curCol.slug}`)}>Copy</button>
-                        <a href={`/c/${curCol.slug}`} target="_blank" rel="noreferrer" className="rounded-xl border border-line bg-white px-3 py-2 text-xs text-ink hover:border-twilight">View</a>
+                        <input readOnly value={`${typeof window !== 'undefined' ? window.location.origin : ''}/collection/${curCol.slug}`} onFocus={(e) => e.currentTarget.select()} className="min-w-0 flex-1 rounded-xl border border-line bg-paper px-3 py-2 text-xs text-ink" />
+                        <button type="button" className="rounded-xl border border-line bg-white px-3 py-2 text-xs text-ink hover:border-twilight" onClick={() => navigator.clipboard?.writeText(`${window.location.origin}/collection/${curCol.slug}`)}>Copy</button>
+                        <a href={`/collection/${curCol.slug}`} target="_blank" rel="noreferrer" className="rounded-xl border border-line bg-white px-3 py-2 text-xs text-ink hover:border-twilight">View</a>
                       </div>
                     )}
                   </div>
