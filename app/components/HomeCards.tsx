@@ -28,6 +28,7 @@ export default function HomeCards() {
   }, [])
 
   const cards: Card[] = [
+    { title: 'Studio', links: [['Sessions', '/sessions'], ['Calendar', '/calendar'], ['Messages', '/messages'], ['Galleries', '/galleries'], ['Editing room', '/edit']] },
     { title: 'Clients', links: [['Booking requests', '/requests'], ['Clients', '/clients']] },
     {
       title: 'Work',
@@ -47,7 +48,7 @@ export default function HomeCards() {
   ]
 
   return (
-    <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
+    <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-5">
       {cards.map((c) => (
         <section key={c.title} className="rounded-3xl border border-white/60 bg-white/55 p-5 shadow-sm backdrop-blur">
           <h2 className="font-fraunces text-xl font-semibold text-ink">{c.title}</h2>

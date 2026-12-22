@@ -322,7 +322,7 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
     setOpenG(n)
     try { localStorage.setItem('camrhia-nav-open', JSON.stringify(n)) } catch {}
   }
-  const groupedNav = GROUPS.map((g, gi) => (
+  const groupedNav = GROUPS.filter((g) => !g.label || active !== 'dashboard').map((g, gi) => (
     <div key={gi} className={gi === 0 ? '' : 'mt-4'}>
       {g.label && (
         <button type="button" onClick={() => toggleG(g)} className="mb-1 flex w-full items-center gap-3 px-3 py-1 text-left">

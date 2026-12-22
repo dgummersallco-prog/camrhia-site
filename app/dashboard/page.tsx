@@ -296,8 +296,8 @@ export default function DashboardPage() {
   ]
 
   return (
-    <div className="min-h-screen bg-paper xl:pl-60">
-      <DashboardHeader active="dashboard" />
+    <div className="min-h-screen bg-paper">
+      <DashboardHeader active="dashboard" hideNav />
       {ready && showSetup && !welcomed && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 px-5">
           <div className="w-full max-w-md rounded-3xl bg-card p-8 shadow-2xl">
@@ -330,6 +330,10 @@ export default function DashboardPage() {
                 </h1>
                 <p className="mt-2 text-ink-soft">Here is what is happening with your studio.</p>
                 <div className="mt-4 h-px w-16 bg-brass/60" />
+              </div>
+              <div className="flex items-center gap-4 text-sm text-ink-soft">
+                <Link href="/settings" className="hover:text-ink">Settings</Link>
+                <button type="button" onClick={async () => { if (supabase) await supabase.auth.signOut(); window.location.href = '/login' }} className="hover:text-ink">Sign out</button>
               </div>
               </div>
 
