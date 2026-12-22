@@ -18,7 +18,7 @@ const GROUPS: Record<string, { key: string; href: string; label: string }[]> = {
   ],
   website: [
     { key: 'design', href: '/website', label: 'Design' },
-    { key: 'search', href: '/website/search', label: 'Search' },
+    { key: 'search', href: '/website/search', label: 'SEO' },
   ],
   account: [
     { key: 'walkthrough', href: '/walkthrough', label: 'Walkthrough' },

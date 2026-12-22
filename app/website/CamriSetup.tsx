@@ -1,6 +1,5 @@
 'use client'
 
-import SearchPanel from './SearchPanel'
 import { useState, useRef } from 'react'
 import { PageHeader } from '@/app/components/PageHeader'
 import { type Struct, type Links, cleanStruct } from './PageBuilder'
@@ -267,7 +266,6 @@ function CamriSetupInner({ styles, palettes, typeSets, pages, fam, structure, li
               <button type="button" onClick={() => setStep(1)} className="rounded-full bg-twilight px-9 py-3.5 text-sm font-medium text-white shadow-[0_12px_28px_-12px_rgba(42,31,36,0.5)] transition hover:opacity-90">Let&apos;s start</button>
               {backTo > 0 && (<button type="button" onClick={() => setStep(backTo)} className="rounded-full border border-black/15 bg-white px-8 py-3.5 text-sm text-ink shadow-[0_8px_20px_-14px_rgba(42,31,36,0.4)] transition hover:bg-black/5">Continue where you left off</button>)}
             </div>
-            <div className="mt-12"><SearchPanel /></div>
           </div>
         )}
 
