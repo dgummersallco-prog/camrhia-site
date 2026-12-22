@@ -94,6 +94,7 @@ function Icon({ name }: { name: string }) {
 
 function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: boolean }) {
   const [campHome, setCampHome] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
   useLayoutEffect(() => { const h = (e: Event) => setCampHome((e as CustomEvent).detail === 0); setCampHome((window as any).__camriStep === 0); window.addEventListener('camri-step', h); return () => window.removeEventListener('camri-step', h) }, [])
   const router = useRouter()
   const [open, setOpen] = useState(false)
@@ -232,9 +233,11 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
 
   useEffect(() => {
     const root = document.documentElement
+    const slim = active !== 'galleries' && active !== 'edit'
     root.classList.add('dash-shell')
-    return () => root.classList.remove('dash-shell')
-  }, [])
+    if (slim) root.classList.add('dash-top')
+    return () => { root.classList.remove('dash-shell'); root.classList.remove('dash-top') }
+  }, [active])
 
   useEffect(() => {
     async function run() {
@@ -359,13 +362,44 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
     <>
       <DashScenes />
       {/* Desktop sidebar */}
-      <aside style={hideNav && !campHome ? { display: 'none' } : undefined} className="fixed bottom-0 left-0 top-0 z-40 hidden w-60 flex-col border-r border-[#FFFFFF]/30 bg-[linear-gradient(180deg,rgb(var(--scene-a,204_138_140)/0.26)_0%,rgb(var(--scene-b,158_98_106)/0.3)_100%)] px-3 py-7 shadow-[8px_0_40px_-18px_rgba(0,0,0,0.45)] backdrop-blur-xl [text-shadow:0_1px_6px_rgba(0,0,0,0.35)] xl:flex">
+      <aside style={(hideNav && !campHome) || (active !== 'galleries' && active !== 'edit') ? { display: 'none' } : undefined} className="fixed bottom-0 left-0 top-0 z-40 hidden w-60 flex-col border-r border-[#FFFFFF]/30 bg-[linear-gradient(180deg,rgb(var(--scene-a,204_138_140)/0.26)_0%,rgb(var(--scene-b,158_98_106)/0.3)_100%)] px-3 py-7 shadow-[8px_0_40px_-18px_rgba(0,0,0,0.45)] backdrop-blur-xl [text-shadow:0_1px_6px_rgba(0,0,0,0.35)] xl:flex">
         <Link href="/" className="mb-8 block px-3 text-center"><Wordmark className="text-5xl text-[#FFFFFF]!" /></Link>
         <nav className="flex min-h-0 flex-1 flex-col overflow-y-auto [scrollbar-color:rgba(232,214,196,0.7)_transparent] [scrollbar-width:thin]">
           {groupedNav}
         </nav>
         {footer}
       </aside>
+
+      {/* Desktop slim bar */}
+      <header style={hideNav && !campHome ? { display: 'none' } : undefined} className={'sticky top-0 z-40 hidden items-center gap-3 border-b border-[#FFFFFF]/30 bg-[color-mix(in_srgb,rgb(var(--scene-a,185_122_126))_65%,#e6e6e6)] px-8 py-2.5 ' + (active === 'galleries' || active === 'edit' ? '' : 'xl:flex')}>
+        <Link href="/dashboard" className="mr-auto"><Wordmark className="text-3xl text-[#FFFFFF]!" /></Link>
+        <Link href="/dashboard" className="flex items-center gap-2 rounded-full bg-white/25 px-4 py-1.5 text-sm text-[#FBF6EA] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.6)]"><Icon name="dashboard" />Home</Link>
+        <div className="relative">
+          <button type="button" onClick={() => setMenuOpen((o) => !o)} className="flex items-center gap-1 rounded-full px-4 py-1.5 text-sm text-[#FFFFFF] transition hover:bg-white/10">Menu <span className="text-xs">{menuOpen ? '\u25B4' : '\u25BE'}</span></button>
+          {menuOpen && (
+            <>
+              <button type="button" aria-label="Close menu" onClick={() => setMenuOpen(false)} className="fixed inset-0 z-40 cursor-default" />
+              <div className="absolute right-0 top-full z-50 mt-2 grid w-[34rem] grid-cols-3 gap-x-6 gap-y-4 rounded-2xl border border-line bg-white p-5 shadow-xl">
+                {GROUPS.map((g, gi) => (
+                  <div key={gi}>
+                    <p className="mb-1 px-2 text-[11px] font-medium uppercase tracking-[0.2em] text-ink-soft">{g.label ?? 'Studio'}</p>
+                    {g.tabs
+                      .filter((t) => ITEMS.some((i) => i.tab === t))
+                      .filter((t) => t !== 'team' || showTeam || active === 'team')
+                      .map((t) => {
+                        const it = ITEMS.find((i) => i.tab === t)!
+                        return <Link key={it.href} href={it.href} onClick={() => setMenuOpen(false)} className="block rounded-lg px-2 py-1.5 text-sm text-ink transition hover:bg-black/5">{it.label}</Link>
+                      })}
+                    {g.label === 'Payments' && <Link href="/invoices" onClick={() => setMenuOpen(false)} className="block rounded-lg px-2 py-1.5 text-sm text-ink transition hover:bg-black/5">Invoices</Link>}
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+        </div>
+        <Link href="/settings" className="rounded-full px-3 py-1.5 text-sm text-[#FFFFFF] transition hover:bg-white/10">Settings</Link>
+        <button type="button" onClick={signOut} className="rounded-full px-3 py-1.5 text-sm text-[#FFFFFF] transition hover:bg-white/10">Sign out</button>
+      </header>
 
       {/* Mobile top bar */}
       <header style={hideNav ? { display: 'none' } : undefined} className="sticky top-0 z-40 border-b border-[#FFFFFF]/30 bg-[color-mix(in_srgb,rgb(var(--scene-a,185_122_126))_65%,#e6e6e6)] xl:hidden">

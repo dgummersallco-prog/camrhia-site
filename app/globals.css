@@ -353,3 +353,13 @@ input[type="range"]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;b
     margin-left: 0 !important;
   }
 }
+
+/* Inner dashboard pages use the slim top bar, not the left sidebar */
+@media (min-width: 80rem) {
+  html.dash-top .min-h-screen.bg-paper {
+    margin-left: 0 !important;
+  }
+  html.dash-top .xl\:pl-60 {
+    padding-left: 0 !important;
+  }
+}
