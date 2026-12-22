@@ -33,7 +33,7 @@ export default function CollectionPage() {
         ) : (
           <div className="mt-14 grid grid-cols-2 gap-x-6 gap-y-12 sm:grid-cols-3 lg:grid-cols-4">
             {data.galleries.map((g) => (
-              <Link key={g.token} href={`/g/${g.token}`} className="group block text-center">
+              <Link key={g.token} href={`/g/${g.token}?c=${encodeURIComponent(String(slug))}`} className="group block text-center">
                 <div className="aspect-[4/3] overflow-hidden bg-[#EDE6DC]">
                   {g.cover && (
                     // eslint-disable-next-line @next/next/no-img-element

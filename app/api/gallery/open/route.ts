@@ -47,6 +47,16 @@ export async function POST(req: Request) {
       }
     }
   } catch { /* ignore */ }
+  let publicOk = false
+  try {
+    const cs = body.collection ? String(body.collection).slice(0, 80) : ''
+    const gset = ((g.design as { settings?: { showOnSite?: boolean } } | null)?.settings) ?? {}
+    if (cs && gset.showOnSite) {
+      const { data: pc } = await sb.from('gallery_collections').select('owner_id, name, is_public').eq('slug', cs).maybeSingle()
+      const { data: gc } = await sb.from('galleries').select('collection').eq('id', g.id).maybeSingle()
+      publicOk = !!pc && !!pc.is_public && pc.owner_id === g.owner_id && gc?.collection === pc.name
+    }
+  } catch { /* ignore */ }
   const live = isLive(g)
   if (live === 'missing' && !ownerPreview) return NextResponse.json({ error: 'Not found' }, { status: 404 })
   if (live === 'expired' && !ownerPreview) return NextResponse.json({ error: 'Expired' }, { status: 410 })
@@ -61,7 +71,7 @@ export async function POST(req: Request) {
     accent: usableAccent(prof?.accent_color as string | null),
   }
 
-  if (g.pin_hash && !ownerPreview && !clientOk) {
+  if (g.pin_hash && !ownerPreview && !clientOk && !publicOk) {
     const hasAccess = verifyAccess(body.access) === g.id
     if (!hasAccess) {
       if (!pin) return NextResponse.json({ needsPin: true, title: g.title, brand }, { status: 401 })

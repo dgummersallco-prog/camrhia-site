@@ -12,12 +12,12 @@ export async function GET(req: Request) {
   if (!col || !col.is_public) return NextResponse.json({ error: 'Not found' }, { status: 404 })
   const { data: rows } = await sb
     .from('galleries')
-    .select('title, token, cover_path, created_at, status, expires_at, audience')
+    .select('title, token, cover_path, created_at, status, expires_at, audience, design')
     .eq('owner_id', col.owner_id)
     .eq('collection', col.name)
     .eq('status', 'published')
     .order('created_at', { ascending: false })
-  const live = (rows ?? []).filter((g) => isLive(g) === 'ok')
+  const live = (rows ?? []).filter((g) => isLive(g) === 'ok' && (g.design as { settings?: { showOnSite?: boolean } } | null)?.settings?.showOnSite === true)
   const paths = live.map((g) => g.cover_path).filter((x): x is string => !!x)
   const urls = paths.length ? await signMap(sb, paths, 3600) : {}
   return NextResponse.json({

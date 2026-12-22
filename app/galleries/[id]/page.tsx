@@ -1854,6 +1854,7 @@ export default function GalleryManagePage() {
                   <p className="mt-2 text-xs text-ink-soft">Automatically hide the gallery on a specific date. Leave empty for no expiry.</p>
                 </div>
                 <SwitchRow title="Slideshow" hint="Let visitors play the photos as a slideshow." on={gs.slideshow !== false} onChange={(v) => setGs({ slideshow: v })} />
+                <SwitchRow title="Show in public collection" hint="Visitors to your public collection page can open this whole gallery without a PIN. Only works if the gallery is in a collection that is public." on={!!gs.showOnSite} onChange={(v) => setGs({ showOnSite: v })} />
                 {((gallery.session_id && coupleUserId) || shareMsg) && (
                   <div className="mt-2 border-t border-line pt-6">
                     <label className={label}>Delivery</label>

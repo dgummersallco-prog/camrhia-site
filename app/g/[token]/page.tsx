@@ -127,7 +127,7 @@ export default function GalleryViewPage() {
       const res = await fetch('/api/gallery/open', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...(bearer ? { Authorization: `Bearer ${bearer}` } : {}) },
-        body: JSON.stringify({ token, pin: pinValue, access: pinValue ? undefined : stored, visitorId: visitorId(), preview: new URLSearchParams(window.location.search).get('preview') === '1', coverOnly: new URLSearchParams(window.location.search).get('cover') === '1' }),
+        body: JSON.stringify({ token, pin: pinValue, access: pinValue ? undefined : stored, visitorId: visitorId(), collection: new URLSearchParams(window.location.search).get('c') || undefined, preview: new URLSearchParams(window.location.search).get('preview') === '1', coverOnly: new URLSearchParams(window.location.search).get('cover') === '1' }),
       })
       const j = await res.json().catch(() => ({}))
       if (j.brand) setBrand(j.brand as Brand)
