@@ -346,3 +346,10 @@ input[type="range"]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;b
 @media (max-width: 767px) {
   input, textarea, select { font-size: 16px !important; }
 }
+
+/* Home is full screen: no sidebar, so no left margin */
+@media (min-width: 80rem) {
+  html.dash-shell .min-h-screen.bg-paper.home-full {
+    margin-left: 0 !important;
+  }
+}
