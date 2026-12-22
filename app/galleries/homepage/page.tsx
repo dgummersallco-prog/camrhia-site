@@ -69,11 +69,12 @@ export default function ShowcasePage() {
   const [msg, setMsg] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
   const [tab, setTab] = useState<Tab>('galleries')
-  const [ver, setVer] = useState(0)
+  const [loaded, setLoaded] = useState(0)
   const [device, setDevice] = useState<'desktop' | 'phone'>('desktop')
   const hpRef = useRef<HP | null>(null)
   const uidRef = useRef('')
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const frame = useRef<HTMLIFrameElement | null>(null)
 
   const persist = useCallback(async () => {
     const sb = supabase
@@ -83,7 +84,6 @@ export default function ShowcasePage() {
     delete row.password_hash
     const { error } = await sb.from('gallery_homepages').upsert(row, { onConflict: 'owner_id' })
     setMsg(error ? 'Could not save. Try again.' : null)
-    if (!error) setVer((v) => v + 1)
   }, [])
 
   const load = useCallback(async () => {
@@ -115,6 +115,33 @@ export default function ShowcasePage() {
 
   useEffect(() => { load() }, [load])
 
+  useEffect(() => {
+    const h = (e: MessageEvent) => {
+      if (e.origin !== window.location.origin) return
+      if ((e.data as { type?: string } | null)?.type === 'showcase-ready') setLoaded((n) => n + 1)
+    }
+    window.addEventListener('message', h)
+    return () => window.removeEventListener('message', h)
+  }, [])
+
+  useEffect(() => {
+    if (!hp) return
+    const sh = (k: string) => hp.show[k] !== false
+    frame.current?.contentWindow?.postMessage({
+      type: 'showcase-patch',
+      patch: {
+        title: hp.title || studio || 'Galleries',
+        bio: sh('bio') ? hp.bio : null,
+        website: sh('website') ? hp.website : null,
+        email: sh('email') ? hp.email : null,
+        phone: sh('phone') ? hp.phone : null,
+        address: sh('address') ? hp.address : null,
+        social: sh('social') ? { instagram: hp.instagram, facebook: hp.facebook, tiktok: hp.tiktok } : null,
+        style: hp.style,
+      },
+    }, window.location.origin)
+  }, [hp, studio, loaded])
+
   function edit(patch: Partial<HP>, mode: 'now' | 'later' | 'none' = 'now') {
     const next = { ...(hpRef.current as HP), ...patch }
     hpRef.current = next
@@ -125,6 +152,7 @@ export default function ShowcasePage() {
       timer.current = setTimeout(persist, 600)
     }
   }
+  const refreshPreview = () => frame.current?.contentWindow?.postMessage({ type: 'showcase-refresh' }, window.location.origin)
   function setStyle(p: Partial<Style>, mode: 'now' | 'later' = 'now') {
     edit({ style: { ...(hpRef.current?.style ?? {}), ...p } }, mode)
   }
@@ -157,7 +185,7 @@ export default function ShowcasePage() {
     if (hpRef.current) hpRef.current = { ...hpRef.current, password_hash: has ? 'set' : null }
     setHp((h) => (h ? { ...h, password_hash: has ? 'set' : null } : h))
     setPw('')
-    setVer((v) => v + 1)
+    refreshPreview()
   }
 
   async function toggleGallery(g: G, v: boolean) {
@@ -166,7 +194,7 @@ export default function ShowcasePage() {
     const design: Design = { ...(g.design ?? {}), settings: { ...(g.design?.settings ?? {}), showOnSite: v } }
     setGals((all) => all.map((x) => (x.id === g.id ? { ...x, design } : x)))
     const { error } = await sb.from('galleries').update({ design }).eq('id', g.id)
-    if (error) { setMsg('Could not update that gallery.'); load() } else setVer((n) => n + 1)
+    if (error) { setMsg('Could not update that gallery.'); load() } else refreshPreview()
   }
 
   if (!hp) {
@@ -213,7 +241,7 @@ export default function ShowcasePage() {
           <p className="mt-1 text-xs text-ink-soft">A public page that shows off the galleries you choose.</p>
           <div className="mt-4 flex flex-wrap gap-1.5">
             {TABS.map(([k, l]) => (
-              <button key={k} type="button" onClick={() => setTab(k)} className={`rounded-full px-3 py-1.5 text-xs font-medium ${tab === k ? 'bg-ink text-white' : 'border border-black/10 bg-white/70 text-ink'}`}>{l}</button>
+              <button key={k} type="button" onClick={() => setTab(k)} className={`rounded-full px-2.5 py-1.5 text-[11px] font-medium ${tab === k ? 'bg-ink text-white' : 'border border-black/10 bg-white/70 text-ink'}`}>{l}</button>
             ))}
           </div>
           {msg && <p className="mt-3 text-xs text-red-600">{msg}</p>}
@@ -360,7 +388,7 @@ export default function ShowcasePage() {
             </div>
           </div>
           <div className="mx-auto overflow-hidden rounded-xl border border-black/10 bg-white shadow-sm" style={{ width: device === 'phone' ? 390 : '100%', height: 'calc(100vh - 6.5rem)', minHeight: 480 }}>
-            {hp.slug && <iframe key={ver} src={`/studio/${hp.slug}?preview=1&v=${ver}`} title="Showcase preview" className="h-full w-full" />}
+            {hp.slug && <iframe ref={frame} src={`/studio/${hp.slug}?preview=1`} title="Showcase preview" className="h-full w-full" />}
           </div>
         </section>
       </div>

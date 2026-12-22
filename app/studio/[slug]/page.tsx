@@ -15,7 +15,7 @@ type Data = {
   address: string | null
   social: { instagram: string | null; facebook: string | null; tiktok: string | null } | null
   galleries: Item[]
-  style?: { bg?: string; fg?: string; font?: string; cols?: number; logo?: string; shape?: string; gap?: string; align?: string }
+  style?: { bg?: string; fg?: string; font?: string; cols?: number; sort?: string; logo?: string; shape?: string; gap?: string; align?: string }
 }
 
 export default function StudioPage() {
@@ -45,6 +45,7 @@ export default function StudioPage() {
       try { if (use) sessionStorage.setItem(`hp_${slug}`, use) } catch {}
       setData(j as Data)
       setState('ready')
+      if (bearer && window.parent !== window) window.parent.postMessage({ type: 'showcase-ready' }, window.location.origin)
       return
     }
     if (res.status === 401 && j.needsPassword) {
@@ -57,6 +58,18 @@ export default function StudioPage() {
   }, [slug])
 
   useEffect(() => { load() }, [load])
+
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('preview') !== '1') return
+    const h = (e: MessageEvent) => {
+      if (e.origin !== window.location.origin) return
+      const m = e.data as { type?: string; patch?: Partial<Data> } | null
+      if (m?.type === 'showcase-patch' && m.patch) setData((d) => (d ? { ...d, ...m.patch } : d))
+      else if (m?.type === 'showcase-refresh') load()
+    }
+    window.addEventListener('message', h)
+    return () => window.removeEventListener('message', h)
+  }, [load])
 
   if (state === 'loading') return <div className="min-h-screen bg-[#FAF7F2]" />
   if (state === 'missing') {
@@ -92,6 +105,7 @@ export default function StudioPage() {
   const links = data.social ? ([['Instagram', data.social.instagram], ['Facebook', data.social.facebook], ['TikTok', data.social.tiktok]] as [string, string | null][]).filter(([, u]) => !!u) : []
   const site = data.website ? (/^https?:\/\//i.test(data.website) ? data.website : `https://${data.website}`) : null
   const just = left ? 'justify-start' : 'justify-center'
+  const sorted = [...data.galleries].sort((a, b) => (stl.sort === 'name' ? a.title.localeCompare(b.title) : stl.sort === 'old' ? +new Date(a.date) - +new Date(b.date) : +new Date(b.date) - +new Date(a.date)))
 
   return (
     <div className="min-h-screen" style={{ background: bg, color: fg }}>
@@ -125,7 +139,7 @@ export default function StudioPage() {
           <p className="mt-16 text-center text-sm opacity-60">No galleries yet.</p>
         ) : (
           <div className={`mt-14 grid ${gapCls} ${colCls}`}>
-            {data.galleries.map((g) => (
+            {sorted.map((g) => (
               <Link key={g.token} href={`/g/${g.token}?c=${encodeURIComponent(String(slug))}`} className="group block text-center">
                 <div className={`${shapeCls} overflow-hidden`} style={{ background: 'rgba(128,128,128,0.15)' }}>
                   {g.cover && (

@@ -43,7 +43,7 @@ export async function POST(req: Request) {
   else if (sortBy === 'name') live.sort((a, b) => String(a.title ?? '').localeCompare(String(b.title ?? '')))
   const byPhoto: Record<string, string> = {}
   const byGallery: Record<string, string> = {}
-  const need = live.filter((g) => !g.cover_path)
+  const need = live
   const photoIds = need.map((g) => g.cover_photo_id).filter((x): x is string => !!x)
   if (photoIds.length) {
     const { data: ph } = await sb.from('gallery_photos').select('id, web_path, thumb_path').in('id', photoIds)
@@ -55,7 +55,7 @@ export async function POST(req: Request) {
     for (const r of first ?? []) { const p = r.web_path || r.thumb_path; if (p && !byGallery[r.gallery_id as string]) byGallery[r.gallery_id as string] = p as string }
   }
   const coverOf = (g: { id: string; cover_path: string | null; cover_photo_id: string | null }): string | null =>
-    g.cover_path || (g.cover_photo_id ? byPhoto[g.cover_photo_id] : '') || byGallery[g.id] || null
+    (g.cover_photo_id ? byPhoto[g.cover_photo_id] : '') || byGallery[g.id] || g.cover_path || null
   const paths = live.map((g) => coverOf(g)).filter((x): x is string => !!x)
   const urls = paths.length ? await signMap(sb, paths, 3600) : {}
 
