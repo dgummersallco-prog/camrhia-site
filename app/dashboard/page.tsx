@@ -341,7 +341,7 @@ export default function DashboardPage() {
 
 
             <div className="mt-8 grid gap-6 lg:grid-cols-3">
-              <div className="space-y-6 lg:col-span-2">
+              <div className="flex flex-col gap-6 lg:col-span-2">
             {next && (
               <section className="flex flex-wrap items-center gap-5 rounded-3xl border border-white/50 bg-[linear-gradient(135deg,rgb(var(--scene-a,204_138_140)/0.28)_0%,rgb(var(--scene-b,158_98_106)/0.3)_100%)] p-6 text-white shadow-[0_18px_40px_-18px_rgba(120,60,70,0.4)] backdrop-blur-xl">
                 <div className="flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-2xl bg-[#FBF6EA] text-[rgb(var(--scene-b,165_100_106))] shadow-md">
@@ -358,14 +358,14 @@ export default function DashboardPage() {
             )}
 
               {/* Coming up */}
-              <section className={card}>
+              <section className={`${card} flex flex-1 flex-col`}>
                 <p className="mb-3 font-fraunces text-3xl font-bold text-ink">Coming up</p>
                 {upcoming.length === 0 ? (
                   <p className="text-sm text-ink-soft">No upcoming sessions. New bookings show up here.</p>
                 ) : (
-                  <ul className="divide-y divide-line">
+                  <ul className="flex flex-1 flex-col divide-y divide-line">
                     {upcoming.map((x) => (
-                      <li key={x.id} className="flex items-center gap-3 py-2.5">
+                      <li key={x.id} className="flex max-h-24 flex-1 items-center gap-3 py-2.5">
                         <span className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl bg-[color-mix(in_srgb,rgb(var(--scene-a,165_100_106))_65%,#e6e6e6)] text-white shadow-sm">
                           <span className="text-[10px] font-medium uppercase tracking-wider">{new Date(`${String(x.wedding_date).slice(0, 10)}T12:00:00`).toLocaleDateString('en-US', { month: 'short' })}</span>
                           <span className="font-fraunces text-lg font-semibold leading-none">{new Date(`${String(x.wedding_date).slice(0, 10)}T12:00:00`).getDate()}</span>
@@ -379,11 +379,11 @@ export default function DashboardPage() {
                     ))}
                   </ul>
                 )}
-                <Link href="/calendar" className="mt-3 block text-sm font-medium text-twilight hover:underline">Open calendar →</Link>
+                <Link href="/calendar" className="mt-auto block pt-3 text-sm font-medium text-twilight hover:underline">Open calendar →</Link>
               </section>
 
               </div>
-              <div className="space-y-6">
+              <div className="flex flex-col gap-6">
                 <section id="camri-dock" className={card}>
                   <div className="mb-3 flex items-center justify-between gap-3">
                     <p className="font-fraunces text-2xl font-semibold text-ink">To do</p>
