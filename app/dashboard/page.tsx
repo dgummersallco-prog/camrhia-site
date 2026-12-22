@@ -5,7 +5,6 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import { DashboardHeader } from '@/app/components/DashboardHeader'
-import HomeCards from '@/app/components/HomeCards'
 import { storageLimitBytes, formatBytes } from '@/lib/storageLimit'
 import { fetchUnreadCount } from '@/lib/unreadMessages'
 
@@ -296,8 +295,8 @@ export default function DashboardPage() {
   ]
 
   return (
-    <div className="min-h-screen bg-paper">
-      <DashboardHeader active="dashboard" hideNav />
+    <div className="min-h-screen bg-paper xl:pl-60">
+      <DashboardHeader active="dashboard" />
       {ready && showSetup && !welcomed && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 px-5">
           <div className="w-full max-w-md rounded-3xl bg-card p-8 shadow-2xl">
@@ -331,21 +330,8 @@ export default function DashboardPage() {
                 <p className="mt-2 text-ink-soft">Here is what is happening with your studio.</p>
                 <div className="mt-4 h-px w-16 bg-brass/60" />
               </div>
-              <div className="flex items-center gap-4 text-sm text-ink-soft">
-                <Link href="/settings" className="hover:text-ink">Settings</Link>
-                <button type="button" onClick={async () => { if (supabase) await supabase.auth.signOut(); window.location.href = '/login' }} className="hover:text-ink">Sign out</button>
-              </div>
               </div>
 
-
-            {/* QUICKLINKS */}
-            <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-5">
-              {([['Sessions', '/sessions'], ['Calendar', '/calendar'], ['Messages', '/messages'], ['Galleries', '/galleries'], ['Editing room', '/edit']] as const).map(([label, href]) => (
-                <Link key={href} href={href} className="flex h-24 items-end rounded-3xl border border-white/50 bg-[linear-gradient(135deg,rgb(var(--scene-a,204_138_140)),rgb(var(--scene-b,165_100_106)))] p-5 font-fraunces text-xl font-semibold text-[#FBF6EA] shadow-sm transition hover:opacity-90">
-                  {label}
-                </Link>
-              ))}
-            </div>
 
             <div className="mt-8 grid gap-6 lg:grid-cols-3">
               <div className="space-y-6 lg:col-span-2">
@@ -427,8 +413,6 @@ export default function DashboardPage() {
                 </section>
               </div>
             </div>
-
-            <div className="mt-6"><HomeCards /></div>
 
             {showSetup && (
               <section className={`${card} mt-6`}>

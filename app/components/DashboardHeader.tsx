@@ -306,8 +306,14 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
 
   const GROUPS: { label: string | null; tabs: string[] }[] = [
     { label: null, tabs: ['dashboard', 'sessions', 'calendar', 'messages', 'galleries', 'edit'] },
+    { label: 'Clients', tabs: ['requests', 'clients'] },
+    { label: 'Work', tabs: ['packages', 'contracts', 'questionnaires', 'emails', 'team'] },
+    { label: 'Marketing', tabs: ['website', 'specials', 'campaigns', 'domains'] },
+    { label: 'Payments', tabs: ['payments', 'goals'] },
   ]
-  const isOpen = (_g: { label: string | null; tabs: string[] }) => true
+  const hasActive = (g: { label: string | null; tabs: string[] }) =>
+    g.tabs.some((t) => ((COVERS as unknown as Record<string, string[] | undefined>)[t] ?? [t]).includes(active))
+  const isOpen = (g: { label: string | null; tabs: string[] }) => !g.label || (openG[g.label] ?? hasActive(g))
   const grpBadge = (g: { label: string | null; tabs: string[] }) =>
     g.tabs.reduce((n, t) => n + (t === 'requests' ? newLeads + newReqs : t === 'messages' ? unread : 0), 0)
   const toggleG = (g: { label: string | null; tabs: string[] }) => {
@@ -317,17 +323,22 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
     try { localStorage.setItem('camrhia-nav-open', JSON.stringify(n)) } catch {}
   }
   const groupedNav = GROUPS.map((g, gi) => (
-    <div key={gi} className={gi === 0 ? '' : 'mt-6'}>
+    <div key={gi} className={gi === 0 ? '' : 'mt-4'}>
       {g.label && (
-        <div className="mb-2 flex items-center gap-3 px-3">
-          <p className="text-[11px] font-medium uppercase tracking-[0.28em] text-[#FFFFFF]">{g.label}</p>
-          
+        <button type="button" onClick={() => toggleG(g)} className="mb-1 flex w-full items-center gap-3 px-3 py-1 text-left">
+          <span className="text-[11px] font-medium uppercase tracking-[0.28em] text-[#FFFFFF]">{g.label}</span>
           <span className="h-px flex-1 bg-[#FFFFFF]/40" />
-          
-        </div>
+          {!isOpen(g) && grpBadge(g) > 0 && (
+            <span className="rounded-full bg-white px-1.5 text-[10px] font-semibold text-[#A5646A]">{grpBadge(g)}</span>
+          )}
+          <span className="text-xs text-[#FFFFFF]">{isOpen(g) ? '−' : '+'}</span>
+        </button>
       )}
       <div className={'flex flex-col gap-1 ' + (isOpen(g) ? '' : 'hidden')}>
-        {g.tabs.filter((t) => t !== 'team' || showTeam || active === 'team').map((t) => item(ITEMS.find((i) => i.tab === t)!))}
+        {g.tabs
+          .filter((t) => ITEMS.some((i) => i.tab === t))
+          .filter((t) => t !== 'team' || showTeam || active === 'team')
+          .map((t) => item(ITEMS.find((i) => i.tab === t)!))}
       </div>
     </div>
   ))
