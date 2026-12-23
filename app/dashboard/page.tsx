@@ -298,7 +298,7 @@ export default function DashboardPage() {
 
   return (
     <div className="min-h-screen bg-paper home-full">
-      <DashboardHeader active="dashboard" hideNav />
+      <DashboardHeader active="dashboard" />
       {ready && showSetup && !welcomed && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50 px-5">
           <div className="w-full max-w-md rounded-3xl bg-card p-8 shadow-2xl">
@@ -339,11 +339,6 @@ export default function DashboardPage() {
               </div>
               </div>
 
-            <div className="mt-6 flex flex-wrap gap-2">
-              <Link href="/sessions/new" className="whitespace-nowrap rounded-full bg-twilight px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90">New session</Link>
-              <Link href="/proposals" className="whitespace-nowrap rounded-full border border-line bg-white/80 px-5 py-2.5 text-sm font-medium text-ink transition hover:border-twilight hover:text-twilight">Send proposal</Link>
-              <Link href="/galleries" className="whitespace-nowrap rounded-full border border-line bg-white/80 px-5 py-2.5 text-sm font-medium text-ink transition hover:border-twilight hover:text-twilight">Upload gallery</Link>
-            </div>
 
             <div className="mt-8 grid gap-6 lg:grid-cols-3">
               <div className="flex min-w-0 flex-col gap-6 lg:col-span-2">

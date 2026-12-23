@@ -148,7 +148,7 @@ export default function TeamPage() {
   return (
     <div className="min-h-screen bg-paper xl:pl-60">
       <DashboardHeader active="team" />
-      <main className="mx-auto max-w-3xl px-6 py-10">
+      <main className="mx-auto w-full max-w-6xl px-6 py-8">
         <h1 className="font-fraunces text-3xl font-semibold text-ink">Team</h1>
         {state === 'loading' && <p className="mt-8 text-sm text-ink-soft">Loading…</p>}
         {state === 'locked' && (

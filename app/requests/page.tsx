@@ -138,7 +138,7 @@ export default function RequestsPage() {
   return (
     <div className="min-h-screen bg-paper xl:pl-60">
       <DashboardHeader active="requests" />
-      <main className="mx-auto max-w-6xl px-6 pb-12 pt-12">
+      <main className="mx-auto w-full max-w-6xl px-6 py-8">
         <PageHeader eyebrow="Clients" title="Booking requests" sub={reqs === null ? undefined : total + ' waiting on you'} help="requests" />
 
         {msg && <p className="mt-4 text-sm text-ink">{msg}</p>}

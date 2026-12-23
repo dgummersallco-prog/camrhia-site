@@ -259,12 +259,19 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
   }, [])
 
   const webPath = useWebPath()
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = document.documentElement
-    const slim = active !== 'galleries' && active !== 'edit' && active !== 'website'
+    const slim = true
     root.classList.add('dash-shell')
     if (slim) root.classList.add('dash-top')
-    return () => { root.classList.remove('dash-shell'); root.classList.remove('dash-top') }
+    return () => {
+      window.setTimeout(() => {
+        if (!document.querySelector('[data-dash-header]')) {
+          root.classList.remove('dash-shell')
+          root.classList.remove('dash-top')
+        }
+      }, 0)
+    }
   }, [active])
 
   useEffect(() => {
@@ -354,15 +361,15 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
     },
     {
       label: 'Website & Marketing',
-      entries: [byTab('website'), { tab: 'website', href: '/website/search', label: 'SEO' }, byTab('domains'), byTab('specials'), byTab('campaigns'), { tab: 'reviews', href: '/galleries/reviews', label: 'Reviews' }],
+      entries: [byTab('website'), byTab('domains'), byTab('specials'), byTab('campaigns'), { tab: 'reviews', href: '/galleries/reviews', label: 'Reviews' }, { tab: 'website', href: '/website/search', label: 'SEO' }],
     },
     {
-      label: 'Templates & Setup',
+      label: 'Templates',
+      entries: [byTab('packages'), byTab('contracts'), byTab('questionnaires'), byTab('emails')],
+    },
+    {
+      label: 'Studio & Settings',
       entries: [
-        byTab('packages'),
-        byTab('contracts'),
-        byTab('questionnaires'),
-        byTab('emails'),
         byTab('reminders'),
         ...(showTeam || active === 'team' ? [byTab('team')] : []),
         byTab('billing'),
@@ -391,7 +398,7 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
     try { localStorage.setItem('camrhia-nav-open', JSON.stringify(n)) } catch {}
   }
   const groupedNav = GROUPS.map((g, gi) => (
-    <div key={gi} className={gi === 0 ? '' : 'mt-4' + (g.label === 'Templates & Setup' ? ' border-t border-white/25 pt-4' : '')}>
+    <div key={gi} className={gi === 0 ? '' : 'mt-4' + (g.label === 'Templates' ? ' border-t border-white/25 pt-4' : '')}>
       {g.label && (
         <button type="button" onClick={() => toggleG(g)} className="mb-1 flex w-full items-center gap-3 px-3 py-1 text-left">
           <span className="whitespace-nowrap text-[11px] font-medium uppercase tracking-[0.22em] text-[#FFFFFF]">{g.label}</span>
@@ -402,8 +409,8 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
           <span className="text-xs text-[#FFFFFF]">{isOpen(g) ? '\u2212' : '+'}</span>
         </button>
       )}
-      {g.label === 'Templates & Setup' && isOpen(g) && (
-        <p className="mb-1 px-3 text-xs text-white/80">Set these up once. They stay ready for every booking.</p>
+      {g.label === 'Templates' && isOpen(g) && (
+        <p className="mb-1 px-3 text-xs text-white/80">Set up once</p>
       )}
       <div className={'flex flex-col gap-1 ' + (isOpen(g) ? '' : 'hidden')}>
         {g.entries.map((e) => item(e))}
@@ -470,6 +477,7 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
 
   return (
     <>
+      <span data-dash-header hidden />
       <DashScenes />
       {/* Desktop sidebar */}
       {active === 'dashboard' && hideNav && !campHome && (
@@ -486,7 +494,7 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
           )}
         </div>
       )}
-      <aside style={(active === 'website' ? false : (hideNav && !campHome) || (active !== 'galleries' && active !== 'edit')) ? { display: 'none' } : undefined} className="fixed bottom-0 left-0 top-0 z-40 hidden w-60 flex-col border-r border-[#FFFFFF]/30 bg-[linear-gradient(180deg,rgb(var(--scene-a,204_138_140)/0.26)_0%,rgb(var(--scene-b,158_98_106)/0.3)_100%)] px-3 py-7 shadow-[8px_0_40px_-18px_rgba(0,0,0,0.45)] backdrop-blur-xl [text-shadow:0_1px_6px_rgba(0,0,0,0.35)] xl:flex">
+      <aside style={{ display: 'none' }} className="fixed bottom-0 left-0 top-0 z-40 hidden w-60 flex-col border-r border-[#FFFFFF]/30 bg-[linear-gradient(180deg,rgb(var(--scene-a,204_138_140)/0.26)_0%,rgb(var(--scene-b,158_98_106)/0.3)_100%)] px-3 py-7 shadow-[8px_0_40px_-18px_rgba(0,0,0,0.45)] backdrop-blur-xl [text-shadow:0_1px_6px_rgba(0,0,0,0.35)] xl:flex">
         <Link href="/" className="mb-8 block px-3 text-center"><Wordmark className="text-5xl text-[#FFFFFF]!" /></Link>
         <nav className="flex min-h-0 flex-1 flex-col overflow-y-auto [scrollbar-color:rgba(232,214,196,0.7)_transparent] [scrollbar-width:thin]">
           {active === 'website' ? websiteNav : groupedNav}
@@ -495,7 +503,7 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
       </aside>
 
       {/* Desktop slim bar */}
-      <header style={hideNav && !campHome ? { display: 'none' } : undefined} className={'sticky top-0 z-40 hidden items-center gap-3 border-b border-[#FFFFFF]/30 bg-[color-mix(in_srgb,rgb(var(--scene-a,185_122_126))_65%,#e6e6e6)] px-8 py-2.5 ' + (active === 'galleries' || active === 'edit' || active === 'website' ? '' : 'xl:flex')}>
+      <header style={hideNav && !campHome ? { display: 'none' } : undefined} className={'sticky top-0 z-40 hidden items-center gap-3 border-b border-[#FFFFFF]/30 bg-[color-mix(in_srgb,rgb(var(--scene-a,185_122_126))_65%,#e6e6e6)] px-8 py-2.5 ' + 'xl:flex'}>
         <Link href="/dashboard" className="mr-auto"><Wordmark className="text-3xl text-[#FFFFFF]!" /></Link>
         <nav aria-label="Main" className="flex min-w-0 items-center gap-1">{pillarLinks(false)}</nav>
         <div className="relative">
@@ -505,12 +513,12 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
               <button type="button" aria-label="Close menu" onClick={() => setMenuOpen(false)} className="fixed inset-0 z-40 cursor-default" />
               <div style={{ transformOrigin: 'calc(100% - 2.6rem) 0' }} className="fx-pop absolute right-0 top-full z-50 mt-2 grid max-h-[calc(100svh-5rem)] w-[46rem] max-w-[calc(100vw-2rem)] grid-cols-3 gap-x-6 gap-y-5 overflow-y-auto rounded-2xl border border-line bg-white p-5 shadow-xl">
                 {GROUPS.map((g, gi) => (
-                  <div key={gi} className={'min-w-0' + (g.label === 'Templates & Setup' ? ' col-span-3 border-t border-line pt-3' : '')}>
+                  <div key={gi} className={'min-w-0' + (g.label === 'Templates' ? ' border-t border-line pt-3' : '')}>
                     <p className="mb-1 whitespace-nowrap px-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-soft">{g.label ?? 'Home'}</p>
-                    {g.label === 'Templates & Setup' && (
+                    {g.label === 'Templates' && (
                       <p className="mb-1 px-2 text-xs text-ink-soft">Set up once</p>
                     )}
-                    <div className={g.label === 'Templates & Setup' ? 'grid grid-cols-3 gap-x-6' : ''}>
+                    <div>
                     {g.entries.map((it) => (
                       <Link key={it.href} href={it.href} onClick={() => setMenuOpen(false)} aria-current={entryActive(it) ? 'page' : undefined} className={'flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm transition hover:bg-black/5 ' + (entryActive(it) ? 'bg-black/5 font-semibold text-ink' : 'text-ink')}>
                         <span className="min-w-0 truncate">{it.label}</span>

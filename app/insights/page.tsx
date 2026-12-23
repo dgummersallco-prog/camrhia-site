@@ -90,7 +90,7 @@ export default function InsightsPage() {
     <div className="min-h-screen bg-paper xl:pl-60">
       <DashboardHeader active="insights" />
       <SubTabs group="money" active="insights" />
-      <main className="mx-auto max-w-4xl px-6 py-10">
+      <main className="mx-auto w-full max-w-6xl px-6 py-8">
         <h1 className="font-fraunces text-3xl font-semibold text-ink">Insights</h1>
         <p className="mt-1 text-sm text-ink-soft">How your business is doing.</p>
 

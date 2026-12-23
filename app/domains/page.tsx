@@ -78,7 +78,7 @@ export default function DomainsPage() {
   return (
     <div className="min-h-screen bg-paper xl:pl-60">
       <DashboardHeader active="domains" />
-      <main className="mx-auto max-w-6xl px-6 pb-12 pt-12">
+      <main className="mx-auto w-full max-w-6xl px-6 py-8">
         <PageHeader eyebrow="Marketing" title="Domains and links" sub="Your website address and every special link, all in one place." help="domains" />
 
         <section className={card}>

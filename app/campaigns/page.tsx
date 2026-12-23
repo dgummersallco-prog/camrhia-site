@@ -190,7 +190,7 @@ export default function CampaignsPage() {
   return (
     <div className="min-h-screen bg-paper xl:pl-60">
       <DashboardHeader active="campaigns" />
-      <main className="mx-auto max-w-6xl px-6 pb-12 pt-12">
+      <main className="mx-auto w-full max-w-6xl px-6 py-8">
         <link rel="stylesheet" href={FONT_HREF} />
         <PageHeader eyebrow="Marketing" title="Email campaigns" help="campaigns" />
 

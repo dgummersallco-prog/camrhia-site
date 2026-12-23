@@ -71,7 +71,7 @@ export default function WalkthroughPage() {
     <div className="min-h-screen bg-paper xl:pl-60">
       <DashboardHeader active="settings" />
       <SubTabs group="account" active="walkthrough" />
-      <main className="mx-auto max-w-2xl px-6 py-10">
+      <main className="mx-auto w-full max-w-6xl px-6 py-8">
         <h1 className="font-fraunces text-4xl font-bold text-ink">Walkthrough</h1>
         <p className="mt-1 h-5 text-sm text-ink-soft">{ready ? new Set([...done, ...auto]).size + ' of ' + STEPS.length + ' done' : ''}</p>
         <ol className="mt-6 space-y-3">

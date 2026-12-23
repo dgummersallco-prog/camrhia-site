@@ -81,7 +81,7 @@ export default function BillingPage() {
       <div className="min-h-screen bg-paper xl:pl-60">
         <DashboardHeader active="billing" />
         <SubTabs group="account" active="billing" />
-        <main className="mx-auto max-w-3xl px-6 py-10">
+        <main className="mx-auto w-full max-w-6xl px-6 py-8">
           <p className="text-ink-soft text-sm animate-pulse">Loading…</p>
         </main>
       </div>
@@ -184,7 +184,7 @@ export default function BillingPage() {
       <div className="min-h-screen bg-paper xl:pl-60">
         <DashboardHeader active="billing" />
         <SubTabs group="account" active="billing" />
-        <main className="mx-auto max-w-3xl px-6 py-10">
+        <main className="mx-auto w-full max-w-6xl px-6 py-8">
           <p className="mb-2 font-mono text-xs uppercase tracking-widest text-brass">Billing</p>
           <h1 className="mb-6 font-fraunces text-3xl font-medium text-ink">A thank you from Camrhia</h1>
           <section className="rounded-2xl border border-line bg-card p-8 sm:p-12">
@@ -233,7 +233,7 @@ export default function BillingPage() {
         </Link>
       </header>
 
-      <main className="flex-1 flex flex-col items-center px-6 py-10">
+      <main className="flex-1 flex flex-col items-center px-6 py-8">
         <div className="w-full max-w-3xl">
           <p className="mb-2 font-mono text-xs uppercase tracking-widest text-brass">Billing</p>
           <h1 className="font-fraunces text-3xl font-medium text-ink mb-2 leading-tight">

@@ -1,12 +1,14 @@
 'use client'
 
-import { GallerySidebar } from '@/app/components/GallerySidebar'
+import { DashboardHeader } from '@/app/components/DashboardHeader'
+import { GallerySectionTabs } from '@/app/components/GallerySectionTabs'
 import WebsiteGalleries from '@/app/website/galleries/page'
 
 export default function WebsiteGalleriesInSidebar() {
   return (
     <div className="min-h-screen bg-paper xl:pl-60">
-      <GallerySidebar active="site" />
+      <DashboardHeader active="galleries" />
+      <div className="mx-auto w-full max-w-6xl px-6 pt-8"><GallerySectionTabs /></div>
       <WebsiteGalleries />
     </div>
   )

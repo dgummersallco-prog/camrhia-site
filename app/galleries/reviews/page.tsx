@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
-import { GallerySidebar } from '@/app/components/GallerySidebar'
+import { DashboardHeader } from '@/app/components/DashboardHeader'
+import { GallerySectionTabs } from '@/app/components/GallerySectionTabs'
 
 type Review = {
   id: string
@@ -42,8 +43,9 @@ export default function ReviewsPage() {
 
   return (
     <div className="min-h-screen bg-paper xl:pl-60">
-      <GallerySidebar active="reviews" />
-      <main className="mx-auto max-w-3xl px-6 py-8">
+      <DashboardHeader active="galleries" />
+      <main className="mx-auto w-full max-w-6xl px-6 py-8">
+        <GallerySectionTabs />
         <h1 className="font-fraunces text-3xl font-semibold text-ink">Reviews</h1>
         <p className="mt-1 max-w-xl text-sm text-ink-soft">
           Clients can leave a review at the bottom of their gallery. Approve the ones you want to show on your website. Nothing appears until you approve it.

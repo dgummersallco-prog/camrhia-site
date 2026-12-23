@@ -165,7 +165,7 @@ export default function InvoicesPage() {
   return (
     <div className="min-h-screen bg-paper xl:pl-60">
       <DashboardHeader active="payments" />
-      <main className="mx-auto max-w-5xl px-6 py-10">
+      <main className="mx-auto w-full max-w-6xl px-6 py-8">
         <div className="mb-6 min-w-0"><MoneyTabs active="invoices" /></div>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>

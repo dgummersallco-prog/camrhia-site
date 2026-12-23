@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
-import { GallerySidebar } from '@/app/components/GallerySidebar'
+import { DashboardHeader } from '@/app/components/DashboardHeader'
+import { GallerySectionTabs } from '@/app/components/GallerySectionTabs'
 
 type Style = {
   bg?: string
@@ -200,8 +201,9 @@ export default function ShowcasePage() {
   if (!hp) {
     return (
       <div className="min-h-screen bg-paper xl:pl-60">
-        <GallerySidebar active="homepage" />
-        <main className="mx-auto max-w-5xl px-6 py-8"><p className="text-sm text-ink-soft">Loading…</p></main>
+        <DashboardHeader active="galleries" />
+        <main className="mx-auto w-full max-w-6xl px-6 py-8">
+        <GallerySectionTabs /><p className="text-sm text-ink-soft">Loading…</p></main>
       </div>
     )
   }
@@ -234,7 +236,8 @@ export default function ShowcasePage() {
 
   return (
     <div className="min-h-screen bg-paper xl:pl-60">
-      <GallerySidebar active="homepage" />
+      <DashboardHeader active="galleries" />
+      <div className="mx-auto w-full max-w-6xl px-6 pt-8"><GallerySectionTabs /></div>
       <div className="lg:grid lg:grid-cols-[22rem_minmax(0,1fr)]">
         <aside className="border-b border-black/10 px-5 py-6 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto lg:border-b-0 lg:border-r">
           <h1 className="font-fraunces text-2xl font-semibold text-ink">Showcase</h1>

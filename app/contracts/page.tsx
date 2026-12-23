@@ -139,7 +139,7 @@ export default function ContractsPage() {
     <div className="min-h-screen bg-paper xl:pl-60">
       <DashboardHeader active="contracts" />
       <SubTabs group="contracts" active="contracts" floating />
-      <main className="mx-auto max-w-6xl px-6 pb-12 pt-12">
+      <main className="mx-auto w-full max-w-6xl px-6 py-8">
         <PageHeader eyebrow="Work" title="Contracts" sub="Every contract in one place. Signed copies include both signatures and the date." help="contracts" />
 
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">

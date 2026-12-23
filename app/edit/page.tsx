@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
-import SceneSidebar from '@/app/components/SceneSidebar'
+import { DashboardHeader } from '@/app/components/DashboardHeader'
 import ImportStart from './ImportStart'
 import ShootRoom from './ShootRoom'
 import TeachStyle from './TeachStyle'
@@ -370,22 +370,33 @@ export default function EditingRoom() {
 
   return (
     <div className="min-h-screen bg-paper text-ink xl:pl-60">
-      <SceneSidebar
-        groups={[
-          { items: [{ href: '/dashboard', label: 'Home', icon: 'M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z' }] },
-          { label: 'The Editing Room', items: [
-            { href: '/edit', label: 'Shoots', badge: inProgress, onClick: () => { setTab('edit'); if (shootId) void backToStart() } },
-            { href: '/edit?tab=styles', label: 'My styles', onClick: () => setTab('styles') },
-            { href: '/edit?tab=brain', label: 'My habits', onClick: () => setTab('brain') },
-            { href: '/edit?tab=settings', label: 'Settings', onClick: () => setTab('settings') },
-            { href: '/edit?tab=shortcuts', label: 'Shortcuts', onClick: () => setTab('shortcuts') },
-          ] },
-        ]}
-        activeHref={tab === 'edit' ? '/edit' : `/edit?tab=${tab}`}
-        homeHref="/edit"
-        onSignOut={async () => { if (supabase) await supabase.auth.signOut(); window.location.href = '/login' }}
-      />
-      <div className={`mx-auto px-6 py-10 ${shootId ? 'max-w-none' : 'max-w-5xl'}`}>
+      <DashboardHeader active="edit" />
+      <div className={`mx-auto px-6 py-8 ${shootId ? 'max-w-none' : 'w-full max-w-6xl'}`}>
+        {!shootId && (
+          <div className="mb-6 w-full min-w-0">
+            <div className="relative max-w-full overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <nav aria-label="Editing room" className="inline-flex min-w-max items-center gap-1 rounded-full border border-line bg-white/80 p-1 shadow-sm backdrop-blur">
+                {([['edit', 'Shoots'], ['styles', 'My styles'], ['brain', 'My habits'], ['settings', 'Settings'], ['shortcuts', 'Shortcuts']] as [Tab, string][]).map(([k, label]) => (
+                  <button
+                    key={k}
+                    type="button"
+                    aria-current={tab === k ? 'page' : undefined}
+                    onClick={() => { setTab(k); if (k === 'edit' && shootId) void backToStart() }}
+                    className={
+                      'whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition-colors ' +
+                      (tab === k ? 'bg-twilight text-white shadow-sm' : 'text-ink-soft hover:bg-black/5 hover:text-ink')
+                    }
+                  >
+                    {label}
+                    {k === 'edit' && inProgress > 0 && (
+                      <span className="ml-2 rounded-full bg-white/30 px-1.5 text-[11px] font-semibold">{inProgress > 9 ? '9+' : inProgress}</span>
+                    )}
+                  </button>
+                ))}
+              </nav>
+            </div>
+          </div>
+        )}
         {!shootId && <h1 className="mt-2 font-fraunces text-4xl text-ink">The editing room</h1>}
 
         {error && <p className="mt-6 text-sm text-red-700">{error}</p>}

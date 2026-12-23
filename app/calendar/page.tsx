@@ -374,7 +374,7 @@ export default function CalendarPage() {
   return (
     <div className="min-h-screen bg-paper xl:pl-60">
       <DashboardHeader active="calendar" />
-      <main className="mx-auto max-w-6xl px-6 pb-12 pt-12">
+      <main className="mx-auto w-full max-w-6xl px-6 py-8">
         <PageHeader eyebrow="Studio" title="Calendar" help="calendar" />
 
         <div className="mb-5 flex flex-wrap items-end justify-between gap-4">

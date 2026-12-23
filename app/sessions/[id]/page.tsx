@@ -452,7 +452,7 @@ export default function SessionDetailPage() {
           </div>
         </div>
       )}
-      <main className="mx-auto max-w-5xl px-6 py-10">
+      <main className="mx-auto w-full max-w-6xl px-6 py-8">
         <Link href="/sessions" className="text-sm text-ink-soft hover:text-ink">← All sessions</Link>
         {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
         {note && <p className="mt-4 text-sm text-twilight">{note}</p>}

@@ -253,9 +253,9 @@ export default function ExpensesPage() {
   const yearLabel = year === 'all' ? 'all years' : year
 
   return (
-    <div className="min-h-[100svh] bg-paper text-ink">
+    <div className="min-h-screen bg-paper text-ink">
       <DashboardHeader active="payments" />
-      <main className="mx-auto max-w-4xl px-5 py-8">
+      <main className="mx-auto w-full max-w-6xl px-6 py-8">
         <div className="mb-6 min-w-0"><MoneyTabs active="expenses" /></div>
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>

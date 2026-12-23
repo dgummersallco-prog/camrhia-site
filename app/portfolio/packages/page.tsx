@@ -232,7 +232,7 @@ export default function PackagesEditor() {
     <div className="min-h-screen bg-paper xl:pl-60">
       <DashboardHeader active="packages" />
       <SubTabs group="packages" active="packages" floating />
-      <main className="mx-auto max-w-6xl px-6 pb-12 pt-12">
+      <main className="mx-auto w-full max-w-6xl px-6 py-8">
         <PageHeader eyebrow="Work" title="Packages" sub="Use the switch to show or hide a package on your site. Drag the dots to change the order. Changes also appear in the Camrhia app." help="packages">
           {!draft && <button className={btn} onClick={() => startNew()}>+ New package</button>}
         </PageHeader>

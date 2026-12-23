@@ -606,7 +606,7 @@ export default function ClientsPage() {
   return (
     <div className="min-h-screen bg-paper xl:pl-60">
       <DashboardHeader active="clients" />
-      <main className="relative mx-auto max-w-6xl px-6 pb-12 pt-12">
+      <main className="relative mx-auto w-full max-w-6xl px-6 py-8">
         <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="mb-2 font-mono text-xs uppercase tracking-widest text-brass">Clients</p>

@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import { DashboardHeader } from '@/app/components/DashboardHeader'
-import { GallerySidebar } from '@/app/components/GallerySidebar'
+import { GallerySectionTabs } from '@/app/components/GallerySectionTabs'
 
 type Row = {
   id: string
@@ -308,9 +308,10 @@ export default function GalleriesPage() {
 
   return (
     <div className="min-h-screen bg-paper xl:pl-60">
-      <GallerySidebar active="galleries" />
+      <DashboardHeader active="galleries" />
 
-      <main className="mx-auto max-w-6xl px-6 py-10">
+      <main className="mx-auto w-full max-w-6xl px-6 py-8">
+        <GallerySectionTabs />
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="mb-2 font-mono text-xs uppercase tracking-widest text-brass">Photographer</p>

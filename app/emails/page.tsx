@@ -188,7 +188,7 @@ export default function EmailsPage() {
     <div className="min-h-screen bg-paper xl:pl-60">
       <link rel="stylesheet" href={FONT_HREF} />
       <DashboardHeader active="emails" />
-      <main className="mx-auto max-w-6xl px-6 pb-12 pt-12">
+      <main className="mx-auto w-full max-w-6xl px-6 py-8">
         <PageHeader eyebrow="Work" title="Booking emails" sub="What your clients get, from your studio name. They never need an account or the app." help="emails" />
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">

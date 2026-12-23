@@ -360,7 +360,7 @@ export default function MessagesPage() {
   return (
     <div className="min-h-screen bg-paper xl:pl-60">
       <DashboardHeader active="messages" />
-      <main className="mx-auto max-w-6xl px-6 pb-12 pt-12">
+      <main className="mx-auto w-full max-w-6xl px-6 py-8">
         <PageHeader eyebrow="Clients" title="Messages" sub={unreadCount > 0 ? unreadCount + ' unread' : undefined} help="messages" />
 
         {!ready ? (

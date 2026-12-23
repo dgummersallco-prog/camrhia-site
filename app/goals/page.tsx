@@ -435,7 +435,7 @@ export default function GoalSetterPage() {
   return (
     <div className="min-h-screen bg-paper xl:pl-60">
       <DashboardHeader active="goals" />
-      <main className="mx-auto max-w-6xl px-6 pb-12 pt-8">
+      <main className="mx-auto w-full max-w-6xl px-6 py-8">
         <div className="mb-6 min-w-0"><MoneyTabs active="goals" /></div>
         <PageHeader eyebrow="Studio" title="Goal Setter" sub="Pick what you want to make this month. The plan maps out the sessions and editing days it would take." help="goals" />
         <div className="mx-auto max-w-4xl">

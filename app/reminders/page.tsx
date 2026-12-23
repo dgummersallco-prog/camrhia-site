@@ -96,7 +96,7 @@ export default function RemindersPage() {
   return (
     <div className="min-h-screen bg-paper xl:pl-60">
       <DashboardHeader active="reminders" />
-      <main className="mx-auto max-w-3xl px-6 py-10">
+      <main className="mx-auto w-full max-w-6xl px-6 py-8">
         <h1 className="font-fraunces text-3xl font-semibold text-ink">App notifications</h1>
         <p className="mt-2 max-w-xl text-ink-soft">
           Notifications your clients get on their phone from the Camrhia app. Turn each one on or off and make the wording yours.

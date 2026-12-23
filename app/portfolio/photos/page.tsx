@@ -170,7 +170,7 @@ export default function PhotoSetsEditor() {
   return (
     <div className="min-h-screen bg-paper xl:pl-60">
       <DashboardHeader active="portfolio" />
-      <main className="mx-auto max-w-4xl px-6 py-8">
+      <main className="mx-auto w-full max-w-6xl px-6 py-8">
         <a href="/portfolio" className="text-sm text-ink-soft underline hover:text-ink">Back to portfolio</a>
         <div className="mb-2 mt-3 flex items-center justify-between">
           <h1 className="font-fraunces text-3xl font-semibold text-ink">Featured photos</h1>

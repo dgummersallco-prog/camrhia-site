@@ -114,7 +114,7 @@ export default function ContractPage() {
     <div className="min-h-screen bg-paper xl:pl-60">
       <DashboardHeader active="contracts" />
       <SubTabs group="contracts" active="templates" floating />
-      <main className="mx-auto max-w-3xl px-6 py-10">
+      <main className="mx-auto w-full max-w-6xl px-6 py-8">
         <h1 className="font-fraunces text-3xl font-semibold text-ink">Your contract</h1>
         <p className="mt-2 text-sm text-ink-soft">One agreement for every session type. Camrhia provides a starting version, not legal advice, so have a licensed attorney in your state review it.</p>
 

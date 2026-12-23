@@ -44,7 +44,7 @@ export default function QuestionnairesPage() {
   return (
     <div className="min-h-screen bg-paper xl:pl-60">
       <DashboardHeader active="questionnaires" />
-      <main className="mx-auto max-w-6xl px-6 pb-12 pt-12" style={hold ? { visibility: 'hidden' } : undefined}>
+      <main className="mx-auto w-full max-w-6xl px-6 py-8" style={hold ? { visibility: 'hidden' } : undefined}>
         <PageHeader eyebrow="Work" title="Questionnaires" sub="Each session type has its own intake questions. Pick one to view, add, edit or remove questions. Changes also appear in the Camrhia app." help="questionnaires" />
 
         {types === null ? (

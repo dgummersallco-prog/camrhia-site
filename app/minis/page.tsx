@@ -105,7 +105,7 @@ export default function MinisPage() {
     <div className="min-h-screen bg-paper xl:pl-60">
       <DashboardHeader active="packages" />
       <SubTabs group="packages" active="minis" floating />
-      <main className="mx-auto max-w-3xl px-6 py-8">
+      <main className="mx-auto w-full max-w-6xl px-6 py-8">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="mb-2 font-mono text-xs uppercase tracking-widest text-brass">Work</p>

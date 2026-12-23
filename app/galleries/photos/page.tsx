@@ -4,7 +4,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import { makeVersions } from '@/lib/galleryImages'
-import { GallerySidebar } from '@/app/components/GallerySidebar'
+import { DashboardHeader } from '@/app/components/DashboardHeader'
+import { GallerySectionTabs } from '@/app/components/GallerySectionTabs'
 
 type Ph = { id: string; storage_path: string; section: string }
 
@@ -86,8 +87,9 @@ export default function WebsitePhotos() {
 
   return (
     <div className="min-h-screen bg-paper xl:pl-60">
-      <GallerySidebar active="photos" />
-      <main className="mx-auto max-w-5xl px-6 py-10">
+      <DashboardHeader active="galleries" />
+      <main className="mx-auto w-full max-w-6xl px-6 py-8">
+        <GallerySectionTabs />
         <p className="mb-2 font-mono text-xs uppercase tracking-widest text-brass">Website</p>
         <h1 className="mb-2 font-fraunces text-3xl font-semibold text-ink">Website photos</h1>
         <p className="mb-6 text-sm text-ink-soft">Photos for specific spots on your site, like your hero, about page, and testimonials. Add them to a section here, then choose from it when you design your site. We will crop each one to fit the space.</p>

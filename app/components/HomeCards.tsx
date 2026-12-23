@@ -39,15 +39,15 @@ export default function HomeCards() {
     },
     {
       title: 'Website & Marketing',
-      links: [['Website', '/website'], ['Domains', '/domains'], ['Ad specials', '/specials'], ['Email campaigns', '/campaigns'], ['Reviews', '/galleries/reviews']],
+      links: [['Website', '/website'], ['Domains', '/domains'], ['Ad specials', '/specials'], ['Email campaigns', '/campaigns'], ['Reviews', '/galleries/reviews'], ['SEO', '/website/search']],
     },
     {
-      title: 'Templates & Setup',
+      title: 'Templates',
+      links: [['Packages', '/portfolio/packages'], ['Contracts', '/contracts'], ['Questionnaires', '/questionnaires'], ['Booking emails', '/emails']],
+    },
+    {
+      title: 'Studio & Settings',
       links: [
-        ['Packages', '/portfolio/packages'],
-        ['Contracts', '/contracts'],
-        ['Questionnaires', '/questionnaires'],
-        ['Booking emails', '/emails'],
         ['App notifications', '/reminders'],
         ...(team ? ([['Team', '/team']] as [string, string][]) : []),
         ['Billing', '/billing'],
@@ -58,11 +58,11 @@ export default function HomeCards() {
   ]
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {cards.map((c) => (
         <section key={c.title} className="min-w-0 rounded-3xl border border-white/60 bg-white/55 p-5 shadow-sm backdrop-blur">
           <h2 className="font-fraunces text-xl font-semibold text-ink">{c.title}</h2>
-          {c.title === 'Templates & Setup' && <p className="mt-1 text-xs text-ink-soft">Set up once</p>}
+          {c.title === 'Templates' && <p className="mt-1 text-xs text-ink-soft">Set up once</p>}
           <div className="mt-2 h-px w-8 bg-brass/60" />
           <div className="mt-3 space-y-0.5">
             {c.links.map(([label, href]) => (

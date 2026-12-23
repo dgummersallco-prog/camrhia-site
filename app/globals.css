@@ -171,13 +171,16 @@ select option {
   background: #FFFCF8;
 }
 
+/* Keep the scrollbar gutter so pages never shift sideways when the scrollbar appears */
+html { scrollbar-gutter: stable; }
+
 /* Dashboard shell: straight white, content on a white card */
 html.dash-shell body {
   background: var(--dash-bg, #FFFFFF);
   background-size: cover;
   background-attachment: fixed;
 }
-html.dash-shell .min-h-screen.bg-paper {
+html.dash-shell :is(.min-h-screen, .min-h-\[100svh\]).bg-paper {
   background: rgba(255, 255, 255, 0.58);
   border: 1px solid rgba(255, 255, 255, 0.7);
   margin: 0.75rem;
@@ -186,7 +189,7 @@ html.dash-shell .min-h-screen.bg-paper {
   box-shadow: 0 8px 30px -12px rgba(0, 0, 0, 0.12);
 }
 @media (min-width: 1280px) {
-  html.dash-shell .min-h-screen.bg-paper {
+  html.dash-shell :is(.min-h-screen, .min-h-\[100svh\]).bg-paper {
     margin: 1rem 1rem 1rem 16rem;
     min-height: calc(100svh - 2rem);
     padding-left: 0;
@@ -195,7 +198,7 @@ html.dash-shell .min-h-screen.bg-paper {
 }
 
 /* Dashboard panel: flush, no frame */
-html.dash-shell .min-h-screen.bg-paper {
+html.dash-shell :is(.min-h-screen, .min-h-\[100svh\]).bg-paper {
   margin: 0;
   min-height: 100svh;
   border: none;
@@ -203,7 +206,7 @@ html.dash-shell .min-h-screen.bg-paper {
   box-shadow: none;
 }
 @media (min-width: 1280px) {
-  html.dash-shell .min-h-screen.bg-paper {
+  html.dash-shell :is(.min-h-screen, .min-h-\[100svh\]).bg-paper {
     margin: 0 0 0 15rem;
     min-height: 100svh;
     border-radius: 0;
@@ -212,7 +215,7 @@ html.dash-shell .min-h-screen.bg-paper {
 
 /* Keep the panel clear of the sidebar (same breakpoint as Tailwind xl) */
 @media (min-width: 80rem) {
-  html.dash-shell .min-h-screen.bg-paper {
+  html.dash-shell :is(.min-h-screen, .min-h-\[100svh\]).bg-paper {
     margin-left: 15rem !important;
     padding-left: 0 !important;
   }
@@ -353,14 +356,14 @@ input[type="range"]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;b
 
 /* Home is full screen: no sidebar, so no left margin */
 @media (min-width: 80rem) {
-  html.dash-shell .min-h-screen.bg-paper.home-full {
+  html.dash-shell :is(.min-h-screen, .min-h-\[100svh\]).bg-paper.home-full {
     margin-left: 0 !important;
   }
 }
 
 /* Inner dashboard pages use the slim top bar, not the left sidebar */
 @media (min-width: 80rem) {
-  html.dash-top .min-h-screen.bg-paper {
+  html.dash-top :is(.min-h-screen, .min-h-\[100svh\]).bg-paper {
     margin-left: 0 !important;
   }
   html.dash-top .xl\:pl-60 {
