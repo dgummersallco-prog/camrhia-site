@@ -28,23 +28,33 @@ export default function HomeCards() {
   }, [])
 
   const cards: Card[] = [
-    { title: 'Studio', links: [['Sessions', '/sessions'], ['Calendar', '/calendar'], ['Messages', '/messages']] },
-    { title: 'Clients', links: [['Booking requests', '/requests'], ['Clients', '/clients']] },
     {
-      title: 'Work',
+      title: 'Clients & Bookings',
+      links: [['Booking requests', '/requests'], ['Sessions', '/sessions'], ['Clients', '/clients'], ['Messages', '/messages'], ['Calendar', '/calendar'], ['Mini-sessions', '/minis']],
+    },
+    { title: 'Galleries & Edit', links: [['Galleries', '/galleries'], ['Editing room', '/edit']] },
+    {
+      title: 'Money',
+      links: [['Overview', '/payments'], ['Proposals', '/proposals'], ['Invoices', '/invoices'], ['Expenses & Mileage', '/expenses'], ['Goal setter', '/goals'], ['Insights', '/insights']],
+    },
+    {
+      title: 'Website & Marketing',
+      links: [['Website', '/website'], ['Domains', '/domains'], ['Ad specials', '/specials'], ['Email campaigns', '/campaigns'], ['Reviews', '/galleries/reviews']],
+    },
+    {
+      title: 'Templates & Setup',
       links: [
         ['Packages', '/portfolio/packages'],
         ['Contracts', '/contracts'],
         ['Questionnaires', '/questionnaires'],
         ['Booking emails', '/emails'],
+        ['App notifications', '/reminders'],
         ...(team ? ([['Team', '/team']] as [string, string][]) : []),
+        ['Billing', '/billing'],
+        ['Settings', '/settings'],
+        ['Help', '/help'],
       ],
     },
-    {
-      title: 'Marketing',
-      links: [['Website', '/website'], ['Ad specials', '/specials'], ['Email campaigns', '/campaigns'], ['Domains', '/domains'], ['Reviews', '/galleries/reviews']],
-    },
-    { title: 'Payments', links: [['Payments', '/payments'], ['Invoices', '/invoices'], ['Proposals', '/proposals'], ['Expenses', '/expenses'], ['Goal setter', '/goals']] },
   ]
 
   return (
@@ -52,6 +62,7 @@ export default function HomeCards() {
       {cards.map((c) => (
         <section key={c.title} className="min-w-0 rounded-3xl border border-white/60 bg-white/55 p-5 shadow-sm backdrop-blur">
           <h2 className="font-fraunces text-xl font-semibold text-ink">{c.title}</h2>
+          {c.title === 'Templates & Setup' && <p className="mt-1 text-xs text-ink-soft">Set up once</p>}
           <div className="mt-2 h-px w-8 bg-brass/60" />
           <div className="mt-3 space-y-0.5">
             {c.links.map(([label, href]) => (

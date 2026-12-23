@@ -495,6 +495,9 @@ export default function SessionDetailPage() {
                     {w.names || 'Untitled session'}
                     <Pen onClick={() => startEdit('header')} label="Edit name, date and location" />
                   </h1>
+                  <div className="mt-4 flex flex-wrap items-center gap-2">
+                    <Link href={"/proposals?session=" + w.id} className="whitespace-nowrap rounded-full bg-twilight px-4 py-2 text-sm font-medium text-white transition hover:opacity-90">Send proposal</Link>
+                  </div>
                   <div className="mt-2 flex flex-wrap items-center gap-2">
                     {w.status && <span className="ml-2 rounded-full bg-twilight/10 px-3 py-1 text-xs text-twilight">{w.status}</span>}
                     {w.paid_in_full && <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs text-emerald-700">Paid in full</span>}

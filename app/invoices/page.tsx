@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import { DashboardHeader } from '@/app/components/DashboardHeader'
+import { MoneyTabs } from '@/app/components/MoneyTabs'
 import { HoldButton } from '@/app/components/fx/HoldButton'
 import { FxButton } from '@/app/components/fx/FxButton'
 
@@ -165,6 +166,7 @@ export default function InvoicesPage() {
     <div className="min-h-screen bg-paper xl:pl-60">
       <DashboardHeader active="payments" />
       <main className="mx-auto max-w-5xl px-6 py-10">
+        <div className="mb-6 min-w-0"><MoneyTabs active="invoices" /></div>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="mb-2 font-mono text-xs uppercase tracking-widest text-brass">Payments</p>

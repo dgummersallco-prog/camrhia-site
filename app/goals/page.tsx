@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import { DashboardHeader } from '@/app/components/DashboardHeader'
+import { MoneyTabs } from '@/app/components/MoneyTabs'
 import { PageHeader } from '@/app/components/PageHeader'
 
 type Pkg = { id: string; name: string; price: string | null; session_type: string | null; is_mini: boolean | null }
@@ -434,7 +435,8 @@ export default function GoalSetterPage() {
   return (
     <div className="min-h-screen bg-paper xl:pl-60">
       <DashboardHeader active="goals" />
-      <main className="mx-auto max-w-6xl px-6 pb-12 pt-12">
+      <main className="mx-auto max-w-6xl px-6 pb-12 pt-8">
+        <div className="mb-6 min-w-0"><MoneyTabs active="goals" /></div>
         <PageHeader eyebrow="Studio" title="Goal Setter" sub="Pick what you want to make this month. The plan maps out the sessions and editing days it would take." help="goals" />
         <div className="mx-auto max-w-4xl">
 

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { DashboardHeader } from '@/app/components/DashboardHeader'
+import { MoneyTabs } from '@/app/components/MoneyTabs'
 import { HoldButton } from '@/app/components/fx/HoldButton'
 import { FxButton } from '@/app/components/fx/FxButton'
 import { Switch } from '@/app/components/fx/Switch'
@@ -255,6 +256,7 @@ export default function ExpensesPage() {
     <div className="min-h-[100svh] bg-paper text-ink">
       <DashboardHeader active="payments" />
       <main className="mx-auto max-w-4xl px-5 py-8">
+        <div className="mb-6 min-w-0"><MoneyTabs active="expenses" /></div>
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="font-fraunces text-3xl font-semibold">Expenses &amp; mileage</h1>

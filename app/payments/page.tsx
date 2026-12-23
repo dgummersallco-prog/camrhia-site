@@ -6,7 +6,7 @@ import { HowItWorks } from '@/app/components/HowItWorks'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import { DashboardHeader } from '@/app/components/DashboardHeader'
-import { SubTabs } from '@/app/components/SubTabs'
+import { MoneyTabs } from '@/app/components/MoneyTabs'
 import Wordmark from '@/app/components/Wordmark'
 
 type St = {
@@ -176,8 +176,8 @@ export default function PaymentsPage() {
   return (
     <div className="min-h-screen bg-paper xl:pl-60">
       <DashboardHeader active="payments" />
-      <SubTabs group="money" active="payments" />
       <main className="mx-auto max-w-5xl px-6 py-10">
+        <div className="mb-6 min-w-0"><MoneyTabs active="payments" /></div>
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="mb-2 font-mono text-xs uppercase tracking-widest text-brass">Payments</p>

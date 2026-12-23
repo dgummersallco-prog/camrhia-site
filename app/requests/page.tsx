@@ -173,6 +173,7 @@ export default function RequestsPage() {
                       </div>
                       <div className="mt-4 flex flex-wrap items-center gap-3">
                         <button type="button" disabled={busy === r.id} onClick={() => accept(r)} className={'rounded-2xl px-4 py-2 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-60 ' + BTN}>{busy === r.id ? 'Sending...' : 'Accept and send booking email'}</button>
+                        <Link href={'/proposals?session=' + r.id} className="whitespace-nowrap rounded-2xl border border-line bg-white px-4 py-2 text-sm font-semibold text-ink transition hover:border-twilight hover:text-twilight">Send proposal</Link>
                         <button type="button" onClick={() => { setSugId(sugId === r.id ? null : r.id); setSugDate(''); setSugTime('') }} className="text-xs font-medium text-ink-soft transition hover:text-ink">Suggest another time</button>
                         {confirmId === r.id ? (
                           <span className="flex items-center gap-3 text-xs">

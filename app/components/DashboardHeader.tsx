@@ -41,7 +41,14 @@ const ICONS: Record<string, string> = {
   packages: 'M21 8l-9-5-9 5v8l9 5 9-5z M3 8l9 5 9-5 M12 13v8',
   questionnaires: 'M9 2h6a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H9a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2 M9 12h6 M9 16h4',
   affiliate: 'M20 12v10H4V12 M2 7h20v5H2z M12 22V7 M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z',
+  invoices: 'M6 2h9l5 5v15H6z M14 2v6h6 M9 13h7 M9 17h5',
+  proposals: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z M14 3v5h5 M9 12h6 M9 16h3',
+  expenses: 'M6 3h12v18l-3-2-3 2-3-2-3 2z M9 8h6 M9 12h6 M9 16h3',
+  reviews: 'M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z',
 }
+
+type NavEntry = { tab: string; href: string; label: string }
+type NavGroup = { label: string | null; entries: NavEntry[] }
 
 const COVERS: Record<string, string[]> = {
   payments: ['payments', 'insights'],
@@ -298,8 +305,8 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
     run()
   }, [])
 
-  const item = (it: { tab: Tab | 'affiliate'; href: string; label: string }, accent = false) => {
-    const isActive = (COVERS[it.tab] ?? [it.tab]).includes(active)
+  const item = (it: NavEntry, accent = false) => {
+    const isActive = entryActive(it)
     return (
       <Link
         key={it.href}
@@ -328,61 +335,126 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
     )
   }
 
-  const GROUPS: { label: string | null; tabs: string[] }[] = [
-    { label: null, tabs: ['dashboard', 'sessions', 'calendar', 'messages', 'galleries', 'edit'] },
-    { label: 'Clients', tabs: ['requests', 'clients'] },
-    { label: 'Work', tabs: ['packages', 'contracts', 'questionnaires', 'emails', 'team'] },
-    { label: 'Marketing', tabs: ['website', 'specials', 'campaigns', 'domains'] },
-    { label: 'Payments', tabs: ['payments', 'goals'] },
+  // Calm menu: 5 daily areas, with set-up-once tools kept together at the end.
+  const byTab = (t: string): NavEntry => ITEMS.find((i) => i.tab === t)!
+  const GROUPS: NavGroup[] = [
+    { label: null, entries: [byTab('dashboard')] },
+    { label: 'Clients & Bookings', entries: [byTab('requests'), byTab('sessions'), byTab('clients'), byTab('messages'), byTab('calendar'), byTab('minis')] },
+    { label: 'Galleries & Edit', entries: [byTab('galleries'), byTab('edit')] },
+    {
+      label: 'Money',
+      entries: [
+        { tab: 'payments', href: '/payments', label: 'Overview' },
+        { tab: 'proposals', href: '/proposals', label: 'Proposals' },
+        { tab: 'invoices', href: '/invoices', label: 'Invoices' },
+        { tab: 'expenses', href: '/expenses', label: 'Expenses & Mileage' },
+        byTab('goals'),
+        byTab('insights'),
+      ],
+    },
+    {
+      label: 'Website & Marketing',
+      entries: [byTab('website'), { tab: 'website', href: '/website/search', label: 'SEO' }, byTab('domains'), byTab('specials'), byTab('campaigns'), { tab: 'reviews', href: '/galleries/reviews', label: 'Reviews' }],
+    },
+    {
+      label: 'Templates & Setup',
+      entries: [
+        byTab('packages'),
+        byTab('contracts'),
+        byTab('questionnaires'),
+        byTab('emails'),
+        byTab('reminders'),
+        ...(showTeam || active === 'team' ? [byTab('team')] : []),
+        byTab('billing'),
+        byTab('settings'),
+        byTab('help'),
+      ],
+    },
   ]
-  const hasActive = (g: { label: string | null; tabs: string[] }) =>
-    g.tabs.some((t) => ((COVERS as unknown as Record<string, string[] | undefined>)[t] ?? [t]).includes(active))
-  const isOpen = (g: { label: string | null; tabs: string[] }) => !g.label || (openG[g.label] ?? hasActive(g))
-  const grpBadge = (g: { label: string | null; tabs: string[] }) =>
-    g.tabs.reduce((n, t) => n + (t === 'requests' ? newLeads + newReqs : t === 'messages' ? unread : 0), 0)
-  const toggleG = (g: { label: string | null; tabs: string[] }) => {
+  const entryActive = (e: NavEntry) => {
+    const p = webPath || ''
+    if (e.href === '/website') return p === '/website' || (p.startsWith('/website/') && !p.startsWith('/website/search'))
+    if (e.href === '/galleries') return p === '/galleries' || (p.startsWith('/galleries/') && !p.startsWith('/galleries/reviews'))
+    if (p === e.href || p.startsWith(e.href + '/')) return true
+    if (e.tab === 'minis') return active === 'packages' && p.startsWith('/minis')
+    return false
+  }
+  const hasActive = (g: NavGroup) =>
+    g.entries.some((e) => entryActive(e) || (!webPath && ((COVERS as unknown as Record<string, string[] | undefined>)[e.tab] ?? [e.tab]).includes(active)))
+  const isOpen = (g: NavGroup) => !g.label || (openG[g.label] ?? hasActive(g))
+  const grpBadge = (g: NavGroup) =>
+    g.entries.reduce((n, t) => n + (t.tab === 'requests' ? newLeads + newReqs : t.tab === 'messages' ? unread : 0), 0)
+  const toggleG = (g: NavGroup) => {
     if (!g.label) return
     const n = { ...openG, [g.label]: !isOpen(g) }
     setOpenG(n)
     try { localStorage.setItem('camrhia-nav-open', JSON.stringify(n)) } catch {}
   }
-  const groupedNav = GROUPS.filter((g) => !g.label || active !== 'dashboard').map((g, gi) => (
-    <div key={gi} className={gi === 0 ? '' : 'mt-4'}>
+  const groupedNav = GROUPS.map((g, gi) => (
+    <div key={gi} className={gi === 0 ? '' : 'mt-4' + (g.label === 'Templates & Setup' ? ' border-t border-white/25 pt-4' : '')}>
       {g.label && (
         <button type="button" onClick={() => toggleG(g)} className="mb-1 flex w-full items-center gap-3 px-3 py-1 text-left">
-          <span className="text-[11px] font-medium uppercase tracking-[0.28em] text-[#FFFFFF]">{g.label}</span>
+          <span className="whitespace-nowrap text-[11px] font-medium uppercase tracking-[0.22em] text-[#FFFFFF]">{g.label}</span>
           <span className="h-px flex-1 bg-[#FFFFFF]/40" />
           {!isOpen(g) && grpBadge(g) > 0 && (
             <span className="rounded-full bg-white px-1.5 text-[10px] font-semibold text-[#A5646A]">{grpBadge(g)}</span>
           )}
-          <span className="text-xs text-[#FFFFFF]">{isOpen(g) ? '−' : '+'}</span>
+          <span className="text-xs text-[#FFFFFF]">{isOpen(g) ? '\u2212' : '+'}</span>
         </button>
       )}
+      {g.label === 'Templates & Setup' && isOpen(g) && (
+        <p className="mb-1 px-3 text-xs text-white/80">Set these up once. They stay ready for every booking.</p>
+      )}
       <div className={'flex flex-col gap-1 ' + (isOpen(g) ? '' : 'hidden')}>
-        {g.tabs
-          .filter((t) => ITEMS.some((i) => i.tab === t))
-          .filter((t) => t !== 'team' || showTeam || active === 'team')
-          .map((t) => item(ITEMS.find((i) => i.tab === t)!))}
-        {g.label === 'Payments' && ([['Invoices', '/invoices'], ['Proposals', '/proposals'], ['Expenses', '/expenses']] as [string, string][]).map(([label, href]) => (
-          <Link key={href} href={href} onClick={() => setOpen(false)} className="relative flex items-center gap-3.5 rounded-2xl px-3 py-2.5 text-[15px] text-[#FFFFFF] transition hover:bg-white/5 hover:text-white">
-            <span className="text-[#FFFFFF]"><Icon name="payments" /></span>
-            {label}
-          </Link>
-        ))}
+        {g.entries.map((e) => item(e))}
       </div>
     </div>
   ))
 
-  const webItems: [string, string][] = [['Design', '/website'], ['SEO', '/website/search']]
-  const websiteNav = (
-    <div className="flex flex-col gap-1">
-      <Link href="/dashboard" className="rounded-xl px-3 py-2.5 text-sm text-white/80 transition hover:bg-white/10 hover:text-white">← Back to Home</Link>
-      <p className="mt-4 px-3 pb-1 text-[11px] uppercase tracking-widest text-white/70">Your website</p>
-      {webItems.map(([label, href]) => (
-        <Link key={href} href={href} className={'rounded-xl px-3 py-2.5 text-sm font-medium transition ' + (webPath === href ? 'bg-white/20 text-white' : 'text-white/90 hover:bg-white/10 hover:text-white')}>{label}</Link>
-      ))}
-    </div>
-  )
+  // The 5 daily pillars in the slim top bar.
+  const PILLARS: { key: string; href: string; label: string }[] = [
+    { key: 'home', href: '/dashboard', label: 'Home' },
+    { key: 'clients', href: '/sessions', label: 'Clients' },
+    { key: 'galleries', href: '/galleries', label: 'Galleries' },
+    { key: 'money', href: '/payments', label: 'Money' },
+    { key: 'website', href: '/website', label: 'Website' },
+  ]
+  const under = (p: string, base: string) => p === base || p.startsWith(base + '/')
+  const pillarNow = ((): string | null => {
+    const p = webPath || ''
+    if (under(p, '/dashboard')) return 'home'
+    if (under(p, '/galleries/reviews')) return 'website'
+    if (under(p, '/galleries') || under(p, '/edit') || under(p, '/storage')) return 'galleries'
+    if (['/payments', '/proposals', '/invoices', '/expenses', '/goals', '/insights'].some((x) => under(p, x))) return 'money'
+    if (['/website', '/domains', '/specials', '/campaigns', '/portfolio'].some((x) => under(p, x)) && !under(p, '/portfolio/packages')) return 'website'
+    if (['/requests', '/sessions', '/clients', '/messages', '/calendar', '/minis'].some((x) => under(p, x))) return 'clients'
+    return null
+  })()
+  const pillarLinks = (compact: boolean) =>
+    PILLARS.map((pl) => {
+      const on = pillarNow === pl.key
+      return (
+        <Link
+          key={pl.key}
+          href={pl.href}
+          aria-current={on ? 'page' : undefined}
+          onClick={() => setOpen(false)}
+          className={
+            'flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full text-sm font-medium transition ' +
+            (compact ? 'px-3.5 py-1.5 ' : 'px-4 py-1.5 ') +
+            (on
+              ? 'bg-white/25 text-[#FBF6EA] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.6)]'
+              : 'text-[#FFFFFF] hover:bg-white/10')
+          }
+        >
+          {!compact && <Icon name={pl.key === 'home' ? 'dashboard' : pl.key === 'clients' ? 'clients' : pl.key === 'money' ? 'payments' : pl.key} />}
+          {pl.label}
+        </Link>
+      )
+    })
+
+  // Website pages share the same calm menu, so every page stays one click away.
+  const websiteNav = groupedNav
 
   const footer = (
     <div className="relative flex items-center justify-between">
@@ -425,24 +497,32 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
       {/* Desktop slim bar */}
       <header style={hideNav && !campHome ? { display: 'none' } : undefined} className={'sticky top-0 z-40 hidden items-center gap-3 border-b border-[#FFFFFF]/30 bg-[color-mix(in_srgb,rgb(var(--scene-a,185_122_126))_65%,#e6e6e6)] px-8 py-2.5 ' + (active === 'galleries' || active === 'edit' || active === 'website' ? '' : 'xl:flex')}>
         <Link href="/dashboard" className="mr-auto"><Wordmark className="text-3xl text-[#FFFFFF]!" /></Link>
-        <Link href="/dashboard" className="flex items-center gap-2 rounded-full bg-white/25 px-4 py-1.5 text-sm text-[#FBF6EA] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.6)]"><Icon name="dashboard" />Home</Link>
+        <nav aria-label="Main" className="flex min-w-0 items-center gap-1">{pillarLinks(false)}</nav>
         <div className="relative">
           <button type="button" onClick={() => setMenuOpen((o) => !o)} className="flex items-center gap-1 rounded-full px-4 py-1.5 text-sm text-[#FFFFFF] transition hover:bg-white/10">Menu <span className="text-xs">{menuOpen ? '\u25B4' : '\u25BE'}</span></button>
           {menuOpen && (
             <>
               <button type="button" aria-label="Close menu" onClick={() => setMenuOpen(false)} className="fixed inset-0 z-40 cursor-default" />
-              <div style={{ transformOrigin: 'calc(100% - 2.6rem) 0' }} className="fx-pop absolute right-0 top-full z-50 mt-2 grid max-h-[calc(100svh-5rem)] w-[34rem] max-w-[calc(100vw-2rem)] grid-cols-3 gap-x-6 gap-y-4 overflow-y-auto rounded-2xl border border-line bg-white p-5 shadow-xl">
+              <div style={{ transformOrigin: 'calc(100% - 2.6rem) 0' }} className="fx-pop absolute right-0 top-full z-50 mt-2 grid max-h-[calc(100svh-5rem)] w-[46rem] max-w-[calc(100vw-2rem)] grid-cols-3 gap-x-6 gap-y-5 overflow-y-auto rounded-2xl border border-line bg-white p-5 shadow-xl">
                 {GROUPS.map((g, gi) => (
-                  <div key={gi}>
-                    <p className="mb-1 px-2 text-[11px] font-medium uppercase tracking-[0.2em] text-ink-soft">{g.label ?? 'Studio'}</p>
-                    {g.tabs
-                      .filter((t) => ITEMS.some((i) => i.tab === t))
-                      .filter((t) => t !== 'team' || showTeam || active === 'team')
-                      .map((t) => {
-                        const it = ITEMS.find((i) => i.tab === t)!
-                        return <Link key={it.href} href={it.href} onClick={() => setMenuOpen(false)} className="block rounded-lg px-2 py-1.5 text-sm text-ink transition hover:bg-black/5">{it.label}</Link>
-                      })}
-                    {g.label === 'Payments' && (<><Link href="/invoices" onClick={() => setMenuOpen(false)} className="block rounded-lg px-2 py-1.5 text-sm text-ink transition hover:bg-black/5">Invoices</Link><Link href="/proposals" onClick={() => setMenuOpen(false)} className="block rounded-lg px-2 py-1.5 text-sm text-ink transition hover:bg-black/5">Proposals</Link><Link href="/expenses" onClick={() => setMenuOpen(false)} className="block rounded-lg px-2 py-1.5 text-sm text-ink transition hover:bg-black/5">Expenses</Link></>)}
+                  <div key={gi} className={'min-w-0' + (g.label === 'Templates & Setup' ? ' col-span-3 border-t border-line pt-3' : '')}>
+                    <p className="mb-1 whitespace-nowrap px-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-soft">{g.label ?? 'Home'}</p>
+                    {g.label === 'Templates & Setup' && (
+                      <p className="mb-1 px-2 text-xs text-ink-soft">Set up once</p>
+                    )}
+                    <div className={g.label === 'Templates & Setup' ? 'grid grid-cols-3 gap-x-6' : ''}>
+                    {g.entries.map((it) => (
+                      <Link key={it.href} href={it.href} onClick={() => setMenuOpen(false)} aria-current={entryActive(it) ? 'page' : undefined} className={'flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm transition hover:bg-black/5 ' + (entryActive(it) ? 'bg-black/5 font-semibold text-ink' : 'text-ink')}>
+                        <span className="min-w-0 truncate">{it.label}</span>
+                        {it.tab === 'messages' && unread > 0 && (
+                          <span className="ml-auto rounded-full bg-twilight px-1.5 text-[10px] font-semibold text-white">{unread > 9 ? '9+' : unread}</span>
+                        )}
+                        {it.tab === 'requests' && newLeads + newReqs > 0 && (
+                          <span className="ml-auto rounded-full bg-twilight px-1.5 text-[10px] font-semibold text-white">{newLeads + newReqs > 9 ? '9+' : newLeads + newReqs}</span>
+                        )}
+                      </Link>
+                    ))}
+                    </div>
                   </div>
                 ))}
               </div>
@@ -477,6 +557,7 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
             </svg>
           </button>
         </div>
+        <nav aria-label="Main" className="flex gap-1 overflow-x-auto px-4 pb-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">{pillarLinks(true)}</nav>
         {open && (
           <nav className="flex max-h-[calc(100svh-4.5rem)] flex-col overflow-y-auto overscroll-contain border-t border-[#FFFFFF]/30 px-4 pb-4 pt-3">
             {groupedNav}
