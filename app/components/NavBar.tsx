@@ -149,7 +149,7 @@ export function Nav() {
                   </form>
                   <p className="mt-4 text-center text-xs text-ink-soft">
                     {who === 'photographer' ? (
-                      <>New to Camrhia? <a href={APP_STORE_URL} className="underline hover:text-ink">Get the app</a> to start your free trial.</>
+                      <>New to Camrhia? <Link href="/try" className="underline hover:text-ink" onClick={() => setLoginOpen(false)}>Start your 14-day free trial</Link>.</>
                     ) : (
                       <>New here? <Link href="/signup" className="underline hover:text-ink" onClick={() => setLoginOpen(false)}>Create a free account</Link> or <a href={APP_STORE_URL} className="underline hover:text-ink">get the app</a>.</>
                     )}
@@ -165,12 +165,12 @@ export function Nav() {
             </div>
           )}
 
-          <a
-            href={APP_STORE_URL}
+          <Link
+            href="/try"
             className="inline-flex items-center rounded-full bg-[#9CC4E4] px-7 py-3 text-[15px] font-semibold text-[#3B2418] shadow-md shadow-[#9CC4E4]/50 transition hover:bg-[#9CC4E4]/90"
           >
             Start free
-          </a>
+          </Link>
         </div>
 
         {/* Mobile / tablet */}
@@ -201,13 +201,13 @@ export function Nav() {
               </Link>
             </li>
           </ul>
-          <a
-            href={APP_STORE_URL}
+          <Link
+            href="/try"
             onClick={close}
             className="mt-6 flex w-full items-center justify-center rounded-full bg-twilight px-6 py-4 text-base font-semibold text-white"
           >
             Start your free 14 days
-          </a>
+          </Link>
         </div>
       )}
     </nav>

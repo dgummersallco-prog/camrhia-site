@@ -23,7 +23,7 @@ const BTN =
   "inline-flex items-center justify-center rounded-full bg-[#9CC4E4] px-7 py-3.5 text-sm font-semibold text-[#3B2418] transition hover:opacity-90"
 
 const FAQ = [
-  ["Do I need a credit card to try it?", "No. Start your 14 days with just your name and email. Everything is on. When the 14 days are up, you choose what to keep and only pay for that."],
+  ["Do I need a credit card to try it?", "No. Create your account in 30 seconds with no card required. Everything is turned on for 14 days, then you choose what to keep."],
   ["What happens when the 14 days are up?", "You choose what to keep: Camrhia Shared with gallery delivery, the website and specials, the editing, or all of it. Keep everything and it is $55 a month."],
   ["I already have a website. Why Camrhia?", "Keep it. Specials are their own live pages, so you never have to change the website you worked hard on. Camrhia runs the business behind it."],
   ["I love Lightroom. Can I still use Camrhia?", "Yes. Use Cull to find your best shots, then edit wherever you like."],
@@ -145,7 +145,7 @@ export default function Home() {
               ))}
             </div>
             <div className="mt-8 grid grid-cols-3 divide-x divide-twilight/30 border-t border-twilight/30 pt-7 text-center">
-              {[["2026", "Launched this year"], ["14 days", "Free to try"], ["$8.99", "Per month for sessions + gallery delivery"]].map(([n, l]) => (
+              {[["5 tools", "Replaced by one"], ["$55/mo", "All in — editing included"], ["14 days", "Free to try, no card"]].map(([n, l]) => (
                 <div key={n} className="px-2">
                   <p className="font-fraunces text-3xl sm:text-4xl font-medium text-ink">{n}</p>
                   <p className="mt-1 text-[0.65rem] sm:text-xs uppercase tracking-wider text-ink-soft">{l}</p>
@@ -156,7 +156,7 @@ export default function Home() {
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {[
               ["Another system to learn? Ugh.", "Not this one. Camrhia is simple to set up, easy to learn and fast to use. You can be up and running in an afternoon.", "bg-twilight text-white", "text-white/90"],
-              ["Another subscription?", "It replaces the ones you have. Sessions, clients and galleries are $8.99 a month. Add a website or editing only if you want them. Cancel anytime.", "bg-[#2A1F24] text-white", "text-white/80"],
+              ["Another subscription?", "Stop paying for five tools. Everything—clients, contracts, galleries, website, specials and editing—is $55/mo all in, or keep only what you need from $8.99. Cancel anytime.", "bg-[#2A1F24] text-white", "text-white/80"],
               ["AI touching my photos? Hard pass.", "You stay in charge. You make every final call, and it learns your style instead of slapping on a preset.", "bg-[#9CC4E4] text-[#2A1F24]", "text-[#2A1F24]/80"],
               ["Is this overkill for one person?", "Nope. There's a Solo plan, and you only turn on what you need. It stays simple and fast.", "border border-line bg-card text-ink", "text-ink-soft"],
             ].map(([q, a, tone, sub]) => (

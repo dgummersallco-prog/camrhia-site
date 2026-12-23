@@ -21,7 +21,7 @@ const FAQ_SECTIONS = [
     items: [
       {
         q: 'How much does Camrhia cost?',
-        a: '$8.99/month for Solo or $15.99/month for Studio, or $89.99/$159.99 a year (2 months free). Every photographer gets a free 14-day trial first — no credit card required to start.',
+        a: 'All in is $55/month (app, dashboard, gallery delivery, website and specials, and the full Editing Room). Or pick only what you need: Camrhia Shared starts at $8.99/month, Website and specials is $33/month, Cull is $11/month, and Cull + Retouch is $22/month. Every photographer starts with everything free for 14 days — no credit card required.',
       },
       {
         q: 'Is there a free trial?',
@@ -37,7 +37,7 @@ const FAQ_SECTIONS = [
       },
       {
         q: 'Do I get a website?',
-        a: "Yes, it is included. Build it with a live preview on your phone or your computer: pick a look, choose your fonts and colors, arrange your sections and add your photos. It lives at camrhia.com/yourname/site, and you can change the name any time.",
+        a: "Yes — websites and specials are included in the $55/month All-in plan or available on their own for $33/month. Build yours with a live preview, publish at sites.camrhia.com/yourname, or connect your own custom domain.",
       },
       {
         q: 'What is the difference between my website and my portfolio?',
@@ -49,7 +49,7 @@ const FAQ_SECTIONS = [
       },
       {
         q: 'Can I use my own domain?',
-        a: "Not yet. Your website lives at camrhia.com/yourname/site, and you can change the name whenever you like.",
+        a: "Yes. Connect your own custom domain from your dashboard, or use your included sites.camrhia.com/yourname address.",
       },
       {
         q: 'How does the timeline actually work between me and my client?',
@@ -89,7 +89,7 @@ const FAQ_SECTIONS = [
     items: [
       {
         q: 'How much can I earn?',
-        a: '20% recurring commission to start, climbing to 25% after 10 referrals and 30% after 25, calculated after the 15% App Store fee, for as long as your referrals stay subscribed, with no cap.',
+        a: 'A flat 30% recurring commission from your very first referral, for as long as your referrals stay subscribed, with no cap.',
       },
       {
         q: 'Do I need to be a photographer to join?',

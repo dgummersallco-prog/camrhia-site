@@ -3,8 +3,8 @@ import type { Metadata } from "next"
 import { Nav, Footer } from "@/app/components/SiteChrome"
 
 const baseMeta = {
-  title: "Camrhia Pricing | Photography software from $8.99/mo",
-  description: "Start with the booking, payments and gallery delivery app. Add a website, ad pages and the Editing Room when you are ready.",
+  title: "Camrhia Pricing | All-in photography software — $55/mo",
+  description: "Stop paying for five tools. Get booking, contracts, galleries, website, ad pages, and the Editing Room all in for $55/mo — or start from $8.99/mo. Free 14-day trial, no card needed.",
 }
 export const metadata: Metadata = withSeo(baseMeta, '/pricing')
 
@@ -74,11 +74,18 @@ export default function Pricing() {
 
             <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
               <Plan
+                name="All-in"
+                blurb="Stop paying for five tools. Everything in one plan."
+                price="$55"
+                tag="Best value"
+                strong
+                features={["The app and gallery delivery", "Your website and ad pages", "The Editing Room"]}
+              />
+              <Plan
                 name="Solo"
                 blurb="Your shared space with every client."
                 price="$8.99"
                 yearly="or $89.99 /year"
-                strong
                 features={["Clients and sessions in one place", "Booking", "Contracts", "Payments", "Gallery delivery"]}
               />
               <Plan
@@ -87,14 +94,6 @@ export default function Pricing() {
                 price="$15.99"
                 yearly="or $159.99 /year"
                 features={["Everything in Solo", "Your assistants and photographers in one place", "One team, one set of clients"]}
-              />
-              <Plan
-                name="All-in"
-                blurb="Everything in one plan."
-                price="$55"
-                tag="Everything"
-                strong
-                features={["The app and gallery delivery", "Your website and ad pages", "The Editing Room"]}
               />
             </div>
 
