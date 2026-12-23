@@ -248,9 +248,13 @@ html.dash-shell [class*="color-mix(in_srgb,rgb(var(--scene-a"], html.dash-shell 
   box-shadow: 0 1px 2px rgba(42, 31, 36, 0.06), 0 18px 40px -22px rgba(42, 31, 36, 0.28);
 }
 
-/* Website builder panel: keep step cards compact in the narrow left panel */
-.bld .grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
-.bld .grid:has(> input) { grid-template-columns: minmax(0, 1fr) !important; }
+/* Website builder panel: roomy controls, nothing spills sideways */
+.bld { height: 100svh; overflow: hidden; }
+.bld aside, .bld main { min-width: 0; }
+.bld input:not([type="range"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.bld textarea,
+.bld select { min-height: 40px; }
+.bld button { touch-action: manipulation; }
 
 /* Affiliate and admin pages: swap the navy for the photo-matched accent */
 .aff-scope {

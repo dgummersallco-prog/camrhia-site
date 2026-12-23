@@ -1423,19 +1423,19 @@ export default function CamiDesigner() {
   const siteUrl = form.slug ? `camrhia.com/${form.slug}` : form.public_token ? `camrhia.com/site/${form.public_token}` : ''
 
   return (
-    <div className="bld fixed inset-0 z-[60] flex bg-[#efeae4] text-ink">
-      <aside className={(full ? 'hidden' : 'flex') + ' w-[320px] shrink-0 flex-col border-r border-black/10 bg-white'}>
-        <p className="px-5 pb-3 pt-6 font-fraunces text-2xl font-semibold text-ink">Design your website</p>
+    <div className="bld fixed inset-0 z-[60] flex h-[100svh] flex-col bg-[#efeae4] text-ink md:flex-row">
+      <aside className={(full ? 'hidden' : 'flex') + ' max-h-[52svh] w-full shrink-0 flex-col border-b border-black/10 bg-white md:max-h-none md:w-[360px] md:border-b-0 md:border-r lg:w-[400px] xl:w-[420px] 2xl:w-[460px]'}>
+        <p className="px-5 pb-3 pt-5 font-fraunces text-2xl font-semibold text-ink max-md:pt-4 md:pt-6">Design your website</p>
         <div className="flex gap-2 px-5 pb-4">
-          <button type="button" aria-label="Back to dashboard" onClick={() => router.push('/dashboard')} className="rounded-full border border-black/15 bg-white px-4 py-1.5 text-xs font-medium text-ink transition hover:border-twilight">← Dashboard</button>
-          <button type="button" onClick={() => { setReview(true); setSetupFinished(false) }} className="rounded-full border border-black/15 bg-white px-4 py-1.5 text-xs font-medium text-ink transition hover:border-twilight">← Walkthrough</button>
+          <button type="button" aria-label="Back to dashboard" onClick={() => router.push('/dashboard')} className="whitespace-nowrap rounded-full border border-black/15 bg-white px-4 py-2 text-sm font-medium text-ink transition hover:border-twilight">← Dashboard</button>
+          <button type="button" onClick={() => { setReview(true); setSetupFinished(false) }} className="whitespace-nowrap rounded-full border border-black/15 bg-white px-4 py-2 text-sm font-medium text-ink transition hover:border-twilight">← Walkthrough</button>
         </div>
         {err && <p className="mx-5 mt-3 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{err}</p>}
 
         <div className="flex min-h-0 flex-1 flex-col">
           {kitNow.done && (
-            <div className="min-h-0 flex-1 overflow-y-auto border-b border-black/10 bg-[#f1e9e0] px-5 py-4">
-              <div className="inline-flex rounded-full border border-black/10 bg-white p-1">
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain border-b border-black/10 bg-[#f1e9e0] px-5 py-4 lg:px-6">
+              <div className="inline-flex max-w-full rounded-full border border-black/10 bg-white p-1">
                 {([['design', 'Design tools'], ['setup', ({ about: 'About layouts', blog: 'Blog layouts', booking: 'Booking layouts', galleries: 'Galleries layouts', gpages: 'Gallery layouts', bpages: 'Post layouts', pricing: 'Pricing layouts' } as Record<string, string>)[curPage] ?? 'Your setup']] as const).map(([k, t]) => (
                   <button key={k} type="button" onClick={() => setLeftTab(k)} className={'whitespace-nowrap rounded-full px-4 py-1.5 text-sm transition ' + (leftTab === k ? 'bg-twilight font-medium text-white' : 'text-ink hover:bg-black/5')}>{t}</button>
                 ))}
@@ -1958,33 +1958,34 @@ export default function CamiDesigner() {
         </div>
 
         {pubMsg && <p className="px-4 pt-3 text-center text-xs text-ink-soft">{pubMsg}</p>}
-        <div className="flex gap-3 border-t border-black/10 p-4">
-          <button type="button" onClick={() => setFull(true)} className="flex-1 rounded-lg bg-black/5 py-3 text-sm font-medium text-ink transition hover:bg-black/10">Preview</button>
-          <button type="button" onClick={publish} disabled={busy} className={'relative flex-1 rounded-lg py-3 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60 ' + ACC}>
+        <div className="flex flex-wrap items-center gap-3 border-t border-black/10 p-4">
+          {dirty && <p className="w-full text-center text-xs font-medium text-ink-soft">You have changes that are not published yet.</p>}
+          <button type="button" onClick={() => setFull(true)} className="flex-1 whitespace-nowrap rounded-lg bg-black/5 py-3 text-sm font-medium text-ink transition hover:bg-black/10">Preview</button>
+          <button type="button" onClick={publish} disabled={busy} className={'relative flex-1 whitespace-nowrap rounded-lg py-3 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60 ' + ACC}>
             {ent.showcase || ent.loading ? 'Publish' : 'Upgrade to publish'}
             {dirty && <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-red-400" />}
           </button>
         </div>
       </aside>
 
-      <main className="relative flex min-w-0 flex-1 flex-col p-4">
-        <div className="mb-3 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+      <main className="relative flex min-h-0 min-w-0 flex-1 flex-col p-3 md:p-4">
+        <div className="mb-2 flex items-center justify-between gap-3 md:mb-3">
+          <div className="flex min-w-0 items-center gap-3">
             {full && <button type="button" onClick={() => setFull(false)} className={'rounded-lg px-4 py-2 text-sm font-medium text-white transition hover:opacity-90 ' + ACC}>← Back to editing</button>}
             <p className="text-xs text-ink-soft">{full ? 'Previewing your draft.' : 'Click any text on the page to change its words, font and color.'}</p>
           </div>
         </div>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex min-w-0 max-w-full items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none] md:flex-wrap md:overflow-visible md:pb-0">
             {!full && chosenPages.flatMap((k) => [...(k === 'gpages' ? [<span key="gpdiv" className="mx-1 h-6 w-px bg-black/20" />] : []), (
-              <button key={k} type="button" onClick={() => setCurPage(k)} className={'rounded-full px-4 py-1.5 text-sm font-medium transition ' + (curPage === k ? ACC + ' text-white' : 'bg-white text-ink-soft hover:text-ink')}>{pageLabel(k)}</button>)])}
+              <button key={k} type="button" onClick={() => setCurPage(k)} className={'shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition ' + (curPage === k ? ACC + ' text-white' : 'bg-white text-ink-soft hover:text-ink')}>{pageLabel(k)}</button>)])}
           </div>
-          <div className="flex items-center gap-2">
-            {!full && siteUrl && <button type="button" onClick={() => { try { void navigator.clipboard.writeText('https://' + siteUrl) } catch { /* ignore */ } setPubMsg('Link copied.'); setTimeout(() => setPubMsg(''), 2000) }} className="rounded-full bg-white px-4 py-1.5 text-sm font-medium text-ink-soft transition hover:text-ink">Copy link</button>}
-            {!full && <button type="button" onClick={() => { void undo() }} disabled={history.length === 0} className="rounded-full bg-white px-4 py-1.5 text-sm font-medium text-ink-soft transition hover:text-ink disabled:opacity-40">Undo</button>}
+          <div className="flex shrink-0 items-center gap-2">
+            {!full && siteUrl && <button type="button" onClick={() => { try { void navigator.clipboard.writeText('https://' + siteUrl) } catch { /* ignore */ } setPubMsg('Link copied.'); setTimeout(() => setPubMsg(''), 2000) }} className="whitespace-nowrap rounded-full bg-white px-4 py-2 text-sm font-medium text-ink-soft transition hover:text-ink">Copy link</button>}
+            {!full && <button type="button" onClick={() => { void undo() }} disabled={history.length === 0} className="whitespace-nowrap rounded-full bg-white px-4 py-2 text-sm font-medium text-ink-soft transition hover:text-ink disabled:opacity-40">Undo</button>}
             <div className="flex rounded-full bg-white p-0.5 text-sm">
               {(['desktop', 'phone'] as const).map((d) => (
-                <button key={d} type="button" onClick={() => setDevice(d)} className={'rounded-full px-4 py-1 font-medium transition ' + (device === d ? ACC + ' text-white' : 'text-ink-soft hover:text-ink')}>{d === 'desktop' ? 'Desktop' : 'Phone'}</button>
+                <button key={d} type="button" onClick={() => setDevice(d)} className={'whitespace-nowrap rounded-full px-4 py-1.5 font-medium transition ' + (device === d ? ACC + ' text-white' : 'text-ink-soft hover:text-ink')}>{d === 'desktop' ? 'Desktop' : 'Phone'}</button>
               ))}
             </div>
           </div>
@@ -1992,7 +1993,7 @@ export default function CamiDesigner() {
         <div ref={boxRef} className="relative min-h-0 flex-1 overflow-hidden rounded-2xl border border-black/10 bg-[#e6e1da] shadow-sm">
           {form.public_token ? (
             <div className="flex h-full justify-center">
-              <iframe ref={frameRef} src={previewSrc} title="Website preview" onLoad={() => { setTimeout(() => setFrameBusy(false), 300) }} style={{ width: device === 'phone' ? 390 : '100%', height: '100%', border: 0, background: '#fff', opacity: frameBusy ? 0 : 1, transition: 'opacity 250ms ease' }} />
+              <iframe ref={frameRef} src={previewSrc} title="Website preview" onLoad={() => { setTimeout(() => setFrameBusy(false), 300) }} style={{ width: device === 'phone' ? 390 : '100%', maxWidth: '100%', height: '100%', border: 0, background: '#fff', opacity: frameBusy ? 0 : 1, transition: 'opacity 250ms ease' }} />
               <div className={'pointer-events-none absolute inset-0 flex items-center justify-center transition-opacity duration-200 ' + (frameBusy ? 'opacity-100' : 'opacity-0')}><span className="animate-pulse rounded-full bg-white/80 px-4 py-2 text-sm font-medium text-ink-soft shadow-sm">Loading {pageLabel(curPage)}…</span></div>
             </div>
           ) : (

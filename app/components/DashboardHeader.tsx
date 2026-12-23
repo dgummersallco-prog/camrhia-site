@@ -363,6 +363,12 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
           .filter((t) => ITEMS.some((i) => i.tab === t))
           .filter((t) => t !== 'team' || showTeam || active === 'team')
           .map((t) => item(ITEMS.find((i) => i.tab === t)!))}
+        {g.label === 'Payments' && ([['Invoices', '/invoices'], ['Proposals', '/proposals'], ['Expenses', '/expenses']] as [string, string][]).map(([label, href]) => (
+          <Link key={href} href={href} onClick={() => setOpen(false)} className="relative flex items-center gap-3.5 rounded-2xl px-3 py-2.5 text-[15px] text-[#FFFFFF] transition hover:bg-white/5 hover:text-white">
+            <span className="text-[#FFFFFF]"><Icon name="payments" /></span>
+            {label}
+          </Link>
+        ))}
       </div>
     </div>
   ))
@@ -425,7 +431,7 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
           {menuOpen && (
             <>
               <button type="button" aria-label="Close menu" onClick={() => setMenuOpen(false)} className="fixed inset-0 z-40 cursor-default" />
-              <div style={{ transformOrigin: 'calc(100% - 2.6rem) 0' }} className="fx-pop absolute right-0 top-full z-50 mt-2 grid w-[34rem] grid-cols-3 gap-x-6 gap-y-4 rounded-2xl border border-line bg-white p-5 shadow-xl">
+              <div style={{ transformOrigin: 'calc(100% - 2.6rem) 0' }} className="fx-pop absolute right-0 top-full z-50 mt-2 grid max-h-[calc(100svh-5rem)] w-[34rem] max-w-[calc(100vw-2rem)] grid-cols-3 gap-x-6 gap-y-4 overflow-y-auto rounded-2xl border border-line bg-white p-5 shadow-xl">
                 {GROUPS.map((g, gi) => (
                   <div key={gi}>
                     <p className="mb-1 px-2 text-[11px] font-medium uppercase tracking-[0.2em] text-ink-soft">{g.label ?? 'Studio'}</p>
@@ -436,7 +442,7 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
                         const it = ITEMS.find((i) => i.tab === t)!
                         return <Link key={it.href} href={it.href} onClick={() => setMenuOpen(false)} className="block rounded-lg px-2 py-1.5 text-sm text-ink transition hover:bg-black/5">{it.label}</Link>
                       })}
-                    {g.label === 'Payments' && (<><Link href="/invoices" onClick={() => setMenuOpen(false)} className="block rounded-lg px-2 py-1.5 text-sm text-ink transition hover:bg-black/5">Invoices</Link><Link href="/proposals" onClick={() => setMenuOpen(false)} className="block rounded-lg px-2 py-1.5 text-sm text-ink transition hover:bg-black/5">Proposals</Link></>)}
+                    {g.label === 'Payments' && (<><Link href="/invoices" onClick={() => setMenuOpen(false)} className="block rounded-lg px-2 py-1.5 text-sm text-ink transition hover:bg-black/5">Invoices</Link><Link href="/proposals" onClick={() => setMenuOpen(false)} className="block rounded-lg px-2 py-1.5 text-sm text-ink transition hover:bg-black/5">Proposals</Link><Link href="/expenses" onClick={() => setMenuOpen(false)} className="block rounded-lg px-2 py-1.5 text-sm text-ink transition hover:bg-black/5">Expenses</Link></>)}
                   </div>
                 ))}
               </div>
@@ -472,7 +478,7 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
           </button>
         </div>
         {open && (
-          <nav className="flex flex-col border-t border-[#FFFFFF]/30 px-4 pb-4 pt-3">
+          <nav className="flex max-h-[calc(100svh-4.5rem)] flex-col overflow-y-auto overscroll-contain border-t border-[#FFFFFF]/30 px-4 pb-4 pt-3">
             {groupedNav}
             <div className="mt-4">{footer}</div>
           </nav>

@@ -714,7 +714,7 @@ function SoFar({ designs, setDesigns, baseKey, baseName, baseNo, onGo, homeFoot 
   }
   return (
       <aside className="hidden lg:block lg:pt-[80px]">
-        <div className="sticky top-6 max-h-[90vh] overflow-y-auto rounded-2xl border border-black/10 bg-white/70 p-4">
+        <div className="sticky top-6 max-h-[90svh] overflow-y-auto rounded-2xl border border-black/10 bg-white/70 p-4">
           <div className="flex items-center justify-between gap-2">
             <p className="text-xs uppercase tracking-wider text-ink-soft">Your site so far</p>
             <div className="inline-flex rounded-full border border-black/10 bg-white p-0.5">
@@ -863,7 +863,7 @@ function DesignSteps({ designs, setDesigns, onBack, onDone, onAuto, baseKey, bas
         {zoom && (
           <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4" onClick={() => setZoom(null)}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={zoom} alt="" className="max-h-[90vh] max-w-[95vw] rounded-lg" />
+            <img src={zoom} alt="" className="max-h-[90svh] max-w-[95vw] rounded-lg" />
           </div>
         )}
         {pend && (

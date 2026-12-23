@@ -44,19 +44,19 @@ export default function HomeCards() {
       title: 'Marketing',
       links: [['Website', '/website'], ['Ad specials', '/specials'], ['Email campaigns', '/campaigns'], ['Domains', '/domains'], ['Reviews', '/galleries/reviews']],
     },
-    { title: 'Payments', links: [['Payments', '/payments'], ['Invoices', '/invoices'], ['Proposals', '/proposals'], ['Goal setter', '/goals']] },
+    { title: 'Payments', links: [['Payments', '/payments'], ['Invoices', '/invoices'], ['Proposals', '/proposals'], ['Expenses', '/expenses'], ['Goal setter', '/goals']] },
   ]
 
   return (
-    <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-5">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
       {cards.map((c) => (
-        <section key={c.title} className="rounded-3xl border border-white/60 bg-white/55 p-5 shadow-sm backdrop-blur">
+        <section key={c.title} className="min-w-0 rounded-3xl border border-white/60 bg-white/55 p-5 shadow-sm backdrop-blur">
           <h2 className="font-fraunces text-xl font-semibold text-ink">{c.title}</h2>
           <div className="mt-2 h-px w-8 bg-brass/60" />
           <div className="mt-3 space-y-0.5">
             {c.links.map(([label, href]) => (
-              <Link key={href} href={href} className="group flex items-center justify-between py-1.5 text-sm text-ink-soft transition hover:text-ink">
-                <span>{label}</span>
+              <Link key={href} href={href} className="group flex min-h-9 items-center justify-between gap-2 rounded-lg py-1.5 text-sm text-ink-soft transition hover:text-ink">
+                <span className="min-w-0">{label}</span>
                 <span className="opacity-0 transition group-hover:opacity-100">→</span>
               </Link>
             ))}

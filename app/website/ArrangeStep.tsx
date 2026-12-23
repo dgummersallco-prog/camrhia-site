@@ -487,7 +487,7 @@ export default function ArrangeStep({ struct, setStruct, links, setLinks, thumbs
   return (
     <div>
       <div className="grid gap-8 lg:grid-cols-[340px_minmax(0,1fr)_340px]">
-        <nav className="self-start rounded-2xl border border-black/10 bg-[#FBF8F4] p-5 lg:sticky lg:top-48 lg:max-h-[70vh] lg:overflow-y-auto">
+        <nav className="self-start rounded-2xl border border-black/10 bg-[#FBF8F4] p-5 lg:sticky lg:top-48 lg:max-h-[70svh] lg:overflow-y-auto">
           <p className="mb-3 text-xs uppercase tracking-wider text-ink-soft">Pages you loved</p>
           {pages.map((p, k) => {
             const src = MAIN(p)
@@ -573,7 +573,7 @@ export default function ArrangeStep({ struct, setStruct, links, setLinks, thumbs
           </svg>
         </div>
 
-        <aside className="self-start rounded-2xl border border-black/10 bg-[#FBF8F4] p-5 lg:sticky lg:top-6 lg:max-h-[88vh] lg:overflow-y-auto">
+        <aside className="self-start rounded-2xl border border-black/10 bg-[#FBF8F4] p-5 lg:sticky lg:top-6 lg:max-h-[88svh] lg:overflow-y-auto">
           {rightPanel}
         </aside>
       </div>
