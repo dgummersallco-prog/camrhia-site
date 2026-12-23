@@ -181,14 +181,14 @@ html.dash-shell .min-h-screen.bg-paper {
   background: rgba(255, 255, 255, 0.58);
   border: 1px solid rgba(255, 255, 255, 0.7);
   margin: 0.75rem;
-  min-height: calc(100vh - 1.5rem);
+  min-height: calc(100svh - 1.5rem);
   border-radius: 24px;
   box-shadow: 0 8px 30px -12px rgba(0, 0, 0, 0.12);
 }
 @media (min-width: 1280px) {
   html.dash-shell .min-h-screen.bg-paper {
     margin: 1rem 1rem 1rem 16rem;
-    min-height: calc(100vh - 2rem);
+    min-height: calc(100svh - 2rem);
     padding-left: 0;
     border-radius: 28px;
   }
@@ -197,7 +197,7 @@ html.dash-shell .min-h-screen.bg-paper {
 /* Dashboard panel: flush, no frame */
 html.dash-shell .min-h-screen.bg-paper {
   margin: 0;
-  min-height: 100vh;
+  min-height: 100svh;
   border: none;
   border-radius: 0;
   box-shadow: none;
@@ -205,7 +205,7 @@ html.dash-shell .min-h-screen.bg-paper {
 @media (min-width: 1280px) {
   html.dash-shell .min-h-screen.bg-paper {
     margin: 0 0 0 15rem;
-    min-height: 100vh;
+    min-height: 100svh;
     border-radius: 0;
   }
 }
@@ -219,7 +219,7 @@ html.dash-shell .min-h-screen.bg-paper {
 }
 
 /* Admin: one panel for every admin page */
-.admin-shell { min-height: 100vh; background: rgba(255, 255, 255, 0.58); }
+.admin-shell { min-height: 100svh; background: rgba(255, 255, 255, 0.58); }
 @media (min-width: 80rem) {
   .admin-shell { margin-left: 15rem; }
 }
@@ -245,7 +245,7 @@ html.dash-shell [class*="color-mix(in_srgb,rgb(var(--scene-a"], html.dash-shell 
 .aff-scope .bg-card {
   background: rgba(255, 252, 248, 0.72);
   border-color: rgba(255, 255, 255, 0.7);
-  box-shadow: 0 1px 2px rgba(60, 30, 30, 0.04), 0 18px 40px -22px rgba(0, 0, 0, 0.35);
+  box-shadow: 0 1px 2px rgba(42, 31, 36, 0.06), 0 18px 40px -22px rgba(42, 31, 36, 0.28);
 }
 
 /* Website builder panel: keep step cards compact in the narrow left panel */
@@ -403,4 +403,34 @@ input[type="range"]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;b
 @media (prefers-reduced-motion: reduce) {
   .fx-pop, .fx-reveal, .fx-skel, .fx-btn-bar i, .fx-liquid path { animation: none !important; }
   .fx-knob, .fx-btn, .fx-liquid, .fx-switch, .fx-hold-fill { transition: none !important; }
+}
+
+/* ── UI craft guidelines ──────────────────────────────────────────────────── */
+html, body {
+  overflow-x: clip;
+  min-height: 100svh;
+}
+:focus-visible {
+  outline: 2px solid var(--color-twilight) !important;
+  outline-offset: 2px;
+}
+code, pre, kbd, samp, .font-mono {
+  font-variant-numeric: slashed-zero;
+}
+blockquote, q {
+  hanging-punctuation: first last;
+}
+mark {
+  padding: 0.05em 0.3em;
+  margin: 0 -0.15em;
+  border-radius: 0.25em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+a[class*="rounded-full"],
+button[class*="rounded-full"] {
+  white-space: nowrap;
+}
+.fade-group {
+  isolation: isolate;
 }

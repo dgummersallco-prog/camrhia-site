@@ -12,15 +12,23 @@ export const metadata: Metadata = {
     description:
       "Sessions, contracts, payments, a website, specials, gallery delivery and AI editing. Start with everything free for 14 days.",
     type: "website",
+    images: [{ url: "/shots/home.jpg", width: 1200, height: 630, alt: "Camrhia photographer dashboard" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Camrhia | Everything a photographer needs, in one place.",
+    description:
+      "Sessions, contracts, payments, a website, specials, gallery delivery and AI editing. Start with everything free for 14 days.",
+    images: ["/shots/home.jpg"],
   },
 }
 
 const PHONE =
-  "rounded-[1.6rem] ring-1 ring-black/10 bg-card shadow-[0_24px_50px_-22px_rgba(30,40,70,0.5)]"
+  "rounded-[1.6rem] ring-1 ring-black/10 bg-card shadow-[0_24px_50px_-22px_rgba(42,31,36,0.38)]"
 const SHOT =
-  "w-full rounded-2xl ring-1 ring-black/10 shadow-[0_24px_50px_-22px_rgba(30,40,70,0.4)]"
+  "w-full rounded-2xl ring-1 ring-black/10 shadow-[0_24px_50px_-22px_rgba(42,31,36,0.32)]"
 const BTN =
-  "inline-flex items-center justify-center rounded-full bg-[#9CC4E4] px-7 py-3.5 text-sm font-semibold text-[#3B2418] transition hover:opacity-90"
+  "inline-flex items-center justify-center whitespace-nowrap rounded-full bg-[#9CC4E4] px-7 py-3.5 text-sm font-semibold text-[#3B2418] transition hover:opacity-90"
 
 const FAQ = [
   ["Do I need a credit card to try it?", "No. Create your account in 30 seconds with no card required. Everything is turned on for 14 days, then you choose what to keep."],

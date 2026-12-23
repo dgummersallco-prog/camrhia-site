@@ -436,7 +436,7 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
                         const it = ITEMS.find((i) => i.tab === t)!
                         return <Link key={it.href} href={it.href} onClick={() => setMenuOpen(false)} className="block rounded-lg px-2 py-1.5 text-sm text-ink transition hover:bg-black/5">{it.label}</Link>
                       })}
-                    {g.label === 'Payments' && <Link href="/invoices" onClick={() => setMenuOpen(false)} className="block rounded-lg px-2 py-1.5 text-sm text-ink transition hover:bg-black/5">Invoices</Link>}
+                    {g.label === 'Payments' && (<><Link href="/invoices" onClick={() => setMenuOpen(false)} className="block rounded-lg px-2 py-1.5 text-sm text-ink transition hover:bg-black/5">Invoices</Link><Link href="/proposals" onClick={() => setMenuOpen(false)} className="block rounded-lg px-2 py-1.5 text-sm text-ink transition hover:bg-black/5">Proposals</Link></>)}
                   </div>
                 ))}
               </div>

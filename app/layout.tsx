@@ -41,12 +41,14 @@ export const metadata: Metadata = {
     url: "https://camrhia.com",
     siteName: "Camrhia",
     type: "website",
+    images: [{ url: "/shots/home.jpg", width: 1200, height: 630, alt: "Camrhia photographer dashboard" }],
   },
   twitter: {
     card: "summary_large_image",
     title: `${BRAND_NAME} | Your photography website, bookings and client app in one`,
     description:
       "A website builder, bookings, contracts, payments and gallery delivery for photographers. Free for clients. Try it free for 14 days.",
+    images: ["/shots/home.jpg"],
   },
 }
 
@@ -94,7 +96,7 @@ export default function RootLayout({
       lang="en"
       className={`${fraunces.variable} ${instrumentSans.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="min-h-screen antialiased">
+      <body className="min-h-[100svh] antialiased">
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

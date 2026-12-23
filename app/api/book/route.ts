@@ -36,11 +36,43 @@ export async function POST(request: Request) {
     const db = adminDb()
     const { data: prof } = await db
       .from('profiles')
-      .select('id, account_type, studio_name, display_name, payout_business_name, contract_template, business_state, business_county, contracts_enabled, auto_send_contract, auto_send_booking_email, book_include_questions, book_include_contract, book_include_payment')
+      .select('id, account_type, studio_name, display_name, payout_business_name, contract_template, business_state, business_county, contracts_enabled, auto_send_contract, auto_send_booking_email, book_include_questions, book_include_contract, book_include_payment, avail_notice_days, avail_max_per_day')
       .eq('id', photographerId)
       .maybeSingle()
     const p: any = prof
     if (!p || p.account_type !== 'photographer') return fail('Photographer not found.', 404)
+
+    if (dateStr) {
+      if (p.avail_notice_days && Number(p.avail_notice_days) > 0) {
+        const minDate = new Date()
+        minDate.setUTCHours(0, 0, 0, 0)
+        minDate.setUTCDate(minDate.getUTCDate() + Number(p.avail_notice_days))
+        const reqDate = new Date(dateStr + 'T00:00:00Z')
+        if (reqDate.getTime() < minDate.getTime()) {
+          return fail('Please pick a date at least ' + p.avail_notice_days + ' days ahead.', 400)
+        }
+      }
+      const { data: blk } = await db
+        .from('availability_blocks')
+        .select('id')
+        .eq('owner_id', photographerId)
+        .eq('block_date', dateStr)
+        .limit(1)
+      if ((blk ?? []).length > 0) {
+        return fail('That date is not available. Please pick another day.', 409)
+      }
+      if (p.avail_max_per_day && Number(p.avail_max_per_day) > 0) {
+        const { count: dayCount } = await db
+          .from('weddings')
+          .select('id', { count: 'exact', head: true })
+          .eq('owner_id', photographerId)
+          .eq('wedding_date', dateStr)
+          .is('canceled_at', null)
+        if ((dayCount ?? 0) >= Number(p.avail_max_per_day)) {
+          return fail('That date is fully booked. Please pick another day.', 409)
+        }
+      }
+    }
 
     const since = new Date(Date.now() - 3600 * 1000).toISOString()
     const sameClient = await db.from('weddings').select('id', { count: 'exact', head: true })
