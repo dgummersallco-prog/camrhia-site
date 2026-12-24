@@ -308,7 +308,7 @@ export default function ArrangeStep({ struct, setStruct, links, setLinks, thumbs
                 <div className={'relative flex items-center justify-center overflow-hidden rounded-lg border-2 bg-[#EFE7DC] ' + (on ? 'border-twilight' : 'border-black/10')} style={{ aspectRatio: '4/5' }}>
                   {d ? <img src={'/photos/' + d + '.png'} alt="" className="h-full w-full object-cover object-top" /> : null}
                   <span className="absolute left-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-white/90 text-xs text-ink">{k + 1}</span>
-                  {onGalPage && secN && !secOnly && designs.galleries_mode !== 'page' && k < secN && <span className="absolute right-1.5 top-1.5 rounded-full bg-white px-2 py-0.5 text-[10px] text-ink">Home</span>}
+                  {onGalPage && secN && !secOnly && designs.galleries_mode !== 'page' && k < secN && <span className="absolute right-1.5 top-1.5 rounded-full bg-white px-2 py-0.5 text-xs text-ink">Home</span>}
                 </div>
               </button>
               {(() => {
@@ -519,7 +519,7 @@ export default function ArrangeStep({ struct, setStruct, links, setLinks, thumbs
               <div className="flex items-center gap-1.5 border-b border-black/10 bg-[#EFE7DC] px-3 py-2">
                 <span className="h-2 w-2 rounded-full bg-black/25" /><span className="h-2 w-2 rounded-full bg-black/25" /><span className="h-2 w-2 rounded-full bg-black/25" />
                 {page.extra
-                  ? <input value={page.label} onChange={(e) => rename(e.target.value)} className="ml-2 min-w-0 flex-1 bg-transparent text-sm text-ink outline-none" />
+                  ? <input value={page.label} onChange={(e) => rename(e.target.value)} className="ml-2 min-w-0 flex-1 bg-transparent text-sm text-ink rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#8C6B3F]" />
                   : <span className="ml-2 flex-1 text-sm text-ink-soft">{page.label}</span>}
                 {page.id !== 'home' && page.id !== 'book' && <button type="button" onClick={removePage} aria-label={'Remove ' + page.label} className="text-sm text-ink-soft">✕</button>}
               </div>

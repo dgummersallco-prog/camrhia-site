@@ -12,6 +12,7 @@ type Row = { id: string; slug: string; name: string; published: boolean }
 const card = 'rounded-2xl border border-line bg-card p-6'
 const ghost = 'rounded-full border border-line px-4 py-2 text-sm text-ink transition hover:border-twilight'
 const HOST = 'camrhia.com'
+const SITE_HOST = 'sites.camrhia.com'
 
 export default function DomainsPage() {
   const [dom, setDom] = useState<Dom | null>(null)
@@ -87,7 +88,7 @@ export default function DomainsPage() {
           <div className="mt-4 grid gap-3 md:grid-cols-2">
             <div className="rounded-xl bg-paper px-4 py-3">
               <p className="text-sm font-medium text-ink">Free address</p>
-              <p className="mt-1 text-sm text-ink">camrhia.com/yourstudio</p>
+              <p className="mt-1 text-sm text-ink">sites.camrhia.com/yourstudio</p>
               <p className="mt-1 text-sm text-ink-soft">Included with your plan. Nothing to buy and nothing to set up.</p>
             </div>
             <div className="rounded-xl bg-paper px-4 py-3">
@@ -104,9 +105,9 @@ export default function DomainsPage() {
           {free === undefined && <p className="mt-3 text-sm text-ink-soft">Loading...</p>}
           {free && (
             <>
-              <p className="mt-3 rounded-xl bg-paper px-4 py-3 text-ink"><span className="text-ink-soft">camrhia.com/</span><span className="font-medium">{free}</span></p>
+              <p className="mt-3 rounded-xl bg-paper px-4 py-3 text-ink"><span className="text-ink-soft">sites.camrhia.com/</span><span className="font-medium">{free}</span></p>
               <div className="mt-3 flex flex-wrap gap-2">
-                <button type="button" className={ghost} onClick={() => { navigator.clipboard?.writeText('https://' + HOST + '/' + free); setCopied('free'); setTimeout(() => setCopied(null), 1500) }}>{copied === 'free' ? 'Copied' : 'Copy link'}</button>
+                <button type="button" className={ghost} onClick={() => { navigator.clipboard?.writeText('https://' + SITE_HOST + '/' + free); setCopied('free'); setTimeout(() => setCopied(null), 1500) }}>{copied === 'free' ? 'Copied' : 'Copy link'}</button>
                 <a className={ghost} href={'/' + free} target="_blank" rel="noreferrer">Open</a>
               </div>
             </>
@@ -114,12 +115,12 @@ export default function DomainsPage() {
           {free === null && <p className="mt-3 text-sm text-ink-soft">Pick the name clients will see in your link.</p>}
           {free !== undefined && (
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <span className="text-sm text-ink-soft">camrhia.com/</span>
+              <span className="text-sm text-ink-soft">sites.camrhia.com/</span>
               <input className="min-w-0 flex-1 rounded-xl border border-line bg-paper px-3 py-2 text-sm text-ink focus:border-twilight focus:outline-none" placeholder={free ?? 'yourstudio'} value={freeEdit} onChange={(e) => setFreeEdit(clean(e.target.value))} />
               <button type="button" className={ghost} disabled={busy === 'free' || !freeEdit} onClick={claimFree}>{busy === 'free' ? 'Saving...' : free ? 'Change' : 'Save'}</button>
             </div>
           )}
-          <p className="mt-2 text-xs text-ink-soft">Use your studio name so it is easy to remember, like camrhia.com/yourstudio. This is the link clients see.</p>
+          <p className="mt-2 text-xs text-ink-soft">Use your studio name so it is easy to remember, like sites.camrhia.com/yourstudio. This is the link clients see.</p>
           {msg && <p className="mt-3 text-sm text-ink-soft">{msg}</p>}
         </section>
 

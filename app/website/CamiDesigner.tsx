@@ -11,7 +11,8 @@ import { supabase } from '@/lib/supabase'
 import { makeVersions } from '@/lib/galleryImages'
 import { camiSite, applyPalette, setButtons, type SiteState } from '@/lib/camiSite'
 import { FONT_OPTIONS, PAIR_PRESETS } from '@/lib/siteTheme'
-import CamriSetup from './CamriSetup'
+import CamriSetup, { camriPick, withModes, PICKERS } from './CamriSetup'
+import QuickSetup, { type QuickPatch } from './QuickSetup'
 import { useEntitlements } from '@/lib/useEntitlements'
 
 type Prof = SiteState & {
@@ -32,7 +33,7 @@ const HEADINGS: Record<Tab, [string, string]> = {
   social: ['Where can people find you?', 'All optional. These show on your site.'],
 }
 const BASE = `${process.env.NEXT_PUBLIC_SUPABASE_URL ?? ''}/storage/v1/object/public/portfolio/`
-const COLS = 'id, public_token, slug, logo_path, instagram_url, facebook_url, tiktok_url, pinterest_url, site_template, site_accent, site_font_pair, site_headline, site_subhead, site_settings'
+const COLS = 'id, studio_name, display_name, service_city, service_state, public_token, slug, logo_path, instagram_url, facebook_url, tiktok_url, pinterest_url, site_template, site_accent, site_font_pair, site_headline, site_subhead, site_settings'
 const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x))
 
 const STYLES = [
@@ -430,13 +431,14 @@ function resetChangedSecs(a: any, b: any) {
   }
 }
 
+// Quick setup: apply one overall look, with every section design matched to it and the home page pre-filled.
 export default function CamiDesigner() {
   const ent = useEntitlements()
   const router = useRouter()
   const [form, setForm] = useState<Prof | null>(null)
   const [history, setHistory] = useState<Prof[]>([])
   const [tab, setTab] = useState<Tab>('style')
-  const [device, setDevice] = useState<'desktop' | 'phone'>('desktop')
+  const [device, setDevice] = useState<'desktop' | 'tablet' | 'phone'>('desktop')
   const [ig, setIg] = useState('')
   const [fb, setFb] = useState('')
   const [tt, setTt] = useState('')
@@ -558,11 +560,20 @@ export default function CamiDesigner() {
   const [full, setFull] = useState(false)
   const [setupSkipped, setSetupSkipped] = useState(false)
   const [setupFinished, setSetupFinished] = useState(false)
-  const [review, setReview] = useState(() => { try { return window.localStorage.getItem('camriReview') === '1' } catch { return false } })
+  const [review, setReview] = useState(false)
+  const [fullWalk, setFullWalk] = useState(false)
+  const [redo, setRedo] = useState<Prof[]>([])
+  const [published, setPublished] = useState<Prof | null>(null)
+  const [saveState, setSaveState] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle')
+  const [confirmDiscard, setConfirmDiscard] = useState(false)
+  const [pubCheck, setPubCheck] = useState<string[] | null>(null)
+  const [panelOpen, setPanelOpen] = useState(true)
+  const [styleOpen, setStyleOpen] = useState(false)
+  const saveSeq = useRef(0)
+  const saveChain = useRef<Promise<void>>(Promise.resolve())
   useEffect(() => {
     try {
       if (setupFinished) { ['camriReview', 'camriStep', 'camriDraft', 'camriStep2', 'camriDraft2', 'camriDsStep', 'camriArrCur'].forEach((k) => window.localStorage.removeItem(k)) }
-      else if (review) window.localStorage.setItem('camriReview', '1')
       else window.localStorage.removeItem('camriReview')
     } catch {}
   }, [review, setupFinished])
@@ -581,6 +592,7 @@ export default function CamiDesigner() {
       const dr = raw.site_draft
       const p = (dr ? { ...raw, ...dr } : raw) as Prof
       latest.current = p
+      setPublished(raw as Prof)
       setDirty(!!dr)
       setForm(p)
       setIg(p.instagram_url ?? ''); setFb(p.facebook_url ?? ''); setTt(p.tiktok_url ?? ''); setPin(p.pinterest_url ?? '')
@@ -703,6 +715,8 @@ export default function CamiDesigner() {
     if (!sb) return
     pushPatch(next)
     setDirty(true)
+    setSaveState('saving')
+    const seq = ++saveSeq.current
     const draft = {
       site_template: next.site_template ?? 'editorial',
       site_accent: next.site_accent,
@@ -715,12 +729,20 @@ export default function CamiDesigner() {
       tiktok_url: next.tiktok_url,
       pinterest_url: next.pinterest_url,
     }
-    const { error } = await sb.from('profiles').update({ site_draft: draft }).eq('id', next.id)
-    if (error) { setErr(error.message.includes('site_draft') ? 'Run the website draft SQL in Supabase first.' : error.message); return }
-    setErr(null)
+    const run = async () => {
+      const { error } = await sb.from('profiles').update({ site_draft: draft }).eq('id', next.id)
+      if (seq !== saveSeq.current) return
+      if (error) { setSaveState('error'); setErr(error.message.includes('site_draft') ? 'Run the website draft SQL in Supabase first.' : error.message); return }
+      setErr(null)
+      setSaveState('saved')
+    }
+    saveChain.current = saveChain.current.then(run, run)
+    await saveChain.current
   }
 
-  async function publish() {
+  async function publish(skipCheck = false) {
+    if (!skipCheck) { const issues = publishIssues(); if (issues.length) { setPubCheck(issues); return } }
+    setPubCheck(null)
     if (ent.loading) return
     if (!ent.showcase) { window.location.href = '/upgrade/showcase'; return }
     const sb = supabase
@@ -743,17 +765,25 @@ export default function CamiDesigner() {
     if (error) { setErr(error.message); return }
     setErr(null)
     setForm({ ...form, ...live })
+    latest.current = { ...(latest.current ?? form), ...live }
+    setPublished({ ...(published ?? form), ...live } as Prof)
+    setHistory([])
+    setRedo([])
+    setSaveState('idle')
     setDirty(false)
     setPubMsg('Published. Your site is live.')
     setTimeout(() => setPubMsg(''), 3000)
   }
 
   async function commit(fn: (n: Prof) => void) {
-    if (!form) return
-    const next = clone(form)
+    const base = latest.current ?? form
+    if (!base) return
+    const next = clone(base)
     fn(next)
-    resetChangedSecs(form, next)
-    setHistory((h) => [...h, form])
+    resetChangedSecs(base, next)
+    setHistory((h) => [...h, base])
+    setRedo([])
+    latest.current = next
     setForm(next)
     await save(next)
   }
@@ -865,12 +895,103 @@ export default function CamiDesigner() {
   }
 
   async function undo() {
+    const cur = latest.current ?? form
     const prev = history[history.length - 1]
-    if (!prev) return false
+    if (!prev || !cur) return false
     setHistory((h) => h.slice(0, -1))
+    setRedo((r) => [...r, cur])
+    latest.current = prev
     setForm(prev)
     await save(prev)
     return true
+  }
+
+  async function redoLast() {
+    const cur = latest.current ?? form
+    const nxt = redo[redo.length - 1]
+    if (!nxt || !cur) return false
+    setRedo((r) => r.slice(0, -1))
+    setHistory((h) => [...h, cur])
+    latest.current = nxt
+    setForm(nxt)
+    await save(nxt)
+    return true
+  }
+
+  // Keyboard undo and redo: Cmd/Ctrl+Z and Shift+Cmd/Ctrl+Z (or Ctrl+Y).
+  const undoRef = useRef(undo)
+  const redoRef = useRef(redoLast)
+  undoRef.current = undo
+  redoRef.current = redoLast
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => {
+      if (!(e.metaKey || e.ctrlKey)) return
+      const k = e.key.toLowerCase()
+      const t = e.target as HTMLElement | null
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return
+      if (k === 'z' && !e.shiftKey) { e.preventDefault(); void undoRef.current() }
+      else if ((k === 'z' && e.shiftKey) || k === 'y') { e.preventDefault(); void redoRef.current() }
+    }
+    window.addEventListener('keydown', h)
+    return () => window.removeEventListener('keydown', h)
+  }, [])
+
+  // Canvas edits made inside the preview (About, featured galleries, Explore) are saved to the draft.
+  useEffect(() => {
+    const h = (e: MessageEvent) => {
+      const d: any = e.data
+      if (!d || d.type !== 'camrhia-canvas' || !d.dev || !d.board) return
+      if (e.source !== frameRef.current?.contentWindow) return
+      const bid = String(d.boardId ?? 'about')
+      void commitRef.current?.((n) => {
+        const st: any = (n.site_settings = n.site_settings ?? {})
+        if (bid === 'explore') st.explore = { ...(st.explore ?? {}), canvas: { ...((st.explore ?? {}).canvas ?? {}), [d.dev]: d.board } }
+        else if (bid === 'featured') st.portfolio = { ...(st.portfolio ?? {}), canvas: { ...((st.portfolio ?? {}).canvas ?? {}), [d.dev]: d.board } }
+        else if (bid === 'galleries') st.galindex = { ...(st.galindex ?? {}), canvas: { ...((st.galindex ?? {}).canvas ?? {}), [d.dev]: d.board } }
+        else if (bid.startsWith('gal:')) {
+          const gid2 = bid.slice(4)
+          const gpp = { ...(st.galpage ?? {}) }
+          const cvs = { ...(gpp.canvases ?? {}) }
+          cvs[gid2] = { ...(cvs[gid2] ?? {}), [d.dev]: d.board }
+          gpp.canvases = cvs
+          st.galpage = gpp
+        } else if (bid === 'hero') st.hero = { ...(st.hero ?? {}), canvas: { ...((st.hero ?? {}).canvas ?? {}), [d.dev]: d.board } }
+        else if (bid === 'about') { const a2 = { ...(st.about ?? {}) }; a2.canvas = { ...(a2.canvas ?? {}), [d.dev]: d.board }; st.about = a2 }
+        else st.customs = ((st.customs ?? []) as any[]).map((c) => (c.id === bid ? { ...c, canvas: { ...(c.canvas ?? {}), [d.dev]: d.board } } : c))
+      })
+    }
+    window.addEventListener('message', h)
+    return () => window.removeEventListener('message', h)
+  }, [])
+
+  // Throw away unpublished changes and go back to what is live.
+  async function discardDraft() {
+    const sb = supabase
+    if (!sb || !published || !form) return
+    const back = clone(published)
+    const { error } = await sb.from('profiles').update({ site_draft: null }).eq('id', form.id)
+    if (error) { setErr(error.message); return }
+    latest.current = back
+    setForm(back)
+    pushPatch(back)
+    setHistory([])
+    setRedo([])
+    setDirty(false)
+    setSaveState('idle')
+    setConfirmDiscard(false)
+    setPubMsg('Back to your published site.')
+    setTimeout(() => setPubMsg(''), 3000)
+  }
+
+  function publishIssues(): string[] {
+    const f = latest.current ?? form
+    if (!f) return []
+    const x: any = f.site_settings ?? {}
+    const out: string[] = []
+    if (!Array.isArray(x.hero?.photos) || x.hero.photos.length === 0) out.push('Your home page has no main photo yet. Visitors will see a plain background.')
+    if (!String(x.menu?.brand ?? '').trim() && !String((f as any).studio_name ?? (f as any).display_name ?? '').trim()) out.push('Your business name is not set, so the menu may show a sample name.')
+    if (!String(f.site_headline ?? '').trim()) out.push('Your headline is empty, so a sample headline may show.')
+    return out
   }
 
   async function send(text: string) {
@@ -1026,7 +1147,16 @@ export default function CamiDesigner() {
     const sb = supabase
     if (!sb || !form) return
     const { data } = await sb.from('website_library').select('id, storage_path').eq('photographer_id', form.id).order('created_at', { ascending: false })
-    setLib((data ?? []) as { id: string; storage_path: string }[])
+    // Also offer photos already uploaded to the photographer's website galleries.
+    const gal = await sb.from('website_photos').select('id, storage_path').eq('photographer_id', form.id).order('sort_order', { ascending: true }).limit(120)
+    const seen = new Set<string>()
+    const merged: { id: string; storage_path: string }[] = []
+    for (const ph of [...((data ?? []) as { id: string; storage_path: string }[]), ...((gal.data ?? []) as { id: string; storage_path: string }[])]) {
+      if (!ph.storage_path || seen.has(ph.storage_path)) continue
+      seen.add(ph.storage_path)
+      merged.push(ph)
+    }
+    setLib(merged)
   }
   useEffect(() => { if (slot) void loadLib() }, [slot])
   async function addLib(files: FileList | null) {
@@ -1102,8 +1232,97 @@ export default function CamiDesigner() {
   }
 
   if (!form) return <p className="text-sm text-ink-soft">{err ?? 'Loading…'}</p>
+
+function applyQuickLookInner(clearFontOverrides: (x: any) => void, resetLook: (x: any) => void, n: Prof, key: string) {
+  const sty = STYLES.find((st) => st.key === key)
+  if (!sty) return
+  const x: any = (n.site_settings = n.site_settings ?? {})
+  n.site_template = sty.tpl
+  n.site_font_pair = sty.pair
+  clearFontOverrides(x)
+  resetLook(x)
+  x.look = key
+  applyPalette(n, (sty as any).acc ?? n.site_accent ?? '#C98A8D', sty.bg, sty.text)
+  x.button = { ...(x.button ?? {}), shape: (sty as any).shape ?? 'square' }
+  const designs = camriPick(key, STYLES as any)
+  const base: any = { v: 1, home: [], about: [], galleries: [], extra: [], off: ['galleries', 'about'] }
+  const st: any = withModes(base, designs)
+  // Pre-fill the home page in the recommended order, using only sections that are turned on.
+  const on = (k: string) => {
+    if (k === 'galsec') return designs.galleries_mode !== 'none' && designs.galleries_mode !== 'page'
+    if (k === 'about') return designs.about_mode === 'section' || designs.about_mode === 'both'
+    if (k === 'investment' || k === 'pricesec') return designs.pricing_mode !== 'none'
+    return designs[k + '_mode'] !== 'none'
+  }
+  const wanted = ['explore', 'about', 'galsec', 'testimonials', 'investment', 'faq', 'social', 'contact']
+  const home: string[] = []
+  for (const k of wanted) {
+    const real = k === 'investment' && designs.pricing_mode === 'both' ? 'pricesec' : k
+    if (on(k) && !home.includes(real)) home.push(real)
+  }
+  for (const k of st.home as string[]) if (!home.includes(k) && k !== 'explore') home.push(k)
+  st.home = home
+  if (!st.off.includes('galleries') && !st.galleries.includes('portfolio')) st.galleries.unshift('portfolio')
+  if (!st.off.includes('about') && !st.about.includes('about')) st.about.unshift('about')
+  x.structure = st
+  if (designs.nav) x.explore = { ...(x.explore ?? {}), layout: designs.nav }
+  if (designs.galleries) x.galindex = { ...(x.galindex ?? {}), layout: designs.galleries }
+  if (designs.photos) x.galpage = { ...(x.galpage ?? {}), layout: designs.photos }
+  if (designs.social) x.socialDesign = designs.social
+  if (designs.faq) x.faqDesign = designs.faq
+  if (designs.contact) x.contactDesign = designs.contact
+  if (designs.testimonials) x.testiDesign = designs.testimonials
+  if (designs.pricing_page) x.pricing = { ...(x.pricing ?? {}), pageDesign: designs.pricing_page }
+  if (designs.pricing_section) x.pricing = { ...(x.pricing ?? {}), sectionDesign: designs.pricing_section }
+  if (designs.book) x.bookDesign = designs.book
+  if (designs.galleries_section) x.galSection = designs.galleries_section
+  if (designs.about_page || designs.about_section) x.about = { ...(x.about ?? {}), ...(designs.about_page ? { pageDesign: designs.about_page } : {}), ...(designs.about_section ? { sectionDesign: designs.about_section } : {}) }
+  // Remember each section's design so the editor's "Your setup" tab can swap it.
+  const nameOf: Record<string, Record<string, string>> = {}
+  for (const p of Object.values(PICKERS())) { const m = (nameOf[p.field] = nameOf[p.field] ?? {}); p.items.forEach((it) => { m[it.key] = it.name }) }
+  const designAlts: Record<string, { label: string; items: { key: string; name: string }[] }> = {}
+  for (const f of Object.keys(nameOf)) if (designs[f]) designAlts[f] = { label: f, items: [{ key: designs[f], name: nameOf[f][designs[f]] ?? designs[f] }] }
+  const pagesOut = ['home', 'book', ...(st.off.includes('galleries') ? [] : ['galleries']), ...(st.off.includes('about') ? [] : ['about'])]
+  const prevKit: any = x.kit ?? {}
+  x.kit = { ...prevKit, done: false, layouts: [key], palettes: [{ name: sty.name, accent: (sty as any).acc ?? '#C98A8D', bg: sty.bg, text: sty.text }], fonts: [], type: prevKit.type ?? { title: [], subtitle: [], paragraph: [] }, designAlts, pages: pagesOut, extra_pages: '', themes: prevKit.themes ?? [] }
+}
+
+function applyQuickPatch(n: Prof, pt: QuickPatch) {
+  const x: any = (n.site_settings = n.site_settings ?? {})
+  if (pt.heroPhotos) x.hero = { ...(x.hero ?? {}), photos: pt.heroPhotos, slideshow: pt.heroPhotos.length > 1 }
+  if (pt.brand !== undefined) x.menu = { ...(x.menu ?? {}), brand: pt.brand }
+  if (pt.headline !== undefined) n.site_headline = pt.headline || null
+  if (pt.subhead !== undefined) n.site_subhead = pt.subhead || null
+}
+
+  const applyQuickLook = (n: Prof, key: string) => applyQuickLookInner(clearFontOverrides, resetLook, n, key)
+
   const kitDone = !!(form.site_settings as any)?.kit?.done
   const siteEmpty = !form.site_headline && Object.keys(form.site_settings ?? {}).length === 0
+  if (!setupFinished && (setupForce || review || !kitDone) && !review && !fullWalk && !setupForce) {
+    const fx = form as any
+    const sset: any = form.site_settings ?? {}
+    const studio = String(fx.studio_name ?? fx.display_name ?? '').trim()
+    const where = [fx.service_city, fx.service_state].filter(Boolean).join(', ')
+    return (
+      <QuickSetup
+        styles={STYLES}
+        uid={form.id}
+        token={form.public_token}
+        previewBase={process.env.NODE_ENV === 'production' ? 'https://sites.camrhia.com' : ''}
+        initialLook={typeof sset.look === 'string' ? sset.look : null}
+        initialPhotos={Array.isArray(sset.hero?.photos) ? sset.hero.photos : []}
+        initialBrand={String(sset.menu?.brand ?? '').trim() || studio}
+        initialHeadline={String(form.site_headline ?? '').trim() || studio}
+        initialSubhead={String(form.site_subhead ?? '').trim() || (where ? 'Photographer in ' + where : '')}
+        onLook={async (key) => { await commit((n) => applyQuickLook(n, key)) }}
+        onPatch={async (pt) => { await commit((n) => applyQuickPatch(n, pt)) }}
+        onFinish={() => { void commit((n) => { const x: any = (n.site_settings = n.site_settings ?? {}); x.kit = { ...(x.kit ?? {}), done: true } }); setSetupFinished(true) }}
+        onOpenWalkthrough={() => setFullWalk(true)}
+      />
+    )
+  }
+
   if (!setupFinished && (setupForce || review || !kitDone)) {
     return (
       <CamriSetup
@@ -1420,15 +1639,15 @@ export default function CamiDesigner() {
     ['colors', 'Colors', 'Accent, background and text'],
     ['type', 'Fonts & buttons', 'Your fonts and the shape of your buttons'],
   ]
-  const siteUrl = form.slug ? `camrhia.com/${form.slug}` : form.public_token ? `camrhia.com/site/${form.public_token}` : ''
+  const siteUrl = form.slug ? `sites.camrhia.com/${form.slug}` : form.public_token ? `sites.camrhia.com/site/${form.public_token}` : ''
 
   return (
     <div className="bld fixed inset-0 z-[60] flex h-[100svh] flex-col bg-[#efeae4] text-ink md:flex-row">
-      <aside className={(full ? 'hidden' : 'flex') + ' max-h-[52svh] w-full shrink-0 flex-col border-b border-black/10 bg-white md:max-h-none md:w-[360px] md:border-b-0 md:border-r lg:w-[400px] xl:w-[420px] 2xl:w-[460px]'}>
+      <aside className={(full ? 'hidden' : 'flex') + (panelOpen ? '' : ' max-md:hidden') + ' max-h-[52svh] w-full shrink-0 flex-col border-b border-black/10 bg-white md:max-h-none md:w-[360px] md:border-b-0 md:border-r lg:w-[400px] xl:w-[420px] 2xl:w-[460px]'}>
         <p className="px-5 pb-3 pt-5 font-fraunces text-2xl font-semibold text-ink max-md:pt-4 md:pt-6">Design your website</p>
         <div className="flex gap-2 px-5 pb-4">
           <button type="button" aria-label="Back to dashboard" onClick={() => router.push('/dashboard')} className="whitespace-nowrap rounded-full border border-black/15 bg-white px-4 py-2 text-sm font-medium text-ink transition hover:border-twilight">← Dashboard</button>
-          <button type="button" onClick={() => { setReview(true); setSetupFinished(false) }} className="whitespace-nowrap rounded-full border border-black/15 bg-white px-4 py-2 text-sm font-medium text-ink transition hover:border-twilight">← Walkthrough</button>
+          <button type="button" onClick={() => { setFullWalk(true); setSetupFinished(false) }} className="whitespace-nowrap rounded-full border border-black/15 bg-white px-4 py-2 text-sm font-medium text-ink transition hover:border-twilight">← Walkthrough</button>
         </div>
         {err && <p className="mx-5 mt-3 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{err}</p>}
 
@@ -1440,6 +1659,24 @@ export default function CamiDesigner() {
                   <button key={k} type="button" onClick={() => setLeftTab(k)} className={'whitespace-nowrap rounded-full px-4 py-1.5 text-sm transition ' + (leftTab === k ? 'bg-twilight font-medium text-white' : 'text-ink hover:bg-black/5')}>{t}</button>
                 ))}
               </div>
+              <details className="mt-4 rounded-2xl border border-black/10 bg-white/80 p-4" open={styleOpen} onToggle={(e) => setStyleOpen((e.currentTarget as HTMLDetailsElement).open)}>
+                <summary className="cursor-pointer text-sm font-semibold text-ink">Site style: layout, colors and fonts</summary>
+                <div className="mt-4 space-y-5">
+                  <div><p className="mb-2 text-sm font-semibold text-ink">Layout</p>{renderStep('style')}</div>
+                  <div><p className="mb-2 text-sm font-semibold text-ink">Colors</p>{renderStep('colors')}</div>
+                  <div><p className="mb-2 text-sm font-semibold text-ink">Fonts and buttons</p>{renderStep('type')}</div>
+                  <div>
+                    <p className="mb-1 text-sm font-semibold text-ink">Search listing (Google and link previews)</p>
+                    <p className="mb-2 text-sm text-ink-soft">Leave blank to use your business name and city. Changes go live when you publish.</p>
+                    <label className="block text-sm font-medium text-ink">Page title
+                      <input defaultValue={String(((form.site_settings ?? {}) as any).seo?.title ?? '')} onBlur={(e) => { const v = e.target.value.trim().slice(0, 70); void commit((n) => { const x: any = (n.site_settings = n.site_settings ?? {}); x.seo = { ...(x.seo ?? {}), title: v } }) }} placeholder="Shown as the headline in Google" className="mt-1 w-full rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink focus:border-twilight" />
+                    </label>
+                    <label className="mt-3 block text-sm font-medium text-ink">Description
+                      <textarea defaultValue={String(((form.site_settings ?? {}) as any).seo?.description ?? '')} onBlur={(e) => { const v = e.target.value.trim().slice(0, 160); void commit((n) => { const x: any = (n.site_settings = n.site_settings ?? {}); x.seo = { ...(x.seo ?? {}), description: v } }) }} rows={3} placeholder="One or two sentences about your photography" className="mt-1 w-full rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink focus:border-twilight" />
+                    </label>
+                  </div>
+                </div>
+              </details>
               {leftTab === 'design' && curPage === 'bpages' && (() => {
                 const SB = samplePost(String(((form.site_settings ?? {}) as any).blog?.postDesign ?? '')).body
                 const cur: any = bpReal[bpI] ?? { title: bpI === 0 ? samplePost(String(((form.site_settings ?? {}) as any).blog?.postDesign ?? '')).title : 'Sample blog post ' + (bpI + 1), date: '2026-11-' + String(20 - bpI * 2).padStart(2, '0'), excerpt: 'A short preview of what this post is about goes here.', body: SB }
@@ -1957,18 +2194,43 @@ export default function CamiDesigner() {
           </div>
         </div>
 
-        {pubMsg && <p className="px-4 pt-3 text-center text-xs text-ink-soft">{pubMsg}</p>}
+        {pubMsg && <p className="px-4 pt-3 text-center text-sm text-ink-soft">{pubMsg}</p>}
+        {pubCheck && (
+          <div role="alertdialog" aria-label="Before you publish" className="mx-4 mt-3 rounded-xl border border-[#8C6B3F]/40 bg-[#FFFCF8] p-4">
+            <p className="text-sm font-semibold text-ink">Before you publish</p>
+            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-ink">
+              {pubCheck.map((t) => <li key={t}>{t}</li>)}
+            </ul>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button type="button" onClick={() => setPubCheck(null)} className="whitespace-nowrap rounded-full border border-black/15 bg-white px-4 py-2 text-sm font-semibold text-ink">Go back and fix</button>
+              <button type="button" onClick={() => { void publish(true) }} className="whitespace-nowrap rounded-full bg-[#8C6B3F] px-4 py-2 text-sm font-semibold text-white">Publish anyway</button>
+            </div>
+          </div>
+        )}
+        {confirmDiscard && (
+          <div role="alertdialog" aria-label="Discard changes" className="mx-4 mt-3 rounded-xl border border-[#8C6B3F]/40 bg-[#FFFCF8] p-4">
+            <p className="text-sm text-ink">Discard every change you made since your last publish? Your live site stays as it is.</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button type="button" onClick={() => setConfirmDiscard(false)} className="whitespace-nowrap rounded-full border border-black/15 bg-white px-4 py-2 text-sm font-semibold text-ink">Keep editing</button>
+              <button type="button" onClick={() => { void discardDraft() }} className="whitespace-nowrap rounded-full bg-[#8C6B3F] px-4 py-2 text-sm font-semibold text-white">Discard changes</button>
+            </div>
+          </div>
+        )}
         <div className="flex flex-wrap items-center gap-3 border-t border-black/10 p-4">
-          {dirty && <p className="w-full text-center text-xs font-medium text-ink-soft">You have changes that are not published yet.</p>}
+          <p className="w-full text-center text-sm font-medium text-ink-soft" aria-live="polite">
+            {saveState === 'saving' ? 'Saving your draft…' : saveState === 'error' ? 'Not saved. Check your connection and try again.' : dirty ? 'Draft saved. You have changes that are not published yet.' : 'All changes are published.'}
+          </p>
+          {dirty && !confirmDiscard && <button type="button" onClick={() => setConfirmDiscard(true)} className="w-full whitespace-nowrap text-center text-sm font-semibold text-ink-soft underline underline-offset-4 hover:text-ink">Discard unpublished changes</button>}
           <button type="button" onClick={() => setFull(true)} className="flex-1 whitespace-nowrap rounded-lg bg-black/5 py-3 text-sm font-medium text-ink transition hover:bg-black/10">Preview</button>
-          <button type="button" onClick={publish} disabled={busy} className={'relative flex-1 whitespace-nowrap rounded-lg py-3 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60 ' + ACC}>
+          <button type="button" onClick={() => { void publish() }} disabled={busy} className={'relative flex-1 whitespace-nowrap rounded-lg py-3 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60 ' + ACC}>
             {ent.showcase || ent.loading ? 'Publish' : 'Upgrade to publish'}
-            {dirty && <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-red-400" />}
+            {dirty && <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-[#C9A24D] ring-2 ring-white" aria-hidden="true" />}
           </button>
         </div>
       </aside>
 
       <main className="relative flex min-h-0 min-w-0 flex-1 flex-col p-3 md:p-4">
+        {!full && <button type="button" onClick={() => setPanelOpen((v) => !v)} className="mb-2 whitespace-nowrap self-start rounded-full border border-black/15 bg-white px-4 py-2 text-sm font-semibold text-ink md:hidden">{panelOpen ? 'Hide tools to see full preview' : 'Show editing tools'}</button>}
         <div className="mb-2 flex items-center justify-between gap-3 md:mb-3">
           <div className="flex min-w-0 items-center gap-3">
             {full && <button type="button" onClick={() => setFull(false)} className={'rounded-lg px-4 py-2 text-sm font-medium text-white transition hover:opacity-90 ' + ACC}>← Back to editing</button>}
@@ -1982,10 +2244,11 @@ export default function CamiDesigner() {
           </div>
           <div className="flex shrink-0 items-center gap-2">
             {!full && siteUrl && <button type="button" onClick={() => { try { void navigator.clipboard.writeText('https://' + siteUrl) } catch { /* ignore */ } setPubMsg('Link copied.'); setTimeout(() => setPubMsg(''), 2000) }} className="whitespace-nowrap rounded-full bg-white px-4 py-2 text-sm font-medium text-ink-soft transition hover:text-ink">Copy link</button>}
-            {!full && <button type="button" onClick={() => { void undo() }} disabled={history.length === 0} className="whitespace-nowrap rounded-full bg-white px-4 py-2 text-sm font-medium text-ink-soft transition hover:text-ink disabled:opacity-40">Undo</button>}
+            {!full && <button type="button" onClick={() => { void undo() }} disabled={history.length === 0} title="Undo (Cmd+Z)" className="whitespace-nowrap rounded-full bg-white px-4 py-2 text-sm font-medium text-ink-soft transition hover:text-ink disabled:opacity-40">Undo</button>}
+            {!full && <button type="button" onClick={() => { void redoLast() }} disabled={redo.length === 0} title="Redo (Shift+Cmd+Z)" className="whitespace-nowrap rounded-full bg-white px-4 py-2 text-sm font-medium text-ink-soft transition hover:text-ink disabled:opacity-40">Redo</button>}
             <div className="flex rounded-full bg-white p-0.5 text-sm">
-              {(['desktop', 'phone'] as const).map((d) => (
-                <button key={d} type="button" onClick={() => setDevice(d)} className={'whitespace-nowrap rounded-full px-4 py-1.5 font-medium transition ' + (device === d ? ACC + ' text-white' : 'text-ink-soft hover:text-ink')}>{d === 'desktop' ? 'Desktop' : 'Phone'}</button>
+              {(['desktop', 'tablet', 'phone'] as const).map((d) => (
+                <button key={d} type="button" onClick={() => setDevice(d)} className={'whitespace-nowrap rounded-full px-3 py-1.5 font-medium transition sm:px-4 ' + (device === d ? ACC + ' text-white' : 'text-ink-soft hover:text-ink')}>{d === 'desktop' ? 'Desktop' : d === 'tablet' ? 'Tablet' : 'Phone'}</button>
               ))}
             </div>
           </div>
@@ -1993,7 +2256,7 @@ export default function CamiDesigner() {
         <div ref={boxRef} className="relative min-h-0 flex-1 overflow-hidden rounded-2xl border border-black/10 bg-[#e6e1da] shadow-sm">
           {form.public_token ? (
             <div className="flex h-full justify-center">
-              <iframe ref={frameRef} src={previewSrc} title="Website preview" onLoad={() => { setTimeout(() => setFrameBusy(false), 300) }} style={{ width: device === 'phone' ? 390 : '100%', maxWidth: '100%', height: '100%', border: 0, background: '#fff', opacity: frameBusy ? 0 : 1, transition: 'opacity 250ms ease' }} />
+              <iframe ref={frameRef} src={previewSrc} title="Website preview" onLoad={() => { setTimeout(() => setFrameBusy(false), 300) }} style={{ width: device === 'phone' ? 390 : device === 'tablet' ? 820 : '100%', maxWidth: '100%', height: '100%', border: 0, background: '#fff', opacity: frameBusy ? 0 : 1, transition: 'opacity 250ms ease' }} />
               <div className={'pointer-events-none absolute inset-0 flex items-center justify-center transition-opacity duration-200 ' + (frameBusy ? 'opacity-100' : 'opacity-0')}><span className="animate-pulse rounded-full bg-white/80 px-4 py-2 text-sm font-medium text-ink-soft shadow-sm">Loading {pageLabel(curPage)}…</span></div>
             </div>
           ) : (
@@ -2006,19 +2269,19 @@ export default function CamiDesigner() {
                   <p className="font-fraunces text-lg font-semibold text-ink">{slot.key === 'hero' && !slot.multi ? 'Choose your hero photos' : 'Choose a photo'}</p>
                   <button type="button" aria-label="Close" onClick={() => setSlot(null)} className="rounded-lg px-2 text-lg text-ink-soft hover:text-ink">×</button>
                 </div>
-                <div className="mt-3 flex max-h-[min(52vh,400px)] flex-wrap content-start gap-1.5 overflow-y-auto pr-1">
+                <div className="mt-3 flex max-h-[min(52svh,400px)] flex-wrap content-start gap-1.5 overflow-y-auto pr-1">
                   {lib.map((ph) => (
                     <button key={ph.id} type="button" onClick={() => chooseSlot(ph.storage_path)} style={{ width: 76, height: 76, flex: 'none' }} className={'relative overflow-hidden rounded-md border transition hover:ring-2 hover:ring-twilight ' + (slot.key === 'hero' && !slot.multi && (form?.site_settings?.hero?.photos ?? []).includes(ph.storage_path) ? 'border-twilight ring-2 ring-twilight' : 'border-line')}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={BASE + ph.storage_path} alt="" className="h-full w-full object-cover" />
                     </button>
                   ))}
-                  <label style={{ width: 76, height: 76, flex: 'none' }} className="flex cursor-pointer items-center justify-center rounded-md border border-dashed border-twilight bg-white/60 text-center text-[10px] text-ink hover:bg-white">
+                  <label style={{ width: 76, height: 76, flex: 'none' }} className="flex cursor-pointer items-center justify-center rounded-md border border-dashed border-twilight bg-white/60 px-1 text-center text-xs font-medium text-ink hover:bg-white">
                     <input type="file" accept="image/*" multiple className="hidden" onChange={(e) => { void addLib(e.target.files); e.target.value = '' }} />
                     {libBusy ? 'Uploading…' : '+ Add photos'}
                   </label>
                 </div>
-                {lib.length === 0 && !libBusy && <p className="mt-3 text-xs text-ink-soft">No website photos yet. Add some here and they will also show up in Website photos.</p>}
+                {lib.length === 0 && !libBusy && <p className="mt-3 text-sm text-ink-soft">No photos yet. Upload some here, or add photos to your website galleries.</p>}
                 <div className="mt-4 flex gap-2">
                   <button type="button" className="rounded-full border border-twilight bg-transparent px-4 py-2 text-sm font-medium text-ink transition hover:bg-black/5" onClick={() => chooseSlot(null)}>Use default</button>
                   <button type="button" className="rounded-full bg-twilight px-5 py-2 text-sm font-medium text-white transition hover:opacity-90" onClick={() => setSlot(null)}>Done</button>

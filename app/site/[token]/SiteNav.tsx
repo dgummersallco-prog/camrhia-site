@@ -13,7 +13,7 @@ export function SiteNav({ t, logo, name, items, homeHref, headStyle, back, pageB
   const brand = logo && t.menu.show !== 'name'
     // eslint-disable-next-line @next/next/no-img-element
     ? <img src={logo} alt={name} style={{ height: 'var(--logo)', objectFit: 'contain' }} />
-    : <span className="el-menu_brand" style={{ ...headStyle, fontSize: 24 }}>{t.menu.brand ?? name}</span>
+    : <span className="el-menu_brand" style={{ ...headStyle, fontSize: 24 }}>{String(t.menu.brand ?? '').trim() || name}</span>
   if (back) {
     const m = /^#?([0-9a-f]{6})$/i.exec(String(pageBg ?? bg).trim())
     const n = m ? parseInt(m[1], 16) : null

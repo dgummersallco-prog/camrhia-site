@@ -64,6 +64,8 @@ const isPlatformHost = (h: string) => !h || h === 'localhost' || h === 'camrhia.
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const host = ((await headers()).get('host') ?? '').split(':')[0].toLowerCase()
+  // sites.camrhia.com hosts photographer websites, so it must not list Camrhia's own marketing pages.
+  if (host === 'sites.camrhia.com') return []
   if (isPlatformHost(host) || !supabase) return platformSitemap()
   const { data: token } = await supabase.rpc('resolve_custom_domain', { p_host: host })
   if (typeof token !== 'string' || !token) return platformSitemap()

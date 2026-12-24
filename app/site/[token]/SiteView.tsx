@@ -118,11 +118,13 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
   }
 
   const name: string = r.studio_name ?? r.display_name ?? 'Studio'
+  const ownerName: string = String(r.studio_name ?? '').trim() || String(r.display_name ?? '').trim()
   const cityLine = [[r.service_city, r.service_state].filter(Boolean).join(', '), r.location_custom_text || null].filter(Boolean).join(' · ')
   const headline: string = (r.site_headline || '').trim() || (r.service_city ? `${r.service_city} Photographer` : 'Photographer')
   const subhead: string = (r.site_subhead || '').trim() || cityLine
   const logo: string | null = null
-  const brandText: string = String(t.menu.brand ?? '').trim() || ((tpl === 'magazine' || tpl === 'mosaic') ? 'Marcus Cole' : tpl === 'minimal' ? 'Avery Lane' : tpl === 'editorial' ? (String((r as any).site_settings?.look ?? '') === 'moody' ? 'Nova Reyes' : String((r as any).site_settings?.look ?? '') === 'earthy' ? 'Juniper Moss' : 'Eleanor Hart') : tpl === 'framed' ? 'Rosalind Vale' : tpl === 'split' ? 'Juniper Moss' : tpl === 'peony' ? 'Poppy Wells' : tpl === 'ivy' ? 'Ivy Marlowe' : tpl === 'wisteria' ? 'Wisteria Lane' : tpl === 'juniper' ? 'Juniper' : tpl === 'camellia' ? 'Camellia' : tpl === 'cedar' ? 'Cedar' : tpl === 'olive' ? 'Olive & Oak' : tpl === 'magnolia' ? 'Magnolia Rose' : tpl === 'lily' ? 'Lily & Lane' : tpl === 'orchid' ? 'Orchid Studio' : tpl === 'lotus' ? 'Lotus' : tpl === 'aster' ? 'Aster & Co' : tpl === 'fern' ? 'Fern & Finch' : tpl === 'sage' ? 'Sage & Stone' : tpl === 'rose' ? 'Rose & Rye' : tpl === 'hazel' ? 'Hazel Park' : tpl === 'saffron' ? 'Saffron' : tpl === 'cypress' ? 'Cypress' : tpl === 'laurel' ? 'Laurel Studio' : tpl === 'iris' ? 'Iris' : tpl === 'poppy' ? 'Poppy Reel' : tpl === 'thistle' ? 'Thistle & Thorn' : tpl === 'clover' ? 'Clover & Co' : tpl === 'mimosa' ? 'Mimosa' : tpl === 'yarrow' ? 'Yarrow' : 'Your Name')
+  // No saved brand: show the owner's real studio name (then display name). Template demo names only stay in the designer preview.
+  const brandText: string = String(t.menu.brand ?? '').trim() || ownerName || (isPreview ? ((tpl === 'magazine' || tpl === 'mosaic') ? 'Marcus Cole' : tpl === 'minimal' ? 'Avery Lane' : tpl === 'editorial' ? (String((r as any).site_settings?.look ?? '') === 'moody' ? 'Nova Reyes' : String((r as any).site_settings?.look ?? '') === 'earthy' ? 'Juniper Moss' : 'Eleanor Hart') : tpl === 'framed' ? 'Rosalind Vale' : tpl === 'split' ? 'Juniper Moss' : tpl === 'peony' ? 'Poppy Wells' : tpl === 'ivy' ? 'Ivy Marlowe' : tpl === 'wisteria' ? 'Wisteria Lane' : tpl === 'juniper' ? 'Juniper' : tpl === 'camellia' ? 'Camellia' : tpl === 'cedar' ? 'Cedar' : tpl === 'olive' ? 'Olive & Oak' : tpl === 'magnolia' ? 'Magnolia Rose' : tpl === 'lily' ? 'Lily & Lane' : tpl === 'orchid' ? 'Orchid Studio' : tpl === 'lotus' ? 'Lotus' : tpl === 'aster' ? 'Aster & Co' : tpl === 'fern' ? 'Fern & Finch' : tpl === 'sage' ? 'Sage & Stone' : tpl === 'rose' ? 'Rose & Rye' : tpl === 'hazel' ? 'Hazel Park' : tpl === 'saffron' ? 'Saffron' : tpl === 'cypress' ? 'Cypress' : tpl === 'laurel' ? 'Laurel Studio' : tpl === 'iris' ? 'Iris' : tpl === 'poppy' ? 'Poppy Reel' : tpl === 'thistle' ? 'Thistle & Thorn' : tpl === 'clover' ? 'Clover & Co' : tpl === 'mimosa' ? 'Mimosa' : tpl === 'yarrow' ? 'Yarrow' : 'Your Name') : name)
   const aboutPhoto = photoUrl((r as any).site_settings?.about?.photo ?? null) ?? (isPreview ? (['stacked', 'textfirst'].includes((r as any).site_settings?.about?.layout) ? PH_ABOUT_W : PH_ABOUT) : null)
 
   const heroPaths: string[] = t.hero.photos
@@ -164,7 +166,12 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
   const tesT = ((r as any).site_settings?.text ?? {}) as Record<string, string>
   const tesClean = (v?: string) => String(v ?? '').replace(/^[\s\u201c"]+|[\s\u201d"]+$/g, '').trim()
   const phTarget = isPreview ? 5 : 3
-  const quotesShown = (quotes.length >= phTarget ? quotes : [...quotes, ...PH_QUOTES.slice(quotes.length, phTarget)]).map((q, i) => ({ ...q, idx: i, text: tesClean(tesT['tes_q' + i]) || q.text, who: tesClean(tesT['tes_n' + i]) || q.who }))
+  // Placeholder quotes only pad the designer preview. On live sites show real testimonials/reviews,
+  // plus any quote text the photographer typed into a slot, and hide the section if there are none.
+  const quotesShown = (isPreview
+    ? (quotes.length >= phTarget ? quotes : [...quotes, ...PH_QUOTES.slice(quotes.length, phTarget)])
+    : (() => { const out = [...quotes]; for (let k = quotes.length; k < 6; k++) { const qt = tesClean(tesT['tes_q' + k]); if (qt) out.push({ text: qt, who: tesClean(tesT['tes_n' + k]), img: null }) } return out })()
+  ).map((q, i) => ({ ...q, idx: i, text: tesClean(tesT['tes_q' + i]) || q.text, who: tesClean(tesT['tes_n' + i]) || q.who }))
   React.useEffect(() => {
     if (isPreview && typeof window !== 'undefined') window.parent?.postMessage({ type: 'camrhia-studio', name }, '*')
   }, [isPreview, name])
@@ -2466,7 +2473,7 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
           const SC = "'Pinyon Script', 'Great Vibes', cursive"
           const SF = "'Cormorant Garamond', 'Playfair Display', Georgia, serif"
           const txt = (r as any).site_settings?.text ?? {}
-          const heading = String((r as any).site_headline ?? '').trim() || "Hello, I'm Avery"
+          const heading = String((r as any).site_headline ?? '').trim() || (ownerName ? "Hello, I'm " + ownerName.split(/\s+/)[0] : isPreview ? "Hello, I'm Avery" : '')
           const aboutTxt = String(t.text.about ?? '').trim() || 'A wedding and portrait photographer, capturing real moments and genuine connection.'
           const labelTxt = String(txt.air_label ?? '').trim() || 'About'
           const moreTxt = String(txt.air_more ?? '').trim() || 'Read more'
@@ -2736,7 +2743,7 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
           const SC = "'Great Vibes', 'Pinyon Script', cursive"
           const txt = (r as any).site_settings?.text ?? {}
           const heading = String((r as any).site_headline ?? '').trim() || 'For families who love\nevery little moment'
-          const hiTxt = String(txt.wi_hi ?? '').trim() || "Hi, I'm Wisteria"
+          const hiTxt = String(txt.wi_hi ?? '').trim() || (ownerName ? "Hi, I'm " + ownerName.split(/\s+/)[0] : isPreview ? "Hi, I'm Wisteria" : '')
           const aboutTxt = String(t.text.about ?? '').trim() || 'A photographer passionate about capturing the real, everyday beauty of family life.'
           const aboutImg = photoUrl((r as any).site_settings?.about?.photo ?? null)
           const mtn = (bgc: string, fgc: string) => (
@@ -2783,7 +2790,7 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
         {page === 'home' && tpl === 'juniper' && (() => {
           const SF = "'Lora', 'Libre Baskerville', Georgia, serif"
           const txt = (r as any).site_settings?.text ?? {}
-          const heading = String((r as any).site_headline ?? '').trim() || 'Juniper Reed'
+          const heading = String((r as any).site_headline ?? '').trim() || ownerName || (isPreview ? 'Juniper Reed' : '')
           const kicker = String(txt.ju_kicker ?? '').trim() || 'Couples and portrait photography'
           const para = String(txt.ju_para ?? '').trim() || 'Thoughtful, natural photography for couples and individuals,\ncapturing connection, season, and the beauty in everyday moments.'
           const linkTxt = String(txt.hero_btn ?? '').trim() || 'Connect now'
@@ -3266,11 +3273,16 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
           const para = g('as_para', 'Natural, heartfelt photography for families who want to remember the everyday magic.')
           const btnT = g('hero_btn', 'Book a session')
           const kind = g('as_kind', 'Kind words')
-          const qs = [
-            [g('as_q1', '\u201CThe photos feel so real and so us. We love them!\u201D'), g('as_n1', 'Emily R.')],
-            [g('as_q2', '\u201CYou captured our family perfectly. Every photo is special.\u201D'), g('as_n2', 'James K.')],
-            [g('as_q3', '\u201CKind, patient, and so talented. We couldn\u2019t be happier!\u201D'), g('as_n3', 'Lauren M.')],
-          ]
+          const asSaved = (k: string) => String(txt[k] ?? '').trim()
+          const asAnySaved = ['as_q1', 'as_q2', 'as_q3'].some((k) => asSaved(k))
+          const asWrap = (x: string) => (/^[“"]/.test(x) ? x : '“' + x + '”')
+          const qs: string[][] = isPreview || asAnySaved
+            ? [
+            [g('as_q1', '“The photos feel so real and so us. We love them!”'), g('as_n1', 'Emily R.')],
+            [g('as_q2', '“You captured our family perfectly. Every photo is special.”'), g('as_n2', 'James K.')],
+            [g('as_q3', '“Kind, patient, and so talented. We couldn’t be happier!”'), g('as_n3', 'Lauren M.')],
+          ].map((x, k) => (isPreview || asSaved('as_n' + (k + 1)) ? x : [x[0], ''])).filter((_, k) => isPreview || !!asSaved('as_q' + (k + 1)))
+            : quotes.slice(0, 3).map((q) => [asWrap(tesClean(q.text)), q.who])
           const mtn = (bgc: string, fgc: string) => (
             <div className="absolute inset-0" style={{ background: bgc }}>
               <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" className="h-full w-full">
@@ -3306,7 +3318,7 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
                     </div>
                   </div>
                 </div>
-                <div data-name="Kind words" id="reviews" style={{ background: '#fff', padding: 'clamp(20px, 2.6vw, 38px) 4% clamp(24px, 3vw, 44px)' }}>
+                {qs.length > 0 && (<div data-name="Kind words" id="reviews" style={{ background: '#fff', padding: 'clamp(20px, 2.6vw, 38px) 4% clamp(24px, 3vw, 44px)' }}>
                   <div className="flex items-center justify-center" style={{ gap: 'clamp(14px, 3vw, 40px)' }}>
                     <div style={{ height: 1, background: '#a9a6a3', width: '16%' }} />
                     <h2 className="el-as_kind uppercase" style={{ fontFamily: SF, fontWeight: 500, fontSize: 'clamp(12px, 1.5vw, 21px)', letterSpacing: '0.32em' }}>{kind}</h2>
@@ -3320,7 +3332,7 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
                       </div>
                     ))}
                   </div>
-                </div>
+                </div>)}
               </header>
             </>
           )
@@ -3494,8 +3506,11 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
           const kicker = g('hz_kicker', 'Senior portraits')
           const para = g('hz_para', 'Natural, personality-filled portraits that capture who you are right now and the milestone you\u2019ve earned.')
           const btnT = g('hero_btn', 'Book a session')
-          const quote = g('hz_quote', '\u201CThe whole experience was easy, fun, and the photos are incredible.\u201D')
-          const name = g('hz_name', 'Mason R.')
+          const hzSaved = !!String(txt.hz_quote ?? '').trim()
+          const hzReal = !isPreview && !hzSaved ? quotes[0] : undefined
+          const quote = isPreview || hzSaved ? g('hz_quote', '“The whole experience was easy, fun, and the photos are incredible.”') : hzReal ? (/^[“"]/.test(tesClean(hzReal.text)) ? tesClean(hzReal.text) : '“' + tesClean(hzReal.text) + '”') : ''
+          const name = isPreview ? g('hz_name', 'Mason R.') : hzSaved ? String(txt.hz_name ?? '').trim() : hzReal ? hzReal.who : ''
+          const hzShow = isPreview || hzSaved || !!hzReal
           const mtn = (bgc: string, fgc: string) => (
             <div className="absolute inset-0" style={{ background: bgc }}>
               <svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" className="h-full w-full">
@@ -3538,11 +3553,11 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
                     <p data-name="Paragraph" className="el-hz_para" style={{ fontFamily: SF, fontWeight: 500, fontSize: 'clamp(15px, 1.9vw, 26px)', lineHeight: 1.35, maxWidth: '78%' }}>{para}</p>
                   </div>
                 </div>
-                <div className="text-center" style={{ padding: 'clamp(18px, 2.6vw, 38px) 5% clamp(22px, 3vw, 44px)' }}>
+                {hzShow && (<div className="text-center" style={{ padding: 'clamp(18px, 2.6vw, 38px) 5% clamp(22px, 3vw, 44px)' }}>
                   <p data-name="Quote" className="el-hz_quote mx-auto" style={{ fontFamily: SF, fontWeight: 500, fontSize: 'clamp(1.2rem, 2.9vw, 2.7rem)', lineHeight: 1.2, maxWidth: '40ch' }}>{quote}</p>
                   <p aria-hidden="true" style={{ fontSize: 'clamp(1.2rem, 2.6vw, 2.4rem)', letterSpacing: '0.18em', color: '#4a3020', marginTop: 'clamp(8px, 1.2vw, 16px)' }}>{'\u2605\u2605\u2605\u2605\u2605'}</p>
                   <p data-name="Name" className="el-hz_name uppercase" style={{ fontFamily: SF, fontWeight: 500, fontSize: 'clamp(11px, 1.3vw, 18px)', letterSpacing: '0.3em', marginTop: 'clamp(6px, 1vw, 14px)' }}>{name}</p>
-                </div>
+                </div>)}
               </header>
             </>
           )
@@ -3792,7 +3807,7 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
           const SF = "'Cormorant Garamond', 'Playfair Display', Georgia, serif"
           const txt = (r as any).site_settings?.text ?? {}
           const g = (k: string, d: string) => String(txt[k] ?? '').trim() || d
-          const heading = String((r as any).site_headline ?? '').trim() || 'Poppy Reel'
+          const heading = String((r as any).site_headline ?? '').trim() || ownerName || (isPreview ? 'Poppy Reel' : '')
           const kicker = g('pr_kicker', 'A film by')
           const btnT = g('hero_btn', 'Book a session')
           const caps = [g('pr_c1', 'Weddings'), g('pr_c2', 'Portraits'), g('pr_c3', 'Details'), g('pr_c4', 'Films')]

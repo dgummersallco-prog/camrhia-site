@@ -217,7 +217,7 @@ function NumBox({ value, min, max, step, unit, onChange }: { value: number; min:
           if (e.key === 'ArrowDown') { e.preventDefault(); const v = clamp(value - step); setTxt(String(v)); onChange(v) }
         }}
         onBlur={() => { setFocus(false); const n = Number(txt); if (txt === '' || !Number.isFinite(n)) setTxt(String(value)); else setTxt(String(clamp(n))) }}
-        className="w-9 bg-transparent text-right text-sm tabular-nums text-ink outline-none" />
+        className="w-9 bg-transparent text-right text-sm tabular-nums text-ink rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#8C6B3F]" />
       <span className="ml-1 text-xs text-ink-soft">{unit}</span>
     </span>
   )
@@ -852,8 +852,12 @@ export default function WebsitePage() {
   }
   const dirty = JSON.stringify(form) !== JSON.stringify(saved)
   useEffect(() => { setSaveErr(false) }, [form])
+  // The designer (CamiDesigner) saves its own draft. This older autosave wrote the live site
+  // columns from a stale copy of the profile whenever the preview sent a canvas edit, which could
+  // overwrite what was published. It is switched off; canvas edits are saved by the designer.
+  const LEGACY_AUTOSAVE = false
   useEffect(() => {
-    if (!dirty || saving || saveErr) return
+    if (!LEGACY_AUTOSAVE || !dirty || saving || saveErr) return
     const id = setTimeout(() => { save() }, 1500)
     return () => clearTimeout(id)
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1668,7 +1672,7 @@ export default function WebsitePage() {
     setSlugEdit(false)
     flash('Link updated')
   }
-  const fullUrl = path ? `https://camrhia.com${path}` : null
+  const fullUrl = curSlug ? `https://sites.camrhia.com/${curSlug}` : token ? `https://sites.camrhia.com/site/${token}` : null
   const tpl = form?.site_template ?? 'editorial'
   const accent = form?.site_accent ?? null
   const brand = form?.accent_color ?? '#A9545F'
@@ -1725,7 +1729,7 @@ export default function WebsitePage() {
                 {slugEdit && (
                   <div className="mt-3 max-w-md space-y-2 rounded-2xl border border-line bg-card p-4">
                     <div className="flex items-center gap-1 text-sm text-ink-soft">
-                      <span>camrhia.com/</span>
+                      <span>sites.camrhia.com/</span>
                       <input value={slugDraft} onChange={(e) => setSlugDraft(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))} placeholder="yourname" className={inputCls} />
                       
                     </div>

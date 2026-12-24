@@ -1,3 +1,4 @@
+import { siteMetadata } from '@/lib/siteMeta'
 import { supabase } from "@/lib/supabase"
 import Link from "next/link"
 import { BlogView } from "../BlogView"
@@ -16,7 +17,8 @@ export async function generateMetadata({ params }: { params: Promise<{ token: st
   if (!r) return { title: 'Not available' }
   const name = r.studio_name ?? r.display_name ?? 'Photographer'
   const p = ((r.site_settings?.blog?.posts ?? []) as { slug: string; title: string }[]).find((x) => x.slug === slug)
-  return { title: `${p?.title ?? 'Journal'} · ${name}` }
+  const base = siteMetadata(r, p?.title ?? 'Journal')
+  return { ...base, title: `${p?.title ?? 'Journal'} · ${name}` }
 }
 
 export default async function BlogPostPage({ params }: { params: Promise<{ token: string; slug: string }> }) {

@@ -5,7 +5,7 @@ import SearchPanel from '../SearchPanel'
 
 export default function WebsiteSeoPage() {
   return (
-    <div className="min-h-screen bg-paper xl:pl-60">
+    <div className="min-h-svh bg-paper xl:pl-60">
       <DashboardHeader active="website" />
       <main className="mx-auto w-full max-w-6xl px-6 py-8">
         <p className="mb-2 font-mono text-xs uppercase tracking-widest text-brass">Your website</p>

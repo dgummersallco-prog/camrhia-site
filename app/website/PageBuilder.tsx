@@ -199,7 +199,7 @@ export default function PageBuilder({ struct, setStruct, links, setLinks, thumbs
               className={'flex min-h-[420px] flex-col rounded-3xl border bg-[#FBF8F4] p-5 shadow-sm transition ' + (pick || drag ? 'border-dashed border-twilight' : 'border-black/10')}>
               <div className="mb-4 flex items-center gap-2">
                 {p.extra
-                  ? <input value={p.label} onChange={(e) => rename(p.id, e.target.value)} className="min-w-0 flex-1 bg-transparent font-fraunces text-2xl text-ink outline-none" />
+                  ? <input value={p.label} onChange={(e) => rename(p.id, e.target.value)} className="min-w-0 flex-1 bg-transparent font-fraunces text-2xl text-ink rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#8C6B3F]" />
                   : <span className="flex-1 font-fraunces text-2xl text-ink">{p.label}</span>}
                 {!p.fixed && <button type="button" onClick={() => removePage(p.id)} aria-label={'Remove ' + p.label} className="text-sm text-ink-soft">✕</button>}
               </div>
@@ -238,7 +238,7 @@ export default function PageBuilder({ struct, setStruct, links, setLinks, thumbs
             <p className="font-fraunces text-lg text-ink">Your social links</p>
             <div className="mt-3 grid gap-2 sm:grid-cols-2">
               {([['instagram_url', 'Instagram'], ['facebook_url', 'Facebook'], ['tiktok_url', 'TikTok'], ['pinterest_url', 'Pinterest']] as const).map(([k, label]) => (
-                <input key={k} value={links[k]} onChange={(e) => setLinks({ ...links, [k]: e.target.value })} placeholder={label + ' link'} className="rounded-xl border border-black/10 bg-white px-3 py-2.5 text-sm text-ink outline-none focus:border-twilight" />
+                <input key={k} value={links[k]} onChange={(e) => setLinks({ ...links, [k]: e.target.value })} placeholder={label + ' link'} className="rounded-xl border border-black/10 bg-white px-3 py-2.5 text-sm text-ink rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#8C6B3F] focus:border-twilight" />
               ))}
             </div>
           </div>

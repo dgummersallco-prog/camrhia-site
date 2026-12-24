@@ -52,7 +52,8 @@ export function BlogView({ initial, token, slug }: { initial: Record<string, any
   const homeHref = base || '/'
   const logo: string | null = null
   const ss = (r.site_settings ?? {}) as Record<string, any>
-  const realPosts = blogPosts(ss)
+  // Sample posts are only for the designer preview. Unedited samples never show on the live blog.
+  const realPosts = blogPosts(ss).filter((p) => isPreview || !(/^sample-\d+$/.test(p.slug) && !(p as any).edited))
   const SAMPLE_BODY = samplePost(String(ss.blog?.postDesign ?? '')).body
   const posts = isPreview && realPosts.length === 0
     ? (Array.from({ length: ({ danube: 6, loire: 3, rhine: 2, seine: 5, thames: 6, tiber: 4, volga: 4, elbe: 6, ebro: 6, tagus: 5, arno: 3, rhone: 4 } as Record<string, number>)[String(ss.blog?.listDesign ?? '')] ?? 3 }, (_, k) => ['sample-' + (k + 1), k === 0 ? samplePost(String(ss.blog?.postDesign ?? '')).title : 'Sample blog post ' + (k + 1), '2026-11-' + String(20 - k * 2).padStart(2, '0')] as const)).map(([slug, title, date], i) => ({ id: 'sample' + i, slug, title, date, cover: null, excerpt: 'A short preview of what this post is about goes here.', body: SAMPLE_BODY, published: true }))

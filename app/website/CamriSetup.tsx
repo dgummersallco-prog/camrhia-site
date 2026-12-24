@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { PageHeader } from '@/app/components/PageHeader'
 import { type Struct, type Links, cleanStruct } from './PageBuilder'
 import ArrangeStep from './ArrangeStep'
@@ -71,7 +71,7 @@ const tone = (hex: string) => {
   const b = parseInt(h.slice(4, 6), 16) || 0
   return { l: (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255, w: (r - b) / 255 }
 }
-function camriPick(styleKey: string, styles: Style[]): Record<string, string> {
+export function camriPick(styleKey: string, styles: Style[]): Record<string, string> {
   const st = styles.find((x) => x.key === styleKey)
   const want = tone(st?.bg ?? '#FFFFFF')
   const T = TONES as unknown as Record<string, { l: number; w: number }>
@@ -95,7 +95,7 @@ function camriPick(styleKey: string, styles: Style[]): Record<string, string> {
   return out
 }
 
-function withModes(s: Struct, d: Record<string, string>): Struct {
+export function withModes(s: Struct, d: Record<string, string>): Struct {
   const n: Struct = { ...s, home: [...s.home], about: [...s.about], galleries: [...s.galleries], extra: s.extra.map((e) => ({ ...e, sections: [...e.sections] })), off: [...s.off] }
   const drop = (k: string) => {
     n.home = n.home.filter((x) => x !== k)
@@ -162,7 +162,7 @@ function CamriSetupInner({ styles, palettes, typeSets, pages, fam, structure, li
   const layoutDots = layouts.length > 1 ? (
     <div className="flex items-center gap-1.5 px-2 pb-2">
       {layouts.map((k, i) => (
-        <button key={k} type="button" onClick={() => setStartIdx(i)} className={'h-6 w-6 rounded-full text-xs transition ' + (si === i ? 'bg-twilight font-medium text-white' : 'border border-black/15 bg-white text-ink hover:bg-black/5')}>{i + 1}</button>
+        <button key={k} type="button" onClick={() => setStartIdx(i)} className={'h-6 w-6 rounded-full text-xs transition ' + (si === i ? 'bg-[#8C6B3F] font-medium text-white' : 'border border-black/15 bg-white text-ink hover:bg-black/5')}>{i + 1}</button>
       ))}
     </div>
   ) : null
@@ -184,10 +184,19 @@ function CamriSetupInner({ styles, palettes, typeSets, pages, fam, structure, li
 
   async function finish() {
     setBusy(true)
+    // Never hand over an empty home page: start it with the recommended sections that were turned on.
+    let st0 = struct
+    if (st0.home.length === 0) {
+      const dn = designs
+      const rec = ['explore', 'about', 'galsec', 'testimonials', dn.pricing_mode === 'both' ? 'pricesec' : 'investment', 'faq', 'social', 'contact']
+      const used = new Set<string>([...st0.about, ...st0.galleries, ...st0.extra.flatMap((e) => e.sections), ...(st0.book ?? [])])
+      const fill = rec.filter((k) => !used.has(k) && dn[({ explore: 'nav', galsec: 'galleries_section', investment: 'pricing_section', pricesec: 'pricing_section', about: 'about_section' } as Record<string, string>)[k] ?? k] !== undefined)
+      if (fill.length) { st0 = { ...st0, home: fill }; setStruct(st0) }
+    }
     const list: Pal[] = picked
     
     
-    const s2 = cleanStruct(struct)
+    const s2 = cleanStruct(st0)
     if (designs.galleries && designs.galleries_mode !== 'none' && designs.galleries_mode !== 'section') s2.off = s2.off.filter((x) => x !== 'galleries')
     if (designs.about_page && designs.about_mode !== 'none' && designs.about_mode !== 'section') s2.off = s2.off.filter((x) => x !== 'about')
     if (!s2.off.includes('galleries') && !s2.galleries.includes('portfolio')) s2.galleries.unshift('portfolio')
@@ -252,11 +261,11 @@ function CamriSetupInner({ styles, palettes, typeSets, pages, fam, structure, li
       <div className={step >= 1 ? '' : 'mt-6'}>
         {step === 0 && (
           <div className="mx-auto max-w-6xl pt-8">
-            <PageHeader eyebrow="Marketing" title="Let's build your website" sub="Three steps: pick your looks, build each part, then arrange and publish." help="website" />
+            <PageHeader eyebrow="Website" title="Let's build your website" sub="Pick your looks, build each part, then arrange and publish." help="website" />
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               {[['1', 'Layouts', 'Pick the looks you love'], ['2', 'Build', 'Pick a look for each part'], ['3', 'Arrange', 'See it all and move things around']].map(([n, ttl, d]) => (
                 <div key={n} className="flex flex-col items-center rounded-3xl border border-black/10 bg-gradient-to-b from-white/90 to-white/50 p-8 text-center shadow-[0_10px_40px_-18px_rgba(42,31,36,0.25)] transition hover:-translate-y-0.5">
-                  <span className="flex h-14 w-14 items-center justify-center rounded-full bg-twilight text-xl font-semibold text-white ring-8 ring-twilight/15">{n}</span>
+                  <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#8C6B3F] text-xl font-semibold text-white ring-8 ring-[#8C6B3F]/15">{n}</span>
                   <p className="mt-5 font-fraunces text-3xl text-ink">{ttl}</p>
                   <p className="mt-2 text-sm text-ink-soft">{d}</p>
                 </div>
@@ -360,7 +369,7 @@ function CamriSetupInner({ styles, palettes, typeSets, pages, fam, structure, li
                 const prev = (p: Pal) => (
                   <div className="flex h-32 flex-col justify-between px-5 py-4" style={{ background: p.bg }}>
                     <div>
-                      <p className="text-[9px] font-semibold uppercase tracking-[0.22em]" style={{ color: p.accent }}>Wedding photography</p>
+                      <p className="text-xs font-semibold uppercase tracking-[0.22em]" style={{ color: p.accent }}>Wedding photography</p>
                       <p className="mt-1.5 font-fraunces text-2xl leading-none" style={{ color: p.text }}>Mariah &amp; Tom</p>
                     </div>
                     <span className="inline-block w-fit rounded-full px-4 py-1.5 text-[11px] font-semibold" style={{ background: p.accent, color: cr(p.accent, p.bg) >= cr(p.accent, p.text) ? p.bg : p.text }}>Book now</span>
@@ -414,15 +423,16 @@ function CamriSetupInner({ styles, palettes, typeSets, pages, fam, structure, li
 
 export default function CamriSetup(props: Parameters<typeof CamriSetupInner>[0]) {
   const [saved, setSaved] = useState(false)
-  const [home, setHome] = useState(false)
-  useLayoutEffect(() => { const h = (e: Event) => setHome((e as CustomEvent).detail === 0); setHome((window as any).__camriStep === 0); window.addEventListener('camri-step', h); return () => window.removeEventListener('camri-step', h) }, [])
+  // The dashboard nav bar stays visible on every walkthrough step, not just the start screen.
+  const home = true
   return (
-    <div id="camri-scroll" className={'fixed inset-0 z-[100] overflow-y-auto bg-[#F6F1EA] px-6 pb-16 md:px-12' + (home ? ' xl:left-60' : '')}>
-      <div className={home ? 'hidden' : 'mx-auto flex max-w-[1400px] items-center justify-between py-4'}>
+    <div id="camri-scroll" className={'fixed inset-x-0 bottom-0 z-[100] overflow-y-auto overflow-x-hidden bg-[#FBF6F0] px-6 pb-16 md:px-12'}
+      style={home ? { top: 'var(--dash-header-h, 0px)' } : undefined}>
+      <div className="mx-auto flex max-w-[1400px] items-center justify-end gap-2 py-4">
         <button type="button" onClick={() => window.dispatchEvent(new Event('camri-home'))} className="inline-flex items-center gap-2 rounded-full border border-black/15 bg-white px-4 py-2 text-sm text-ink transition hover:bg-black/5">Home</button>
         <a href="/dashboard" onClick={(e) => { e.preventDefault(); setSaved(true); setTimeout(() => { window.location.href = '/dashboard' }, 700) }} className="inline-flex items-center gap-2 rounded-full border border-black/15 bg-white px-5 py-2 text-sm font-medium text-ink shadow-sm transition hover:border-twilight">
           <svg viewBox="0 0 16 16" className="h-4 w-4 text-twilight" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8" /></svg>
-          {saved ? 'Progress saved' : 'Save & exit'}
+          {saved ? 'Saved on this device' : 'Save & exit'}
         </a>
       </div>
       <CamriSetupInner {...props} />
@@ -518,7 +528,7 @@ const GAL_DESIGNS = ['jade', 'jasper', 'amber', 'pearl', 'ruby', 'topaz', 'garne
 
 const NAV_DESIGNS = ['birch', 'willow', 'aspen', 'alder', 'maple', 'elm', 'hawthorn', 'linden', 'rowan', 'beech', 'sorrel', 'tansy'].map((k) => ({ key: k, name: k === 'hawthorn' ? 'Hawthorne' : k[0].toUpperCase() + k.slice(1) }))
 
-const PICKERS = (): Record<string, { dir: string; field: string; ar: string; items: { key: string; name: string }[] }> => ({
+export const PICKERS = (): Record<string, { dir: string; field: string; ar: string; items: { key: string; name: string }[] }> => ({
   'nav|Explore section designs': { dir: 'explore', ar: '2/1', field: 'nav', items: NAV_DESIGNS },
   'galleries|Galleries main page designs': { dir: 'galleries', ar: '4/5', field: 'galleries', items: GAL_DESIGNS },
   'galleries|Photo display designs (inside a gallery)': { dir: 'photos', ar: '4/5', field: 'photos', items: PHOTO_DESIGNS },
@@ -635,9 +645,10 @@ function thumbsOf(designs: Record<string, string>) {
   return out
 }
 
-let METER_REACHED = 0
 function Meter({ at, onGo }: { at: number; onGo: (n: number) => void }) {
-  METER_REACHED = Math.max(METER_REACHED, at)
+  const [reached, setReached] = useState(at)
+  useEffect(() => { setReached((r) => Math.max(r, at)) }, [at])
+  const METER_REACHED = reached
   const labels = ['Hero', ...DESIGN_SECTIONS.map((x) => (x.k === 'nav' ? 'Explore' : x.k === 'contact' ? 'Button' : x.title))]
   return (
     <div className="flex gap-1.5 overflow-x-auto pb-1">
@@ -646,7 +657,7 @@ function Meter({ at, onGo }: { at: number; onGo: (n: number) => void }) {
         const done = n < Math.max(at, METER_REACHED)
         return (
           <button key={n} type="button" onClick={() => onGo(n)} title={t} className={'flex shrink-0 flex-1 cursor-pointer whitespace-nowrap items-center justify-center gap-1.5 rounded-full border px-2 py-1.5 text-xs transition ' + (cur ? 'border-twilight bg-white font-medium text-ink shadow-sm' : done ? 'border-transparent bg-twilight/10 text-ink hover:bg-twilight/20' : 'border-black/10 bg-white/50 text-ink-soft hover:border-twilight hover:bg-white hover:text-ink')}>
-            <span className={'flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[9px] font-semibold ' + (cur || done ? 'bg-twilight text-white' : 'bg-black/10 text-ink-soft')}>{done ? String.fromCharCode(10003) : n + 1}</span>
+            <span className={'flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ' + (cur || done ? 'bg-[#8C6B3F] text-white' : 'bg-black/10 text-ink-soft')}>{done ? String.fromCharCode(10003) : n + 1}</span>
             <span>{t}</span>
           </button>
         )
@@ -677,9 +688,9 @@ function ModePreview({ title, mode }: { title: string; mode: string }) {
     <div className="w-full max-w-[280px] overflow-hidden rounded-xl border border-black/10 bg-white shadow-sm">
       <div className="flex items-center gap-1 border-b border-black/10 bg-[#EFE6DB] px-2.5 py-1.5">
         <span className="h-1.5 w-1.5 rounded-full bg-black/20" /><span className="h-1.5 w-1.5 rounded-full bg-black/20" /><span className="h-1.5 w-1.5 rounded-full bg-black/20" />
-        <span className="ml-2 text-[10px] text-ink-soft">Your website</span>
+        <span className="ml-2 text-xs text-ink-soft">Your website</span>
       </div>
-      <div className="flex flex-wrap gap-x-3 gap-y-0.5 px-3 pt-2 text-[10px] uppercase tracking-wider text-ink-soft">
+      <div className="flex flex-wrap gap-x-3 gap-y-0.5 px-3 pt-2 text-xs uppercase tracking-wider text-ink-soft">
         {menu.map((m) => <span key={m} className={m === title ? 'font-semibold text-twilight underline underline-offset-2' : ''}>{m}</span>)}
       </div>
       <div className="space-y-1.5 px-3 pb-3 pt-2">
@@ -707,7 +718,7 @@ function SoFar({ designs, setDesigns, baseKey, baseName, baseNo, onGo, homeFoot 
     return (
       <div className="flex items-center gap-1.5 px-2 pb-2">
         {alts.map((k, i) => (
-          <button key={k} type="button" onClick={() => setDesigns({ ...designs, [field]: k })} className={'h-6 w-6 rounded-full text-xs transition ' + (designs[field] === k ? 'bg-twilight font-medium text-white' : 'border border-black/15 bg-white text-ink hover:border-twilight')}>{i + 1}</button>
+          <button key={k} type="button" onClick={() => setDesigns({ ...designs, [field]: k })} className={'h-6 w-6 rounded-full text-xs transition ' + (designs[field] === k ? 'bg-[#8C6B3F] font-medium text-white' : 'border border-black/15 bg-white text-ink hover:border-twilight')}>{i + 1}</button>
         ))}
       </div>
     )
@@ -728,13 +739,13 @@ function SoFar({ designs, setDesigns, baseKey, baseName, baseNo, onGo, homeFoot 
             <div className="mx-auto w-[72%] overflow-hidden rounded-lg border border-black/10 bg-white shadow-sm">
               <div className="flex items-center gap-1 border-b border-black/10 bg-[#EFE7DC] px-2 py-1">
                 <span className="h-1.5 w-1.5 rounded-full bg-black/25" /><span className="h-1.5 w-1.5 rounded-full bg-black/25" /><span className="h-1.5 w-1.5 rounded-full bg-black/25" />
-                <span className="ml-2 text-[10px] text-ink-soft">Home</span>
+                <span className="ml-2 text-xs text-ink-soft">Home</span>
               </div>
               {baseKey ? (
                 <div>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={'/layouts/' + baseKey + '.png'} alt="" className="w-full" />
-                  <p className="px-2 py-1 text-[10px] text-ink-soft">Layout {baseNo}{baseName ? ' · ' + baseName : ''}</p>
+                  <p className="px-2 py-1 text-xs text-ink-soft">Layout {baseNo}{baseName ? ' · ' + baseName : ''}</p>
                 </div>
               ) : (
                 <div className="h-16 bg-[#F6F1EA]" />
@@ -749,14 +760,14 @@ function SoFar({ designs, setDesigns, baseKey, baseName, baseNo, onGo, homeFoot 
                 <div className="mx-auto w-[72%] overflow-hidden rounded-lg border border-black/10 bg-white shadow-sm">
                   <div className="flex items-center gap-1 border-b border-black/10 bg-[#EFE7DC] px-2 py-1">
                     <span className="h-1.5 w-1.5 rounded-full bg-black/25" /><span className="h-1.5 w-1.5 rounded-full bg-black/25" /><span className="h-1.5 w-1.5 rounded-full bg-black/25" />
-                    <span className="ml-2 text-[10px] text-ink-soft">{pg.title}</span>
+                    <span className="ml-2 text-xs text-ink-soft">{pg.title}</span>
                   </div>
                   {pg.picks.length > 0 ? (
                     <>
                     <button type="button" onClick={() => onGo(DESIGN_SECTIONS.findIndex((x) => x.k === pg.k))} className="block w-full text-left">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={pg.picks[0].src} alt="" className="w-full object-cover object-top" style={{ aspectRatio: pg.picks[0].ar }} />
-                      <p className="px-2 py-1 text-[10px] text-ink-soft">{pg.picks[0].name}</p>
+                      <p className="px-2 py-1 text-xs text-ink-soft">{pg.picks[0].name}</p>
                     </button>
                     {picker(pg.picks[0].field)}
                     </>

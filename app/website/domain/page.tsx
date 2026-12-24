@@ -145,7 +145,7 @@ export default function DomainPage() {
   }
 
   return (
-    <div className="min-h-screen bg-paper xl:pl-60">
+    <div className="min-h-svh bg-paper xl:pl-60">
       <DashboardHeader active="website" />
       <main className="mx-auto max-w-3xl px-6 py-10">
         <Link href="/website" className="text-sm text-ink-soft hover:text-ink">← Your website</Link>

@@ -1,3 +1,4 @@
+import { siteMetadata } from '@/lib/siteMeta'
 import { supabase } from "@/lib/supabase"
 import Link from "next/link"
 import { SiteView } from "../SiteView"
@@ -13,9 +14,7 @@ async function loadProfile(token: string) {
 export async function generateMetadata({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params
   const r = await loadProfile(token)
-  if (!r) return { title: 'Not available' }
-  const name = r.studio_name ?? r.display_name ?? 'Photographer'
-  return { title: `about · ${name}` }
+  return siteMetadata(r, 'About')
 }
 
 export default async function Page({ params }: { params: Promise<{ token: string }> }) {

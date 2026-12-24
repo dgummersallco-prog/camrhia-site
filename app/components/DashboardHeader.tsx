@@ -122,7 +122,7 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
     }
     run().catch(() => {})
   }, [])
-  useLayoutEffect(() => { const h = (e: Event) => setCampHome((e as CustomEvent).detail === 0); setCampHome((window as any).__camriStep === 0); window.addEventListener('camri-step', h); return () => window.removeEventListener('camri-step', h) }, [])
+  useLayoutEffect(() => { const h = (e: Event) => setCampHome(Number((e as CustomEvent).detail) >= 0); setCampHome(Number((window as any).__camriStep ?? -1) >= 0); window.addEventListener('camri-step', h); return () => window.removeEventListener('camri-step', h) }, [])
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const [gear, setGear] = useState(false)
@@ -258,6 +258,28 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
     run()
   }, [])
 
+  // Publish the visible top bar height so the website start screen can sit right below it.
+  useLayoutEffect(() => {
+    const root = document.documentElement
+    const measure = () => {
+      const hs = Array.from(document.querySelectorAll<HTMLElement>('header[data-dash-top]'))
+      const vis = hs.find((h) => h.getClientRects().length > 0 && getComputedStyle(h).display !== 'none')
+      // Include the free-trial banner under the top bar when it is showing.
+      const banner = document.querySelector<HTMLElement>('[data-dash-trial]')
+      const bannerH = banner && banner.getClientRects().length > 0 ? banner.getBoundingClientRect().height : 0
+      root.style.setProperty('--dash-header-h', vis ? Math.round(vis.getBoundingClientRect().bottom + bannerH) + 'px' : '0px')
+    }
+    measure()
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null
+    document.querySelectorAll('header[data-dash-top]').forEach((h) => ro?.observe(h))
+    const banner = document.querySelector('[data-dash-trial]')
+    if (banner) ro?.observe(banner)
+    // Catch the banner being added or removed.
+    const mo = typeof MutationObserver !== 'undefined' ? new MutationObserver(measure) : null
+    mo?.observe(document.body, { childList: true, subtree: true })
+    window.addEventListener('resize', measure)
+    return () => { ro?.disconnect(); mo?.disconnect(); window.removeEventListener('resize', measure); root.style.removeProperty('--dash-header-h') }
+  }, [campHome, hideNav, open, trialLeft])
   const webPath = useWebPath()
   useLayoutEffect(() => {
     const root = document.documentElement
@@ -503,7 +525,7 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
       </aside>
 
       {/* Desktop slim bar */}
-      <header style={hideNav && !campHome ? { display: 'none' } : undefined} className={'sticky top-0 z-40 hidden items-center gap-3 border-b border-[#FFFFFF]/30 bg-[color-mix(in_srgb,rgb(var(--scene-a,185_122_126))_65%,#e6e6e6)] px-8 py-2.5 ' + 'xl:flex'}>
+      <header data-dash-top style={hideNav && !campHome ? { display: 'none' } : undefined} className={'sticky top-0 hidden items-center ' + (campHome ? 'z-[110] ' : 'z-40 ') + ' gap-3 border-b border-[#FFFFFF]/30 bg-[color-mix(in_srgb,rgb(var(--scene-a,185_122_126))_65%,#e6e6e6)] px-8 py-2.5 ' + 'xl:flex'}>
         <Link href="/dashboard" className="mr-auto"><Wordmark className="text-3xl text-[#FFFFFF]!" /></Link>
         <nav aria-label="Main" className="flex min-w-0 items-center gap-1">{pillarLinks(false)}</nav>
         <div className="relative">
@@ -552,7 +574,7 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
       </header>
 
       {/* Mobile top bar */}
-      <header style={hideNav ? { display: 'none' } : undefined} className="sticky top-0 z-40 border-b border-[#FFFFFF]/30 bg-[color-mix(in_srgb,rgb(var(--scene-a,185_122_126))_65%,#e6e6e6)] xl:hidden">
+      <header data-dash-top style={hideNav && !campHome ? { display: 'none' } : undefined} className={"sticky top-0 border-b border-[#FFFFFF]/30 bg-[color-mix(in_srgb,rgb(var(--scene-a,185_122_126))_65%,#e6e6e6)] xl:hidden " + (campHome ? "z-[110]" : "z-40")}>
         <div className="flex items-center justify-between px-6 py-3">
           <Link href="/"><Wordmark className="text-3xl text-[#FFFFFF]!" /></Link>
           <button
@@ -575,7 +597,7 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
       </header>
 
       {trialLeft !== null && !blocked && (
-        <a href="/keep" className="block bg-brass/15 px-4 py-2 text-center text-sm text-ink transition hover:bg-brass/25">
+        <a data-dash-trial href="/keep" className="block bg-brass/15 px-4 py-2 text-center text-sm text-ink transition hover:bg-brass/25">
           {trialLeft} {trialLeft === 1 ? 'day' : 'days'} left in your free trial. <span className="font-medium underline">Choose what to keep</span>
         </a>
       )}
