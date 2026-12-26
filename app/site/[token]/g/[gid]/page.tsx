@@ -1,6 +1,7 @@
 import { supabase } from "@/lib/supabase"
 import Link from "next/link"
 import { GalleryView } from "./GalleryView"
+import { isGalleryHidden } from "@/lib/siteGallerySettings"
 
 export const dynamic = 'force-dynamic'
 
@@ -21,7 +22,7 @@ export async function generateMetadata({ params }: { params: Promise<{ token: st
   const { token, gid } = await params
   const r = await loadProfile(token)
   if (!r) return { title: 'Gallery not available' }
-  const gal = ((r.site_galleries ?? []) as any[]).find((g) => g.id === gid)
+  const gal = isGalleryHidden(r.site_settings, gid) ? undefined : ((r.site_galleries ?? []) as any[]).find((g) => g.id === gid)
   const name = r.studio_name ?? r.display_name ?? 'Photographer'
   if (!gal) return { title: name }
   const first = gal.photos?.[0]?.storage_path as string | undefined
@@ -35,7 +36,7 @@ export async function generateMetadata({ params }: { params: Promise<{ token: st
 export default async function SiteGalleryPage({ params }: { params: Promise<{ token: string; gid: string }> }) {
   const { token, gid } = await params
   const r = await loadProfile(token)
-  if (!r) {
+  if (!r || isGalleryHidden(r.site_settings, gid)) {
     return (
       <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: 12, fontFamily: 'system-ui', padding: 40, textAlign: 'center' }}>
         <h1 style={{ fontSize: 24, fontWeight: 600 }}>This gallery isn&apos;t available.</h1>

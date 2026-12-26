@@ -6,10 +6,12 @@ import WebsiteGalleries from '@/app/website/galleries/page'
 
 export default function WebsiteGalleriesInSidebar() {
   return (
-    <div className="min-h-screen bg-paper xl:pl-60">
+    <div className="min-h-[100svh] bg-paper xl:pl-60">
       <DashboardHeader active="galleries" />
-      <div className="mx-auto w-full max-w-6xl px-6 pt-8"><GallerySectionTabs /></div>
-      <WebsiteGalleries />
+      <main className="mx-auto w-full max-w-6xl px-6 py-8">
+        <GallerySectionTabs />
+        <WebsiteGalleries />
+      </main>
     </div>
   )
 }

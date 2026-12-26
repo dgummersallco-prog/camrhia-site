@@ -1,4 +1,5 @@
 'use client'
+import Link from 'next/link'
 import { samplePost } from '@/lib/blogSamples'
 import { phCountFor, phNameFor } from '@/lib/phGalleryNames'
 
@@ -488,7 +489,8 @@ export default function CamiDesigner() {
   }, [selAp])
   const [secCur, setSecCur] = useState<string | null>(null)
   const [secPad, setSecPad] = useState<{ pt: number; pb: number }>({ pt: 0, pb: 0 })
-  const [lib, setLib] = useState<{ id: string; storage_path: string }[]>([])
+  const [lib, setLib] = useState<{ id: string; storage_path: string; section?: string }[]>([])
+  const [libFilter, setLibFilter] = useState<'all' | 'hero' | 'about' | 'testimonials' | 'gallery'>('all')
   const [libBusy, setLibBusy] = useState(false)
   const [ptext, setPtext] = useState('')
   const [phex, setPhex] = useState('')
@@ -1008,7 +1010,8 @@ export default function CamiDesigner() {
       const t = k.themes.find((q: any) => q.name === kc.theme)
       if (t) {
         n.site_template = t.site_template; n.site_accent = t.site_accent; n.site_font_pair = t.site_font_pair; n.site_headline = t.site_headline; n.site_subhead = t.site_subhead
-        n.site_settings = { ...JSON.parse(JSON.stringify(t.settings)), kit: k }
+        const prevGalHidden = n.site_settings?.hiddenGalleries; const prevGalCats = n.site_settings?.galCategories;
+        n.site_settings = { ...JSON.parse(JSON.stringify(t.settings)), kit: k, ...(Array.isArray(prevGalHidden) ? { hiddenGalleries: prevGalHidden } : {}), ...(prevGalCats && typeof prevGalCats === 'object' ? { galCategories: prevGalCats } : {}) }
       }
     }
   }
@@ -1265,19 +1268,25 @@ export default function CamiDesigner() {
   async function loadLib() {
     const sb = supabase
     if (!sb || !form) return
-    const { data } = await sb.from('website_library').select('id, storage_path').eq('photographer_id', form.id).order('created_at', { ascending: false })
-    // Also offer photos already uploaded to the photographer's website galleries.
-    const gal = await sb.from('website_photos').select('id, storage_path').eq('photographer_id', form.id).order('sort_order', { ascending: true }).limit(120)
+    const [libRes, galRes] = await Promise.all([
+      sb.from('website_library').select('id, storage_path, section').eq('photographer_id', form.id).order('created_at', { ascending: false }),
+      sb.from('website_photos').select('id, storage_path').eq('photographer_id', form.id).order('sort_order', { ascending: true }).limit(120),
+    ])
     const seen = new Set<string>()
-    const merged: { id: string; storage_path: string }[] = []
-    for (const ph of [...((data ?? []) as { id: string; storage_path: string }[]), ...((gal.data ?? []) as { id: string; storage_path: string }[])]) {
+    const merged: { id: string; storage_path: string; section?: string }[] = []
+    for (const ph of (libRes.data ?? []) as { id: string; storage_path: string; section?: string }[]) {
       if (!ph.storage_path || seen.has(ph.storage_path)) continue
       seen.add(ph.storage_path)
-      merged.push(ph)
+      merged.push({ id: ph.id, storage_path: ph.storage_path, section: ph.section || 'hero' })
+    }
+    for (const ph of (galRes.data ?? []) as { id: string; storage_path: string }[]) {
+      if (!ph.storage_path || seen.has(ph.storage_path)) continue
+      seen.add(ph.storage_path)
+      merged.push({ id: ph.id, storage_path: ph.storage_path, section: 'gallery' })
     }
     setLib(merged)
   }
-  useEffect(() => { if (slot) void loadLib() }, [slot])
+  useEffect(() => { if (slot) { setLibFilter('all'); void loadLib() } }, [slot])
   async function addLib(files: FileList | null) {
     const sb = supabase
     if (!files || !form || !sb || !slot) return
@@ -2894,9 +2903,32 @@ function applyQuickPatch(n: Prof, pt: QuickPatch) {
                   <p className="font-fraunces text-lg font-semibold text-ink">{slot.key === 'hero' && !slot.multi ? 'Choose your hero photos' : 'Choose a photo'}</p>
                   <button type="button" aria-label="Close" onClick={() => setSlot(null)} className="rounded-lg px-2 text-lg text-ink-soft hover:text-ink">×</button>
                 </div>
+                <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                  {([
+                    ['all', 'All'],
+                    ['hero', 'Hero'],
+                    ['about', 'About'],
+                    ['testimonials', 'Testimonials'],
+                    ['gallery', 'From galleries'],
+                  ] as const).map(([fk, fl]) => {
+                    const cnt = fk === 'all' ? lib.length : lib.filter((ph) => (ph.section || 'hero') === fk).length
+                    if (fk !== 'all' && cnt === 0) return null
+                    const on = libFilter === fk
+                    return (
+                      <button
+                        key={fk}
+                        type="button"
+                        onClick={() => setLibFilter(fk)}
+                        className={'whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-twilight ' + (on ? 'bg-twilight text-white' : 'border border-line bg-white text-ink-soft hover:border-twilight hover:text-ink')}
+                      >
+                        {fl} ({cnt})
+                      </button>
+                    )
+                  })}
+                </div>
                 <div className="mt-3 flex max-h-[min(52svh,400px)] flex-wrap content-start gap-1.5 overflow-y-auto pr-1">
-                  {lib.map((ph) => (
-                    <button key={ph.id} type="button" onClick={() => chooseSlot(ph.storage_path)} style={{ width: 76, height: 76, flex: 'none' }} className={'relative overflow-hidden rounded-md border transition hover:ring-2 hover:ring-twilight ' + (slot.key === 'hero' && !slot.multi && (form?.site_settings?.hero?.photos ?? []).includes(ph.storage_path) ? 'border-twilight ring-2 ring-twilight' : 'border-line')}>
+                  {lib.filter((ph) => libFilter === 'all' || (ph.section || 'hero') === libFilter).map((ph) => (
+                    <button key={ph.id} type="button" onClick={() => chooseSlot(ph.storage_path)} style={{ width: 76, height: 76, flex: 'none' }} className={'relative overflow-hidden rounded-md border transition hover:ring-2 hover:ring-twilight focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-twilight ' + (slot.key === 'hero' && !slot.multi && (form?.site_settings?.hero?.photos ?? []).includes(ph.storage_path) ? 'border-twilight ring-2 ring-twilight' : 'border-line')}>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={BASE + ph.storage_path} alt="" className="h-full w-full object-cover" />
                     </button>
@@ -2906,10 +2938,15 @@ function applyQuickPatch(n: Prof, pt: QuickPatch) {
                     {libBusy ? 'Uploading…' : '+ Add photos'}
                   </label>
                 </div>
-                {lib.length === 0 && !libBusy && <p className="mt-3 text-sm text-ink-soft">No photos yet. Upload some here, or add photos to your website galleries.</p>}
-                <div className="mt-4 flex gap-2">
-                  <button type="button" className="rounded-full border border-twilight bg-transparent px-4 py-2 text-sm font-medium text-ink transition hover:bg-black/5" onClick={() => chooseSlot(null)}>Use default</button>
-                  <button type="button" className="rounded-full bg-twilight px-5 py-2 text-sm font-medium text-white transition hover:opacity-90" onClick={() => setSlot(null)}>Done</button>
+                {lib.length === 0 && !libBusy && <p className="mt-3 text-sm text-ink-soft">No photos yet. Upload some here, or add them in Website photos.</p>}
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex gap-2">
+                    <button type="button" className="whitespace-nowrap rounded-full border border-twilight bg-transparent px-4 py-2 text-sm font-medium text-ink transition hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-twilight" onClick={() => chooseSlot(null)}>Use default</button>
+                    <button type="button" className="whitespace-nowrap rounded-full bg-twilight px-5 py-2 text-sm font-medium text-white transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-twilight" onClick={() => setSlot(null)}>Done</button>
+                  </div>
+                  <Link href="/galleries/photos" className="whitespace-nowrap text-xs font-semibold text-twilight underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-twilight">
+                    Manage website photos →
+                  </Link>
                 </div>
               </div>
             </div>

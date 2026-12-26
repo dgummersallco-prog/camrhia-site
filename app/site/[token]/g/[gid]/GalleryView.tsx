@@ -14,12 +14,13 @@ import { phCountFor, phNameFor } from '@/lib/phGalleryNames'
 import { installPreviewPick } from '@/lib/previewPick'
 import { AboutCanvas } from '../../AboutCanvas'
 import { galleryPhotosStarter } from '@/lib/aboutCanvas'
+import { getHiddenGalleryIds } from '@/lib/siteGallerySettings'
 
 const STORAGE_BASE = process.env.NEXT_PUBLIC_SUPABASE_URL
   ? `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/portfolio/`
   : ''
 function photoUrl(path: string | null | undefined): string | null {
-  return path ? ((path.startsWith('/') || path.startsWith('data:')) ? path : `${STORAGE_BASE}${path}`) : null
+  return path ? ((path.startsWith('/') || path.startsWith('data:') || path.startsWith('http')) ? path : `${STORAGE_BASE}${path}`) : null
 }
 
 const PH_DIMS: [number, number][] = [[1200, 800], [800, 1000], [1000, 1000], [1200, 800], [800, 1200], [1200, 900]]
@@ -53,7 +54,8 @@ export function GalleryView({ initial, token, gid }: { initial: Record<string, a
   const logo: string | null = null
   const head = { fontFamily: t.head, fontWeight: 500, letterSpacing: '0.01em' } as const
 
-  const galleries = ((r.site_galleries ?? []) as any[]).filter((g) => (g.photos ?? []).length > 0)
+  const hiddenGalleryIds = getHiddenGalleryIds((r as any).site_settings)
+  const galleries = ((r.site_galleries ?? []) as any[]).filter((g) => !hiddenGalleryIds.has(String(g.id)) && (g.photos ?? []).length > 0)
   const phIdx = isPreview && /^ph\d+$/.test(gid) && !galleries.some((g) => g.id === gid) ? Number(gid.slice(2)) : -1
   const phReal: any = phIdx >= 0 ? galleries[phIdx] : undefined
   const kIdx = phIdx >= 0 ? phIdx : galleries.findIndex((g) => g.id === gid)

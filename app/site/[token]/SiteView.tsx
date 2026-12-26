@@ -1,6 +1,7 @@
 'use client'
 import { PH_NAMES } from '@/lib/phGalleryNames'
 import { sitePackagesOf, groupBySession } from '@/lib/sitePackages'
+import { getHiddenGalleryIds } from '@/lib/siteGallerySettings'
 import CustomJs from '@/app/site/CustomJs'
 import { sanitizeCss } from '@/lib/safeCss'
 
@@ -140,7 +141,9 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
     return () => clearInterval(id)
   }, [shownHero.length, isPreview])
 
+  const hiddenGalleryIds = getHiddenGalleryIds((r as any).site_settings)
   const realGalleries = ((r.site_galleries ?? []) as any[])
+    .filter((g) => !hiddenGalleryIds.has(String(g.id)))
     .map((g) => ({
       id: g.id as string,
       title: (t.galText[g.id]?.name?.trim() || g.title || '') as string,
