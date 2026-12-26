@@ -9,8 +9,13 @@ import { supabase } from '@/lib/supabase'
 import { DashboardHeader } from '@/app/components/DashboardHeader'
 import { PageHeader } from '@/app/components/PageHeader'
 import { DateInput } from '@/app/components/DateInput'
+import { ClientTile, ClientTable, type CardClient, type PopState, type StatusKind } from './ClientCards'
 
-type S = { id: string; names: string | null; wedding_date: string | null; session_type: string | null; status: string | null; couple_user_id?: string | null }
+type S = { id: string; names: string | null; wedding_date: string | null; session_type: string | null; status: string | null; couple_user_id?: string | null; client_email?: string | null; client_phone?: string | null; delivered?: boolean | null; shoot_completed_at?: string | null; gallery_sent_at?: string | null; paid_in_full?: boolean | null; balance?: string | null; created_at?: string | null }
+type Gal = { id: string; session_id: string | null; cover_path: string | null; cover_photo_id: string | null; created_at: string | null }
+type Pay = { wedding_id: string | null; amount: number | null; status: string | null }
+type Inv = { wedding_id: string | null; total: number | null; status: string | null }
+const COVER_BASE = `${process.env.NEXT_PUBLIC_SUPABASE_URL ?? ''}/storage/v1/object/public/gallery-covers/`
 const AVATAR_BASE = `${process.env.NEXT_PUBLIC_SUPABASE_URL ?? ''}/storage/v1/object/public/portfolio/`
 type Contact = { wedding_id: string; phone: string | null }
 type Inquiry = { invited_wedding_id: string | null; email: string | null; phone: string | null }
@@ -388,7 +393,7 @@ export default function ClientsPage() {
   const [contacts, setContacts] = useState<Contact[]>([])
   const [inquiries, setInquiries] = useState<Inquiry[]>([])
   const [q, setQ] = useState('')
-  const [sort, setSort] = useState<'recent' | 'name'>('recent')
+  const [sort, setSort] = useState<'recent' | 'next' | 'name'>('recent')
   const [view, setView] = useState<'cards' | 'list'>('cards')
   const [mode, setMode] = useState<'clients' | 'leads'>('clients')
   const [leadsNew, setLeadsNew] = useState(0)
@@ -402,6 +407,15 @@ export default function ClientsPage() {
   const [uid, setUid] = useState<string | null>(null)
   const [avatarBy, setAvatarBy] = useState<Record<string, string>>({})
   const [manual, setManual] = useState<{ id: string; name: string; email: string | null; phone: string | null }[]>([])
+  const [typeLabels, setTypeLabels] = useState<Record<string, string>>({})
+  const [asksQ, setAsksQ] = useState<Record<string, boolean>>({})
+  const [contractBy, setContractBy] = useState<Record<string, string>>({})
+  const [qCount, setQCount] = useState<Record<string, number>>({})
+  const [answeredBy, setAnsweredBy] = useState<Record<string, number>>({})
+  const [pays, setPays] = useState<Pay[]>([])
+  const [invs, setInvs] = useState<Inv[]>([])
+  const [coverBySession, setCoverBySession] = useState<Record<string, string>>({})
+  const [pop, setPop] = useState<PopState>(null)
   const [adding, setAdding] = useState(false)
   const [nc, setNc] = useState({ name: '', email: '', phone: '' })
   async function saveManual() {
@@ -437,7 +451,7 @@ export default function ClientsPage() {
       const { data: sess } = await supabase.auth.getSession()
       if (!sess.session) { router.push('/login'); return }
       setUid(sess.session.user.id)
-      const { data, error: e } = await supabase.from('weddings').select('id, names, wedding_date, session_type, status, couple_user_id').order('wedding_date', { ascending: false, nullsFirst: false })
+      const { data, error: e } = await supabase.from('weddings').select('id, names, wedding_date, session_type, status, couple_user_id, client_email, client_phone, delivered, shoot_completed_at, gallery_sent_at, paid_in_full, balance, created_at').order('wedding_date', { ascending: false, nullsFirst: false })
       if (e) { setError(e.message); setLoading(false); return }
       const rows = (data ?? []) as S[]
       setSessions(rows)
@@ -476,6 +490,69 @@ export default function ClientsPage() {
       setNotes((nt ?? []) as Note[])
       const { data: mc } = await supabase.from('manual_clients').select('id, name, email, phone').order('created_at', { ascending: true })
       setManual((mc ?? []) as { id: string; name: string; email: string | null; phone: string | null }[])
+      try {
+      const sb = supabase
+      if (sb) {
+          const chunks: string[][] = []
+          for (let i = 0; i < ids.length; i += 100) chunks.push(ids.slice(i, i + 100))
+          const [stR, ctR, qqR, payRs, invRs, galRs, ansRs] = await Promise.all([
+            sb.from('session_types').select('key, label, has_questionnaire'),
+            sb.from('contracts').select('wedding_id, status, created_at').eq('owner_id', sess.session.user.id).order('created_at', { ascending: false }),
+            sb.from('questionnaire_questions').select('id, session_type').eq('owner_id', sess.session.user.id),
+            Promise.all(chunks.map((ch) => sb.from('payment_schedule').select('wedding_id, amount, status').in('wedding_id', ch))),
+            Promise.all(chunks.map((ch) => sb.from('invoices').select('wedding_id, total, status').in('wedding_id', ch))),
+            Promise.all(chunks.map((ch) => sb.from('galleries').select('id, session_id, cover_path, cover_photo_id, created_at').in('session_id', ch).order('created_at', { ascending: false }))),
+            Promise.all(chunks.map((ch) => sb.from('questionnaire_answers').select('wedding_id, answer').in('wedding_id', ch))),
+          ])
+          const labels: Record<string, string> = {}
+          const asks: Record<string, boolean> = {}
+          for (const t of (stR.data ?? []) as { key: string; label: string | null; has_questionnaire: boolean | null }[]) { if (t.label) labels[t.key] = t.label; asks[t.key] = t.has_questionnaire !== false }
+          setTypeLabels(labels)
+          setAsksQ(asks)
+          const cst: Record<string, string> = {}
+          for (const c of (ctR.data ?? []) as { wedding_id: string | null; status: string | null }[]) if (c.wedding_id && !(c.wedding_id in cst)) cst[c.wedding_id] = c.status ?? 'draft'
+          setContractBy(cst)
+          const qCount: Record<string, number> = {}
+          for (const q of (qqR.data ?? []) as { id: string; session_type: string | null }[]) if (q.session_type) qCount[q.session_type] = (qCount[q.session_type] ?? 0) + 1
+          setQCount(qCount)
+          const answered: Record<string, number> = {}
+          for (const r of ansRs) for (const a of (r.data ?? []) as { wedding_id: string | null; answer: string | null }[]) if (a.wedding_id && a.answer && a.answer.trim()) answered[a.wedding_id] = (answered[a.wedding_id] ?? 0) + 1
+          setAnsweredBy(answered)
+          const pays: Pay[] = []
+          for (const r of payRs) pays.push(...((r.data ?? []) as Pay[]))
+          setPays(pays)
+          const invs: Inv[] = []
+          for (const r of invRs) invs.push(...((r.data ?? []) as Inv[]))
+          setInvs(invs)
+          const gals: Gal[] = []
+          for (const r of galRs) gals.push(...((r.data ?? []) as Gal[]))
+          const covers: Record<string, string> = {}
+          const needPhoto = gals.filter((g) => !g.cover_path)
+          for (const g of gals) if (g.cover_path) covers[g.id] = COVER_BASE + g.cover_path
+          if (needPhoto.length) {
+            const { data: ph } = await sb.from('gallery_photos').select('id, gallery_id, thumb_path, sort_order').in('gallery_id', needPhoto.map((g) => g.id)).order('sort_order', { ascending: true })
+            const photos = (ph ?? []) as { id: string; gallery_id: string; thumb_path: string | null }[]
+            const pathFor: Record<string, string> = {}
+            for (const g of needPhoto) {
+              const mine = photos.filter((x) => x.gallery_id === g.id && x.thumb_path)
+              const pick = (g.cover_photo_id && mine.find((x) => x.id === g.cover_photo_id)) || mine[0]
+              if (pick?.thumb_path) pathFor[g.id] = pick.thumb_path
+            }
+            const paths = Array.from(new Set(Object.values(pathFor)))
+            if (paths.length) {
+              const { data: signed } = await sb.storage.from('galleries').createSignedUrls(paths, 3600)
+              const urlByPath: Record<string, string> = {}
+              signed?.forEach((x) => { if (x.path && x.signedUrl) urlByPath[x.path] = x.signedUrl })
+              for (const [gid, path] of Object.entries(pathFor)) if (urlByPath[path]) covers[gid] = urlByPath[path]
+            }
+          }
+          const bySession: Record<string, string> = {}
+          for (const g of [...gals].sort((a, b) => ((a.created_at ?? '') < (b.created_at ?? '') ? 1 : -1))) {
+            if (g.session_id && covers[g.id] && !bySession[g.session_id]) bySession[g.session_id] = covers[g.id]
+          }
+          setCoverBySession(bySession)
+      }
+      } catch { /* status details are optional */ }
       setLoading(false)
     }
     load()
@@ -564,6 +641,8 @@ export default function ClientsPage() {
       c.sessions.push(s)
       if (!c.phone && phoneBy[s.id]) c.phone = phoneBy[s.id]
       if (!c.email && emailBy[s.id]) c.email = emailBy[s.id]
+      if (!c.phone && s.client_phone) c.phone = s.client_phone
+      if (!c.email && s.client_email) c.email = s.client_email
       if (webBy[s.id]) c.fromWeb = true
       if (!c.avatar && avatarBy[s.id]) c.avatar = avatarBy[s.id]
       const d = s.wedding_date
@@ -587,9 +666,99 @@ export default function ClientsPage() {
     const list = clients.filter((c) => !term || c.name.toLowerCase().includes(term))
     const recentKey = (c: Client) => c.next ?? c.last ?? ''
     if (sort === 'name') list.sort((a, b) => a.name.localeCompare(b.name))
+    else if (sort === 'next') list.sort((a, b) => {
+      if (a.next && b.next) return a.next < b.next ? -1 : a.next > b.next ? 1 : a.name.localeCompare(b.name)
+      if (a.next) return -1
+      if (b.next) return 1
+      return recentKey(a) < recentKey(b) ? 1 : -1
+    })
     else list.sort((a, b) => (recentKey(a) < recentKey(b) ? 1 : -1))
     return list
   }, [clients, q, sort])
+
+  const cardBy = useMemo(() => {
+    const today = todayStr()
+    const unpaidBy: Record<string, number> = {}
+    const linesBy: Record<string, number> = {}
+    for (const l of pays) {
+      if (!l.wedding_id) continue
+      linesBy[l.wedding_id] = (linesBy[l.wedding_id] ?? 0) + 1
+      if (l.status !== 'paid') unpaidBy[l.wedding_id] = (unpaidBy[l.wedding_id] ?? 0) + Number(l.amount || 0)
+    }
+    const invBy: Record<string, number> = {}
+    for (const i of invs) {
+      if (!i.wedding_id || linesBy[i.wedding_id]) continue
+      if (i.status === 'paid' || i.status === 'void' || i.status === 'draft') continue
+      invBy[i.wedding_id] = (invBy[i.wedding_id] ?? 0) + Number(i.total || 0)
+    }
+    const out: Record<string, CardClient> = {}
+    for (const c of clients) {
+      const ss = c.sessions
+      const byDateDesc = [...ss].sort((a, b) => ((a.wedding_date ?? '') < (b.wedding_date ?? '') ? 1 : -1))
+      const upcoming = ss.filter((x) => x.wedding_date && x.wedding_date >= today).sort((a, b) => (a.wedding_date! < b.wedding_date! ? -1 : 1))
+      const focus = upcoming[0] ?? byDateDesc.find((x) => x.wedding_date) ?? byDateDesc[0] ?? null
+      const typeKey = focus?.session_type ?? null
+      const typeLabelText = typeKey ? (typeLabels[typeKey] ?? typeLabel(typeKey)) : (ss.length ? 'Session' : null)
+
+      let balance = 0
+      for (const x of ss) {
+        if (x.paid_in_full) continue
+        if (linesBy[x.id]) balance += unpaidBy[x.id] ?? 0
+        else if (invBy[x.id]) balance += invBy[x.id]
+        else if (x.balance) balance += Number(String(x.balance).replace(/[^\d.]/g, '')) || 0
+      }
+
+      const isDelivered = (x: S) => !!x.delivered || !!x.gallery_sent_at
+      const contractUnsigned = ss.some((x) => contractBy[x.id] === 'sent')
+      const questOpen = ss.some((x) => {
+        const t = x.session_type
+        if (!t || !qCount[t] || asksQ[t] === false) return false
+        if (x.status === 'pending' || x.status === 'not_booked') return false
+        return !(answeredBy[x.id] > 0)
+      })
+      const editing = ss.some((x) => !isDelivered(x) && (!!x.shoot_completed_at || (!!x.wedding_date && x.wedding_date < today && x.status !== 'pending' && x.status !== 'not_booked')))
+      const delivered = ss.some(isDelivered)
+
+      let status: { kind: StatusKind; text: string }
+      if (!ss.length) status = { kind: 'none', text: 'No session booked yet' }
+      else if (contractUnsigned) status = { kind: 'contract', text: 'Needs attention: contract unsigned' }
+      else if (questOpen) status = { kind: 'questionnaire', text: 'Needs attention: questionnaire not done' }
+      else if (balance > 0) status = { kind: 'balance', text: 'Balance due $' + Math.round(balance).toLocaleString() }
+      else if (editing) status = { kind: 'editing', text: 'Gallery editing' }
+      else if (delivered) status = { kind: 'delivered', text: 'Gallery delivered' }
+      else status = { kind: 'set', text: 'All set' }
+
+      let cover: string | null = null
+      for (const x of byDateDesc) if (!cover && coverBySession[x.id]) cover = coverBySession[x.id]
+      if (!cover && c.avatar) cover = AVATAR_BASE + c.avatar
+
+      const ct = ctBy[c.key] ?? []
+      const phone = c.phone ?? ct.find((x) => x.phone)?.phone ?? null
+      const email = c.email ?? ct.find((x) => x.email)?.email ?? null
+
+      out[c.key] = {
+        key: c.key,
+        name: c.name,
+        phone,
+        email,
+        next: c.next,
+        last: c.last,
+        typeLabel: typeLabelText,
+        cover,
+        href: focus ? '/sessions/' + focus.id : null,
+        status,
+        balance,
+      }
+    }
+    return out
+  }, [clients, pays, invs, contractBy, qCount, asksQ, answeredBy, coverBySession, typeLabels, ctBy])
+
+  const cardApi = {
+    addNote: (k: string, body: string) => api.addNote(k, { body, remind_on: '' }),
+    toggleNote: (n: Note) => api.toggleNote(n),
+    delNote: (id: string) => api.delNote(id),
+    addContact: (k: string, name: string, v: { phone: string; email: string }) => api.addCt(k, { name, role: 'Client', phone: v.phone, email: v.email }),
+  }
 
   const limit = addDays(todayStr(), 14)
   const reminders = useMemo(() => {
@@ -663,17 +832,22 @@ export default function ClientsPage() {
         {mode === 'leads' ? <LeadsView /> : loading ? (
           <p className="mt-8 text-sm text-ink-soft">Loading…</p>
         ) : clients.length === 0 ? (
-          <section className="mt-8 rounded-2xl border border-line bg-card p-8 text-center">
-            <p className="font-fraunces text-lg font-semibold text-ink">No clients yet</p>
-            <p className="mt-2 text-sm text-ink-soft">Add a client with the button above, or they appear here as you add sessions.</p>
+          <section className="mt-8 rounded-2xl border border-white/75 px-6 py-12 text-center backdrop-blur-xl" style={GLASS}>
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-twilight/10 text-twilight">
+              <svg viewBox="0 0 24 24" className="h-7 w-7" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" /></svg>
+            </div>
+            <p className="mt-4 font-fraunces text-xl font-semibold text-ink">No clients yet</p>
+            <p className="mx-auto mt-2 max-w-md text-sm text-ink-soft">Add a client yourself, or they show up here as soon as you book a session. Each one gets a card with their next shoot, what still needs doing, and one-tap call, text, and email.</p>
+            <button type="button" onClick={() => setAdding(true)} className="mt-5 whitespace-nowrap rounded-xl bg-twilight px-5 py-2.5 text-sm font-medium text-white transition hover:opacity-90">+ Add client</button>
           </section>
         ) : (
           <>
             <div className="mt-6 flex flex-wrap gap-3">
-              <input className={input + ' min-w-[14rem] flex-1'} placeholder="Search clients" value={q} onChange={(e) => setQ(e.target.value)} />
-              <select className={input} value={sort} onChange={(e) => setSort(e.target.value as 'recent' | 'name')}>
+              <input className={input + ' min-w-[14rem] flex-1'} placeholder="Search clients" aria-label="Search clients" value={q} onChange={(e) => setQ(e.target.value)} />
+              <select className={input} aria-label="Sort clients" value={sort} onChange={(e) => setSort(e.target.value as 'recent' | 'next' | 'name')}>
                 <option value="recent">Most recent</option>
-                <option value="name">Name A to Z</option>
+                <option value="next">Next shoot</option>
+                <option value="name">Name A–Z</option>
               </select>
               <div className="flex overflow-hidden rounded-xl border border-white/70 bg-white/60 text-sm">
                 {(['cards', 'list'] as const).map((v) => (
@@ -688,36 +862,12 @@ export default function ClientsPage() {
             {shown.length === 0 && <p className="mt-5 text-sm text-ink-soft">No clients match that search.</p>}
 
             {view === 'cards' ? (
-              <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {shown.map((c) => <ClientCard key={c.key} c={c} fam={famBy[c.key] ?? []} cts={ctBy[c.key] ?? []} notes={noteBy[c.key] ?? []} api={api} />)}
+              <div className="mt-6 grid auto-rows-fr grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {shown.map((c) => cardBy[c.key] && <ClientTile key={c.key} c={cardBy[c.key]} notes={noteBy[c.key] ?? []} cts={ctBy[c.key] ?? []} pop={pop} setPop={setPop} api={cardApi} />)}
               </div>
-            ) : (
-              <div className="mt-5 space-y-3">
-                {shown.map((c) => {
-                  const cn = ctBy[c.key] ?? []
-                  const nn = noteBy[c.key] ?? []
-                  const due = nn.some((n) => isDue(n, limit))
-                  return (
-                    <div key={c.key} className="rounded-2xl border border-white/60 bg-white/50 backdrop-blur-xl">
-                      <button type="button" onClick={() => setOpen(open === c.key ? null : c.key)} className="flex w-full flex-wrap items-center justify-between gap-3 px-5 py-4 text-left">
-                        <span className="min-w-0">
-                          <span className="block truncate font-fraunces text-lg font-semibold text-ink">{c.name}</span>
-                          <span className="block truncate text-xs text-ink-soft">
-                            {cn.length ? cn.map((p) => p.name + (p.role ? ' (' + p.role + ')' : '')).join(' · ') : c.phone || c.email || 'No contact added'}
-                          </span>
-                        </span>
-                        {due && <span className="rounded-full px-2.5 py-1 text-[11px] font-semibold text-white" style={{ background: ROSE }}>Reminder</span>}
-                      </button>
-                      {open === c.key && (
-                        <div className="border-t border-line px-5 py-4">
-                          <ClientDetails c={c} fam={famBy[c.key] ?? []} cts={cn} notes={nn} api={api} />
-                        </div>
-                      )}
-                    </div>
-                  )
-                })}
-              </div>
-            )}
+            ) : shown.length > 0 ? (
+              <ClientTable rows={shown.map((c) => cardBy[c.key]).filter((x): x is CardClient => !!x)} notesBy={noteBy} ctsBy={ctBy} pop={pop} setPop={setPop} api={cardApi} />
+            ) : null}
           </>
         )}
       </main>
