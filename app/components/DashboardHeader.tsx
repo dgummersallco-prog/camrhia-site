@@ -449,7 +449,7 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
   // The 5 daily pillars in the slim top bar.
   const PILLARS: { key: string; href: string; label: string }[] = [
     { key: 'home', href: '/dashboard', label: 'Home' },
-    { key: 'clients', href: '/sessions', label: 'Clients' },
+    { key: 'clients', href: '/clients', label: 'Clients' },
     { key: 'galleries', href: '/galleries', label: 'Galleries' },
     { key: 'money', href: '/payments', label: 'Money' },
     { key: 'website', href: '/website', label: 'Website' },
@@ -462,7 +462,7 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
     if (under(p, '/galleries') || under(p, '/edit') || under(p, '/storage')) return 'galleries'
     if (['/payments', '/proposals', '/invoices', '/expenses', '/goals', '/insights'].some((x) => under(p, x))) return 'money'
     if (['/website', '/domains', '/specials', '/campaigns', '/portfolio'].some((x) => under(p, x)) && !under(p, '/portfolio/packages')) return 'website'
-    if (['/requests', '/sessions', '/clients', '/messages', '/calendar', '/minis'].some((x) => under(p, x))) return 'clients'
+    if (['/requests', '/pipeline', '/sessions', '/clients', '/messages', '/calendar', '/minis'].some((x) => under(p, x))) return 'clients'
     return null
   })()
   const pillarLinks = (compact: boolean) =>

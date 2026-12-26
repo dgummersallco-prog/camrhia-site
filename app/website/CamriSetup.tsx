@@ -162,7 +162,7 @@ function CamriSetupInner({ styles, palettes, typeSets, pages, fam, structure, li
   const layoutDots = layouts.length > 1 ? (
     <div className="flex items-center gap-1.5 px-2 pb-2">
       {layouts.map((k, i) => (
-        <button key={k} type="button" onClick={() => setStartIdx(i)} className={'h-6 w-6 rounded-full text-xs transition ' + (si === i ? 'bg-[#8C6B3F] font-medium text-white' : 'border border-black/15 bg-white text-ink hover:bg-black/5')}>{i + 1}</button>
+        <button key={k} type="button" onClick={() => setStartIdx(i)} className={'h-6 w-6 rounded-full text-xs transition ' + (si === i ? 'bg-twilight font-medium text-white' : 'border border-black/15 bg-white text-ink hover:bg-black/5')}>{i + 1}</button>
       ))}
     </div>
   ) : null
@@ -265,7 +265,7 @@ function CamriSetupInner({ styles, palettes, typeSets, pages, fam, structure, li
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               {[['1', 'Layouts', 'Pick the looks you love'], ['2', 'Build', 'Pick a look for each part'], ['3', 'Arrange', 'See it all and move things around']].map(([n, ttl, d]) => (
                 <div key={n} className="flex flex-col items-center rounded-3xl border border-black/10 bg-gradient-to-b from-white/90 to-white/50 p-8 text-center shadow-[0_10px_40px_-18px_rgba(42,31,36,0.25)] transition hover:-translate-y-0.5">
-                  <span className="flex h-14 w-14 items-center justify-center rounded-full bg-[#8C6B3F] text-xl font-semibold text-white ring-8 ring-[#8C6B3F]/15">{n}</span>
+                  <span className="relative flex h-14 w-14 items-center justify-center"><span aria-hidden className="absolute -inset-2 rounded-full bg-twilight opacity-15" /><span className="relative flex h-14 w-14 items-center justify-center rounded-full bg-twilight text-xl font-semibold text-white">{n}</span></span>
                   <p className="mt-5 font-fraunces text-3xl text-ink">{ttl}</p>
                   <p className="mt-2 text-sm text-ink-soft">{d}</p>
                 </div>
@@ -657,7 +657,7 @@ function Meter({ at, onGo }: { at: number; onGo: (n: number) => void }) {
         const done = n < Math.max(at, METER_REACHED)
         return (
           <button key={n} type="button" onClick={() => onGo(n)} title={t} className={'flex shrink-0 flex-1 cursor-pointer whitespace-nowrap items-center justify-center gap-1.5 rounded-full border px-2 py-1.5 text-xs transition ' + (cur ? 'border-twilight bg-white font-medium text-ink shadow-sm' : done ? 'border-transparent bg-twilight/10 text-ink hover:bg-twilight/20' : 'border-black/10 bg-white/50 text-ink-soft hover:border-twilight hover:bg-white hover:text-ink')}>
-            <span className={'flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ' + (cur || done ? 'bg-[#8C6B3F] text-white' : 'bg-black/10 text-ink-soft')}>{done ? String.fromCharCode(10003) : n + 1}</span>
+            <span className={'flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ' + (cur || done ? 'bg-twilight text-white' : 'bg-black/10 text-ink-soft')}>{done ? String.fromCharCode(10003) : n + 1}</span>
             <span>{t}</span>
           </button>
         )
@@ -718,7 +718,7 @@ function SoFar({ designs, setDesigns, baseKey, baseName, baseNo, onGo, homeFoot 
     return (
       <div className="flex items-center gap-1.5 px-2 pb-2">
         {alts.map((k, i) => (
-          <button key={k} type="button" onClick={() => setDesigns({ ...designs, [field]: k })} className={'h-6 w-6 rounded-full text-xs transition ' + (designs[field] === k ? 'bg-[#8C6B3F] font-medium text-white' : 'border border-black/15 bg-white text-ink hover:border-twilight')}>{i + 1}</button>
+          <button key={k} type="button" onClick={() => setDesigns({ ...designs, [field]: k })} className={'h-6 w-6 rounded-full text-xs transition ' + (designs[field] === k ? 'bg-twilight font-medium text-white' : 'border border-black/15 bg-white text-ink hover:border-twilight')}>{i + 1}</button>
         ))}
       </div>
     )

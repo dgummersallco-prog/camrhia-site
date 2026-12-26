@@ -222,7 +222,7 @@ export default function QuickSetup({ styles, uid, token, previewBase, initialLoo
               return (
                 <li key={n}>
                   <button type="button" onClick={() => { if (k === 1 || look) setStep(k) }} aria-current={cur ? 'step' : undefined} className={'inline-flex items-center gap-2 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-sm font-semibold transition ' + (cur ? 'border-[#8C6B3F] bg-[#FFFCF8] text-[#2A1F24]' : done ? 'border-transparent bg-[#8C6B3F]/10 text-[#2A1F24]' : 'border-[#EADFD6] bg-[#FFFCF8]/60 text-[#2A1F24]/70')}>
-                    <span className={'flex h-5 w-5 items-center justify-center rounded-full text-xs font-semibold ' + (cur || done ? 'bg-[#8C6B3F] text-white' : 'bg-[#EADFD6] text-[#2A1F24]')}>{done ? '✓' : n}</span>
+                    <span className={'flex h-5 w-5 items-center justify-center rounded-full text-xs font-semibold ' + (cur || done ? 'bg-twilight text-white' : 'bg-[#EADFD6] text-[#2A1F24]')}>{done ? '✓' : n}</span>
                     {label}
                   </button>
                 </li>
@@ -293,7 +293,7 @@ export default function QuickSetup({ styles, uid, token, previewBase, initialLoo
                         <button key={p} type="button" onClick={() => togglePhoto(p)} aria-pressed={i >= 0} aria-label={i >= 0 ? 'Remove photo from home page' : 'Use photo on home page'} className={'relative aspect-square overflow-hidden rounded-lg border-2 ' + (i >= 0 ? 'border-[#8C6B3F]' : 'border-transparent')}>
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img src={BASE + p} alt="" className="h-full w-full object-cover" />
-                          {i >= 0 && <span className="absolute left-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-[#8C6B3F] text-xs font-semibold text-white">{i + 1}</span>}
+                          {i >= 0 && <span className="absolute left-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-twilight text-xs font-semibold text-white">{i + 1}</span>}
                         </button>
                       )
                     })}

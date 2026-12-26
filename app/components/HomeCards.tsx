@@ -58,17 +58,17 @@ export default function HomeCards() {
   ]
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {cards.map((c) => (
         <section key={c.title} className="min-w-0 rounded-3xl border border-white/60 bg-white/55 p-5 shadow-sm backdrop-blur">
           <h2 className="font-fraunces text-xl font-semibold text-ink">{c.title}</h2>
           {c.title === 'Templates' && <p className="mt-1 text-xs text-ink-soft">Set up once</p>}
           <div className="mt-2 h-px w-8 bg-brass/60" />
-          <div className="mt-3 space-y-0.5">
+          <div className="mt-3 grid grid-cols-1 gap-x-2 gap-y-0.5 min-[420px]:grid-cols-2">
             {c.links.map(([label, href]) => (
-              <Link key={href} href={href} className="group flex min-h-9 items-center justify-between gap-2 rounded-lg py-1.5 text-sm text-ink-soft transition hover:text-ink">
+              <Link key={href} href={href} className="group flex min-h-9 min-w-0 items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-sm text-ink-soft transition hover:text-ink">
                 <span className="min-w-0">{label}</span>
-                <span className="opacity-0 transition group-hover:opacity-100">→</span>
+                <span className="shrink-0 opacity-0 transition group-hover:opacity-100">→</span>
               </Link>
             ))}
           </div>
