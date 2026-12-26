@@ -36,6 +36,7 @@ const btn = 'whitespace-nowrap rounded-full border border-line bg-white px-3.5 p
 const BADGE: Record<string, string> = {
   draft: 'bg-black/5 text-ink-soft',
   sent: 'bg-brass/20 text-ink',
+  viewed: 'bg-[#8C6B3F]/20 text-ink',
   accepted: 'bg-emerald-100 text-emerald-800',
   expired: 'bg-red-100 text-red-700',
   void: 'bg-black/5 text-ink-soft line-through',
@@ -468,10 +469,10 @@ export default function ProposalsPage() {
                     Copy link
                   </button>
                 )}
-                {(p.status === 'draft' || p.status === 'sent') && (
+                {(p.status === 'draft' || p.status === 'sent' || p.status === 'viewed') && (
                   <button type="button" onClick={() => sendProposal(p.id)} className={btn}>{p.status === 'draft' ? 'Send' : 'Resend'}</button>
                 )}
-                {p.status === 'sent' && (
+                {(p.status === 'sent' || p.status === 'viewed') && (
                   <button type="button" onClick={() => voidProposal(p.id)} className={btn}>Void</button>
                 )}
                 {(p.status === 'draft' || p.status === 'void') && (

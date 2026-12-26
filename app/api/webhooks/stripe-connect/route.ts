@@ -1,5 +1,6 @@
 import Stripe from 'stripe'
 import { createClient } from '@supabase/supabase-js'
+import { deliverGalleryOrderDownloads, orderHasDigitalItems, orderHasPrintItems } from '@/lib/galleryOrderDelivery'
 
 export const dynamic = 'force-dynamic'
 
@@ -25,9 +26,62 @@ export async function POST(request: Request) {
       const session = event.data.object as Stripe.Checkout.Session
       const lineIds = (session.metadata?.payment_schedule_ids ?? session.metadata?.payment_schedule_id ?? '').split(',').filter(Boolean)
       const miniSlotId = session.metadata?.mini_slot_id
+      const galleryOrderId = session.metadata?.gallery_order_id
+
       if (miniSlotId && session.payment_status === 'paid') {
         await supabase.rpc('finalize_mini_slot', { p_slot_id: miniSlotId, p_session_id: session.id })
       }
+
+      if (galleryOrderId && session.payment_status === 'paid') {
+        const piId = typeof session.payment_intent === 'string' ? session.payment_intent : null
+        const { data: paidOrder } = await supabase
+          .from('gallery_orders')
+          .update({
+            status: 'paid',
+            stripe_payment_intent: piId,
+          })
+          .eq('id', galleryOrderId)
+          .eq('status', 'pending')
+          .select('id, owner_id, wedding_id, buyer_name, total_cents, items')
+          .maybeSingle()
+
+        if (paidOrder) {
+          const hasDigital = orderHasDigitalItems(paidOrder.items)
+          const hasPrint = orderHasPrintItems(paidOrder.items)
+          if (hasDigital) {
+            try {
+              const delivery = await deliverGalleryOrderDownloads(supabase, {
+                orderId: paidOrder.id,
+                isResend: false,
+              })
+              if (!delivery.ok && !delivery.notified) {
+                const amt = '$' + Math.round(Number(paidOrder.total_cents) / 100).toLocaleString('en-US')
+                const printNote = hasPrint ? ' Print items also need manual fulfillment.' : ''
+                await supabase.from('notifications').insert({
+                  user_id: paidOrder.owner_id,
+                  type: 'payment',
+                  title: 'Gallery order paid — send downloads',
+                  body: `${paidOrder.buyer_name} paid ${amt}. Automatic download delivery could not run (${delivery.reason || 'error'}).${printNote} Open Gallery orders to resend.`,
+                  wedding_id: paidOrder.wedding_id ?? null,
+                })
+              }
+            } catch (e) {
+              console.error('[stripe-connect webhook] digital delivery error:', e)
+            }
+          } else {
+            const amt = '$' + Math.round(Number(paidOrder.total_cents) / 100).toLocaleString('en-US')
+            const itemCount = Array.isArray(paidOrder.items) ? paidOrder.items.length : 1
+            await supabase.from('notifications').insert({
+              user_id: paidOrder.owner_id,
+              type: 'payment',
+              title: 'Gallery order paid',
+              body: `${paidOrder.buyer_name} paid ${amt} for ${itemCount} item${itemCount === 1 ? '' : 's'}. Open Gallery orders to fulfill.`,
+              wedding_id: paidOrder.wedding_id ?? null,
+            })
+          }
+        }
+      }
+
       for (const lineId of lineIds) {
         if (session.payment_status !== 'paid') continue
         const piId = typeof session.payment_intent === 'string' ? session.payment_intent : null
@@ -48,7 +102,6 @@ export async function POST(request: Request) {
         if (paidLine) {
           const amt = '$' + Number(paidLine.amount).toFixed(2)
 
-          // Photographer: payment received
           await supabase.from('notifications').insert({
             user_id: paidLine.owner_id,
             type: 'payment',
@@ -57,7 +110,6 @@ export async function POST(request: Request) {
             wedding_id: paidLine.wedding_id,
           })
 
-          // Receipt link (best effort)
           let receiptUrl: string | null = null
           try {
             if (piId) {
@@ -76,7 +128,6 @@ export async function POST(request: Request) {
             .eq('id', paidLine.wedding_id)
             .maybeSingle()
 
-          // Client: payment confirmed
           if (wed?.couple_user_id) {
             await supabase.from('notifications').insert({
               user_id: wed.couple_user_id,
@@ -87,7 +138,6 @@ export async function POST(request: Request) {
             })
           }
 
-          // Photographer: paid in full
           const { count } = await supabase
             .from('payment_schedule')
             .select('id', { count: 'exact', head: true })
@@ -121,7 +171,7 @@ export async function POST(request: Request) {
             user_id: line.owner_id,
             type: 'payment',
             title: 'Payment disputed',
-            body: 'The cardholder\'s bank opened a dispute on $' + Number(line.amount).toFixed(2) + ' (' + line.label + '). We\'ll follow up by email.',
+            body: "The cardholder's bank opened a dispute on $" + Number(line.amount).toFixed(2) + ' (' + line.label + "). We'll follow up by email.",
             wedding_id: line.wedding_id,
           })
         }

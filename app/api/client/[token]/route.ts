@@ -1,4 +1,7 @@
 import { adminDb, stripeClient, cardPaymentsEnabled } from '@/lib/stripeServer'
+import { defaultPrepGuide } from '@/lib/workflowDefaults'
+import { isMissingSchemaError } from '@/lib/workflowEngine'
+import { signMap } from '@/lib/galleryServer'
 
 export const dynamic = 'force-dynamic'
 
@@ -10,7 +13,7 @@ async function lookup(token: string) {
   if (!UUID.test(token)) return { db, w: null as any }
   const { data } = await db
     .from('weddings')
-    .select('id, owner_id, names, wedding_date, session_type, package_name, status, client_email, ask_questions, ask_contract, ask_payment, gallery_url, gallery_password, delivered')
+    .select('id, owner_id, names, wedding_date, session_start_time, city, state, session_type, package_name, status, client_email, ask_questions, ask_contract, ask_payment, gallery_url, gallery_password, gallery_expires_at, delivered')
     .eq('client_token', token)
     .maybeSingle()
   return { db, w: data as any }
@@ -23,7 +26,7 @@ export async function GET(_req: Request, ctx: Ctx) {
   const { db, w } = await lookup(token)
   if (!w) return notFound()
 
-  const [prof, con, qs, ans, pays] = await Promise.all([
+  const [prof, con, qs, ans, pays, invR] = await Promise.all([
     db.from('profiles').select('studio_name, display_name, stripe_connect_id').eq('id', w.owner_id).maybeSingle(),
     db.from('contracts')
       .select('id, status, body, sent_at, signed_at, signer_name, signature_style, photographer_signature_name, photographer_signed_at, photographer_signature_style')
@@ -36,7 +39,54 @@ export async function GET(_req: Request, ctx: Ctx) {
     db.from('payment_schedule')
       .select('id, label, amount, status, due_date, sort_order')
       .eq('wedding_id', w.id).order('sort_order', { ascending: true }),
+    db.from('invoices')
+      .select('id, number, title, total, status, due_date, token')
+      .eq('wedding_id', w.id).neq('status', 'draft').neq('status', 'void')
+      .order('number', { ascending: false }),
   ])
+
+  // Optional prep guide (graceful before migration)
+  let customPrepGuide: string | null = null
+  try {
+    const { data: pg, error: pgErr } = await db.from('weddings').select('prep_guide').eq('id', w.id).maybeSingle()
+    if (!pgErr) customPrepGuide = (pg as any)?.prep_guide ?? null
+  } catch { /* optional column */ }
+
+  // Optional sneak peek photos (graceful before migration)
+  let sneakPeek: { title: string; galleryUrl: string | null; sentAt: string; photos: { id: string; url: string }[] } | null = null
+  try {
+    const { data: gRow, error: gErr } = await db
+      .from('galleries')
+      .select('id, title, token, sneak_peek_photo_ids, sneak_peek_sent_at')
+      .eq('session_id', w.id)
+      .not('sneak_peek_sent_at', 'is', null)
+      .order('sneak_peek_sent_at', { ascending: false })
+      .limit(1)
+      .maybeSingle()
+    if (!gErr && gRow && Array.isArray((gRow as any).sneak_peek_photo_ids) && (gRow as any).sneak_peek_photo_ids.length > 0) {
+      const ids = (gRow as any).sneak_peek_photo_ids.map(String).slice(0, 10)
+      const { data: phRows } = await db
+        .from('gallery_photos')
+        .select('id, web_path, thumb_path')
+        .eq('gallery_id', gRow.id)
+        .in('id', ids)
+      const paths = ((phRows ?? []) as any[]).map((x) => x.web_path || x.thumb_path).filter(Boolean)
+      const urlMap = paths.length ? await signMap(db, paths, 6 * 3600) : {}
+      const photos = ((phRows ?? []) as any[])
+        .map((x) => ({ id: x.id, url: urlMap[x.web_path || x.thumb_path] || '' }))
+        .filter((x) => !!x.url)
+      if (photos.length) {
+        sneakPeek = {
+          title: gRow.title,
+          galleryUrl: w.delivered && w.gallery_url ? w.gallery_url : null,
+          sentAt: (gRow as any).sneak_peek_sent_at,
+          photos,
+        }
+      }
+    }
+  } catch (e) {
+    if (!isMissingSchemaError(e)) console.error('client sneak peek error', e)
+  }
 
   const payments: any[] = (pays.data ?? []) as any[]
   if (w.status === 'pending' && payments.some((p) => p.sort_order === 0 && p.status === 'paid')) {
@@ -51,19 +101,27 @@ export async function GET(_req: Request, ctx: Ctx) {
   const c: any = con.data
   const contract = c && w.ask_contract !== false && (c.status === 'sent' || c.status === 'signed') ? c : null
   const canPay = !!p?.stripe_connect_id && (await cardPaymentsEnabled())
+  const location = [w.city, w.state].filter(Boolean).join(', ') || null
 
   return Response.json({
     studio: p?.studio_name || p?.display_name || 'Your photographer',
     clientName: w.names ?? '',
     sessionType: w.session_type ?? '',
     clientEmail: w.client_email ?? '',
-    gallery: w.delivered && w.gallery_url ? { url: w.gallery_url, password: w.gallery_password ?? null } : null,
+    location,
+    startTime: w.session_start_time ?? null,
+    prepGuide: customPrepGuide || defaultPrepGuide(w.session_type),
+    sneakPeek,
+    gallery: w.delivered && w.gallery_url
+      ? { url: w.gallery_url, password: w.gallery_password ?? null, expiresAt: w.gallery_expires_at ?? null }
+      : null,
     date: w.wedding_date ?? null,
     packageName: w.package_name ?? null,
     contract,
     questions: w.ask_questions === false ? [] : (qs.data ?? []),
     answers,
     payments: w.ask_payment === false ? [] : payments,
+    invoices: (invR.error ? [] : (invR.data ?? [])) as any[],
     canPay,
   })
 }

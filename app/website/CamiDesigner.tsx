@@ -1647,7 +1647,7 @@ function applyQuickPatch(n: Prof, pt: QuickPatch) {
         <p className="px-5 pb-3 pt-5 font-fraunces text-2xl font-semibold text-ink max-md:pt-4 md:pt-6">Design your website</p>
         <div className="flex gap-2 px-5 pb-4">
           <button type="button" aria-label="Back to dashboard" onClick={() => router.push('/dashboard')} className="whitespace-nowrap rounded-full border border-black/15 bg-white px-4 py-2 text-sm font-medium text-ink transition hover:border-twilight">← Dashboard</button>
-          <button type="button" onClick={() => { setFullWalk(true); setSetupFinished(false) }} className="whitespace-nowrap rounded-full border border-black/15 bg-white px-4 py-2 text-sm font-medium text-ink transition hover:border-twilight">← Walkthrough</button>
+          <button type="button" onClick={() => { setFullWalk(true); setReview(true); setSetupFinished(false) }} className="whitespace-nowrap rounded-full border border-black/15 bg-white px-4 py-2 text-sm font-medium text-ink transition hover:border-twilight">← Walkthrough</button>
         </div>
         {err && <p className="mx-5 mt-3 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{err}</p>}
 

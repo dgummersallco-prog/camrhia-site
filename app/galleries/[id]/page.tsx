@@ -1,6 +1,7 @@
 'use client'
 
 import GalleryDesigner from './GalleryDesigner'
+import { SalesExtrasPanel } from './SalesExtrasPanel'
 import type { GalleryDesign } from '@/lib/galleryDesign'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -140,7 +141,7 @@ export default function GalleryManagePage() {
   const [uploads, setUploads] = useState<UploadItem[]>([])
   const [designOpen, setDesignOpen] = useState(false)
   const [dTab, setDTab] = useState<'layout' | 'cover'>('layout')
-  const [sTab, setSTab] = useState<'general' | 'privacy' | 'download' | 'favorites'>('general')
+  const [sTab, setSTab] = useState<'general' | 'privacy' | 'download' | 'favorites' | 'sales'>('general')
   useEffect(() => {
     const q = new URLSearchParams(window.location.search)
     if (q.get('design')) setDesignOpen(true)
@@ -1561,6 +1562,7 @@ export default function GalleryManagePage() {
                   ['privacy', 'Privacy', gallery.pin_hash ? 'ON' : ''],
                   ['download', 'Download', gallery.allow_downloads ? 'ON' : ''],
                   ['favorites', 'Favorites', gs.favorites === false ? '' : 'ON'],
+                  ['sales', 'Sneak peek & Store', ''],
                 ] as const).map(([k, l, b]) => (
                   <button key={k} type="button" onClick={() => setSTab(k)} className={'flex items-center justify-between rounded-xl px-4 py-2.5 text-left text-sm transition ' + (sTab === k ? 'bg-twilight/10 font-medium text-ink' : 'text-ink-soft hover:bg-white/70 hover:text-ink')}>
                     {l}
@@ -1915,6 +1917,14 @@ export default function GalleryManagePage() {
                 <SwitchRow title="High resolution" hint="Offer full-size downloads." on={gs.dlHigh !== false} onChange={(v) => setGs({ dlHigh: v })} />
                 <SwitchRow title="Web size" hint="Offer smaller downloads for sharing online." on={gs.dlWeb !== false} onChange={(v) => setGs({ dlWeb: v })} />
               </>
+            )}
+            {sTab === 'sales' && (
+              <SalesExtrasPanel
+                galleryId={gallery.id}
+                expiresAt={gallery.expires_at}
+                photos={photos}
+                thumbs={thumbs}
+              />
             )}
             {sTab === 'favorites' && (
               <>

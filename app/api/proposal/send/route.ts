@@ -18,10 +18,21 @@ export async function POST(req: Request) {
     if (!p || p.owner_id !== uid) return Response.json({ error: 'Not found.' }, { status: 404 })
     if (p.status === 'void') return Response.json({ error: 'This proposal is void.' }, { status: 400 })
 
+    const nowIso = new Date().toISOString()
     await db
       .from('proposals')
-      .update({ status: p.status === 'draft' ? 'sent' : p.status, sent_at: new Date().toISOString() })
+      .update({ status: p.status === 'draft' ? 'sent' : p.status, sent_at: nowIso })
       .eq('id', id)
+
+    // Move session pipeline stage safely
+    try {
+      await db
+        .from('weddings')
+        .update({ pipeline_stage: 'proposal_sent' })
+        .eq('id', p.wedding_id)
+        .or('pipeline_stage.is.null,pipeline_stage.eq.new')
+      await db.from('weddings').update({ first_response_at: nowIso }).eq('id', p.wedding_id).is('first_response_at', null)
+    } catch { /* optional columns */ }
 
     const [wR, profR] = await Promise.all([
       db.from('weddings').select('names, client_email').eq('id', p.wedding_id).maybeSingle(),
@@ -48,6 +59,7 @@ export async function POST(req: Request) {
       subjectOverride: 'Proposal #' + p.number + ' from ' + studio,
       linkOverride: 'https://camrhia.com/proposal/' + p.token,
       buttonOverride: 'View proposal',
+      includePortalFooter: true,
     })
     return Response.json({ ok: true, emailed: res.sent, reason: res.reason ?? null })
   } catch (err: unknown) {

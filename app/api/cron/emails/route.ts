@@ -1,5 +1,6 @@
 import { adminDb } from '@/lib/stripeServer'
 import { sendClientEmail } from '@/lib/sendClientEmail'
+import { loadWorkflowStepsByWedding, markWorkflowStepSkippedIfPending } from '@/lib/workflowEngine'
 
 export const dynamic = 'force-dynamic'
 
@@ -35,8 +36,28 @@ async function run(req: Request) {
     .lte('booking_email_sent_at', new Date(now - 2 * DAY).toISOString())
     .gte('booking_email_sent_at', new Date(now - 14 * DAY).toISOString())
     .limit(200)
+  const { data: doneRows } = await db
+    .from('weddings')
+    .select('id')
+    .not('client_email', 'is', null)
+    .is('canceled_at', null)
+    .not('shoot_completed_at', 'is', null)
+    .is('shoot_done_email_sent_at', null)
+    .or('delivered.is.null,delivered.eq.false')
+    .limit(100)
+
   const rem: any[] = (remRows ?? []) as any[]
   const nud: any[] = (nudgeRows ?? []) as any[]
+  const done: any[] = (doneRows ?? []) as any[]
+
+  // Gracefully check workflow ownership (returns empty map before phase-workflows.sql is run)
+  const allSessionIds = Array.from(new Set([...rem, ...nud, ...done].map((r) => r.id as string)))
+  const wfByWedding = await loadWorkflowStepsByWedding(db, allSessionIds, [
+    'reminder_7d',
+    'reminder_1d',
+    'thank_you',
+    'questionnaire',
+  ])
 
   const owners = Array.from(new Set([...rem, ...nud].map((r) => r.owner_id as string)))
   const tpl: Record<string, { enabled: boolean; days: number | null }> = {}
@@ -46,6 +67,12 @@ async function run(req: Request) {
   }
 
   for (const w of rem) {
+    const steps = wfByWedding.get(w.id)
+    // Workflow owns pre-session reminders when workflow_runs has reminder steps for this session
+    if (steps?.has('reminder_7d') || steps?.has('reminder_1d')) {
+      out.skipped++
+      continue
+    }
     const t = tpl[w.owner_id + ':reminder']
     if (t && !t.enabled) continue
     const days = t?.days ?? 7
@@ -56,6 +83,7 @@ async function run(req: Request) {
       const r = await sendClientEmail({ weddingId: w.id, key: 'reminder' })
       if (r.sent) {
         await db.from('weddings').update({ reminder_sent_at: new Date().toISOString() }).eq('id', w.id)
+        await markWorkflowStepSkippedIfPending(db, w.id, 'reminder_7d', 'Already sent by session reminder email')
         out.reminders++
       } else out.skipped++
     } catch (e) {
@@ -68,6 +96,7 @@ async function run(req: Request) {
   const hasContract = new Set<string>()
   const signed = new Set<string>()
   const owes = new Set<string>()
+  const openProposal = new Set<string>()
   if (ids.length) {
     const { data: cs } = await db.from('contracts').select('wedding_id, status').in('wedding_id', ids)
     for (const c of (cs ?? []) as any[]) {
@@ -76,14 +105,33 @@ async function run(req: Request) {
     }
     const { data: ps } = await db.from('payment_schedule').select('wedding_id, amount, status').in('wedding_id', ids).eq('sort_order', 0)
     for (const p of (ps ?? []) as any[]) if (Number(p.amount) > 0 && p.status !== 'paid') owes.add(p.wedding_id)
+    // Skip nudge when an open proposal is being followed up by the pipeline
+    try {
+      const { data: ops } = await db.from('proposals').select('wedding_id').in('wedding_id', ids).in('status', ['sent', 'viewed'])
+      for (const op of (ops ?? []) as any[]) if (op.wedding_id) openProposal.add(op.wedding_id)
+    } catch { /* graceful */ }
   }
   for (const w of nud) {
+    if (openProposal.has(w.id)) {
+      out.skipped++
+      continue
+    }
+    const qStep = wfByWedding.get(w.id)?.get('questionnaire')
+    // Avoid sending nudge right after the automated questionnaire email
+    if (qStep?.sent_at && Date.parse(qStep.sent_at) > now - DAY) {
+      out.skipped++
+      continue
+    }
     const t = tpl[w.owner_id + ':nudge']
     if (t && !t.enabled) continue
     const unfinished = owes.has(w.id) || (hasContract.has(w.id) && !signed.has(w.id))
     if (!unfinished) continue
     try {
-      const r = await sendClientEmail({ weddingId: w.id, key: 'nudge' })
+      const r = await sendClientEmail({
+        weddingId: w.id,
+        key: 'nudge',
+        dropQuestionnaireFromNudge: !!qStep,
+      })
       if (r.sent) {
         await db.from('weddings').update({ nudge_sent_at: new Date().toISOString() }).eq('id', w.id)
         out.nudges++
@@ -94,21 +142,20 @@ async function run(req: Request) {
     }
   }
 
-  const { data: doneRows } = await db
-    .from('weddings')
-    .select('id')
-    .not('client_email', 'is', null)
-    .is('canceled_at', null)
-    .not('shoot_completed_at', 'is', null)
-    .is('shoot_done_email_sent_at', null)
-    .or('delivered.is.null,delivered.eq.false')
-    .limit(100)
-  for (const w of (doneRows ?? []) as any[]) {
+  for (const w of done) {
+    // Workflow owns post-shoot thank-you when workflow_runs has thank_you for this session
+    if (wfByWedding.get(w.id)?.has('thank_you')) {
+      out.skipped++
+      continue
+    }
     try {
       const r = await sendClientEmail({ weddingId: w.id, key: 'shoot_done' })
       if (r.sent || r.reason === 'turned off') {
         await db.from('weddings').update({ shoot_done_email_sent_at: new Date().toISOString() }).eq('id', w.id)
-        if (r.sent) out.shootDone++
+        if (r.sent) {
+          await markWorkflowStepSkippedIfPending(db, w.id, 'thank_you', 'Already sent by shoot complete email')
+          out.shootDone++
+        }
       } else out.skipped++
     } catch (e) {
       console.error('shoot done failed', e)

@@ -4,6 +4,8 @@ import { useId as fxUseId } from 'react'
 import { createPortal } from 'react-dom'
 import { Fragment, useLayoutEffect, type CSSProperties, type ReactElement, type ReactNode } from 'react'
 import ReviewCard from './ReviewCard'
+import { ShopDrawer } from './ShopDrawer'
+import { expiryUrgencyText, type StoreItem } from '@/lib/galleryStore'
 import { resolveDesign, type GalleryDesign, elCss } from '@/lib/galleryDesign'
 import { FONT_OPTIONS } from '@/lib/siteTheme'
 
@@ -12,7 +14,7 @@ import { supabase } from '@/lib/supabase'
 import { useParams } from 'next/navigation'
 
 type Photo = { id: string; filename: string | null; width: number | null; height: number | null; thumb: string | null; web: string | null; tags?: string[] }
-type Data = { title: string; allowDownloads: boolean; coverId: string | null; access: string; favorites: string[]; photos: Photo[]; design?: GalleryDesign | null }
+type Data = { title: string; allowDownloads: boolean; expiresAt?: string | null; storeEnabled?: boolean; storeItems?: StoreItem[]; canPay?: boolean; coverId: string | null; access: string; favorites: string[]; photos: Photo[]; design?: GalleryDesign | null }
 type Phase = 'loading' | 'pin' | 'ready' | 'missing' | 'expired'
 type ZipFile = { id: string; name: string; size: number | null; url: string }
 type Brand = { name: string | null; accent: string | null }
@@ -87,6 +89,7 @@ export default function GalleryViewPage() {
   const [busy, setBusy] = useState(false)
   const [favs, setFavs] = useState<Set<string>>(new Set())
   const [onlyFavs, setOnlyFavs] = useState(false)
+  const [shopOpen, setShopOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [openIndex, setOpenIndex] = useState<number | null>(null)
   const [playing, setPlaying] = useState(false)
@@ -2054,6 +2057,11 @@ coverSub ? bx('brand', { x: 450.5, y: 433.8, fs: 7.9, maxW: 147, track: 0.77, te
           {slideOn && list.length > 1 && (
             <button onClick={() => { setPlaying(true); setOpenIndex(0) }} className="rounded-full px-4 py-1.5 transition" style={pill(false)}>Slideshow</button>
           )}
+          {data.storeEnabled && (data.storeItems?.length ?? 0) > 0 && (
+            <button type="button" onClick={() => setShopOpen(true)} className="whitespace-nowrap rounded-full bg-[#8C6B3F] px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-[#7A5C34]">
+              Order prints
+            </button>
+          )}
           {selectBtn()}
           <button data-gk="all" onClick={() => setOnlyFavs(false)} className="rounded-full px-4 py-1.5 transition" style={pill(!onlyFavs)}>All</button>
           {favsOn && (<button data-gk="favs" onClick={() => setOnlyFavs(true)} className="flex items-center gap-1.5 rounded-full px-4 py-1.5 transition" style={pill(onlyFavs)}>
@@ -2062,6 +2070,15 @@ coverSub ? bx('brand', { x: 450.5, y: 433.8, fs: 7.9, maxW: 147, track: 0.77, te
         </div>
       </div>
 
+      {(() => {
+        const exp = expiryUrgencyText(data.expiresAt)
+        if (!exp || !exp.urgent) return null
+        return (
+          <div className="mx-3 mt-3 rounded-xl border border-[#8C6B3F]/40 bg-[#FFFCF8] px-4 py-2.5 text-center text-sm font-medium text-[#2A1F24] sm:mx-6">
+            {exp.label}
+          </div>
+        )
+      })()}
       {selectBar()}
       {zip.busy && zip.total > 0 && (
         <p className="px-6 pt-3 text-center text-sm" style={{ color: pal.soft }}>Keep this tab open until your download finishes.</p>
@@ -2092,6 +2109,15 @@ coverSub ? bx('brand', { x: 450.5, y: 433.8, fs: 7.9, maxW: 147, track: 0.77, te
         </div>
       )}
 
+      <ShopDrawer
+        open={shopOpen}
+        onClose={() => setShopOpen(false)}
+        access={data.access}
+        items={data.storeItems ?? []}
+        canPay={!!data.canPay}
+        selectedPhotoId={current?.id ?? null}
+        studio={brand?.name ?? null}
+      />
       <footer data-gk="footer" className="py-10 text-center text-xs" style={{ color: pal.soft }}>{brand?.name ? `${brand.name} · ` : ''}Delivered with Camrhia</footer>
 
       {current && openIndex !== null && (

@@ -11,6 +11,7 @@ import { DashboardHeader } from '@/app/components/DashboardHeader'
 import { ContractPanel } from './ContractPanel'
 import { PaymentsPanel } from './PaymentsPanel'
 import { QuestionnairePanel } from './QuestionnairePanel'
+import { WorkflowPanel } from './WorkflowPanel'
 import { DateInput } from '@/app/components/DateInput'
 
 type Wedding = Record<string, any>
@@ -600,6 +601,7 @@ export default function SessionDetailPage() {
                     <ContractPanel weddingId={id} w={wr} onChanged={load} />
                     <QuestionnairePanel weddingId={id} />
                     <PaymentsPanel weddingId={id} w={wr} />
+                    <WorkflowPanel weddingId={id} />
                         <section id="galleries" className={card}>
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <p className="font-fraunces text-xl font-semibold text-ink">Galleries</p>

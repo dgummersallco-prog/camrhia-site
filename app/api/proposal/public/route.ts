@@ -14,9 +14,33 @@ export async function POST(req: Request) {
     if (!p || p.status === 'draft') return Response.json({ error: 'Not found' }, { status: 404 })
 
     let status = p.status
-    if (status === 'sent' && p.expires_at) {
+    if ((status === 'sent' || status === 'viewed') && p.expires_at) {
       const exp = new Date(p.expires_at + 'T23:59:59Z')
       if (exp.getTime() < Date.now()) status = 'expired'
+    }
+
+    // Track proposal view (degrades gracefully before phase-workflows.sql is run)
+    if (b.track !== false && status !== 'expired' && status !== 'void') {
+      try {
+        const nowIso = new Date().toISOString()
+        const nextCount = (Number(p.view_count) || 0) + 1
+        const patch: Record<string, any> = {
+          view_count: nextCount,
+          ...(p.viewed_at ? {} : { viewed_at: nowIso }),
+          ...(p.status === 'sent' ? { status: 'viewed' } : {}),
+        }
+        const { error: upErr } = await db.from('proposals').update(patch).eq('id', p.id)
+        if (!upErr && p.status === 'sent') status = 'viewed'
+        if (!upErr && p.status === 'sent') {
+          await db
+            .from('weddings')
+            .update({ pipeline_stage: 'viewed' })
+            .eq('id', p.wedding_id)
+            .or('pipeline_stage.is.null,pipeline_stage.eq.new,pipeline_stage.eq.proposal_sent')
+        }
+      } catch {
+        // optional tracking columns not migrated yet
+      }
     }
 
     const [wR, profR, invR] = await Promise.all([

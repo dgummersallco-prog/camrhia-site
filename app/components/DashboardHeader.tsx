@@ -10,7 +10,7 @@ import { fetchUnreadCount } from '@/lib/unreadMessages'
 import { DASH_BG_KEY, applyDashBg } from '@/lib/dashBg'
 import DashScenes from '@/app/components/DashScenes'
 
-type Tab = 'dashboard' | 'messages' | 'sessions' | 'contracts' | 'payments' | 'calendar' | 'storage' | 'galleries' | 'portfolio' | 'website' | 'reminders' | 'billing' | 'settings' | 'team' | 'clients' | 'edit' | 'insights' | 'minis' | 'help' | 'packages' | 'questionnaires' | 'specials' | 'domains' | 'goals' | 'emails' | 'requests' | 'campaigns'
+type Tab = 'dashboard' | 'messages' | 'sessions' | 'contracts' | 'payments' | 'calendar' | 'storage' | 'galleries' | 'portfolio' | 'website' | 'reminders' | 'billing' | 'settings' | 'team' | 'clients' | 'edit' | 'insights' | 'minis' | 'help' | 'packages' | 'questionnaires' | 'specials' | 'domains' | 'goals' | 'emails' | 'requests' | 'campaigns' | 'pipeline' | 'workflows' | 'rebooking'
 
 const ICONS: Record<string, string> = {
   requests: 'M22 12h-6l-2 3h-4l-2-3H2M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z',
@@ -45,6 +45,9 @@ const ICONS: Record<string, string> = {
   proposals: 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z M14 3v5h5 M9 12h6 M9 16h3',
   expenses: 'M6 3h12v18l-3-2-3 2-3-2-3 2z M9 8h6 M9 12h6 M9 16h3',
   reviews: 'M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z',
+  pipeline: 'M3 5h5v14H3z M10 5h5v9h-5z M17 5h4v6h-4z',
+  workflows: 'M6 4v16 M6 8h7a3 3 0 0 1 0 6H6 M17 14h2 M19 14l-2-2 M19 14l-2 2',
+  rebooking: 'M3 12a9 9 0 1 0 3-6.7L3 8 M3 3v5h5',
 }
 
 type NavEntry = { tab: string; href: string; label: string }
@@ -59,6 +62,7 @@ const COVERS: Record<string, string[]> = {
 const ITEMS: { tab: Tab | 'affiliate'; href: string; label: string }[] = [
   { tab: 'dashboard', href: '/dashboard', label: 'Home' },
   { tab: 'requests', href: '/requests', label: 'Booking requests' },
+  { tab: 'pipeline', href: '/pipeline', label: 'Pipeline' },
   { tab: 'clients', href: '/clients', label: 'Clients' },
   { tab: 'galleries', href: '/galleries', label: 'Galleries' },
   { tab: 'edit', href: '/edit', label: 'Editing room' },
@@ -68,6 +72,7 @@ const ITEMS: { tab: Tab | 'affiliate'; href: string; label: string }[] = [
   { tab: 'sessions', href: '/sessions', label: 'Sessions' },
   { tab: 'contracts', href: '/contracts', label: 'Contracts' },
   { tab: 'emails', href: '/emails', label: 'Booking emails' },
+  { tab: 'workflows', href: '/workflows', label: 'Workflows' },
   { tab: 'reminders', href: '/reminders', label: 'App notifications' },
   { tab: 'payments', href: '/payments', label: 'Money' },
   { tab: 'insights', href: '/insights', label: 'Insights' },
@@ -79,6 +84,7 @@ const ITEMS: { tab: Tab | 'affiliate'; href: string; label: string }[] = [
   { tab: 'domains', href: '/domains', label: 'Domains' },
   { tab: 'specials', href: '/specials', label: 'Ad specials' },
   { tab: 'campaigns', href: '/campaigns', label: 'Email campaigns' },
+  { tab: 'rebooking', href: '/rebooking', label: 'Rebooking' },
   { tab: 'billing', href: '/billing', label: 'Billing' },
   { tab: 'settings', href: '/settings', label: 'Settings' },
   { tab: 'help', href: '/help', label: 'Help' },
@@ -368,7 +374,7 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
   const byTab = (t: string): NavEntry => ITEMS.find((i) => i.tab === t)!
   const GROUPS: NavGroup[] = [
     { label: null, entries: [byTab('dashboard')] },
-    { label: 'Clients & Bookings', entries: [byTab('requests'), byTab('sessions'), byTab('clients'), byTab('messages'), byTab('calendar'), byTab('minis')] },
+    { label: 'Clients & Bookings', entries: [byTab('requests'), byTab('pipeline'), byTab('sessions'), byTab('clients'), byTab('messages'), byTab('calendar'), byTab('minis')] },
     { label: 'Galleries & Edit', entries: [byTab('galleries'), byTab('edit')] },
     {
       label: 'Money',
@@ -383,11 +389,11 @@ function DashboardHeaderInner({ active, hideNav }: { active: Tab; hideNav?: bool
     },
     {
       label: 'Website & Marketing',
-      entries: [byTab('website'), byTab('domains'), byTab('specials'), byTab('campaigns'), { tab: 'reviews', href: '/galleries/reviews', label: 'Reviews' }, { tab: 'website', href: '/website/search', label: 'SEO' }],
+      entries: [byTab('website'), byTab('domains'), byTab('specials'), byTab('campaigns'), byTab('rebooking'), { tab: 'reviews', href: '/galleries/reviews', label: 'Reviews' }, { tab: 'website', href: '/website/search', label: 'SEO' }],
     },
     {
       label: 'Templates',
-      entries: [byTab('packages'), byTab('contracts'), byTab('questionnaires'), byTab('emails')],
+      entries: [byTab('packages'), byTab('contracts'), byTab('questionnaires'), byTab('emails'), byTab('workflows')],
     },
     {
       label: 'Studio & Settings',

@@ -30,20 +30,20 @@ export default function HomeCards() {
   const cards: Card[] = [
     {
       title: 'Clients & Bookings',
-      links: [['Booking requests', '/requests'], ['Sessions', '/sessions'], ['Clients', '/clients'], ['Messages', '/messages'], ['Calendar', '/calendar'], ['Mini-sessions', '/minis']],
+      links: [['Booking requests', '/requests'], ['Pipeline', '/pipeline'], ['Sessions', '/sessions'], ['Clients', '/clients'], ['Messages', '/messages'], ['Calendar', '/calendar'], ['Mini-sessions', '/minis']],
     },
-    { title: 'Galleries & Edit', links: [['Galleries', '/galleries'], ['Editing room', '/edit']] },
+    { title: 'Galleries & Edit', links: [['Galleries', '/galleries'], ['Orders', '/galleries/orders'], ['Editing room', '/edit']] },
     {
       title: 'Money',
       links: [['Overview', '/payments'], ['Proposals', '/proposals'], ['Invoices', '/invoices'], ['Expenses & Mileage', '/expenses'], ['Goal setter', '/goals'], ['Insights', '/insights']],
     },
     {
       title: 'Website & Marketing',
-      links: [['Website', '/website'], ['Domains', '/domains'], ['Ad specials', '/specials'], ['Email campaigns', '/campaigns'], ['Reviews', '/galleries/reviews'], ['SEO', '/website/search']],
+      links: [['Website', '/website'], ['Domains', '/domains'], ['Ad specials', '/specials'], ['Email campaigns', '/campaigns'], ['Rebooking', '/rebooking'], ['Reviews', '/galleries/reviews'], ['SEO', '/website/search']],
     },
     {
       title: 'Templates',
-      links: [['Packages', '/portfolio/packages'], ['Contracts', '/contracts'], ['Questionnaires', '/questionnaires'], ['Booking emails', '/emails']],
+      links: [['Packages', '/portfolio/packages'], ['Contracts', '/contracts'], ['Questionnaires', '/questionnaires'], ['Booking emails', '/emails'], ['Workflows', '/workflows']],
     },
     {
       title: 'Studio & Settings',

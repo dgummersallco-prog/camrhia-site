@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server'
 import { admin, isLive, signAccess, signMap, verifyAccess } from '@/lib/galleryServer'
 import { isVisible } from '@/lib/galleryAudience'
+import { DEFAULT_STORE_ITEMS, normalizeStoreItems } from '@/lib/galleryStore'
+import { cardPaymentsEnabled } from '@/lib/stripeServer'
 
 export const dynamic = 'force-dynamic'
 
@@ -177,10 +179,42 @@ export async function POST(req: Request) {
     if (v && typeof v === 'object') tagMap = v as Record<string, string[]>
   } catch { /* tags are optional */ }
 
+  let storeEnabled = false
+  let storeItems = DEFAULT_STORE_ITEMS
+  let sneakPeekIds: string[] = []
+  let canPay = false
+  try {
+    const { data: gx, error: gxErr } = await sb
+      .from('galleries')
+      .select('store_enabled, store_prices, sneak_peek_photo_ids')
+      .eq('id', g.id)
+      .maybeSingle()
+    if (!gxErr && gx) {
+      storeEnabled = !!(gx as any).store_enabled
+      if ((gx as any).store_prices) storeItems = normalizeStoreItems((gx as any).store_prices)
+      else if (storeEnabled) {
+        const { data: pl } = await sb.from('gallery_price_lists').select('items').eq('owner_id', g.owner_id).maybeSingle()
+        if (pl?.items) storeItems = normalizeStoreItems(pl.items)
+      }
+      if (Array.isArray((gx as any).sneak_peek_photo_ids)) {
+        sneakPeekIds = (gx as any).sneak_peek_photo_ids.map(String)
+      }
+    }
+    if (storeEnabled) {
+      const { data: op } = await sb.from('profiles').select('stripe_connect_id').eq('id', g.owner_id).maybeSingle()
+      canPay = !!(op as any)?.stripe_connect_id && (await cardPaymentsEnabled().catch(() => false))
+    }
+  } catch { /* optional store columns */ }
+
   return NextResponse.json({
     title: g.title,
     brand,
     allowDownloads: g.allow_downloads,
+    expiresAt: g.expires_at ?? null,
+    storeEnabled,
+    storeItems: storeEnabled ? storeItems.filter((i) => i.enabled) : [],
+    canPay,
+    sneakPeekIds,
     coverId: g.cover_photo_id,
     design: g.design ?? null,
     access: signAccess(g.id),

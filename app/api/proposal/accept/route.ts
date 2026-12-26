@@ -1,4 +1,5 @@
 import { adminDb } from '@/lib/stripeServer'
+import { scheduleSessionWorkflow } from '@/lib/workflowEngine'
 
 export const dynamic = 'force-dynamic'
 
@@ -160,6 +161,13 @@ export async function POST(req: Request) {
         invoice_id: createdInv.id,
       })
       .eq('id', p.id)
+
+    try {
+      await db.from('weddings').update({ pipeline_stage: 'booked' }).eq('id', p.wedding_id)
+    } catch { /* optional column */ }
+    try {
+      await scheduleSessionWorkflow(db, { weddingId: p.wedding_id, trigger: 'booked' })
+    } catch { /* graceful before SQL migration */ }
 
     return Response.json({ ok: true, invoiceToken: createdInv.token })
   } catch (err: unknown) {

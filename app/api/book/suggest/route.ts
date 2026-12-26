@@ -25,5 +25,8 @@ export async function POST(req: Request) {
   if (error) return Response.json({ error: 'Could not save the new time.' }, { status: 500 })
   const r = await sendClientEmail({ weddingId, key: 'suggest_time', suggestion })
   if (!r.sent) return Response.json({ error: 'Saved, but the email could not be sent: ' + (r.reason || 'unknown') }, { status: 500 })
+  try {
+    await db.from('weddings').update({ first_response_at: new Date().toISOString() }).eq('id', weddingId).is('first_response_at', null)
+  } catch { /* optional column */ }
   return Response.json({ ok: true })
 }

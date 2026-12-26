@@ -21,7 +21,12 @@ export async function POST(req: Request) {
       console.error('decline email failed', e)
     }
   }
-  const { error } = await db.from('weddings').update({ canceled_at: new Date().toISOString() }).eq('id', weddingId)
+  const nowIso = new Date().toISOString()
+  const { error } = await db.from('weddings').update({ canceled_at: nowIso }).eq('id', weddingId)
   if (error) return Response.json({ error: 'Could not decline that request.' }, { status: 500 })
+  try {
+    await db.from('weddings').update({ pipeline_stage: 'lost' }).eq('id', weddingId)
+    await db.from('weddings').update({ first_response_at: nowIso }).eq('id', weddingId).is('first_response_at', null)
+  } catch { /* optional columns */ }
   return Response.json({ ok: true, emailed })
 }

@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 
 const TABS: { href: string; label: string }[] = [
   { href: '/galleries', label: 'Client galleries' },
+  { href: '/galleries/orders', label: 'Orders' },
   { href: '/galleries/homepage', label: 'Showcase' },
   { href: '/galleries/site', label: 'Website galleries' },
   { href: '/galleries/photos', label: 'Website photos' },
@@ -27,7 +28,7 @@ export function GallerySectionTabs() {
                 href={t.href}
                 aria-current={on ? 'page' : undefined}
                 className={
-                  'whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition-colors ' +
+                  'whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8C6B3F] ' +
                   (on ? 'bg-twilight text-white shadow-sm' : 'text-ink-soft hover:bg-black/5 hover:text-ink')
                 }
               >
