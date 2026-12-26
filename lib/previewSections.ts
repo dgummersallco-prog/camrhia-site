@@ -7,25 +7,56 @@ export function installPreviewSections(): () => void {
 
   const css = document.createElement('style')
   css.textContent =
-    '[data-sec].cam-hot{outline:2px solid rgba(217,162,27,.75);outline-offset:-2px}' +
-    '#cam-sec-bar{position:fixed;z-index:2147483000;display:none;gap:2px;padding:4px;background:#fff;border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.25);font:500 12px system-ui,sans-serif}' +
-    '#cam-sec-bar button{all:unset;cursor:pointer;padding:6px 10px;border-radius:7px;color:#2a1f24}' +
-    '#cam-sec-bar button:hover{background:#f1ece6}' +
-    '.cam-h{position:fixed;z-index:2147483000;display:none;width:76px;height:16px;border-radius:8px;background:#8C6B3F;cursor:ns-resize;box-shadow:0 2px 8px rgba(0,0,0,.3)}' +
-    '.cam-h:after{content:"";position:absolute;left:26px;right:26px;top:7px;height:2px;border-radius:1px;background:#fff}' +
-    '#cam-sec-line{position:fixed;z-index:2147483000;height:3px;background:#d9a21b;border-radius:2px;display:none;left:0;right:0;pointer-events:none}'
-  css.textContent += '.cam-psel{outline:2px solid #d9a21b !important;outline-offset:-2px}'
+    '[data-sec]{transition:outline-color 160ms ease}' +
+    '[data-sec].cam-hot{outline:1.5px solid color-mix(in srgb, var(--cam-accent, #9b6e4c) 65%, transparent);outline-offset:-1.5px}' +
+    '[data-sec].cam-sel{outline:2px solid var(--cam-accent, #9b6e4c);outline-offset:-2px}' +
+    '#cam-sec-bar{position:fixed;z-index:2147483000;display:flex;align-items:center;gap:2px;padding:4px;background:rgba(42,31,36,.95);color:#fffcf8;border:1px solid rgba(255,252,248,.12);border-radius:10px;box-shadow:0 10px 28px -8px rgba(42,31,36,.38);font:500 12px/1 system-ui,sans-serif;opacity:0;transform:translateY(-4px);pointer-events:none;transition:opacity 160ms cubic-bezier(.22,1,.36,1),transform 160ms cubic-bezier(.22,1,.36,1);backdrop-filter:blur(8px)}' +
+    '#cam-sec-bar.cam-open{opacity:1;transform:translateY(0);pointer-events:auto}' +
+    '#cam-sec-bar button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:5px;padding:6px 8px;border-radius:7px;color:#fffcf8;white-space:nowrap;transition:background-color 140ms ease,color 140ms ease}' +
+    '#cam-sec-bar button:hover{background:rgba(255,252,248,.14)}' +
+    '#cam-sec-bar button:focus-visible{outline:2px solid #d9b36a;outline-offset:1px}' +
+    '#cam-sec-bar button[data-a="hide"]:hover,#cam-sec-bar button[data-a="del"]:hover{background:rgba(196,92,86,.28);color:#ffd9d6}' +
+    '#cam-sec-bar .cam-sep{width:1px;height:16px;background:rgba(255,252,248,.18);margin:0 2px}' +
+    '.cam-h{position:fixed;z-index:2147482990;display:none;width:64px;height:14px;border-radius:999px;background:var(--cam-accent, #9b6e4c);cursor:ns-resize;box-shadow:0 2px 10px rgba(42,31,36,.28);transition:transform 140ms ease}' +
+    '.cam-h:hover{transform:scaleX(1.08)}' +
+    '.cam-h:after{content:"";position:absolute;left:22px;right:22px;top:6px;height:2px;border-radius:1px;background:#fffcf8}' +
+    '#cam-sec-line{position:fixed;z-index:2147483000;height:3px;background:var(--cam-accent, #9b6e4c);border-radius:2px;display:none;left:0;right:0;pointer-events:none}' +
+    '#cam-sec-add{position:fixed;z-index:2147482995;left:0;right:0;height:28px;margin-top:-14px;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 150ms cubic-bezier(.22,1,.36,1)}' +
+    '#cam-sec-add.cam-open{opacity:1;pointer-events:auto}' +
+    '#cam-sec-add:before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:var(--cam-accent, #9b6e4c);pointer-events:none}' +
+    '#cam-sec-add button{all:unset;box-sizing:border-box;position:relative;z-index:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:999px;background:var(--cam-accent, #9b6e4c);color:#fffcf8;text-shadow:0 1px 6px rgba(0,0,0,0.35);box-shadow:0 4px 14px -2px rgba(42,31,36,.35);transition:transform 150ms cubic-bezier(.22,1,.36,1),background-color 140ms ease}' +
+    '#cam-sec-add button:hover{transform:scale(1.1);background:color-mix(in srgb, var(--cam-accent, #9b6e4c) 88%, #2a1f24)}' +
+    '#cam-sec-add button:focus-visible{outline:2px solid #2a1f24;outline-offset:2px}' +
+    '.cam-psel{outline:2px solid var(--cam-accent, #9b6e4c) !important;outline-offset:-2px}'
   document.head.appendChild(css)
 
   const bar = document.createElement('div')
   bar.id = 'cam-sec-bar'
-  bar.innerHTML = '<button data-a="up">Up</button><button data-a="down">Down</button><button data-a="hide">Hide</button>'
+  bar.setAttribute('role', 'toolbar')
+  bar.setAttribute('aria-label', 'Section actions')
+  bar.innerHTML =
+    '<button type="button" data-a="layout" title="Swap layout" aria-label="Swap layout"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Swap look</span></button>' +
+    '<button type="button" data-a="edit" title="Edit section" aria-label="Edit section"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg><span>Edit</span></button>' +
+    '<span class="cam-sep" aria-hidden="true"></span>' +
+    '<button type="button" data-a="up" title="Move up" aria-label="Move section up"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg></button>' +
+    '<button type="button" data-a="down" title="Move down" aria-label="Move section down"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>' +
+    '<button type="button" data-a="dup" title="Duplicate section" aria-label="Duplicate section"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button>' +
+    '<button type="button" data-a="hide" title="Hide or remove section" aria-label="Hide or remove section"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg></button>'
   document.body.appendChild(bar)
   const hT = document.createElement('div'); hT.className = 'cam-h'; hT.dataset.side = 't'; document.body.appendChild(hT)
   const hB = document.createElement('div'); hB.className = 'cam-h'; hB.dataset.side = 'b'; document.body.appendChild(hB)
   const line = document.createElement('div')
   line.id = 'cam-sec-line'
   document.body.appendChild(line)
+  const addWrap = document.createElement('div')
+  addWrap.id = 'cam-sec-add'
+  addWrap.innerHTML = '<button type="button" title="Add a section here" aria-label="Add a section here"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>'
+  document.body.appendChild(addWrap)
+  let addIdx = 0
+  let addAfter: string | null = null
+  let selectedKey: string | null = null
+  const isFixed = (k: string) => k === 'footer' || k === 'bookform' || k === 'aboutpage' || k === 'galpage' || k === 'menubar'
+  const isCustom = (k: string) => /^c[a-z0-9]{4,}$/.test(k)
 
   const secs = () => Array.from(document.querySelectorAll<HTMLElement>('[data-sec]'))
   const ord = () => secs().map((x) => x.dataset.sec as string).filter((k) => k !== 'footer' && k !== 'bookform' && k !== 'aboutpage' && k !== 'galpage' && k !== 'menubar')
@@ -42,7 +73,24 @@ export function installPreviewSections(): () => void {
     ;(window as any).__camBg = 1
     window.addEventListener('message', (e: MessageEvent) => {
       const d: any = e.data
-      if (!d || d.type !== 'camrhia-getbg') return
+      if (!d) return
+      if (d.type === 'camrhia-accent' && typeof d.color === 'string' && d.color.trim()) {
+        document.documentElement.style.setProperty('--cam-accent', d.color.trim())
+        return
+      }
+      if (d.type === 'camrhia-sel-sec') {
+        selectedKey = typeof d.key === 'string' && d.key ? d.key : null
+        for (const x of secs()) x.classList.toggle('cam-sel', !!selectedKey && x.dataset.sec === selectedKey)
+        if (selectedKey && d.scroll) {
+          const el = secs().find((x) => x.dataset.sec === selectedKey)
+          if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => show(el), 220) }
+        } else if (selectedKey) {
+          const el = secs().find((x) => x.dataset.sec === selectedKey)
+          if (el && seen(el)) show(el)
+        }
+        return
+      }
+      if (d.type !== 'camrhia-getbg') return
       const r = secs().find((x) => x.dataset.sec === d.key)
       window.parent?.postMessage({ type: 'camrhia-secbg', key: d.key, bg: r ? effBg(r) : null }, '*')
     })
@@ -51,12 +99,29 @@ export function installPreviewSections(): () => void {
   const show = (el: HTMLElement | null) => {
     if (cur && cur !== el) cur.classList.remove('cam-hot')
     cur = el
-    if (!el) { bar.style.display = 'none'; hT.style.display = 'none'; hB.style.display = 'none'; return }
+    if (!el) { bar.classList.remove('cam-open'); hT.style.display = 'none'; hB.style.display = 'none'; return }
     el.classList.add('cam-hot')
+    const k = el.dataset.sec as string
     const r = el.getBoundingClientRect()
-    bar.style.display = (el.dataset.sec === 'footer' || el.dataset.sec === 'bookform' || el.dataset.sec === 'aboutpage' || el.dataset.sec === 'galpage' || el.dataset.sec === 'menubar') ? 'none' : 'flex'
-    bar.style.top = Math.min(Math.max(8, r.top + 8), window.innerHeight - 50) + 'px'
-    bar.style.right = '16px'
+    if (isFixed(k)) {
+      bar.classList.remove('cam-open')
+    } else {
+      const o = ord()
+      const idx = o.indexOf(k)
+      const dupB = bar.querySelector<HTMLElement>('[data-a="dup"]')
+      const upB = bar.querySelector<HTMLElement>('[data-a="up"]')
+      const dnB = bar.querySelector<HTMLElement>('[data-a="down"]')
+      const hdB = bar.querySelector<HTMLElement>('[data-a="hide"]')
+      const layB = bar.querySelector<HTMLElement>('[data-a="layout"]')
+      if (dupB) dupB.style.display = k === 'hero' ? 'none' : 'inline-flex'
+      if (upB) upB.style.opacity = idx > 0 ? '1' : '0.35'
+      if (dnB) dnB.style.opacity = idx >= 0 && idx < o.length - 1 ? '1' : '0.35'
+      if (hdB) hdB.title = isCustom(k) ? 'Delete section' : 'Hide section'
+      if (layB) layB.style.display = isCustom(k) ? 'none' : 'inline-flex'
+      bar.style.top = Math.min(Math.max(8, r.top + 10), window.innerHeight - 52) + 'px'
+      bar.style.right = '14px'
+      bar.classList.add('cam-open')
+    }
     const tall = r.height > 140
     const vw = document.documentElement.clientWidth
     const cx = Math.round((Math.max(r.left, 0) + Math.min(r.right, vw)) / 2 - 38)
@@ -72,7 +137,30 @@ export function installPreviewSections(): () => void {
   const onMove = (e: MouseEvent) => {
     if (dragging || padDrag) return
     const t = e.target as HTMLElement | null
-    if (!t || !t.closest || bar.contains(t) || hT.contains(t) || hB.contains(t)) return
+    if (!t || !t.closest || bar.contains(t) || addWrap.contains(t) || hT.contains(t) || hB.contains(t)) return
+    const oList = secs().filter((x) => seen(x) && !isFixed(x.dataset.sec as string) && x.dataset.sec !== 'hero')
+    let hitLine: { y: number; idx: number; after: string | null } | null = null
+    if (oList.length > 0) {
+      for (let i = 0; i < oList.length; i++) {
+        const rr = oList[i].getBoundingClientRect()
+        if (Math.abs(e.clientY - rr.top) < 18 && rr.top > 10 && rr.top < window.innerHeight - 10) {
+          hitLine = { y: rr.top, idx: i, after: i > 0 ? (oList[i - 1].dataset.sec as string) : null }
+          break
+        }
+        if (i === oList.length - 1 && Math.abs(e.clientY - rr.bottom) < 20 && rr.bottom > 10 && rr.bottom < window.innerHeight - 10) {
+          hitLine = { y: rr.bottom, idx: i + 1, after: oList[i].dataset.sec as string }
+          break
+        }
+      }
+    }
+    if (hitLine) {
+      addIdx = hitLine.idx
+      addAfter = hitLine.after
+      addWrap.style.top = Math.round(hitLine.y) + 'px'
+      addWrap.classList.add('cam-open')
+    } else {
+      addWrap.classList.remove('cam-open')
+    }
     if (cur && performance.now() < padHold) return
     for (const hh of [hT, hB]) {
       if (cur && hh.style.display === 'block') {
@@ -83,7 +171,7 @@ export function installPreviewSections(): () => void {
     const el = t.closest('[data-sec]') as HTMLElement | null
     show(el && seen(el) ? el : null)
   }
-  const onLeave = () => { if (!dragging && !padDrag) show(null) }
+  const onLeave = () => { if (!dragging && !padDrag) { show(null); addWrap.classList.remove('cam-open') } }
   const onScroll = () => { if (cur && !dragging) show(cur) }
 
   const onBarClick = (e: MouseEvent) => {
@@ -94,7 +182,10 @@ export function installPreviewSections(): () => void {
     const key = cur.dataset.sec as string
     const o = ord()
     const i = o.indexOf(key)
-    if (a === 'hide') { post({ action: 'hide', key }); show(null); return }
+    if (a === 'layout') { post({ action: 'layout', key, bg: cur ? effBg(cur) : null, pt: cur ? padPx(cur, 'Top') : 0, pb: cur ? padPx(cur, 'Bottom') : 0 }); return }
+    if (a === 'edit') { post({ action: 'select', key, bg: cur ? effBg(cur) : null, pt: cur ? padPx(cur, 'Top') : 0, pb: cur ? padPx(cur, 'Bottom') : 0 }); return }
+    if (a === 'dup') { post({ action: 'duplicate', key }); return }
+    if (a === 'hide') { post({ action: isCustom(key) ? 'delete' : 'hide', key }); show(null); return }
     const vis = secs().filter(seen).map((x) => o.indexOf(x.dataset.sec as string))
     if (a === 'up') {
       const j = [...vis].reverse().find((v) => v < i)
@@ -797,6 +888,8 @@ export function installPreviewSections(): () => void {
   }
   window.addEventListener('message', onLay)
   window.addEventListener('message', onCmd)
+  const onAddClick = (e: MouseEvent) => { e.preventDefault(); e.stopPropagation(); post({ action: 'add-at', index: addIdx, afterKey: addAfter }); addWrap.classList.remove('cam-open') }
+  addWrap.addEventListener('click', onAddClick)
   bar.addEventListener('click', onBarClick)
   bar.addEventListener('pointerdown', onDown)
   document.addEventListener('pointermove', onDragMove)
@@ -826,6 +919,6 @@ export function installPreviewSections(): () => void {
     bar.removeEventListener('pointerdown', onDown)
     document.removeEventListener('pointermove', onDragMove)
     document.removeEventListener('pointerup', onUp)
-    bar.remove(); line.remove(); hT.remove(); hB.remove(); css.remove()
+    addWrap.removeEventListener('click', onAddClick); addWrap.remove(); bar.remove(); line.remove(); hT.remove(); hB.remove(); css.remove()
   }
 }

@@ -58,9 +58,9 @@ export default function HomeCards() {
   ]
 
   return (
-    <div className="grid grid-cols-1 items-start gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid auto-rows-[1fr] grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {cards.map((c) => (
-        <section key={c.title} className="min-w-0 rounded-3xl border border-white/60 bg-white/55 p-5 shadow-sm backdrop-blur">
+        <section key={c.title} className="flex h-full min-w-0 flex-col rounded-3xl border border-white/60 bg-white/55 p-5 shadow-sm backdrop-blur">
           <h2 className="font-fraunces text-xl font-semibold text-ink">{c.title}</h2>
           {c.title === 'Templates' && <p className="mt-1 text-xs text-ink-soft">Set up once</p>}
           <div className="mt-2 h-px w-8 bg-brass/60" />

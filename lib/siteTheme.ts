@@ -480,6 +480,13 @@ export function resolveTheme(r: Record<string, any>) {
     if (Number(e.op) >= 0.05 && Number(e.op) < 1) r.push(`opacity:${Number(e.op)}!important`)
     if (Number(e.shb) > 0) r.push(`text-shadow:${tsh(Number(e.shb), e.shc)}!important`)
     if (typeof e.font === 'string' && FONT_OPTIONS[e.font]) r.push(`font-family:${FONT_OPTIONS[e.font].family}!important`)
+    if (e.bold === true) r.push('font-weight:700!important')
+    else if (e.bold === false) r.push('font-weight:400!important')
+    if (e.italic === true) r.push('font-style:italic!important')
+    else if (e.italic === false) r.push('font-style:normal!important')
+    if (e.underline === true) r.push('text-decoration:underline!important')
+    else if (e.underline === false) r.push('text-decoration:none!important')
+    if (e.align === 'left' || e.align === 'center' || e.align === 'right') r.push(`text-align:${e.align}!important`)
     let out = r.length ? `.el-${k}{${r.join(';')}}` : ''
     if (typeof e.font === 'string' && FONT_OPTIONS[e.font]) out += `:is(#nav,#top,#explore,#about,#aboutpage,#portfolio,#investment,#words,#faq,#contact) .el-${k}.el-${k}{font-family:${FONT_OPTIONS[e.font].family}!important}`
     if ((s.sizes as any)?.['el_' + k]) {
@@ -495,6 +502,13 @@ export function resolveTheme(r: Record<string, any>) {
     if (typeof h.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(h.color)) q.push(`color:${h.color}!important`)
     if (Number(h.op) >= 0.05 && Number(h.op) < 1) q.push(`opacity:${Number(h.op)}!important`)
     if (Number(h.shb) > 0) q.push(`text-shadow:${tsh(Number(h.shb), h.shc)}!important`)
+    if (h.bold === true) q.push('font-weight:700!important')
+    else if (h.bold === false) q.push('font-weight:400!important')
+    if (h.italic === true) q.push('font-style:italic!important')
+    else if (h.italic === false) q.push('font-style:normal!important')
+    if (h.underline === true) q.push('text-decoration:underline!important')
+    else if (h.underline === false) q.push('text-decoration:none!important')
+    if (h.align === 'left' || h.align === 'center' || h.align === 'right') q.push(`text-align:${h.align}!important`)
     let o = q.length ? `#top h1{${q.join(';')}}` : ''
     const fz = Number(h.size)
     if (fz >= 14 && fz <= 800) o += `#top h1{font-size:${Math.max(14, Math.round(fz * 0.62))}px!important}@media (min-width:768px){#top h1{font-size:${fz}px!important}}`

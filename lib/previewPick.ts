@@ -14,9 +14,9 @@ export function installPreviewPick(): () => void {
   document.head.appendChild(css)
 
   const box = document.createElement('div')
-  box.style.cssText = 'position:fixed;z-index:2147483647;pointer-events:none;border:1.5px dashed #d9a21b;border-radius:3px;display:none'
+  box.style.cssText = 'position:fixed;z-index:2147483647;pointer-events:none;border:1.5px dashed color-mix(in srgb, var(--cam-accent, #9b6e4c) 85%, transparent);border-radius:4px;background:color-mix(in srgb, var(--cam-accent, #9b6e4c) 8%, transparent);display:none'
   const tag = document.createElement('div')
-  tag.style.cssText = 'position:absolute;left:-1.5px;bottom:100%;margin-bottom:3px;background:#1f1a14;color:#fff;font:600 11px/1 system-ui,sans-serif;padding:4px 7px;border-radius:4px;white-space:nowrap'
+  tag.style.cssText = 'position:absolute;left:-1.5px;bottom:100%;margin-bottom:3px;background:#2a1f24;color:#fffcf8;font:600 11px/1 system-ui,sans-serif;padding:4px 7px;border-radius:4px;white-space:nowrap'
   box.appendChild(tag)
   document.body.appendChild(box)
 
@@ -45,7 +45,13 @@ export function installPreviewPick(): () => void {
     tag.style.top = r.top < 28 ? '100%' : 'auto'
     tag.style.marginTop = r.top < 28 ? '3px' : '0'
   }
+  let pickedEl: HTMLElement | null = null
+  let pickRaf = 0
+  const emitPos = () => { if (!pickedEl || !pickedEl.isConnected) return; const r = pickedEl.getBoundingClientRect(); window.parent?.postMessage({ type: 'camrhia-pick-pos', x: r.left, y: r.top, w: r.width, h: r.height }, '*') }
+  const onScrollPick = () => { hide(); if (!pickedEl) return; cancelAnimationFrame(pickRaf); pickRaf = requestAnimationFrame(emitPos) }
+  const onMsgPick = (e: MessageEvent) => { if (e.data?.type === 'camrhia-pick-clear') pickedEl = null }
   const hide = () => { box.style.display = 'none' }
+  window.addEventListener('message', onMsgPick)
   document.addEventListener('pointerdown', hide, true)
 
   const onClick = (e: MouseEvent) => {
@@ -58,24 +64,25 @@ export function installPreviewPick(): () => void {
     if (!hit || !hit.editable) return
     if (hit.el.closest(BTN_SEL)) return
     const el = hit.el
+    pickedEl = el
     let key: string | null = el.tagName === 'H1' && !KEYS.some((k) => el.classList.contains('el-' + k)) ? 'hero_headline' : null
     if (!key) for (const k of KEYS) if (el.classList.contains('el-' + k)) { key = k; break }
     if (!key) return
     e.preventDefault()
     e.stopPropagation()
     const r = el.getBoundingClientRect()
-    window.parent?.postMessage({ type: 'camrhia-pick', key, sec: ((rt) => (rt ? rootKey(rt) : ''))(rootOf(el)), text: (el.getAttribute('data-camtext') ?? el.textContent ?? '').trim(), x: r.left, y: r.top, w: r.width, h: r.height, color: getComputedStyle(el).color, size: parseFloat(getComputedStyle(el).fontSize) || 0, op: Number(getComputedStyle(el).opacity) }, '*')
+    window.parent?.postMessage({ type: 'camrhia-pick', key, sec: ((rt) => (rt ? rootKey(rt) : ''))(rootOf(el)), text: (el.getAttribute('data-camtext') ?? el.textContent ?? '').trim(), x: r.left, y: r.top, w: r.width, h: r.height, color: getComputedStyle(el).color, size: parseFloat(getComputedStyle(el).fontSize) || 0, op: Number(getComputedStyle(el).opacity), bold: Number(getComputedStyle(el).fontWeight) >= 600, italic: getComputedStyle(el).fontStyle === 'italic', underline: /underline/.test(getComputedStyle(el).textDecorationLine), align: getComputedStyle(el).textAlign }, '*')
     const mt = metaFor(el, key)
     if (mt && el.hasAttribute('data-cam-bsel')) startEdit(el, mt, e.clientX, e.clientY)
   }
 
   document.addEventListener('mouseover', onOver, true)
-  document.addEventListener('scroll', hide, true)
+  document.addEventListener('scroll', onScrollPick, true)
   document.addEventListener('click', onClick, true)
   return () => {
     document.removeEventListener('mouseover', onOver, true)
-    document.removeEventListener('scroll', hide, true)
-    document.removeEventListener('pointerdown', hide, true)
+    cancelAnimationFrame(pickRaf); document.removeEventListener('scroll', onScrollPick, true)
+    window.removeEventListener('message', onMsgPick); document.removeEventListener('pointerdown', hide, true)
     document.removeEventListener('click', onClick, true)
     css.remove()
     box.remove()

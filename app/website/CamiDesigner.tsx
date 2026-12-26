@@ -14,6 +14,10 @@ import { FONT_OPTIONS, PAIR_PRESETS } from '@/lib/siteTheme'
 import CamriSetup, { camriPick, withModes, PICKERS } from './CamriSetup'
 import QuickSetup, { type QuickPatch } from './QuickSetup'
 import { useEntitlements } from '@/lib/useEntitlements'
+import LayoutPicker from './LayoutPicker'
+import AddSectionOverlay from './AddSectionOverlay'
+import TextToolbar, { type TextPropPatch } from './TextToolbar'
+import { pickerForSection, buildPresetCanvas, SECTION_LABELS, type AddSectionOption } from './SectionCatalog'
 
 type Prof = SiteState & {
   id: string; public_token: string | null; slug: string | null; logo_path: string | null
@@ -122,7 +126,7 @@ function setPath(x: Record<string, any>, p: string[], v: string) {
 }
 const fname = (k: string) => { const o = FONT_OPTIONS[k] as unknown as Record<string, string> | undefined; return o?.label ?? o?.name ?? k }
 const FONT_IDS = Object.keys(FONT_OPTIONS)
-type Pick = { key: string; text: string; left: number; top: number; color: string; size?: number; op?: number; sec?: string }
+type Pick = { key: string; text: string; left: number; top: number; w?: number; h?: number; color: string; size?: number; op?: number; bold?: boolean; italic?: boolean; underline?: boolean; align?: string; sec?: string }
 const PICK_LABELS: Record<string, string> = { ab_num: 'Number', bpk0: 'Back link', bpk1: 'Back link', bpk2: 'Back link', bpk3: 'Back link', bpk4: 'Back link', bpk5: 'Back link', bpk6: 'Back link', bpk7: 'Back link', bpk8: 'Back link', bpk9: 'Back link', bpk10: 'Back link', bpk11: 'Back link', bpd0: 'Blog post date', bpd1: 'Blog post date', bpd2: 'Blog post date', bpd3: 'Blog post date', bpd4: 'Blog post date', bpd5: 'Blog post date', bpd6: 'Blog post date', bpd7: 'Blog post date', bpd8: 'Blog post date', bpd9: 'Blog post date', bpd10: 'Blog post date', bpd11: 'Blog post date', bpt0: 'Blog post title', bpb0: 'Blog post text', bpt1: 'Blog post title', bpb1: 'Blog post text', bpt2: 'Blog post title', bpb2: 'Blog post text', bpt3: 'Blog post title', bpb3: 'Blog post text', bpt4: 'Blog post title', bpb4: 'Blog post text', bpt5: 'Blog post title', bpb5: 'Blog post text', bpt6: 'Blog post title', bpb6: 'Blog post text', bpt7: 'Blog post title', bpb7: 'Blog post text', bpt8: 'Blog post title', bpb8: 'Blog post text', bpt9: 'Blog post title', bpb9: 'Blog post text', bpt10: 'Blog post title', bpb10: 'Blog post text', bpt11: 'Blog post title', bpb11: 'Blog post text', gpt0: 'Gallery page title', gpc0: 'Photo count', gpd0: 'Date', gpb0: 'Back link', gpt1: 'Gallery page title', gpc1: 'Photo count', gpd1: 'Date', gpb1: 'Back link', gpt2: 'Gallery page title', gpc2: 'Photo count', gpd2: 'Date', gpb2: 'Back link', gpt3: 'Gallery page title', gpc3: 'Photo count', gpd3: 'Date', gpb3: 'Back link', gpt4: 'Gallery page title', gpc4: 'Photo count', gpd4: 'Date', gpb4: 'Back link', gpt5: 'Gallery page title', gpc5: 'Photo count', gpd5: 'Date', gpb5: 'Back link', gpt6: 'Gallery page title', gpc6: 'Photo count', gpd6: 'Date', gpb6: 'Back link', gpt7: 'Gallery page title', gpc7: 'Photo count', gpd7: 'Date', gpb7: 'Back link', gpt8: 'Gallery page title', gpc8: 'Photo count', gpd8: 'Date', gpb8: 'Back link', gpt9: 'Gallery page title', gpc9: 'Photo count', gpd9: 'Date', gpb9: 'Back link', gpt10: 'Gallery page title', gpc10: 'Photo count', gpd10: 'Date', gpb10: 'Back link', gpt11: 'Gallery page title', gpc11: 'Photo count', gpd11: 'Date', gpb11: 'Back link', gpg_title: 'Gallery page title', gpg_count: 'Photo count', gpg_back: 'Back link', gpg_date: 'Date', gpg_line: 'Line',  gal_n0: 'Gallery name 1', gal_n1: 'Gallery name 2', gal_n2: 'Gallery name 3', gal_n3: 'Gallery name 4', gal_n4: 'Gallery name 5', gal_n5: 'Gallery name 6', gal_n6: 'Gallery name 7', gal_n7: 'Gallery name 8', gal_n8: 'Gallery name 9', gal_n9: 'Gallery name 10', gal_n10: 'Gallery name 11', gal_n11: 'Gallery name 12',  tes_q0: 'Testimonial paragraph 1', tes_q1: 'Testimonial paragraph 2', tes_q2: 'Testimonial paragraph 3', tes_q3: 'Testimonial paragraph 4', tes_q4: 'Testimonial paragraph 5', tes_q5: 'Testimonial paragraph 6', tes_n0: 'Testimonial name 1', tes_n1: 'Testimonial name 2', tes_n2: 'Testimonial name 3', tes_n3: 'Testimonial name 4', tes_n4: 'Testimonial name 5', tes_n5: 'Testimonial name 6',  ax1: 'Your text', ax2: 'Your text', ax3: 'Your text', ax4: 'Your text', ax5: 'Your text', ax6: 'Your text', ax7: 'Your text', ax8: 'Your text', ax9: 'Your text', ax10: 'Your text', ax11: 'Your text', ax12: 'Your text', ax13: 'Your text', ax14: 'Your text', ax15: 'Your text', ax16: 'Your text', blog_title: 'Blog title', blog_intro: 'Blog intro', blog_ptitle: 'Post title', blog_excerpt: 'Post excerpt', blog_date: 'Post date', blog_body: 'Post text', book_title: 'Booking title', book_intro: 'Booking intro', book_step: 'Step label', book_lab: 'Form titles', ab_line: 'Divider line', book_faq: 'FAQ heading', hero_headline: 'Headline', menu_links: 'Menu links', menu_brand: 'Your name', ex_label: 'Section label', ex_title: 'Section title', ex_sub: 'Section subtitle', con_msg: 'Contact message', con_social: 'Social links', ft_line: 'Footer line', ft_copy: 'Copyright', gal_name: 'Gallery name', gal_count: 'Gallery count', gal_link: 'Gallery link', tes_quote: 'Testimonial', tes_name: 'Testimonial name', about_text: 'About text', pr_intro: 'Package intro', pr_group: 'Package group', pr_name: 'Package name', pr_price: 'Package price', pr_list: 'Package list', pr_note: 'Package note', faq_q: 'Question', faq_a: 'Answer', feat_title: 'Featured work title', hero_btn: 'Button text', air_label: 'About label', air_more: 'Link text', ls_title: 'Stories title', rom_kicker: 'Small line', rom_story: 'Story title', rom_more: 'Link text', ea_kicker: 'Small line', ea_para: 'Paragraph', ea_follow: 'Section title', pe_tag: 'Tagline', iv_kicker: 'Small line', iv_tag: 'Tagline', wi_hi: 'About heading', ju_kicker: 'Small line', ju_para: 'Intro', ju_s1t: 'Service title', ju_s1d: 'Service text', ju_s2t: 'Service title', ju_s2d: 'Service text', ju_s3t: 'Service title', ju_s3d: 'Service text', ca_sub: 'Subtitle', ca_bar: 'Bar text', ca_w1: 'Word', ca_w2: 'Word', ca_w3: 'Word', ca_w4: 'Word', ce_p1: 'Paragraph', ce_p2: 'Paragraph', ol_kicker: 'Small line', ol_c1: 'Caption', ol_c2: 'Caption', ol_c3: 'Caption', ol_c4: 'Caption', mg_story: 'Heading', mg_text: 'Paragraph', li_kicker: 'Small line', li_para: 'Paragraph', li_meet: 'Heading', li_more: 'Link', as_kicker: 'Small line', as_para: 'Paragraph', as_kind: 'Heading', as_q1: 'Quote', as_n1: 'Name', as_q2: 'Quote', as_n2: 'Name', as_q3: 'Quote', as_n3: 'Name', sg_tag: 'Tagline', sg_recent: 'Heading', ro_script: 'Script word', ro_c1: 'Caption', ro_c2: 'Caption', ro_c3: 'Caption', hz_kicker: 'Small line', hz_para: 'Paragraph', hz_quote: 'Quote', hz_name: 'Name', sf_n1: 'Service', sf_n2: 'Service', sf_n3: 'Service', sf_n4: 'Service', sf_c1: 'Caption', sf_c2: 'Caption', sf_c3: 'Caption', cy_tag: 'Tagline', cy_s1: 'Label', cy_s2: 'Label', cy_s3: 'Label', la_vert: 'Side text', la_para: 'Paragraph', ir_l: 'Left words', ir_r: 'Right words', ir_issue: 'Heading', ir_t1: 'Label', ir_t2: 'Label', ir_t3: 'Label', pr_kicker: 'Small line', pr_c1: 'Caption', pr_c2: 'Caption', pr_c3: 'Caption', pr_c4: 'Caption', th_tag: 'Tagline', cl_p1: 'Caption', cl_p2: 'Caption', cl_p3: 'Caption', cl_p4: 'Caption', cl_p5: 'Caption', cl_sub: 'Subheading', cl_t1: 'Label', cl_t2: 'Label', cl_t3: 'Label', mi_t1: 'Label', mi_t2: 'Label', mi_t3: 'Label', mi_t4: 'Label', ya_script: 'Script line', ya_month: 'Month', ya_calday: 'Weekdays', ya_caldate: 'Dates', ya_head: 'Heading', ya_para: 'Paragraph', ya_link: 'Link', gs_title: 'Section title', gp_title: 'Page title', tes_title: 'Section title', faq_title: 'Page title', ab_h1: 'Story heading', ab_h2: 'Belief heading', ab_h3: 'Invitation heading', ab_p3: 'Invitation text', ab_by: 'By line', ab_loves: 'Loves label', ab_hi: 'Greeting', ab_n1: 'Stat 1', ab_l1: 'Stat 1 label', ab_n2: 'Stat 2', ab_l2: 'Stat 2 label', ab_n3: 'Stat 3', ab_l3: 'Stat 3 label', ab_quote: 'Pull quote', ab_sig: 'Signature', ab_tag: 'Tagline', ab_f1t: 'Fact 1 title', ab_f1d: 'Fact 1 text', ab_f2t: 'Fact 2 title', ab_f2d: 'Fact 2 text', ab_f3t: 'Fact 3 title', ab_f3d: 'Fact 3 text', ab_f4t: 'Fact 4 title', ab_f4d: 'Fact 4 text', ab_f5t: 'Fact 5 title', ab_f5d: 'Fact 5 text', soc_title: 'Social heading', soc_handle: 'Social handle', con_title: 'Booking heading' }
 
 const TEXT_FLD = ['gpg_back','gpg_date', 'tes_q0','tes_q1','tes_q2','tes_q3','tes_q4','tes_q5','tes_n0','tes_n1','tes_n2','tes_n3','tes_n4','tes_n5', 'feat_title', 'hero_btn', 'air_label', 'air_more', 'ls_title', 'rom_kicker', 'rom_story', 'rom_more', 'ea_kicker', 'ea_para', 'ea_follow', 'pe_tag', 'iv_kicker', 'iv_tag', 'wi_hi', 'ju_kicker', 'ju_para', 'ju_s1t', 'ju_s1d', 'ju_s2t', 'ju_s2d', 'ju_s3t', 'ju_s3d', 'ca_sub', 'ca_bar', 'ca_w1', 'ca_w2', 'ca_w3', 'ca_w4', 'ce_p1', 'ce_p2', 'ol_kicker', 'ol_c1', 'ol_c2', 'ol_c3', 'ol_c4', 'mg_story', 'mg_text', 'li_kicker', 'li_para', 'li_meet', 'li_more', 'as_kicker', 'as_para', 'as_kind', 'as_q1', 'as_n1', 'as_q2', 'as_n2', 'as_q3', 'as_n3', 'sg_tag', 'sg_recent', 'ro_script', 'ro_c1', 'ro_c2', 'ro_c3', 'hz_kicker', 'hz_para', 'hz_quote', 'hz_name', 'sf_n1', 'sf_n2', 'sf_n3', 'sf_n4', 'sf_c1', 'sf_c2', 'sf_c3', 'cy_tag', 'cy_s1', 'cy_s2', 'cy_s3', 'la_vert', 'la_para', 'ir_l', 'ir_r', 'ir_issue', 'ir_t1', 'ir_t2', 'ir_t3', 'pr_kicker', 'pr_c1', 'pr_c2', 'pr_c3', 'pr_c4', 'th_tag', 'cl_p1', 'cl_p2', 'cl_p3', 'cl_p4', 'cl_p5', 'cl_sub', 'cl_t1', 'cl_t2', 'cl_t3', 'mi_t1', 'mi_t2', 'mi_t3', 'mi_t4', 'ya_script', 'ya_month', 'ya_calday', 'ya_caldate', 'ya_head', 'ya_para', 'ya_link', 'gs_title', 'gp_title', 'tes_title', 'faq_title', 'ab_h1', 'ab_h2', 'ab_h3', 'ab_p3', 'ab_by', 'ab_loves', 'ab_hi', 'ab_n1', 'ab_l1', 'ab_n2', 'ab_l2', 'ab_n3', 'ab_l3', 'ab_quote', 'ab_sig', 'ab_tag', 'ab_f1t', 'ab_f1d', 'ab_f2t', 'ab_f2d', 'ab_f3t', 'ab_f3d', 'ab_f4t', 'ab_f4d', 'ab_f5t', 'ab_f5d', 'soc_title', 'soc_handle', 'con_title']
@@ -489,6 +493,15 @@ export default function CamiDesigner() {
   const [ptext, setPtext] = useState('')
   const [phex, setPhex] = useState('')
   const frameRef = useRef<HTMLIFrameElement>(null)
+  const accentProbeRef = useRef<HTMLSpanElement>(null)
+  const sendAccent = () => {
+    const probe = accentProbeRef.current
+    if (!probe || !frameRef.current?.contentWindow) return
+    const col = getComputedStyle(probe).backgroundColor
+    if (col && col !== "rgba(0, 0, 0, 0)" && col !== "transparent") {
+      try { frameRef.current.contentWindow.postMessage({ type: "camrhia-accent", color: col }, "*") } catch {}
+    }
+  }
   const boxRef = useRef<HTMLDivElement>(null)
   const latest = useRef<Prof | null>(null)
   const [msgs, setMsgs] = useState<Msg[]>([{ from: 'cami', text: "Hi, I'm Camri. What should I change?" }])
@@ -569,6 +582,21 @@ export default function CamiDesigner() {
   const [pubCheck, setPubCheck] = useState<string[] | null>(null)
   const [panelOpen, setPanelOpen] = useState(true)
   const [styleOpen, setStyleOpen] = useState(false)
+  const [railTab, setRailTab] = useState<'pages' | 'design' | 'settings'>('pages')
+  const [layoutPickerFor, setLayoutPickerFor] = useState<string | null>(null)
+  const [addAt, setAddAt] = useState<{ index: number; afterKey: string | null } | null>(null)
+  const [chatOpen, setChatOpen] = useState(false)
+  const [dragSecIdx, setDragSecIdx] = useState<number | null>(null)
+  const [dragOverIdx, setDragOverIdx] = useState<number | null>(null)
+  const [boxSize, setBoxSize] = useState<{ w: number; h: number }>({ w: 960, h: 720 })
+  const [toast, setToast] = useState<{ msg: string; canUndo?: boolean } | null>(null)
+  const [copiedLink, setCopiedLink] = useState(false)
+  const toastTimer = useRef<number | null>(null)
+  const showToast = (msg: string, canUndo = false) => {
+    if (toastTimer.current) window.clearTimeout(toastTimer.current)
+    setToast({ msg, canUndo })
+    toastTimer.current = window.setTimeout(() => setToast(null), 4200)
+  }
   const saveSeq = useRef(0)
   const saveChain = useRef<Promise<void>>(Promise.resolve())
   useEffect(() => {
@@ -606,10 +634,32 @@ export default function CamiDesigner() {
   useEffect(() => {
     setFrameBusy(true)
     const bt = setTimeout(() => setFrameBusy(false), 5000)
-    setPick(null); setSelPh(null); setSelBtn(null); setSelBox(null); setSelAp(null); setSelAr(null); setSecCur(null)
-    setSelSec(curPage === 'gpages' ? 'gpg' + gpIdx : curPage === 'home' ? 'hero' : curPage === 'booking' ? 'booking' : curPage === 'galleries' ? 'galpage' : curPage === 'about' ? 'aboutpage' : curPage === 'blog' ? 'blog' : curPage === 'bpages' ? 'bp' + bpIdx : null)
+    setPick(null); setSelPh(null); setSelBtn(null); setSelBox(null); setSelAp(null); setSelAr(null); setSecCur(null); setLayoutPickerFor(null); setAddAt(null)
+    setSelSec(null)
+    try { frameRef.current?.contentWindow?.postMessage({ type: 'camrhia-pick-clear' }, '*') } catch {}
     return () => clearTimeout(bt)
   }, [curPage])
+  useEffect(() => {
+    const el = boxRef.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const update = () => setBoxSize({ w: el.clientWidth || 960, h: el.clientHeight || 720 })
+    update()
+    const ro = new ResizeObserver(update)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [full])
+  useEffect(() => {
+    try { frameRef.current?.contentWindow?.postMessage({ type: 'camrhia-sel-sec', key: selSec }, '*') } catch {}
+  }, [selSec])
+  useEffect(() => {
+    sendAccent()
+    const mo = new MutationObserver(() => sendAccent())
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['style', 'class'] })
+    return () => mo.disconnect()
+  }, [full])
+  useEffect(() => {
+    if (!pick) { try { frameRef.current?.contentWindow?.postMessage({ type: 'camrhia-pick-clear' }, '*') } catch {} }
+  }, [pick])
   useEffect(() => {
     if (addTab !== 'layers' || !selSec) return
     const ask = () => { try { frameRef.current?.contentWindow?.postMessage({ type: 'camrhia-layers-req', key: selSec }, '*') } catch { /* ignore */ } }
@@ -622,9 +672,69 @@ export default function CamiDesigner() {
     function onMsg(e: MessageEvent) {
       const d = e.data
       if (d && d.type === 'camrhia-layers' && e.source === frameRef.current?.contentWindow) { setLayers(Array.isArray(d.list) ? d.list : []); return }
-      if (d && d.type === 'camrhia-preview-ready' && e.source === frameRef.current?.contentWindow) { if (latest.current) pushPatch(latest.current); return }
+      if (d && d.type === 'camrhia-preview-ready' && e.source === frameRef.current?.contentWindow) { if (latest.current) pushPatch(latest.current); sendAccent(); return }
       if (d && d.type === 'camrhia-section' && typeof d.pt === 'number' && e.source === frameRef.current?.contentWindow) setSecPad({ pt: Number(d.pt) || 0, pb: Number(d.pb) || 0 })
-      if (d && d.type === 'camrhia-section' && d.action === 'select' && e.source === frameRef.current?.contentWindow) { setPick(null); setSelPh(null); setSelBtn(null); setSecCur(typeof d.bg === 'string' ? d.bg : null); setSelSec(String(d.key)); setLeftTab('design'); return }
+      if (d && d.type === 'camrhia-section' && d.action === 'select' && e.source === frameRef.current?.contentWindow) { setPick(null); setSelPh(null); setSelBtn(null); setLayoutPickerFor(null); setSecCur(typeof d.bg === 'string' ? d.bg : null); setSelSec(String(d.key)); setRailTab('pages'); setLeftTab('design'); return }
+      if (d && d.type === 'camrhia-section' && d.action === 'layout' && e.source === frameRef.current?.contentWindow) { setPick(null); setSelPh(null); setSelBtn(null); setSecCur(typeof d.bg === 'string' ? d.bg : null); const k = String(d.key); setSelSec(k); setLayoutPickerFor(k); setRailTab('pages'); setLeftTab('design'); return }
+      if (d && d.type === 'camrhia-section' && d.action === 'add-at' && e.source === frameRef.current?.contentWindow) { setAddAt({ index: Number(d.index) || 0, afterKey: d.afterKey ? String(d.afterKey) : null }); return }
+      if (d && d.type === 'camrhia-section' && d.action === 'empty-action' && e.source === frameRef.current?.contentWindow) {
+        const tgt = String(d.target ?? '')
+        if (tgt === 'social') { setRailTab('settings'); return }
+        if (tgt === 'pricing') { router.push('/portfolio/packages'); return }
+        if (tgt === 'reviews') { router.push('/portfolio/testimonials'); return }
+        if (tgt === 'faq') { router.push('/faq'); return }
+        if (tgt === 'galleries') { router.push('/website/galleries'); return }
+        if (tgt === 'custom-text' && d.key) {
+          const ck = String(d.key)
+          void commitRef.current?.((n) => {
+            const x = (n.site_settings = n.site_settings ?? {})
+            const arr: any[] = Array.isArray(x.customs) ? [...x.customs] : []
+            const idx = arr.findIndex((c) => c && c.id === ck)
+            if (idx >= 0) arr[idx] = { ...arr[idx], canvas: buildPresetCanvas('text') }
+            x.customs = arr
+          })
+          return
+        }
+        return
+      }
+      if (d && d.type === 'camrhia-section' && d.action === 'duplicate' && e.source === frameRef.current?.contentWindow) {
+        const origKey = String(d.key ?? '')
+        if (!origKey) return
+        void commitRef.current?.((n) => {
+          const x = (n.site_settings = n.site_settings ?? {})
+          const arr: any[] = Array.isArray(x.customs) ? [...x.customs] : []
+          const found = arr.find((c) => c && c.id === origKey)
+          const nid = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5)
+          const pg: string = found ? found.page : (curPage === 'about' || curPage === 'galleries' ? curPage : 'home')
+          const clonedCanvas = found ? JSON.parse(JSON.stringify(found.canvas ?? {})) : buildPresetCanvas('split')
+          arr.push({ id: nid, page: pg, canvas: clonedCanvas })
+          x.customs = arr
+          const st: any = structureOf(n as any)
+          const list: string[] = pg === 'about' ? [...st.about] : pg === 'galleries' ? [...st.galleries] : [...st.home]
+          const at = list.indexOf(origKey)
+          list.splice(at >= 0 ? at + 1 : list.length, 0, nid)
+          if (pg === 'about') st.about = list; else if (pg === 'galleries') st.galleries = list; else st.home = list
+          x.structure = st
+        })
+        showToast('Section copied below', true)
+        return
+      }
+      if (d && d.type === 'camrhia-section' && d.action === 'delete' && e.source === frameRef.current?.contentWindow) {
+        const dk = String(d.key ?? '')
+        if (!dk) return
+        void commitRef.current?.((n) => {
+          const x = (n.site_settings = n.site_settings ?? {})
+          x.customs = (Array.isArray(x.customs) ? x.customs : []).filter((c: any) => c && c.id !== dk)
+          const st: any = structureOf(n as any)
+          st.home = st.home.filter((q: string) => q !== dk)
+          st.about = st.about.filter((q: string) => q !== dk)
+          st.galleries = st.galleries.filter((q: string) => q !== dk)
+          x.structure = st
+        })
+        setSelSec((prev) => (prev === dk ? null : prev))
+        showToast('Section removed', true)
+        return
+      }
       if (d && d.type === 'camrhia-section' && d.action === 'box' && e.source === frameRef.current?.contentWindow) { setSelBox(d.id ? String(d.id) : null); setSelLn(d.ln ? String(d.ln) : ''); setSelAr(d.ar ? String(d.ar) : null); setSelKd(d.kd ? String(d.kd) : ''); setSelAp(d.ap ? String(d.ap) : null); if (d.ap) { setPick(null); setSelBtn(null); setSelPh(null) } return }
       if (d && d.type === 'camrhia-section' && d.action === 'button' && e.source === frameRef.current?.contentWindow) { setPick(null); setSelPh(null); setSelSec(String(d.sec)); setSelBtn({ id: String(d.id), tx: String(d.tx ?? ''), text: String(d.text ?? ''), cbg: typeof d.cbg === 'string' ? d.cbg : '', ccolor: typeof d.ccolor === 'string' ? d.ccolor : '' }); setLeftTab('design'); return }
       if (d && d.type === 'camrhia-section' && d.action === 'photo' && e.source === frameRef.current?.contentWindow) { setPick(null); setSelBtn(null); setSelSec(String(d.key)); setSecCur(typeof d.bg === 'string' ? d.bg : null); setSelPh({ key: String(d.key), idx: Number(d.idx) || 0, multi: !!d.multi }); setLeftTab('design'); if (d.open) setSlot({ key: String(d.key), idx: Number(d.idx) || 0, multi: !!d.multi }); return }
@@ -664,6 +774,8 @@ export default function CamiDesigner() {
           if (d.action === 'hide') {
             const h: string[] = Array.isArray(s.hiddenSecs) ? s.hiddenSecs : []
             if (!h.includes(d.key)) s.hiddenSecs = [...h, d.key]
+            setSelSec((prev) => (prev === d.key ? null : prev))
+            showToast('Section hidden', true)
             return
           }
           const ord: string[] = [...(d.order as string[])]
@@ -689,13 +801,20 @@ export default function CamiDesigner() {
         if (d.kind === 'key') { setPick((p) => (p && p.key === d.key ? { ...p, text: String(d.text ?? '') } : p)); setPtext(String(d.text ?? '')) }
         return
       }
+      if (d && d.type === 'camrhia-pick-pos' && e.source === frameRef.current?.contentWindow) {
+        const f = frameRef.current?.getBoundingClientRect()
+        const b = boxRef.current?.getBoundingClientRect()
+        if (!f || !b) return
+        setPick((prev) => prev ? { ...prev, left: f.left - b.left + (Number(d.x) || 0), top: f.top - b.top + (Number(d.y) || 0), w: Number(d.w) || prev.w, h: Number(d.h) || prev.h } : prev)
+        return
+      }
       if (!d || d.type !== 'camrhia-pick' || e.source !== frameRef.current?.contentWindow) return
       const f = frameRef.current!.getBoundingClientRect()
       const b = boxRef.current?.getBoundingClientRect()
       if (!b) return
-      const left = Math.max(8, Math.min(b.width - 348, f.left - b.left + d.x))
-      const top = Math.max(8, Math.min(b.height - 140, f.top - b.top + d.y + d.h + 10))
-      setSelSec(null); setSelPh(null); setSelBtn(null); setLeftTab('design'); setPick({ key: d.key, text: d.text ?? '', left, top, color: rgbHex(String(d.color ?? '')), size: Number(d.size) || 0, op: Number(d.op) || 1, sec: typeof d.sec === 'string' && d.sec ? d.sec : undefined })
+      const left = f.left - b.left + (Number(d.x) || 0)
+      const top = f.top - b.top + (Number(d.y) || 0)
+      setSelSec(null); setSelPh(null); setSelBtn(null); setLayoutPickerFor(null); setRailTab('pages'); setLeftTab('design'); setPick({ key: d.key, text: d.text ?? '', left, top, w: Number(d.w) || 80, h: Number(d.h) || 28, color: rgbHex(String(d.color ?? '')), size: Number(d.size) || 0, op: Number(d.op) || 1, bold: typeof d.bold === 'boolean' ? d.bold : undefined, italic: typeof d.italic === 'boolean' ? d.italic : undefined, underline: typeof d.underline === 'boolean' ? d.underline : undefined, align: typeof d.align === 'string' ? d.align : undefined, sec: typeof d.sec === 'string' && d.sec ? d.sec : undefined })
       setPtext(d.text ?? '')
       setPhex('')
     }
@@ -1462,7 +1581,7 @@ function applyQuickPatch(n: Prof, pt: QuickPatch) {
     })
   }
 
-  function setElProp(key: string, patch: { font?: string; color?: string; size?: number; op?: number; shb?: number; shc?: string }, live?: boolean) {
+  function setElProp(key: string, patch: TextPropPatch, live?: boolean) {
     (live ? liveEdit : commit)((n) => {
       const s = (n.site_settings = n.site_settings ?? {})
       if (key === 'hero_headline') {
@@ -1479,7 +1598,7 @@ function applyQuickPatch(n: Prof, pt: QuickPatch) {
     commit((n) => {
       const s = (n.site_settings = n.site_settings ?? {})
       if (key === 'hero_headline') { if (s.hero) delete s.hero.headline_font; if (s.el?.hero_headline) delete s.el.hero_headline; return }
-      if (s.el?.[key]) { delete s.el[key].font; delete s.el[key].color; delete s.el[key].size; delete s.el[key].op }
+      if (s.el?.[key]) { delete s.el[key].font; delete s.el[key].color; delete s.el[key].size; delete s.el[key].op; delete s.el[key].shb; delete s.el[key].shc; delete s.el[key].bold; delete s.el[key].italic; delete s.el[key].underline; delete s.el[key].align }
     })
   }
   function applyText() {
@@ -1641,82 +1760,279 @@ function applyQuickPatch(n: Prof, pt: QuickPatch) {
   ]
   const siteUrl = form.slug ? `sites.camrhia.com/${form.slug}` : form.public_token ? `sites.camrhia.com/site/${form.public_token}` : ''
 
+  const backBtn = (label: string, onClick: () => void) => (
+    <button type="button" onClick={onClick} className="mb-3 inline-flex w-fit items-center gap-1.5 whitespace-nowrap rounded-lg px-2 py-1 text-xs font-medium text-ink-soft transition hover:bg-[#F3EBE1] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-twilight">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+      {label}
+    </button>
+  )
+  const curPageSections = (): string[] => {
+    if (curPage === 'home') return [...stNow.home]
+    if (curPage === 'about') return [...stNow.about]
+    if (curPage === 'galleries') return [...stNow.galleries]
+    const ex = stNow.extra.find((e) => e.id === curPage)
+    if (ex) return [...ex.sections]
+    return []
+  }
+  const reorderPageSections = (fromIdx: number, toIdx: number) => {
+    const list = curPageSections()
+    if (fromIdx < 0 || toIdx < 0 || fromIdx >= list.length || toIdx >= list.length || fromIdx === toIdx) return
+    const next = [...list]
+    const [moved] = next.splice(fromIdx, 1)
+    next.splice(toIdx, 0, moved)
+    void commit((n) => {
+      const x = (n.site_settings = n.site_settings ?? {})
+      const st: any = structureOf(n as any)
+      if (curPage === 'home') st.home = next
+      else if (curPage === 'about') st.about = next
+      else if (curPage === 'galleries') st.galleries = next
+      else if (Array.isArray(st.extra)) st.extra = st.extra.map((e: any) => (e.id === curPage ? { ...e, sections: next } : e))
+      x.structure = st
+    })
+  }
+  const handleAddSection = (opt: AddSectionOption) => {
+    const targetIdx = addAt?.index ?? curPageSections().length
+    setAddAt(null)
+    if (opt.sectionKey === 'hero' && opt.layoutKey) {
+      const st = STYLES.find((q) => q.key === opt.layoutKey)
+      if (st) {
+        setStyleSel(st.key)
+        void commit((n) => {
+          const x = (n.site_settings = n.site_settings ?? {})
+          n.site_template = st.tpl; n.site_font_pair = st.pair; x.look = st.key
+          clearFontOverrides(x)
+          applyPalette(n, n.site_accent ?? st.acc, st.bg, st.text)
+        })
+        showToast('Hero look updated')
+      }
+      return
+    }
+    if (opt.sectionKey === 'custom' && opt.preset) {
+      const nid = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5)
+      const pg = curPage === 'about' || curPage === 'galleries' ? curPage : 'home'
+      void commit((n) => {
+        const x = (n.site_settings = n.site_settings ?? {})
+        const arr: any[] = Array.isArray(x.customs) ? [...x.customs] : []
+        arr.push({ id: nid, page: pg, canvas: buildPresetCanvas(opt.preset!) })
+        x.customs = arr
+        const st: any = structureOf(n as any)
+        const list: string[] = pg === 'about' ? [...st.about] : pg === 'galleries' ? [...st.galleries] : [...st.home]
+        list.splice(Math.max(0, Math.min(list.length, targetIdx)), 0, nid)
+        if (pg === 'about') st.about = list; else if (pg === 'galleries') st.galleries = list; else st.home = list
+        x.structure = st
+      })
+      setSelSec(nid); setRailTab('pages'); showToast('Section added', true)
+      return
+    }
+    void commit((n) => {
+      const x = (n.site_settings = n.site_settings ?? {})
+      if (opt.field && opt.layoutKey) applyKitOps(n, { design: { field: opt.field, key: opt.layoutKey } })
+      const h: string[] = Array.isArray(x.hiddenSecs) ? x.hiddenSecs : []
+      if (h.includes(opt.sectionKey)) x.hiddenSecs = h.filter((q) => q !== opt.sectionKey)
+      const st: any = structureOf(n as any)
+      const list: string[] = curPage === 'home' ? [...st.home] : curPage === 'about' ? [...st.about] : curPage === 'galleries' ? [...st.galleries] : [...(st.extra.find((e: any) => e.id === curPage)?.sections ?? [])]
+      if (!list.includes(opt.sectionKey)) {
+        // Remove from any other page so structure stays unique
+        for (const pg of ['home', 'about', 'galleries']) if (Array.isArray(st[pg])) st[pg] = st[pg].filter((q: string) => q !== opt.sectionKey)
+        if (Array.isArray(st.extra)) st.extra = st.extra.map((e: any) => ({ ...e, sections: (e.sections ?? []).filter((q: string) => q !== opt.sectionKey) }))
+        const dst: string[] = curPage === 'home' ? st.home : curPage === 'about' ? st.about : curPage === 'galleries' ? st.galleries : (st.extra.find((e: any) => e.id === curPage)?.sections ?? st.home)
+        dst.splice(Math.max(0, Math.min(dst.length, targetIdx)), 0, opt.sectionKey)
+      }
+      x.structure = st
+    })
+    setSelSec(opt.sectionKey); setRailTab('pages')
+    showToast(curPageSections().includes(opt.sectionKey) ? 'Section look swapped' : 'Section added', true)
+  }
+  const currentLayoutKeyFor = (secKey: string): string | null => {
+    if (secKey === 'hero') return String(set.look ?? styleSel ?? '') || null
+    const meta = pickerForSection(secKey, String((set as any).bookDesign ?? ''))
+    if (!meta || !DESIGN_PATHS[meta.field]) return null
+    const v = getPath(set as Record<string, any>, DESIGN_PATHS[meta.field])
+    return typeof v === 'string' ? v : null
+  }
+  const applySectionLayout = (secKey: string, layoutKey: string) => {
+    if (secKey === 'hero') {
+      const st = STYLES.find((q) => q.key === layoutKey)
+      if (!st) return
+      setStyleSel(st.key)
+      void commit((n) => {
+        const x = (n.site_settings = n.site_settings ?? {})
+        n.site_template = st.tpl; n.site_font_pair = st.pair; x.look = st.key
+        clearFontOverrides(x)
+        applyPalette(n, n.site_accent ?? st.acc, st.bg, st.text)
+      })
+      return
+    }
+    const meta = pickerForSection(secKey, String((set as any).bookDesign ?? ''))
+    if (!meta) return
+    void commit((n) => {
+      applyKitOps(n, { design: { field: meta.field, key: layoutKey } })
+      if (meta.field === 'blog_list' || meta.field === 'blog_post') {
+        const bx: any = (n.site_settings = n.site_settings ?? {})
+        const re = meta.field === 'blog_list' ? /^[a-z]:blog:/ : /^[a-z]:bp\d+:/
+        for (const mk of ['boxFx', 'photoFx', 'btnFx']) {
+          if (bx[mk]) { const m2: Record<string, any> = {}; for (const [k, v] of Object.entries(bx[mk])) if (!re.test(k)) m2[k] = v; bx[mk] = m2 }
+        }
+      }
+      if (meta.field === 'galleries' || meta.field === 'photos') {
+        const st: any = (n.site_settings as any)?.structure
+        if (st && Array.isArray(st.off)) st.off = st.off.filter((q: string) => q !== 'galleries')
+      }
+    })
+  }
+  const secTitle = (k: string) => SECTION_LABELS[k] ?? (/^c[a-z0-9]{4,}$/.test(k) ? 'Custom section' : /^bp\d+$/.test(k) ? 'Blog post ' + (Number(k.slice(2)) + 1) : /^gpg\d+$/.test(k) ? 'Gallery layout ' + (Number(k.slice(3)) + 1) : k.charAt(0).toUpperCase() + k.slice(1))
+  const focusSecInCanvas = (k: string) => {
+    setPick(null); setSelPh(null); setSelBtn(null); setSelBox(null); setSelAp(null); setSelAr(null); setLayoutPickerFor(null); setSelSec(k)
+    try { frameRef.current?.contentWindow?.postMessage({ type: 'camrhia-sel-sec', key: k, scroll: true }, '*') } catch {}
+  }
+  const isCustomSec = (k: string) => /^c[a-z0-9]{4,}$/.test(k)
+  const duplicateSec = (origKey: string) => {
+    void commit((n) => {
+      const x = (n.site_settings = n.site_settings ?? {})
+      const arr: any[] = Array.isArray(x.customs) ? [...x.customs] : []
+      const found = arr.find((c) => c && c.id === origKey)
+      const nid = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5)
+      const pg: string = found ? found.page : (curPage === 'about' || curPage === 'galleries' ? curPage : 'home')
+      arr.push({ id: nid, page: pg, canvas: found ? JSON.parse(JSON.stringify(found.canvas ?? {})) : buildPresetCanvas('split') })
+      x.customs = arr
+      const st: any = structureOf(n as any)
+      const list: string[] = pg === 'about' ? [...st.about] : pg === 'galleries' ? [...st.galleries] : [...st.home]
+      const at = list.indexOf(origKey)
+      list.splice(at >= 0 ? at + 1 : list.length, 0, nid)
+      if (pg === 'about') st.about = list; else if (pg === 'galleries') st.galleries = list; else st.home = list
+      x.structure = st
+    })
+    showToast('Section copied below', true)
+  }
+  const deleteCustomSec = (dk: string) => {
+    void commit((n) => {
+      const x = (n.site_settings = n.site_settings ?? {})
+      x.customs = (Array.isArray(x.customs) ? x.customs : []).filter((c: any) => c && c.id !== dk)
+      const st: any = structureOf(n as any)
+      st.home = st.home.filter((q: string) => q !== dk)
+      st.about = st.about.filter((q: string) => q !== dk)
+      st.galleries = st.galleries.filter((q: string) => q !== dk)
+      x.structure = st
+    })
+    setSelSec((prev) => (prev === dk ? null : prev))
+    showToast('Section removed', true)
+  }
+  const pageSections = curPageSections()
+  const hiddenList: string[] = Array.isArray((set as any).hiddenSecs) ? (set as any).hiddenSecs : []
+  const allowCustomHere = curPage === 'home' || curPage === 'about' || curPage === 'galleries'
+  const seoTitleVal = String(((form.site_settings ?? {}) as any).seo?.title ?? '')
+  const seoDescVal = String(((form.site_settings ?? {}) as any).seo?.description ?? '')
+
   return (
-    <div className="bld fixed inset-0 z-[60] flex h-[100svh] flex-col bg-[#efeae4] text-ink md:flex-row">
-      <aside className={(full ? 'hidden' : 'flex') + (panelOpen ? '' : ' max-md:hidden') + ' max-h-[52svh] w-full shrink-0 flex-col border-b border-black/10 bg-white md:max-h-none md:w-[360px] md:border-b-0 md:border-r lg:w-[400px] xl:w-[420px] 2xl:w-[460px]'}>
-        <p className="px-5 pb-3 pt-5 font-fraunces text-2xl font-semibold text-ink max-md:pt-4 md:pt-6">Design your website</p>
-        <div className="flex gap-2 px-5 pb-4">
-          <button type="button" aria-label="Back to dashboard" onClick={() => router.push('/dashboard')} className="whitespace-nowrap rounded-full border border-black/15 bg-white px-4 py-2 text-sm font-medium text-ink transition hover:border-twilight">← Dashboard</button>
-          <button type="button" onClick={() => { setFullWalk(true); setReview(true); setSetupFinished(false) }} className="whitespace-nowrap rounded-full border border-black/15 bg-white px-4 py-2 text-sm font-medium text-ink transition hover:border-twilight">← Walkthrough</button>
+    <div className="bld fixed inset-0 z-[60] flex h-[100svh] flex-col bg-[#F3EBE1] text-ink md:flex-row">
+      <span ref={accentProbeRef} className="bg-twilight pointer-events-none hidden" aria-hidden="true" />
+      {/* Slim far-left icon rail */}
+      {!full && (
+        <nav aria-label="Editor areas" className="flex shrink-0 flex-row items-center justify-between border-b border-[#EADFD6] bg-[#2A1F24] px-2 py-1.5 text-[#FFFCF8] md:w-16 md:flex-col md:border-b-0 md:border-r md:border-[#3A2A31] md:px-0 md:py-3">
+          <div className="flex flex-row items-center gap-1 md:flex-col md:gap-2">
+            <button
+              type="button"
+              title="Back to dashboard"
+              aria-label="Back to dashboard"
+              onClick={() => router.push('/dashboard')}
+              className="flex h-10 w-10 items-center justify-center rounded-xl text-[#FFFCF8]/80 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D9B36A]"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="m15 18-6-6 6-6" />
+              </svg>
+            </button>
+            <span className="hidden h-px w-7 bg-white/15 md:block" aria-hidden="true" />
+            {tabsDef.map((t) => {
+              const active = railTab === t.k
+              return (
+                <button
+                  key={t.k}
+                  type="button"
+                  title={t.label}
+                  aria-label={t.label}
+                  aria-current={active ? 'page' : undefined}
+                  onClick={() => { setRailTab(t.k); setPanelOpen(true); if (t.k !== 'pages') setLayoutPickerFor(null) }}
+                  className={
+                    'flex h-10 w-auto items-center gap-1.5 rounded-xl px-2.5 text-[11px] font-medium transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D9B36A] md:h-12 md:w-12 md:flex-col md:justify-center md:gap-1 md:px-0 ' +
+                    (active ? 'bg-twilight text-white shadow-sm' : 'text-[#FFFCF8]/75 hover:bg-white/10 hover:text-white')
+                  }
+                >
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d={t.icon} />
+                  </svg>
+                  <span className="whitespace-nowrap md:text-[10px] md:leading-none">{t.label}</span>
+                </button>
+              )
+            })}
+          </div>
+          <div className="flex flex-row items-center gap-1 md:flex-col md:gap-2">
+            <button
+              type="button"
+              title="Open walkthrough"
+              aria-label="Open walkthrough"
+              onClick={() => { setFullWalk(true); setReview(true); setSetupFinished(false) }}
+              className="flex h-10 w-auto items-center gap-1 rounded-xl px-2 text-[11px] font-medium text-[#FFFCF8]/75 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D9B36A] md:h-11 md:w-12 md:flex-col md:justify-center md:gap-0.5 md:px-0"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M9.5 9a2.5 2.5 0 0 1 4.9.7c0 1.6-2.4 2-2.4 3.6" />
+                <path d="M12 17h.01" />
+              </svg>
+              <span className="hidden whitespace-nowrap md:block md:text-[10px] md:leading-none">Guide</span>
+            </button>
+          </div>
+        </nav>
+      )}
+
+      {/* Context-switching inspector panel */}
+      <aside className={(full ? 'hidden' : 'flex') + (panelOpen ? '' : ' max-md:hidden') + ' max-h-[48svh] w-full shrink-0 flex-col border-b border-[#EADFD6] bg-[#FBF6F0] md:max-h-none md:w-[336px] md:border-b-0 md:border-r lg:w-[364px]'}>
+        <div className="flex items-center justify-between border-b border-[#EADFD6] bg-[#FFFCF8] px-4 py-3">
+          <div className="min-w-0">
+            <h1 className="truncate font-fraunces text-lg font-semibold leading-tight text-ink">
+              {railTab === 'pages' ? pageLabel(curPage) : railTab === 'design' ? 'Site design' : 'Site settings'}
+            </h1>
+            <p className="truncate text-xs text-ink-soft">
+              {railTab === 'pages'
+                ? (layoutPickerFor ? 'Choose a layout' : (selSec || selPh || selBtn || selBox || selAp || pick) ? 'Editing selection' : 'Sections on this page')
+                : railTab === 'design'
+                  ? 'Colors, look, and fonts'
+                  : 'Search listing, links & address'}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => { setFullWalk(true); setReview(true); setSetupFinished(false) }}
+            className="whitespace-nowrap rounded-full border border-[#EADFD6] bg-[#FBF6F0] px-3 py-1 text-xs font-medium text-ink transition hover:border-twilight/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-twilight md:hidden"
+          >
+            ← Walkthrough
+          </button>
         </div>
-        {err && <p className="mx-5 mt-3 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{err}</p>}
+        {err && <p className="mx-4 mt-3 rounded-xl bg-red-50 px-3 py-2 text-xs text-red-700">{err}</p>}
 
         <div className="flex min-h-0 flex-1 flex-col">
           {kitNow.done && (
-            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain border-b border-black/10 bg-[#f1e9e0] px-5 py-4 lg:px-6">
-              <div className="inline-flex max-w-full rounded-full border border-black/10 bg-white p-1">
-                {([['design', 'Design tools'], ['setup', ({ about: 'About layouts', blog: 'Blog layouts', booking: 'Booking layouts', galleries: 'Galleries layouts', gpages: 'Gallery layouts', bpages: 'Post layouts', pricing: 'Pricing layouts' } as Record<string, string>)[curPage] ?? 'Your setup']] as const).map(([k, t]) => (
-                  <button key={k} type="button" onClick={() => setLeftTab(k)} className={'whitespace-nowrap rounded-full px-4 py-1.5 text-sm transition ' + (leftTab === k ? 'bg-twilight font-medium text-white' : 'text-ink hover:bg-black/5')}>{t}</button>
-                ))}
-              </div>
-              <details className="mt-4 rounded-2xl border border-black/10 bg-white/80 p-4" open={styleOpen} onToggle={(e) => setStyleOpen((e.currentTarget as HTMLDetailsElement).open)}>
-                <summary className="cursor-pointer text-sm font-semibold text-ink">Site style: layout, colors and fonts</summary>
-                <div className="mt-4 space-y-5">
-                  <div><p className="mb-2 text-sm font-semibold text-ink">Layout</p>{renderStep('style')}</div>
-                  <div><p className="mb-2 text-sm font-semibold text-ink">Colors</p>{renderStep('colors')}</div>
-                  <div><p className="mb-2 text-sm font-semibold text-ink">Fonts and buttons</p>{renderStep('type')}</div>
-                  <div>
-                    <p className="mb-1 text-sm font-semibold text-ink">Search listing (Google and link previews)</p>
-                    <p className="mb-2 text-sm text-ink-soft">Leave blank to use your business name and city. Changes go live when you publish.</p>
-                    <label className="block text-sm font-medium text-ink">Page title
-                      <input defaultValue={String(((form.site_settings ?? {}) as any).seo?.title ?? '')} onBlur={(e) => { const v = e.target.value.trim().slice(0, 70); void commit((n) => { const x: any = (n.site_settings = n.site_settings ?? {}); x.seo = { ...(x.seo ?? {}), title: v } }) }} placeholder="Shown as the headline in Google" className="mt-1 w-full rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink focus:border-twilight" />
-                    </label>
-                    <label className="mt-3 block text-sm font-medium text-ink">Description
-                      <textarea defaultValue={String(((form.site_settings ?? {}) as any).seo?.description ?? '')} onBlur={(e) => { const v = e.target.value.trim().slice(0, 160); void commit((n) => { const x: any = (n.site_settings = n.site_settings ?? {}); x.seo = { ...(x.seo ?? {}), description: v } }) }} rows={3} placeholder="One or two sentences about your photography" className="mt-1 w-full rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink focus:border-twilight" />
-                    </label>
-                  </div>
-                </div>
-              </details>
-              {leftTab === 'design' && curPage === 'bpages' && (() => {
-                const SB = samplePost(String(((form.site_settings ?? {}) as any).blog?.postDesign ?? '')).body
-                const cur: any = bpReal[bpI] ?? { title: bpI === 0 ? samplePost(String(((form.site_settings ?? {}) as any).blog?.postDesign ?? '')).title : 'Sample blog post ' + (bpI + 1), date: '2026-11-' + String(20 - bpI * 2).padStart(2, '0'), excerpt: 'A short preview of what this post is about goes here.', body: SB }
-                const mut = (field: string, v: string) => (n: Prof) => {
-                  const x: any = (n.site_settings = n.site_settings ?? {})
-                  const b: any = (x.blog = { ...(x.blog ?? {}) })
-                  let arr: any[] = Array.isArray(b.posts) ? [...b.posts] : []
-                  if (!arr.some((p) => p && p.slug && p.title)) arr = Array.from({ length: bpCount }, (_, k) => ({ id: 'sample' + k, slug: 'sample-' + (k + 1), title: k === 0 ? samplePost(String((b as any).postDesign ?? '')).title : 'Sample blog post ' + (k + 1), date: '2026-11-' + String(20 - k * 2).padStart(2, '0'), cover: null, excerpt: 'A short preview of what this post is about goes here.', body: SB, published: true }))
-                  const i = arr.findIndex((p) => p && p.slug === bpSlug)
-                  if (i >= 0) arr[i] = { ...arr[i], [field]: v }
-                  b.posts = arr
-                }
-                const inp = 'mt-1 w-full rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink'
-                const lb = 'mt-3 block text-[11px] font-semibold uppercase tracking-wider text-ink-soft'
-                return (
-                  <div className="mt-4">
-                    <p className="font-fraunces text-lg font-semibold text-ink">Blog posts</p>
-                    <div className="mt-2 " style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                      {Array.from({ length: bpCount }, (_, i) => (
-                        <button key={i} type="button" onClick={() => { setBpIdx(i); setSelSec('bp' + i); setPick(null) }} className={'h-8 w-8 flex-none rounded-full border text-sm ' + (bpI === i ? 'border-twilight bg-twilight text-white' : 'border-white/80 bg-white text-ink')}>{i + 1}</button>
-                      ))}
-                    </div>
-                    <div className="mt-3 rounded-xl border border-line bg-white px-4 py-3 text-sm text-ink">
-                      <span className="block text-[11px] font-semibold uppercase tracking-wider text-ink-soft">{'Connected to blog post'}</span>
-                      <span className="mt-0.5 block font-medium">{String(cur.title ?? '')}</span>
-                    </div>
-                  </div>
-                )
-              })()}
-              {leftTab === 'design' && curPage === 'gpages' && (
-          <div className="mt-4">
-            <p className="font-fraunces text-lg font-semibold text-ink">Gallery layouts</p>
-            <div className="mt-2 " style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-              {Array.from({ length: phCountFor(String((set as any).galindex?.layout ?? '')) }, (_, i) => (
-                <button key={i} type="button" onClick={() => { setGpIdx(i); setSelSec('gpg' + i); setPick(null) }} className={'h-8 w-8 flex-none rounded-full border text-sm text-ink ' + (gpIdx === i ? 'border-twilight bg-twilight text-white' : 'border-white/80 bg-white')}>{i + 1}</button>
-              ))}
-            </div>
-          </div>
-        )}
-        {leftTab === 'design' && (() => {
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-3.5 transition-opacity duration-200 ease-out">
+              {/* PAGES RAIL TAB */}
+              {railTab === 'pages' && (
+                <>
+                  {layoutPickerFor ? (() => {
+                    const lpMeta = pickerForSection(layoutPickerFor, String((set as any).bookDesign ?? ''))
+                    if (!lpMeta) return null
+                    return (
+                      <LayoutPicker
+                        meta={lpMeta}
+                        activeKey={currentLayoutKeyFor(layoutPickerFor)}
+                        onPick={(lk) => applySectionLayout(layoutPickerFor, lk)}
+                        onBack={() => setLayoutPickerFor(null)}
+                      />
+                    )
+                  })() : (selSec || selPh || selBtn || selBox || selAp || pick) ? (
+                    <>
+                      {backBtn('Back to sections', () => {
+                        setPick(null); setSelPh(null); setSelBtn(null); setSelBox(null); setSelAp(null); setSelAr(null); setSelSec(null); setLayoutPickerFor(null)
+                      })}
+                      {/* Existing section/photo/button/box inspector body */}
+                      {(() => {
                 const SEC_NAME: Record<string, string> = { aboutpage: 'About page', galpage: 'Galleries page', menubar: 'Menu', footer: 'Footer', bookform: 'Booking form', blog: 'Blog page', booking: 'Booking page', 'book-faq-sec': 'FAQ section', hero: 'Hero', stories: 'Love Stories', follow: 'Follow along', featured: 'Featured work', explore: 'Explore section', portfolio: 'Gallery section', galsec: 'Gallery section', about: 'About section', testimonials: 'Testimonials section', investment: 'Pricing section', pricesec: 'Pricing section', faq: 'FAQ section', contact: 'Booking section', social: 'Social links', aboutcta: 'About button' }
                 const ss: Record<string, any> = set.secStyle ?? {}
                 const okHex = (c: any) => typeof c === 'string' && /^#[0-9a-fA-F]{6}$/.test(c)
@@ -1831,60 +2147,26 @@ function applyQuickPatch(n: Prof, pt: QuickPatch) {
                   )
                 }
                 if (pick) {
-                  const el = set.el?.[pick.key] ?? {}
                   const nm = PICK_LABELS[pick.key] ?? 'Text'
+                  const ad = ((((form.site_settings ?? {}) as any).addons ?? []) as any[]).find((a) => a && a.k === pick.key && a.t === 'button')
                   return (
-                    <div className="mt-4">
+                    <div className="mt-1">
                       <p className="font-fraunces text-lg font-semibold text-ink">{nm}</p>
+                      <p className="mt-1 text-xs text-ink-soft">Use the bar above your text to change font, size, color, bold, italic, and alignment.</p>
                       {TEXT_KEYS.includes(pick.key) && (LONG_TEXT.includes(pick.key)
                         ? <textarea value={ptext} onChange={(e) => { const nv = e.target.value; setPtext(nv); const pk = pick ? pick.key : ''; liveEdit((n: any) => writeTextKey(n, pk, nv)) }} onBlur={applyText} rows={4} className={inp} />
                         : <input value={ptext} onChange={(e) => { const nv = e.target.value; setPtext(nv); const pk = pick ? pick.key : ''; liveEdit((n: any) => writeTextKey(n, pk, nv)) }} onBlur={applyText} className={inp} />)}
-                      <div className="mt-3">
-                        <FontPick label="Font" hint="" value={set.el?.[pick.key]?.font ?? (pick.key === 'hero_headline' ? (set.hero?.headline_font ?? curHead) : curBody)} onPick={(fk) => setElProp(pick.key, { font: fk })} />
+                      {ad && (
+                        <div className="mt-4 space-y-2">
+                          <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-soft">Button link</p>
+                          <input key={ad.id} defaultValue={ad.url ?? ''} placeholder="https://" onBlur={(e) => { const v = e.target.value.trim(); void commit((n) => { const x = (n.site_settings = n.site_settings ?? {}); x.addons = (Array.isArray(x.addons) ? x.addons : []).map((a: any) => (a && a.id === ad.id ? { ...a, url: v } : a)) }) }} className={inp + ' !mt-0'} />
+                        </div>
+                      )}
+                      <div className="mt-4 flex flex-wrap gap-2">
+                        <button type="button" onClick={() => resetEl(pick.key)} className={btn + ' whitespace-nowrap'}>Reset style</button>
+                        <button type="button" onClick={() => { applyText(); setPick(null) }} className="whitespace-nowrap rounded-full bg-twilight px-4 py-1.5 text-sm font-medium text-white transition hover:opacity-90">Done</button>
                       </div>
-                      <ColorRow label={nm + ' color'} value={el.color ?? pick.color} base={base} onLive={(c) => setElProp(pick.key, { color: c }, true)} onSet={(c) => setElProp(pick.key, { color: c })} />
-                      {pick.key === 'gs_title' && <ColorRow label="Behind the title and lines" value={ss.portfolio?.bg} cur={secCur ?? undefined} base={base} onLive={(c) => liveSecBg('portfolio', c)} onSet={(c) => setSecBg('portfolio', c)} onReset={() => setSecBg('portfolio', null)} />}
-                      <SliderRow label={nm + ' size'} value={Math.round(Number(el.size) || pick.size || 16)} min={8} max={800} step={1} unit="px" onLive={(v) => setElProp(pick.key, { size: v }, true)} onDone={(v) => setElProp(pick.key, { size: v })} />
-                      {Number(el.size) > 0 && <button type="button" onClick={() => setElProp(pick.key, { size: undefined })} className="mt-1 text-xs font-medium text-ink underline">Back to original size</button>}
-                      <SliderRow label={nm + ' opacity'} value={Math.round((Number(el.op) || pick.op || 1) * 100)} min={10} max={100} step={1} unit="%" onLive={(v) => setElProp(pick.key, { op: v >= 100 ? 1 : v / 100 }, true)} onDone={(v) => setElProp(pick.key, { op: v >= 100 ? 1 : v / 100 })} />
-                      <SliderRow label={nm + ' shadow'} value={Math.round(Number(el.shb) || 0)} min={0} max={40} step={1} unit="px" onLive={(v) => setElProp(pick.key, { shb: v }, true)} onDone={(v) => setElProp(pick.key, { shb: v })} />
-                      {(() => {
-                        const ad = ((((form.site_settings ?? {}) as any).addons ?? []) as any[]).find((a) => a && a.k === pick.key && a.t === 'button')
-                        if (!ad) return null
-                        return (
-                          <div className="mt-4">
-                            <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-soft">Style</p>
-                            <div className="mt-2 mb-4 flex w-full gap-0.5 rounded-full border border-black/10 bg-white p-0.5">
-                              {(['Button', 'Link'] as const).map((tt) => (
-                                <button key={tt} type="button" className={'flex-1 rounded-full px-2 py-1.5 text-xs transition ' + ((tt === 'Link') === !!ad.ls ? 'bg-twilight font-medium text-white shadow-sm' : 'text-ink hover:bg-black/5')} onClick={() => { void commit((n) => { const x = (n.site_settings = n.site_settings ?? {}); x.addons = (Array.isArray(x.addons) ? x.addons : []).map((a: any) => (a && a.id === ad.id ? { ...a, ls: tt === 'Link' ? 1 : 0 } : a)) }) }}>{tt}</button>
-                              ))}
-                            </div>
-                            <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-soft">Button link</p>
-                            <input key={ad.id} defaultValue={ad.url ?? ''} placeholder="https://" onBlur={(e) => { const v = e.target.value.trim(); void commit((n) => { const x = (n.site_settings = n.site_settings ?? {}); x.addons = (Array.isArray(x.addons) ? x.addons : []).map((a: any) => (a && a.id === ad.id ? { ...a, url: v } : a)) }) }} className="mt-2 w-full rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink outline-none focus:border-twilight" />
-                          </div>
-                        )
-                      })()}
-                      {Number(el.shb) > 0 && <ColorRow label={nm + ' shadow color'} value={el.shc} cur="#000000" base={base} onLive={(c) => setElProp(pick.key, { shc: c }, true)} onSet={(c) => setElProp(pick.key, { shc: c })} />}
-                      {pick.key === 'book_lab' && (() => {
-                        const bf: any = (set as any).bookForm ?? {}
-                        const up = (p: Record<string, any>) => (n: Prof) => { const x: any = (n.site_settings = n.site_settings ?? {}); x.bookForm = { ...(x.bookForm ?? {}), ...p } }
-                        return (
-                          <div className="mt-5 border-t border-black/10 pt-4">
-                            <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-soft">Examples</p>
-                            <p className="text-xs text-ink-soft">The grey hints and dropdown text</p>
-                            <div className="mt-2">
-                              <FontPick label="Examples font" hint="" value={bf.eFont ?? curBody} onPick={(fk) => { void commit(up({ eFont: fk })) }} />
-                            </div>
-                            <ColorRow label="Examples color" value={bf.eColor} cur="#8a8a8a" base={base} onLive={(c: string) => liveEdit(up({ eColor: c }))} onSet={(c: string) => { void commit(up({ eColor: c })) }} onReset={() => { void commit(up({ eColor: undefined })) }} />
-                            <SliderRow label="Examples size" value={Math.round(Number(bf.eSize) || 16)} min={8} max={40} step={1} unit="px" onLive={(v: number) => liveEdit(up({ eSize: v }))} onDone={(v: number) => { void commit(up({ eSize: v })) }} />
-                            <SliderRow label="Examples opacity" value={Math.round((typeof bf.eOp === 'number' ? bf.eOp : 1) * 100)} min={10} max={100} step={1} unit="%" onLive={(v: number) => liveEdit(up({ eOp: v / 100 }))} onDone={(v: number) => { void commit(up({ eOp: v / 100 })) }} />
-                            <SliderRow label="Examples shadow" value={Math.round(Number(bf.eShadow) || 0)} min={0} max={40} step={1} unit="px" onLive={(v: number) => liveEdit(up({ eShadow: v }))} onDone={(v: number) => { void commit(up({ eShadow: v })) }} />
-                          </div>
-                        )
-                      })()}
-                      <button type="button" onClick={() => resetEl(pick.key)} className={btn + ' mt-4'}>Reset text</button>
                       {boxReset}
-                      {addHere(pick.sec ?? pickSec(pick.key))}
                     </div>
                   )
                 }
@@ -1942,7 +2224,7 @@ function applyQuickPatch(n: Prof, pt: QuickPatch) {
                     </div>
                   )
                 }
-                if (!selSec) return <p className="mt-4 text-sm text-ink-soft">Click a section, photo or text on your site to design it.</p>
+                if (!selSec) return null
                 const bgKey = selSec === 'hero' ? 'top' : selSec
                 const secNm = SEC_NAME[selSec] ?? (/^bp\d+$/.test(selSec) ? 'Blog post ' + (Number(selSec.slice(2)) + 1) : /^gpg\d+$/.test(selSec) ? 'Gallery layout ' + (Number(selSec.slice(3)) + 1) : selSec)
                 const addAddon = (t: string) => void commit((n) => {
@@ -1955,7 +2237,24 @@ function applyQuickPatch(n: Prof, pt: QuickPatch) {
                 })
                 return (
                   <div className="mt-4">
-                    <p className="font-fraunces text-lg font-semibold text-ink">{secNm}</p>
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="truncate font-fraunces text-lg font-semibold text-ink">{secNm}</p>
+                      <div className="flex shrink-0 items-center gap-1">
+                        {pickerForSection(selSec, String((set as any).bookDesign ?? '')) && (
+                          <button type="button" onClick={() => setLayoutPickerFor(selSec)} className="whitespace-nowrap rounded-full border border-[#EADFD6] bg-[#FFFCF8] px-3 py-1 text-xs font-medium text-ink transition hover:border-twilight/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-twilight">Swap look</button>
+                        )}
+                        {selSec !== 'hero' && selSec !== 'footer' && selSec !== 'menubar' && selSec !== 'bookform' && selSec !== 'aboutpage' && selSec !== 'galpage' && (
+                          <>
+                            <button type="button" title="Copy below" aria-label="Copy section below" onClick={() => duplicateSec(selSec)} className="flex h-7 w-7 items-center justify-center rounded-full border border-[#EADFD6] bg-[#FFFCF8] text-ink-soft transition hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-twilight">
+                              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg>
+                            </button>
+                            <button type="button" title={isCustomSec(selSec) ? 'Remove section' : (hiddenList.includes(selSec) ? 'Show section' : 'Hide section')} aria-label={isCustomSec(selSec) ? 'Remove section' : (hiddenList.includes(selSec) ? 'Show section' : 'Hide section')} onClick={() => { if (isCustomSec(selSec)) deleteCustomSec(selSec); else toggleSec(selSec) }} className="flex h-7 w-7 items-center justify-center rounded-full border border-[#EADFD6] bg-[#FFFCF8] text-ink-soft transition hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-twilight">
+                              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /></svg>
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </div>
                     {/^gpg\d+$/.test(selSec) && (() => {
                       const gi = Number(selSec.slice(3))
                       const gname = (realGals[gi]?.title ?? '') || String((((set as any).galtext ?? {}) as any)['ph' + gi]?.name ?? '').trim() || phNameFor(String((set as any).galindex?.layout ?? ''), gi)
@@ -2095,173 +2394,499 @@ function applyQuickPatch(n: Prof, pt: QuickPatch) {
                   </div>
                 )
               })()}
-              {leftTab === 'setup' && (() => {
-                const lab = 'mt-4 text-[11px] font-medium uppercase tracking-wider text-ink-soft'
-                const x0 = ((form.site_settings ?? {}) as Record<string, any>)
-                const stS: any = stNow
-                const lstS: string[] = (curPage === 'home' ? stS.home : curPage === 'about' ? stS.about : curPage === 'galleries' ? stS.galleries : curPage === 'booking' ? (stS.book ?? []) : ((stS.extra ?? []).find((e: any) => e.id === curPage)?.sections ?? [])) ?? []
-                const BKS: Record<string, string> = { nav: 'explore', galleries_section: 'galsec', about_section: 'about', pricing_section: 'pricesec', testimonials: 'testimonials', faq: 'faq', social: 'social', contact: 'contact' }
-                const ordS = (f: string) => { const i = lstS.indexOf(BKS[f]); return i < 0 ? 999 : i }
-                type Opt = { k: string; on: boolean; node: React.ReactNode; font?: string; click: () => void }
-                const opts = (items: Opt[]) => items.length <= 3 ? (
-                  <div className="mt-1.5 flex w-full gap-0.5 rounded-full border border-black/10 bg-white p-0.5">
-                    {items.map((o) => <button key={o.k} type="button" style={o.font ? { fontFamily: o.font } : undefined} className={'flex min-w-0 flex-1 items-center justify-center gap-1.5 truncate rounded-full px-2 py-1.5 text-xs transition ' + (o.on ? 'bg-twilight font-medium text-white shadow-sm' : 'text-ink hover:bg-black/5')} onClick={o.click}>{o.node}</button>)}
-                  </div>
-                ) : (
-                  <div className="mt-1.5 flex flex-wrap gap-1.5">
-                    {items.map((o) => <button key={o.k} type="button" style={o.font ? { fontFamily: o.font } : undefined} className={'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs transition ' + (o.on ? 'border-twilight bg-twilight font-medium text-white' : 'border-black/10 bg-white text-ink hover:border-twilight')} onClick={o.click}>{o.node}</button>)}
-                  </div>
-                )
-                return (
-                  <>
-                    {curPage === 'gpages' && (
-                      <div>
-                        <p className={lab}>Gallery layout pages</p>
-                        {Array.from({ length: phCountFor(String((x0.galindex as any)?.layout ?? '')) }, (_, i) => {
-                          const gtp: any = ((x0.galtext ?? {}) as any)['ph' + i] ?? {}
-                          const nm: string = String(gtp.name ?? '').trim() || phNameFor(String((x0.galindex as any)?.layout ?? ''), i)
-                          const key = nm.toLowerCase()
-                          const cur = String(((x0.galpage as any)?.byName ?? {})[key] ?? (x0.galpage as any)?.layout ?? 'masonry')
+
+                    </>
+                  ) : (
+                    /* DEFAULT: Clean Page Section List */
+                    <div className="flex flex-col gap-3">
+                      {curPage === 'bpages' && (
+                        <div className="rounded-xl border border-[#EADFD6] bg-[#FFFCF8] p-3">
+                          <p className="text-xs font-semibold text-ink">Blog posts</p>
+                          <div className="mt-2 flex flex-wrap gap-1.5">
+                            {Array.from({ length: bpCount }, (_, i) => (
+                              <button key={i} type="button" onClick={() => { setBpIdx(i); setSelSec('bp' + i); setPick(null) }} className={'h-8 w-8 rounded-full border text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-twilight ' + (bpI === i ? 'border-twilight bg-twilight text-white' : 'border-[#EADFD6] bg-white text-ink hover:border-twilight/60')}>{i + 1}</button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                      {curPage === 'gpages' && (
+                        <div className="rounded-xl border border-[#EADFD6] bg-[#FFFCF8] p-3">
+                          <p className="text-xs font-semibold text-ink">Gallery pages</p>
+                          <div className="mt-2 flex flex-wrap gap-1.5">
+                            {Array.from({ length: phCountFor(String((set as any).galindex?.layout ?? '')) }, (_, i) => (
+                              <button key={i} type="button" onClick={() => { setGpIdx(i); setSelSec('gpg' + i); setPick(null) }} className={'h-8 w-8 rounded-full border text-xs font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-twilight ' + (gpIdx === i ? 'border-twilight bg-twilight text-white' : 'border-[#EADFD6] bg-white text-ink hover:border-twilight/60')}>{i + 1}</button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      <div className="flex items-center justify-between">
+                        <p className="text-xs font-semibold uppercase tracking-wider text-ink-soft">
+                          {pageSections.length + (curPage === 'home' ? 1 : 0)} sections
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => setAddAt({ index: pageSections.length, afterKey: pageSections[pageSections.length - 1] ?? null })}
+                          className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-twilight px-3 py-1.5 text-xs font-medium text-white transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-twilight"
+                        >
+                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                          Add a section
+                        </button>
+                      </div>
+
+                      {/* Pinned Hero row on Home */}
+                      {curPage === 'home' && (
+                        <div className="flex items-center gap-2 rounded-xl border border-[#EADFD6] bg-[#FFFCF8] p-2.5 shadow-[0_4px_14px_-8px_rgba(42,31,36,0.16)] transition hover:border-twilight/60">
+                          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#F3EBE1] text-ink-soft" title="Pinned at top">
+                            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" /><path d="M3 10h18" /></svg>
+                          </span>
+                          <button type="button" onClick={() => focusSecInCanvas('hero')} className="min-w-0 flex-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-twilight rounded">
+                            <p className="truncate text-sm font-medium text-ink">Hero banner</p>
+                            <p className="truncate text-[11px] text-ink-soft">Top of your homepage</p>
+                          </button>
+                          <button type="button" onClick={() => { setSelSec('hero'); setLayoutPickerFor('hero') }} className="whitespace-nowrap rounded-full border border-[#EADFD6] bg-[#FBF6F0] px-2.5 py-1 text-[11px] font-medium text-ink transition hover:border-twilight/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-twilight">
+                            Swap look
+                          </button>
+                        </div>
+                      )}
+
+                      {/* Special page rows (About / Galleries / Booking / Blog) */}
+                      {(curPage === 'about' || curPage === 'galleries' || curPage === 'booking' || curPage === 'blog') && (() => {
+                        const mainKey = curPage === 'about' ? 'aboutpage' : curPage === 'galleries' ? 'galpage' : curPage === 'booking' ? 'booking' : 'blog'
+                        return (
+                          <div className="flex items-center gap-2 rounded-xl border border-[#EADFD6] bg-[#FFFCF8] p-2.5 shadow-[0_4px_14px_-8px_rgba(42,31,36,0.16)] transition hover:border-twilight/60">
+                            <button type="button" onClick={() => focusSecInCanvas(mainKey)} className="min-w-0 flex-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-twilight rounded">
+                              <p className="truncate text-sm font-medium text-ink">{secTitle(mainKey)}</p>
+                              <p className="truncate text-[11px] text-ink-soft">Main layout for this page</p>
+                            </button>
+                            <button type="button" onClick={() => { setSelSec(mainKey); setLayoutPickerFor(mainKey) }} className="whitespace-nowrap rounded-full border border-[#EADFD6] bg-[#FBF6F0] px-2.5 py-1 text-[11px] font-medium text-ink transition hover:border-twilight/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-twilight">
+                              Swap look
+                            </button>
+                          </div>
+                        )
+                      })()}
+
+                      {/* Reorderable section rows */}
+                      <div className="flex flex-col gap-2">
+                        {pageSections.map((k, idx) => {
+                          const isHid = hiddenList.includes(k)
+                          const isOver = dragOverIdx === idx && dragSecIdx !== null && dragSecIdx !== idx
+                          const hasPicker = !!pickerForSection(k, String((set as any).bookDesign ?? ''))
                           return (
-                            <div key={i} className="mt-3">
-                              <p className="text-sm font-semibold text-ink">{'Gallery page ' + (i + 1) + ' · ' + nm}</p>
-                              {opts(['masonry', 'grid', 'single', 'tall', 'editorial', 'lark', 'wren', 'finch', 'heron', 'swift', 'plover', 'egret', 'kestrel', 'osprey', 'sparrow'].map((k) => ({ k, on: cur === k, node: k.charAt(0).toUpperCase() + k.slice(1), click: () => { void commit((n: any) => { const ss = n.site_settings ?? (n.site_settings = {}); const gp = ss.galpage ?? (ss.galpage = {}); gp.byName = { ...(gp.byName ?? {}), [key]: k } }) } })))}
+                            <div
+                              key={k}
+                              draggable
+                              onDragStart={(e) => { setDragSecIdx(idx); e.dataTransfer.effectAllowed = 'move' }}
+                              onDragOver={(e) => { e.preventDefault(); setDragOverIdx(idx) }}
+                              onDragLeave={() => setDragOverIdx((v) => (v === idx ? null : v))}
+                              onDrop={(e) => {
+                                e.preventDefault()
+                                if (dragSecIdx !== null && dragSecIdx !== idx) reorderPageSections(dragSecIdx, idx)
+                                setDragSecIdx(null); setDragOverIdx(null)
+                              }}
+                              onDragEnd={() => { setDragSecIdx(null); setDragOverIdx(null) }}
+                              className={
+                                'flex items-center gap-1.5 rounded-xl border bg-[#FFFCF8] p-2 transition duration-150 ' +
+                                (isOver ? 'border-twilight ring-2 ring-twilight/30' : 'border-[#EADFD6] hover:border-twilight/50') +
+                                (isHid ? ' opacity-60' : '')
+                              }
+                            >
+                              {/* Drag handle */}
+                              <span className="flex h-7 w-5 shrink-0 cursor-grab items-center justify-center text-ink-soft/60 active:cursor-grabbing" aria-hidden="true" title="Drag to reorder">
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                                  <circle cx="9" cy="6" r="2" /><circle cx="15" cy="6" r="2" />
+                                  <circle cx="9" cy="12" r="2" /><circle cx="15" cy="12" r="2" />
+                                  <circle cx="9" cy="18" r="2" /><circle cx="15" cy="18" r="2" />
+                                </svg>
+                              </span>
+                              <button type="button" onClick={() => focusSecInCanvas(k)} className="min-w-0 flex-1 rounded py-0.5 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-twilight">
+                                <p className="truncate text-sm font-medium text-ink">{secTitle(k)}</p>
+                                {isHid && <p className="text-[11px] text-ink-soft">Hidden from visitors</p>}
+                              </button>
+                              {/* Keyboard Up / Down */}
+                              <button
+                                type="button"
+                                disabled={idx === 0}
+                                aria-label={'Move ' + secTitle(k) + ' up'}
+                                onClick={() => reorderPageSections(idx, idx - 1)}
+                                className="flex h-7 w-6 items-center justify-center rounded-lg text-ink-soft transition hover:bg-[#F3EBE1] hover:text-ink disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-twilight"
+                              >
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6" /></svg>
+                              </button>
+                              <button
+                                type="button"
+                                disabled={idx === pageSections.length - 1}
+                                aria-label={'Move ' + secTitle(k) + ' down'}
+                                onClick={() => reorderPageSections(idx, idx + 1)}
+                                className="flex h-7 w-6 items-center justify-center rounded-lg text-ink-soft transition hover:bg-[#F3EBE1] hover:text-ink disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-twilight"
+                              >
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                              </button>
+                              {hasPicker && (
+                                <button
+                                  type="button"
+                                  title="Swap look"
+                                  aria-label={'Swap look for ' + secTitle(k)}
+                                  onClick={() => { setSelSec(k); setLayoutPickerFor(k) }}
+                                  className="flex h-7 w-7 items-center justify-center rounded-lg text-ink-soft transition hover:bg-[#F3EBE1] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-twilight"
+                                >
+                                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /></svg>
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                title={isHid ? 'Show section' : 'Hide section'}
+                                aria-label={(isHid ? 'Show ' : 'Hide ') + secTitle(k)}
+                                onClick={() => toggleSec(k)}
+                                className="flex h-7 w-7 items-center justify-center rounded-lg text-ink-soft transition hover:bg-[#F3EBE1] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-twilight"
+                              >
+                                {isHid ? (
+                                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" /><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" /><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61" /><line x1="2" x2="22" y1="2" y2="22" /></svg>
+                                ) : (
+                                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg>
+                                )}
+                              </button>
                             </div>
                           )
                         })}
+                        {pageSections.length === 0 && curPage !== 'home' && (
+                          <div className="rounded-xl border border-dashed border-[#EADFD6] bg-[#FFFCF8] p-4 text-center">
+                            <p className="text-xs text-ink-soft">No extra sections on this page yet.</p>
+                          </div>
+                        )}
                       </div>
-                    )}
-                    {curPage === 'home' && (kitNow.layouts ?? []).length > 0 && (
-                      <div><p className={lab}>Hero</p>{opts((kitNow.layouts as string[]).map((key, i) => ({ k: key, on: Number(kitNow.layout_idx ?? 0) === i, node: STYLES.find((q) => q.key === key)?.name ?? key, click: () => { void commit((n) => applyKitOps(n, { layout: key })) } })))}</div>
-                    )}
-                    {(kitNow.palettes ?? []).length > 0 && (
-                      <div hidden><p className={lab}>Colors</p>{opts((kitNow.palettes as any[]).map((p, i) => ({ k: String(p.name) + i, on: form.site_accent === p.accent && x0.colors?.bg === p.bg, node: <><span className="flex shrink-0 overflow-hidden rounded-full border border-black/10"><span className="h-3.5 w-3.5" style={{ background: p.accent }} /><span className="h-3.5 w-3.5" style={{ background: p.bg }} /><span className="h-3.5 w-3.5" style={{ background: p.text }} /></span>{p.name}</>, click: () => { void commit((n) => applyKitOps(n, { palette: p.name })) } })))}</div>
-                    )}
-                    {(['title', 'subtitle', 'paragraph'] as const).some((r) => (kitNow.type?.[r] ?? []).length > 0) && (
-                      <div><p className={lab}>Fonts</p>
-                        {(['title', 'subtitle', 'paragraph'] as const).map((role) => {
-                          const list = (kitNow.type?.[role] ?? []) as string[]
-                          if (list.length === 0) return null
-                          const cur = role === 'title' ? (x0.hero?.headline_font ?? x0.fonts?.head) : role === 'subtitle' ? x0.hero?.subhead_font : (x0.hero?.para_font ?? x0.fonts?.body)
-                          return (
-                            <div key={role} className="mt-1.5">
-                              <p className="text-[11px] capitalize text-ink-soft">{role}</p>
-                              {opts(list.map((id) => ({ k: id, on: cur === id, font: fam(id), node: fname(id), click: () => { void commit((n) => applyKitOps(n, { role_font: { role, font: id } })) } })))}
-                            </div>
-                          )
-                        })}
-                      </div>
-                    )}
-                    {Object.entries({ ...Object.fromEntries(['galleries', 'book', 'about_page', 'blog_list', 'blog_post'].map((f) => [f, { label: f, items: [] as { key: string; name: string }[] }])), ...((kitNow.designAlts ?? {}) as Record<string, { label: string; items: { key: string; name: string }[] }>) } as Record<string, { label: string; items: { key: string; name: string }[] }>).filter(([field]) => {
-                      const PG: Record<string, string> = { galleries: 'galleries', photos: 'none', book: 'booking', about_page: 'about', pricing_page: 'pricing', blog_list: 'blog', blog_post: 'bpages' }
-                      if (PG[field]) return PG[field] === curPage
-                      const BK: Record<string, string> = { nav: 'explore', galleries_section: 'galsec', about_section: 'about', pricing_section: 'pricesec', testimonials: 'testimonials', faq: 'faq', social: 'social', contact: 'contact' }
-                      const st: any = stNow
-                      const lst: string[] = curPage === 'home' ? st.home : curPage === 'about' ? st.about : curPage === 'galleries' ? st.galleries : curPage === 'booking' ? (st.book ?? []) : ((st.extra ?? []).find((e: any) => e.id === curPage)?.sections ?? [])
-                      if (BK[field] === 'about' && curPage !== 'home') return false
-                      return (lst ?? []).includes(BK[field])
-                    }).sort(([a], [b]) => ordS(a) - ordS(b)).map(([field, d]) => (
-                      <div key={field}><p className={lab}>{({ about_page: 'About layouts', blog_list: 'Blog layouts', blog_post: 'Blog post layouts', book: 'Booking layouts', galleries: 'Galleries page layouts' } as Record<string, string>)[field] ?? d.label}</p>{opts((field === 'blog_list' ? ['danube', 'loire', 'rhine', 'seine', 'thames', 'tiber', 'volga', 'elbe', 'ebro', 'tagus', 'arno', 'rhone'].map((k) => ({ key: k, name: k.charAt(0).toUpperCase() + k.slice(1) })) : field === 'blog_post' ? ['eiger', 'rainier', 'denali', 'olympus', 'whitney', 'elbrus', 'etna', 'shasta', 'blanc', 'kenya', 'fuji', 'cervin'].map((k) => ({ key: k, name: k.charAt(0).toUpperCase() + k.slice(1) })) : field === 'about_page' ? ['lyra', 'vega', 'orion', 'cygnus', 'draco', 'aries', 'libra', 'pavo', 'lynx', 'hydra'].map((k) => ({ key: k, name: k.charAt(0).toUpperCase() + k.slice(1) })) : field === 'galleries' ? ['jade', 'jasper', 'amber', 'pearl', 'ruby', 'topaz', 'garnet', 'agate', 'quartz', 'moonstone'].map((k) => ({ key: k, name: k.charAt(0).toUpperCase() + k.slice(1) })) : field === 'book' ? (['louise', 'placid', 'lucerne', 'orta', 'maggiore', 'braies'].includes(String(getPath(x0, DESIGN_PATHS[field]))) || d.items.some((q) => q.key === 'louise' || q.key === 'placid' || q.key === 'lucerne' || q.key === 'orta' || q.key === 'maggiore' || q.key === 'braies') ? ['louise', 'placid', 'lucerne', 'orta', 'maggiore', 'braies'].map((k) => ({ key: k, name: k.charAt(0).toUpperCase() + k.slice(1) })) : ['tahoe', 'como', 'garda', 'bled', 'annecy', 'tekapo'].map((k) => ({ key: k, name: k.charAt(0).toUpperCase() + k.slice(1) }))) : d.items).map((it) => ({ k: it.key, on: DESIGN_PATHS[field] ? getPath(x0, DESIGN_PATHS[field]) === it.key : false, node: it.name, click: () => { void commit((n) => { applyKitOps(n, { design: { field, key: it.key } }); if (field === 'blog_list' || field === 'blog_post') { const bx: any = (n.site_settings = n.site_settings ?? {}); const re = field === 'blog_list' ? /^[a-z]:blog:/ : /^[a-z]:bp\d+:/; for (const mk of ['boxFx', 'photoFx', 'btnFx']) { if (bx[mk]) { const m2: Record<string, any> = {}; for (const [k, v] of Object.entries(bx[mk])) if (!re.test(k)) m2[k] = v; bx[mk] = m2 } } } if (field === 'galleries' || field === 'photos') { const st: any = (n.site_settings as any)?.structure; if (st && Array.isArray(st.off)) st.off = st.off.filter((q: string) => q !== 'galleries') } }) } })))}</div>
-                    ))}
-                    {(kitNow.themes ?? []).length > 0 && (
-                      <div><p className={lab}>Saved themes</p><div className="mt-1.5 flex flex-wrap gap-1.5">
+
+                      <p className="pt-1 text-center text-[11px] text-ink-soft">
+                        Tip: hover between sections on the preview to drop a new one right there.
+                      </p>
+                    </div>
+                  )}
+                </>
+              )}
+
+              {/* DESIGN RAIL TAB */}
+              {railTab === 'design' && (
+                <div className="space-y-5">
+                  <div className="rounded-2xl border border-[#EADFD6] bg-[#FFFCF8] p-3.5">
+                    <p className="mb-2 text-sm font-semibold text-ink">Whole-site look</p>
+                    {renderStep('style')}
+                  </div>
+                  <div className="rounded-2xl border border-[#EADFD6] bg-[#FFFCF8] p-3.5">
+                    <p className="mb-2 text-sm font-semibold text-ink">Colors</p>
+                    {renderStep('colors')}
+                  </div>
+                  <div className="rounded-2xl border border-[#EADFD6] bg-[#FFFCF8] p-3.5">
+                    <p className="mb-2 text-sm font-semibold text-ink">Fonts & buttons</p>
+                    {renderStep('type')}
+                  </div>
+                  {(kitNow.themes ?? []).length > 0 && (
+                    <div className="rounded-2xl border border-[#EADFD6] bg-[#FFFCF8] p-3.5">
+                      <p className="mb-2 text-sm font-semibold text-ink">Saved themes</p>
+                      <div className="flex flex-wrap gap-1.5">
                         {(kitNow.themes as any[]).map((t) => (
-                          <span key={t.name} className="inline-flex items-center overflow-hidden rounded-full border border-black/10 bg-white text-xs text-ink">
-                            <button type="button" className="px-3 py-1.5 transition hover:bg-black/5" onClick={() => { void commit((n) => applyKitOps(n, { theme: t.name })) }}>{t.name}</button>
+                          <span key={t.name} className="inline-flex items-center overflow-hidden rounded-full border border-[#EADFD6] bg-white text-xs text-ink">
+                            <button type="button" className="px-3 py-1.5 transition hover:bg-[#F3EBE1]" onClick={() => { void commit((n) => applyKitOps(n, { theme: t.name })) }}>{t.name}</button>
                             <button type="button" aria-label={'Delete ' + t.name} className="px-2 py-1.5 text-ink-soft transition hover:text-red-600" onClick={() => { void commit((n) => { const k = kitOf(n); k.themes = k.themes.filter((q: any) => q.name !== t.name) }) }}>×</button>
                           </span>
                         ))}
-                      </div></div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* SETTINGS RAIL TAB */}
+              {railTab === 'settings' && (
+                <div className="space-y-4">
+                  <div className="rounded-2xl border border-[#EADFD6] bg-[#FFFCF8] p-4">
+                    <p className="text-sm font-semibold text-ink">Search listing</p>
+                    <p className="mt-1 text-xs text-ink-soft">How your studio appears on Google and link previews. Leave blank to use your studio name and city.</p>
+                    <div className="mt-3 rounded-xl border border-[#EADFD6] bg-[#FBF6F0] p-3">
+                      <p className="truncate text-[11px] text-ink-soft">{siteUrl || 'your-studio.camrhia.com'}</p>
+                      <p className="mt-0.5 truncate text-sm font-semibold text-ink">{seoTitleVal || ((form as any).studio_name || 'Your Studio Name')}</p>
+                      <p className="mt-0.5 line-clamp-2 text-xs text-ink-soft">{seoDescVal || 'Your photography portfolio, stories, and easy date inquiry.'}</p>
+                    </div>
+                    <label className="mt-3 block text-xs font-medium text-ink">
+                      <span className="flex justify-between"><span>Page title</span><span className="tabular-nums text-ink-soft">{seoTitleVal.length}/70</span></span>
+                      <input
+                        defaultValue={seoTitleVal}
+                        maxLength={70}
+                        onBlur={(e) => {
+                          const v = e.target.value.trim().slice(0, 70)
+                          void commit((n) => { const x: any = (n.site_settings = n.site_settings ?? {}); x.seo = { ...(x.seo ?? {}), title: v } })
+                        }}
+                        className="mt-1 w-full rounded-xl border border-[#EADFD6] bg-white px-3 py-2 text-sm text-ink outline-none focus:border-twilight"
+                      />
+                    </label>
+                    <label className="mt-3 block text-xs font-medium text-ink">
+                      <span className="flex justify-between"><span>Description</span><span className="tabular-nums text-ink-soft">{seoDescVal.length}/160</span></span>
+                      <textarea
+                        defaultValue={seoDescVal}
+                        maxLength={160}
+                        rows={3}
+                        onBlur={(e) => {
+                          const v = e.target.value.trim().slice(0, 160)
+                          void commit((n) => { const x: any = (n.site_settings = n.site_settings ?? {}); x.seo = { ...(x.seo ?? {}), description: v } })
+                        }}
+                        className="mt-1 w-full rounded-xl border border-[#EADFD6] bg-white px-3 py-2 text-sm text-ink outline-none focus:border-twilight"
+                      />
+                    </label>
+                  </div>
+
+                  <div className="rounded-2xl border border-[#EADFD6] bg-[#FFFCF8] p-4">
+                    <p className="mb-2 text-sm font-semibold text-ink">Social links</p>
+                    {renderStep('social')}
+                  </div>
+
+                  <div className="rounded-2xl border border-[#EADFD6] bg-[#FFFCF8] p-4 space-y-2.5">
+                    <p className="text-sm font-semibold text-ink">Website address</p>
+                    {siteUrl && (
+                      <div className="flex items-center justify-between gap-2 rounded-xl border border-[#EADFD6] bg-[#FBF6F0] px-3 py-2">
+                        <span className="truncate font-mono text-xs text-ink [font-variant-numeric:slashed-zero]">{siteUrl}</span>
+                        <button type="button" onClick={() => { try { void navigator.clipboard.writeText('https://' + siteUrl) } catch {} setCopiedLink(true); setTimeout(() => setCopiedLink(false), 2000) }} className="whitespace-nowrap rounded-full bg-white px-2.5 py-1 text-xs font-medium text-ink border border-[#EADFD6] hover:border-twilight/60">
+                          {copiedLink ? 'Copied' : 'Copy'}
+                        </button>
+                      </div>
                     )}
-                  </>
-                )
-              })()}
+                    <button type="button" onClick={() => router.push('/website/domain')} className="w-full whitespace-nowrap rounded-xl border border-[#EADFD6] bg-white px-4 py-2.5 text-left text-sm font-medium text-ink transition hover:border-twilight/60">
+                      Connect a custom domain →
+                    </button>
+                    <button type="button" onClick={() => { setFullWalk(true); setReview(true); setSetupFinished(false) }} className="w-full whitespace-nowrap rounded-xl border border-[#EADFD6] bg-white px-4 py-2.5 text-left text-sm font-medium text-ink transition hover:border-twilight/60">
+                      ← Walkthrough
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
-          <div className="relative shrink-0 border-t border-black/10 bg-[#faf7f3] px-4 pb-3 pt-3">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/camri/02_sitting_waving.png" alt="" className="pointer-events-none absolute -top-[47px] right-4 z-10 h-12 w-auto" />
-            {(camBusy || msgs.length > 1) && (
-              <div className="mb-2 max-h-20 overflow-y-auto rounded-xl bg-white px-3 py-2 text-sm text-ink shadow-sm">
-                {camBusy ? <CamriTyping /> : msgs[msgs.length - 1].text}
+          {/* Collapsible Camri chat drawer */}
+          <div className="relative shrink-0 border-t border-[#EADFD6] bg-[#FFFCF8]">
+            <button
+              type="button"
+              onClick={() => setChatOpen((o) => !o)}
+              aria-expanded={chatOpen}
+              className="flex w-full items-center justify-between gap-2 px-4 py-2.5 text-left transition hover:bg-[#FBF6F0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-twilight"
+            >
+              <span className="flex items-center gap-2 text-xs font-semibold text-ink">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/camri/02_sitting_waving.png" alt="" className="h-6 w-auto" />
+                Ask Camri for help
+              </span>
+              <span className="flex items-center gap-1.5 text-[11px] font-medium text-ink-soft">
+                {camBusy ? 'Thinking…' : chatOpen ? 'Hide' : 'Open'}
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={'transition-transform duration-150 ' + (chatOpen ? 'rotate-180' : '')} aria-hidden="true">
+                  <path d="m18 15-6-6-6 6" />
+                </svg>
+              </span>
+            </button>
+            {chatOpen && (
+              <div className="border-t border-[#EADFD6] bg-[#FBF6F0] px-4 pb-3 pt-2.5">
+                {(camBusy || msgs.length > 0) && (
+                  <div className="mb-2 max-h-28 overflow-y-auto rounded-xl border border-[#EADFD6] bg-white px-3 py-2 text-xs leading-relaxed text-ink">
+                    {camBusy ? <CamriTyping /> : msgs[msgs.length - 1].text}
+                  </div>
+                )}
+                <form onSubmit={(e) => { e.preventDefault(); send(input) }} className="flex gap-2">
+                  <input value={input} onChange={(e) => setInput(e.target.value)} placeholder={'Ask Camri to adjust ' + pageLabel(curPage)} className="min-w-0 flex-1 rounded-xl border border-[#EADFD6] bg-white px-3 py-2 text-xs text-ink outline-none focus:border-twilight" />
+                  <button type="submit" className={accentBtn + ' whitespace-nowrap !px-3.5 !py-2 !text-xs'}>Send</button>
+                </form>
               </div>
             )}
-            <form onSubmit={(e) => { e.preventDefault(); send(input) }} className="flex gap-2">
-              <input value={input} onChange={(e) => setInput(e.target.value)} placeholder={'Tell Camri what to change on ' + pageLabel(curPage)} className="min-w-0 flex-1 rounded-xl border border-black/10 bg-white px-3 py-2 text-sm text-ink outline-none focus:border-twilight" />
-              <button type="submit" className={accentBtn + ' !px-4 !py-2'}>Send</button>
-            </form>
           </div>
         </div>
 
-        {pubMsg && <p className="px-4 pt-3 text-center text-sm text-ink-soft">{pubMsg}</p>}
+        {/* Sticky Publish / Preview footer */}
+        {pubMsg && <p className="border-t border-[#EADFD6] bg-[#FFFCF8] px-4 py-2 text-center text-xs font-medium text-ink-soft">{pubMsg}</p>}
         {pubCheck && (
-          <div role="alertdialog" aria-label="Before you publish" className="mx-4 mt-3 rounded-xl border border-[#8C6B3F]/40 bg-[#FFFCF8] p-4">
-            <p className="text-sm font-semibold text-ink">Before you publish</p>
-            <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-ink">
+          <div role="alertdialog" aria-label="Before you publish" className="mx-3 mt-2 rounded-xl border border-[#8C6B3F]/40 bg-[#FFFCF8] p-3">
+            <p className="text-xs font-semibold text-ink">Before you go live</p>
+            <ul className="mt-1.5 list-disc space-y-1 pl-4 text-xs text-ink">
               {pubCheck.map((t) => <li key={t}>{t}</li>)}
             </ul>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <button type="button" onClick={() => setPubCheck(null)} className="whitespace-nowrap rounded-full border border-black/15 bg-white px-4 py-2 text-sm font-semibold text-ink">Go back and fix</button>
-              <button type="button" onClick={() => { void publish(true) }} className="whitespace-nowrap rounded-full bg-[#8C6B3F] px-4 py-2 text-sm font-semibold text-white">Publish anyway</button>
+            <div className="mt-2.5 flex flex-wrap gap-2">
+              <button type="button" onClick={() => setPubCheck(null)} className="whitespace-nowrap rounded-full border border-[#EADFD6] bg-white px-3 py-1.5 text-xs font-semibold text-ink">Keep editing</button>
+              <button type="button" onClick={() => { void publish(true) }} className="whitespace-nowrap rounded-full bg-twilight px-3 py-1.5 text-xs font-semibold text-white">Go live anyway</button>
             </div>
           </div>
         )}
         {confirmDiscard && (
-          <div role="alertdialog" aria-label="Discard changes" className="mx-4 mt-3 rounded-xl border border-[#8C6B3F]/40 bg-[#FFFCF8] p-4">
-            <p className="text-sm text-ink">Discard every change you made since your last publish? Your live site stays as it is.</p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <button type="button" onClick={() => setConfirmDiscard(false)} className="whitespace-nowrap rounded-full border border-black/15 bg-white px-4 py-2 text-sm font-semibold text-ink">Keep editing</button>
-              <button type="button" onClick={() => { void discardDraft() }} className="whitespace-nowrap rounded-full bg-[#8C6B3F] px-4 py-2 text-sm font-semibold text-white">Discard changes</button>
+          <div role="alertdialog" aria-label="Discard changes" className="mx-3 mt-2 rounded-xl border border-[#8C6B3F]/40 bg-[#FFFCF8] p-3">
+            <p className="text-xs text-ink">Discard every change since you last went live? Your live site stays untouched.</p>
+            <div className="mt-2.5 flex flex-wrap gap-2">
+              <button type="button" onClick={() => setConfirmDiscard(false)} className="whitespace-nowrap rounded-full border border-[#EADFD6] bg-white px-3 py-1.5 text-xs font-semibold text-ink">Keep editing</button>
+              <button type="button" onClick={() => { void discardDraft() }} className="whitespace-nowrap rounded-full bg-twilight px-3 py-1.5 text-xs font-semibold text-white">Discard changes</button>
             </div>
           </div>
         )}
-        <div className="flex flex-wrap items-center gap-3 border-t border-black/10 p-4">
-          <p className="w-full text-center text-sm font-medium text-ink-soft" aria-live="polite">
-            {saveState === 'saving' ? 'Saving your draft…' : saveState === 'error' ? 'Not saved. Check your connection and try again.' : dirty ? 'Draft saved. You have changes that are not published yet.' : 'All changes are published.'}
-          </p>
-          {dirty && !confirmDiscard && <button type="button" onClick={() => setConfirmDiscard(true)} className="w-full whitespace-nowrap text-center text-sm font-semibold text-ink-soft underline underline-offset-4 hover:text-ink">Discard unpublished changes</button>}
-          <button type="button" onClick={() => setFull(true)} className="flex-1 whitespace-nowrap rounded-lg bg-black/5 py-3 text-sm font-medium text-ink transition hover:bg-black/10">Preview</button>
-          <button type="button" onClick={() => { void publish() }} disabled={busy} className={'relative flex-1 whitespace-nowrap rounded-lg py-3 text-sm font-medium text-white transition hover:opacity-90 disabled:opacity-60 ' + ACC}>
-            {ent.showcase || ent.loading ? 'Publish' : 'Upgrade to publish'}
-            {dirty && <span className="absolute -right-1 -top-1 h-3 w-3 rounded-full bg-[#C9A24D] ring-2 ring-white" aria-hidden="true" />}
-          </button>
+        <div className="flex flex-col gap-2 border-t border-[#EADFD6] bg-[#FFFCF8] px-4 py-3">
+          <div className="flex items-center justify-between gap-2">
+            <p className="truncate text-xs font-medium text-ink-soft" aria-live="polite">
+              {saveState === 'saving' ? 'Saving your draft…' : saveState === 'error' ? 'Not saved. Check connection.' : dirty ? 'Draft saved · unpublished changes' : 'Your site is up to date.'}
+            </p>
+            {dirty && !confirmDiscard && (
+              <button type="button" onClick={() => setConfirmDiscard(true)} className="whitespace-nowrap text-xs font-medium text-ink-soft underline underline-offset-2 hover:text-ink">
+                Discard
+              </button>
+            )}
+          </div>
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={() => setFull(true)} className="flex-1 whitespace-nowrap rounded-xl border border-[#EADFD6] bg-[#FBF6F0] py-2.5 text-sm font-medium text-ink transition hover:bg-[#F3EBE1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-twilight">
+              Preview
+            </button>
+            <button type="button" onClick={() => { void publish() }} disabled={busy} className="relative flex-1 whitespace-nowrap rounded-xl bg-twilight py-2.5 text-sm font-medium text-white shadow-[0_8px_20px_-8px_rgba(42,31,36,0.35)] transition hover:opacity-90 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-twilight focus-visible:ring-offset-1">
+              {ent.showcase || ent.loading ? 'Go live' : 'Upgrade'}
+              {dirty && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-[#D9B36A] ring-2 ring-[#FFFCF8]" aria-hidden="true" />}
+            </button>
+          </div>
         </div>
       </aside>
 
-      <main className="relative flex min-h-0 min-w-0 flex-1 flex-col p-3 md:p-4">
-        {!full && <button type="button" onClick={() => setPanelOpen((v) => !v)} className="mb-2 whitespace-nowrap self-start rounded-full border border-black/15 bg-white px-4 py-2 text-sm font-semibold text-ink md:hidden">{panelOpen ? 'Hide tools to see full preview' : 'Show editing tools'}</button>}
-        <div className="mb-2 flex items-center justify-between gap-3 md:mb-3">
-          <div className="flex min-w-0 items-center gap-3">
-            {full && <button type="button" onClick={() => setFull(false)} className={'rounded-lg px-4 py-2 text-sm font-medium text-white transition hover:opacity-90 ' + ACC}>← Back to editing</button>}
-            <p className="text-xs text-ink-soft">{full ? 'Previewing your draft.' : 'Click any text on the page to change its words, font and color.'}</p>
+      {/* Main area: single-row top bar + preview canvas */}
+      <main className="relative flex min-h-0 min-w-0 flex-1 flex-col bg-[#EDE5DC]">
+        <header className="flex shrink-0 items-center justify-between gap-2 border-b border-[#EADFD6] bg-[#FFFCF8] px-3 py-2 md:px-4">
+          {/* Left: page tabs with tidy horizontal overflow */}
+          <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {full && (
+              <button type="button" onClick={() => setFull(false)} className="mr-1 shrink-0 whitespace-nowrap rounded-full bg-twilight px-3.5 py-1.5 text-xs font-medium text-white transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-twilight">
+                ← Back to editor
+              </button>
+            )}
+            {chosenPages.map((k) => {
+              const active = curPage === k
+              return (
+                <button
+                  key={k}
+                  type="button"
+                  onClick={() => setCurPage(k)}
+                  className={
+                    'shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-twilight ' +
+                    (active ? 'bg-twilight text-white shadow-sm' : 'text-ink-soft hover:bg-[#F3EBE1] hover:text-ink')
+                  }
+                >
+                  {pageLabel(k)}
+                </button>
+              )
+            })}
           </div>
-        </div>
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex min-w-0 max-w-full items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none] md:flex-wrap md:overflow-visible md:pb-0">
-            {!full && chosenPages.flatMap((k) => [...(k === 'gpages' ? [<span key="gpdiv" className="mx-1 h-6 w-px bg-black/20" />] : []), (
-              <button key={k} type="button" onClick={() => setCurPage(k)} className={'shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition ' + (curPage === k ? ACC + ' text-white' : 'bg-white text-ink-soft hover:text-ink')}>{pageLabel(k)}</button>)])}
-          </div>
-          <div className="flex shrink-0 items-center gap-2">
-            {!full && siteUrl && <button type="button" onClick={() => { try { void navigator.clipboard.writeText('https://' + siteUrl) } catch { /* ignore */ } setPubMsg('Link copied.'); setTimeout(() => setPubMsg(''), 2000) }} className="whitespace-nowrap rounded-full bg-white px-4 py-2 text-sm font-medium text-ink-soft transition hover:text-ink">Copy link</button>}
-            {!full && <button type="button" onClick={() => { void undo() }} disabled={history.length === 0} title="Undo (Cmd+Z)" className="whitespace-nowrap rounded-full bg-white px-4 py-2 text-sm font-medium text-ink-soft transition hover:text-ink disabled:opacity-40">Undo</button>}
-            {!full && <button type="button" onClick={() => { void redoLast() }} disabled={redo.length === 0} title="Redo (Shift+Cmd+Z)" className="whitespace-nowrap rounded-full bg-white px-4 py-2 text-sm font-medium text-ink-soft transition hover:text-ink disabled:opacity-40">Redo</button>}
-            <div className="flex rounded-full bg-white p-0.5 text-sm">
-              {(['desktop', 'tablet', 'phone'] as const).map((d) => (
-                <button key={d} type="button" onClick={() => setDevice(d)} className={'whitespace-nowrap rounded-full px-3 py-1.5 font-medium transition sm:px-4 ' + (device === d ? ACC + ' text-white' : 'text-ink-soft hover:text-ink')}>{d === 'desktop' ? 'Desktop' : d === 'tablet' ? 'Tablet' : 'Phone'}</button>
+
+          {/* Right: autosave indicator, undo/redo icons, device icons, copy link */}
+          <div className="flex shrink-0 items-center gap-1.5">
+            {!full && (
+              <span
+                aria-live="polite"
+                className={
+                  'hidden items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium sm:inline-flex ' +
+                  (saveState === 'error' ? 'bg-red-50 text-red-700' : saveState === 'saving' ? 'bg-[#F3EBE1] text-ink-soft' : 'bg-[#FBF6F0] text-ink-soft')
+                }
+              >
+                <span className={'h-1.5 w-1.5 rounded-full ' + (saveState === 'error' ? 'bg-red-600' : saveState === 'saving' ? 'animate-pulse bg-[#D9B36A]' : 'bg-[#5E7F5A]')} aria-hidden="true" />
+                {saveState === 'saving' ? 'Saving…' : saveState === 'error' ? 'Not saved' : 'Saved'}
+              </span>
+            )}
+            {!full && (
+              <div className="flex items-center rounded-full border border-[#EADFD6] bg-[#FBF6F0] p-0.5">
+                <button type="button" onClick={() => { void undo() }} disabled={history.length === 0} title="Undo (Cmd+Z)" aria-label="Undo" className="flex h-7 w-7 items-center justify-center rounded-full text-ink-soft transition hover:bg-white hover:text-ink disabled:opacity-35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-twilight">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11" /></svg>
+                </button>
+                <button type="button" onClick={() => { void redoLast() }} disabled={redo.length === 0} title="Redo (Shift+Cmd+Z)" aria-label="Redo" className="flex h-7 w-7 items-center justify-center rounded-full text-ink-soft transition hover:bg-white hover:text-ink disabled:opacity-35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-twilight">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5" /><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5v0A5.5 5.5 0 0 0 9.5 20H13" /></svg>
+                </button>
+              </div>
+            )}
+            <div role="group" aria-label="Preview size" className="flex items-center rounded-full border border-[#EADFD6] bg-[#FBF6F0] p-0.5">
+              {([
+                ['desktop', 'Desktop preview', 'M3 4h18v12H3z M8 20h8 M12 16v4'],
+                ['tablet', 'Tablet preview', 'M5 2h14a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z M12 18h.01'],
+                ['phone', 'Phone preview', 'M7 2h10a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z M12 18h.01'],
+              ] as const).map(([d, lbl, ic]) => (
+                <button key={d} type="button" onClick={() => setDevice(d)} title={lbl} aria-label={lbl} aria-pressed={device === d} className={'flex h-7 w-7 items-center justify-center rounded-full transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-twilight ' + (device === d ? 'bg-twilight text-white shadow-sm' : 'text-ink-soft hover:bg-white hover:text-ink')}>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={ic} /></svg>
+                </button>
               ))}
             </div>
+            {!full && siteUrl && (
+              <button
+                type="button"
+                title="Copy website link"
+                aria-label="Copy website link"
+                onClick={() => { try { void navigator.clipboard.writeText('https://' + siteUrl) } catch {} setCopiedLink(true); setTimeout(() => setCopiedLink(false), 2000) }}
+                className="inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#EADFD6] bg-[#FBF6F0] px-2.5 text-xs font-medium text-ink-soft transition hover:bg-white hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-twilight"
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" /><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" /></svg>
+                <span className="hidden lg:inline">{copiedLink ? 'Copied' : 'Copy link'}</span>
+              </button>
+            )}
           </div>
-        </div>
-        <div ref={boxRef} className="relative min-h-0 flex-1 overflow-hidden rounded-2xl border border-black/10 bg-[#e6e1da] shadow-sm">
-          {form.public_token ? (
-            <div className="flex h-full justify-center">
-              <iframe ref={frameRef} src={previewSrc} title="Website preview" onLoad={() => { setTimeout(() => setFrameBusy(false), 300) }} style={{ width: device === 'phone' ? 390 : device === 'tablet' ? 820 : '100%', maxWidth: '100%', height: '100%', border: 0, background: '#fff', opacity: frameBusy ? 0 : 1, transition: 'opacity 250ms ease' }} />
-              <div className={'pointer-events-none absolute inset-0 flex items-center justify-center transition-opacity duration-200 ' + (frameBusy ? 'opacity-100' : 'opacity-0')}><span className="animate-pulse rounded-full bg-white/80 px-4 py-2 text-sm font-medium text-ink-soft shadow-sm">Loading {pageLabel(curPage)}…</span></div>
-            </div>
-          ) : (
-            <p className="p-8 text-center text-sm text-ink-soft">Your website link isn&apos;t set up yet. Finish setting up your portfolio in the app first.</p>
-          )}
+        </header>
+
+        <div className="min-h-0 flex-1 p-2.5 md:p-3.5">
+          <div ref={boxRef} className="relative h-full overflow-hidden rounded-2xl border border-[#EADFD6] bg-[#E6DDD3] shadow-[0_12px_32px_-16px_rgba(42,31,36,0.28)]">
+            {form.public_token ? (
+              <div className="flex h-full justify-center">
+                <iframe ref={frameRef} src={previewSrc} title="Website preview" onLoad={() => { sendAccent(); setTimeout(() => { sendAccent(); setFrameBusy(false) }, 300) }} style={{ width: device === 'phone' ? 390 : device === 'tablet' ? 820 : '100%', maxWidth: '100%', height: '100%', border: 0, background: '#fff', opacity: frameBusy ? 0 : 1, transition: 'opacity 220ms ease, width 220ms cubic-bezier(.22,1,.36,1)' }} />
+                <div className={'pointer-events-none absolute inset-0 flex items-center justify-center transition-opacity duration-200 ' + (frameBusy ? 'opacity-100' : 'opacity-0')}>
+                  <span className="rounded-full border border-[#EADFD6] bg-[#FFFCF8]/95 px-4 py-2 text-xs font-medium text-ink-soft shadow-sm">Loading {pageLabel(curPage)}…</span>
+                </div>
+              </div>
+            ) : (
+              <p className="p-8 text-center text-sm text-ink-soft">Your website link isn&apos;t set up yet. Finish setting up your portfolio in the app first.</p>
+            )}
+
+            {/* Floating dark text formatting bar anchored above the selected text */}
+            {!full && pick && (() => {
+              const el = (set.el?.[pick.key] ?? {}) as Record<string, any>
+              const ad = ((((form.site_settings ?? {}) as any).addons ?? []) as any[]).find((a) => a && a.k === pick.key && a.t === 'button')
+              const swatches = Array.from(new Set([form?.site_accent, set.colors?.bg, set.colors?.text, ...PICK_COLORS].filter((c): c is string => typeof c === 'string' && /^#[0-9a-fA-F]{6}$/.test(c))))
+              return (
+                <TextToolbar
+                  containerWidth={boxSize.w}
+                  containerHeight={boxSize.h}
+                  rect={{ x: pick.left, y: pick.top, w: pick.w ?? 100, h: pick.h ?? 28 }}
+                  label={PICK_LABELS[pick.key] ?? 'Text'}
+                  fontValue={String(el.font ?? (pick.key === 'hero_headline' ? (set.hero?.headline_font ?? curHead) : curBody))}
+                  fontOptions={FONT_IDS.map((id) => ({ id, label: fname(id), family: fam(id) }))}
+                  colorValue={String(el.color ?? pick.color ?? '#2A1F24')}
+                  sizeValue={Number(el.size) || pick.size || 16}
+                  opValue={typeof el.op === 'number' ? el.op : (pick.op ?? 1)}
+                  shbValue={Number(el.shb) || 0}
+                  shcValue={String(el.shc ?? '#000000')}
+                  boldValue={typeof el.bold === 'boolean' ? el.bold : !!pick.bold}
+                  italicValue={typeof el.italic === 'boolean' ? el.italic : !!pick.italic}
+                  underlineValue={typeof el.underline === 'boolean' ? el.underline : !!pick.underline}
+                  alignValue={String(el.align ?? pick.align ?? 'left')}
+                  swatches={swatches}
+                  linkUrl={ad ? String(ad.url ?? '') : null}
+                  onLinkChange={ad ? (url) => { void commit((n) => { const x = (n.site_settings = n.site_settings ?? {}); x.addons = (Array.isArray(x.addons) ? x.addons : []).map((a: any) => (a && a.id === ad.id ? { ...a, url } : a)) }) } : undefined}
+                  onLive={(patch: TextPropPatch) => setElProp(pick.key, patch, true)}
+                  onCommit={(patch: TextPropPatch) => setElProp(pick.key, patch)}
+                  onReset={() => resetEl(pick.key)}
+                  onClose={() => { applyText(); setPick(null) }}
+                />
+              )
+            })()}
+
+            {/* Add a section overlay */}
+            {!full && addAt && (
+              <AddSectionOverlay
+                existingKeys={pageSections}
+                allowCustom={allowCustomHere}
+                onSelect={handleAddSection}
+                onClose={() => setAddAt(null)}
+              />
+            )}
+
+            {/* Subtle toast with Undo */}
+            {toast && (
+              <div role="status" aria-live="polite" className="absolute bottom-4 left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 rounded-full border border-white/15 bg-[#2A1F24]/95 px-4 py-2 text-xs font-medium text-[#FFFCF8] shadow-[0_12px_28px_-8px_rgba(42,31,36,0.45)]">
+                <span>{toast.msg}</span>
+                {toast.canUndo && (
+                  <button type="button" onClick={() => { void undo(); setToast(null) }} className="whitespace-nowrap rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-semibold text-[#FFFCF8] transition hover:bg-white/25">
+                    Undo
+                  </button>
+                )}
+              </div>
+            )}
           {slot && (
             <div className="absolute inset-0 z-40 flex items-center justify-center bg-black/30 p-4" onClick={() => setSlot(null)}>
               <div onClick={(e) => e.stopPropagation()} className="max-h-[85%] w-full max-w-xl overflow-y-auto rounded-2xl border border-line bg-white p-4">
@@ -2289,35 +2914,7 @@ function applyQuickPatch(n: Prof, pt: QuickPatch) {
               </div>
             </div>
           )}
-          {POPUP_ON && pick && (
-            <div className="absolute z-30 overflow-y-auto rounded-2xl border border-line bg-white p-4" style={{ left: pick.left, top: Math.max(8, Math.min(pick.top, (boxRef.current?.clientHeight ?? 700) - 460)), maxHeight: (boxRef.current?.clientHeight ?? 700) - Math.max(8, Math.min(pick.top, (boxRef.current?.clientHeight ?? 700) - 460)) - 8, width: 340, background: '#fff', boxShadow: '0 18px 50px rgba(42,31,36,0.18)' }}>
-              <div className="flex items-center justify-between border-b border-[#EFE4D8] pb-2">
-                <p className="font-fraunces text-lg font-semibold text-ink">{PICK_LABELS[pick.key] ?? 'Text'}</p>
-                <button type="button" aria-label="Close" onClick={() => { applyText(); setPick(null) }} className="rounded-lg px-2 text-lg text-ink-soft hover:text-ink">×</button>
-              </div>
-              {TEXT_KEYS.includes(pick.key) && (LONG_TEXT.includes(pick.key)
-                ? <textarea value={ptext} onChange={(e) => { const nv = e.target.value; setPtext(nv); const pk = pick ? pick.key : ''; liveEdit((n: any) => writeTextKey(n, pk, nv)) }} onBlur={applyText} rows={4} className="mt-3 w-full rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink outline-none focus:border-twilight" />
-                : <input value={ptext} onChange={(e) => { const nv = e.target.value; setPtext(nv); const pk = pick ? pick.key : ''; liveEdit((n: any) => writeTextKey(n, pk, nv)) }} onBlur={applyText} className="mt-3 w-full rounded-xl border border-line bg-white px-3 py-2 text-sm text-ink outline-none focus:border-twilight" />)}
-              <div className="mt-3">
-                <FontPick label="Font" hint="" value={set.el?.[pick.key]?.font ?? (pick.key === 'hero_headline' ? (set.hero?.headline_font ?? curHead) : curBody)} onPick={(fk) => setElProp(pick.key, { font: fk })} />
-              </div>
-              {pick.key !== 'hero_headline' && (
-                <div className="mt-3">
-                  <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-ink-soft">Color</p>
-                  <div className="flex flex-wrap items-center gap-2">
-                    {PICK_COLORS.map((c) => (
-                      <button key={c} type="button" aria-label={c} onClick={() => setElProp(pick.key, { color: c })} className={'h-7 w-7 rounded-full border border-black/15 transition hover:scale-110 ' + (String(set.el?.[pick.key]?.color ?? pick.color).toLowerCase() === c.toLowerCase() ? 'ring-2 ring-offset-1 ring-[rgb(var(--scene-b,201_133_136))]' : '')} style={{ background: c }} />
-                    ))}
-                    <input value={phex} onChange={(e) => { const v = e.target.value.trim(); setPhex(v); if (/^#[0-9a-fA-F]{6}$/.test(v)) setElProp(pick.key, { color: v }) }} placeholder="#hex" maxLength={7} className="w-20 rounded-lg border border-line bg-white px-2 py-1.5 text-xs text-ink outline-none focus:border-twilight" />
-                  </div>
-                </div>
-              )}
-              <div className="mt-4 flex gap-2">
-                <button type="button" className="rounded-full border border-twilight bg-transparent px-4 py-2 text-sm font-medium text-ink transition hover:bg-black/5" onClick={() => resetEl(pick.key)}>Reset</button>
-                <button type="button" className="rounded-full bg-twilight px-5 py-2 text-sm font-medium text-white transition hover:opacity-90" onClick={() => { applyText(); setPick(null) }}>Done</button>
-              </div>
-            </div>
-          )}
+          </div>
         </div>
       </main>
     </div>

@@ -71,7 +71,7 @@ export function startEdit(el: HTMLElement, meta: EditMeta, x: number, y: number)
   el.dataset.camEd = '1'
   try { el.contentEditable = 'plaintext-only' } catch { el.contentEditable = 'true' }
   if (el.contentEditable !== 'plaintext-only') el.contentEditable = 'true'
-  el.style.outline = '2px solid #d9a21b'
+  el.style.outline = '2px solid var(--cam-accent, #9b6e4c)'
   el.style.outlineOffset = '3px'
   el.style.cursor = 'text'
   cur = el

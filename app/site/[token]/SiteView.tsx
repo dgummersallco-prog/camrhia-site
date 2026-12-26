@@ -183,12 +183,12 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
   const on = (k: string) => r.site_sections?.[k] !== false
   const showMap: Record<string, boolean> = {
     about: on('about') && (isPreview || !!(t.text.about || r.bio || aboutPhoto)),
-    portfolio: page === 'galleries' ? true : on('portfolio') && galleries.length > 0,
+    portfolio: page === 'galleries' ? true : on('portfolio') && (isPreview || galleries.length > 0),
     galsec: on('galsec') && (isPreview || galleries.length > 0),
-    pricesec: on('pricesec') && sitePkgs.length > 0,
-    investment: on('investment') && sitePkgs.length > 0,
-    testimonials: on('testimonials') && quotesShown.length > 0,
-    faq: on('faq') && faq.length > 0,
+    pricesec: on('pricesec') && (isPreview || sitePkgs.length > 0),
+    investment: on('investment') && (isPreview || sitePkgs.length > 0),
+    testimonials: on('testimonials') && (isPreview || quotesShown.length > 0),
+    faq: on('faq') && (isPreview || faq.length > 0),
     contact: true,
     explore: true,
     aboutcta: on('aboutcta') && !(page === 'galleries' && ['jade', 'jasper', 'amber', 'pearl', 'ruby', 'topaz', 'garnet', 'agate', 'quartz', 'moonstone'].includes(String((r as any).site_settings?.galindex?.layout ?? t.galindex.layout))),
@@ -364,12 +364,22 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
   ].filter((s) => !!s.url && !t.socialHidden.includes(s.key)).map((s) => ({ ...s, url: /^https?:\/\//i.test(String(s.url).trim()) ? String(s.url).trim() : 'https://' + String(s.url).trim() }))
 
   const renderSection = (k: string, tinted: boolean): React.ReactNode => {
+  const emptyCard = (secKey: string, heading: string, desc: string, cta: string, target: string) => (
+    <section className="px-6 py-16 md:py-20">
+      <div className="mx-auto flex min-h-[200px] max-w-2xl flex-col items-center justify-center rounded-2xl border border-dashed px-6 py-10 text-center" style={{ borderColor: 'color-mix(in srgb, var(--cam-accent, #9b6e4c) 45%, transparent)', background: 'rgba(255,252,248,0.85)' }}>
+        <p style={{ ...headStyle, fontSize: '1.35rem', color: '#2A1F24', margin: 0 }}>{heading}</p>
+        <p className="mt-2 max-w-md text-sm leading-relaxed" style={{ color: '#6F5E64' }}>{desc}</p>
+        <button type="button" onClick={() => window.parent?.postMessage({ type: 'camrhia-section', action: 'empty-action', key: secKey, target }, '*')} className="mt-5 whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-medium transition hover:opacity-90" style={{ background: 'var(--cam-accent, #9b6e4c)', color: '#FFFCF8', textShadow: '0 1px 6px rgba(0,0,0,0.35)', cursor: 'pointer', border: 0 }}>{cta}</button>
+      </div>
+    </section>
+  )
     switch (k) {
       case 'social': {
         const sd = String((r as any).site_settings?.socialDesign ?? '')
         const ig = String(socials.find((s) => s.key === 'instagram_url')?.url ?? '')
         const handle = ig ? '@' + (ig.replace(/\/+$/, '').split('/').pop() ?? '').split('?')[0] : ''
         const ab = (l: string) => (l === 'Instagram' ? 'IG' : l === 'Facebook' ? 'FB' : l === 'Pinterest' ? 'PI' : 'TT')
+        if (isPreview && socials.length === 0 && sd !== 'coral') return emptyCard('social', 'This section is ready for your links', 'Add your Instagram, Facebook, TikTok, or Pinterest so visitors can follow along.', 'Add social links', 'social')
         if (sd === 'coral' && (socials.length > 0 || isPreview)) {
           const txt = (kk: string, d: string) => String((r as any).site_settings?.text?.[kk] ?? d)
           const list = socials.length > 0 ? socials : [
@@ -1005,6 +1015,7 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
         const L: string = page === 'galleries' ? (['checker', 'rows', 'custom', 'jade', 'jasper', 'amber', 'pearl', 'ruby', 'topaz', 'garnet', 'agate', 'quartz', 'moonstone'].includes(rawGal) ? rawGal : t.galindex.layout) : t.portfolio.layout
         const phCount = page === 'galleries' ? Math.max(0, (PH_NAMES[L]?.length ?? 0) - realGalleries.length) : 0
         const phNames = PH_NAMES[L] ?? []
+        if (isPreview && page !== 'galleries' && galleries.length === 0) return emptyCard('portfolio', 'This section is ready for photos', 'Add galleries to highlight your favorite work right on this page.', 'Add photos', 'galleries')
         const list = page === 'home' ? galleries.slice(0, 6) : phCount ? [...realGalleries, ...(Array.from({ length: phCount }, (_, k) => { const i = realGalleries.length + k; const gg = phGallery(i, phNames[i] || PH_GALLERIES[i % 3].title); return { ...gg, title: t.galText[gg.id]?.name?.trim() || gg.title, line: (t.galText[gg.id]?.line ?? '').trim() || (L === 'amber' ? (['June 14, 2026', 'August 02, 2026', 'September 19, 2026'][i] ?? '') : L === 'agate' ? '2026' : '') } }) as typeof galleries)] : galleries
         const gsd = String((r as any).site_settings?.galSection || (r as any).site_settings?.kit?.designAlts?.galleries_section?.items?.[0]?.key || '')
         if (page === 'home' && GALSEC.includes(gsd) && list.length > 0) {
@@ -1341,6 +1352,7 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
       }
       case 'pricesec':
       case 'investment': {
+        if (isPreview && sitePkgs.length === 0) return emptyCard(k, 'This section is ready for your packages', 'Share starting prices or full collections so clients know what to expect.', 'Add pricing', 'pricing')
         const feats = (d: string | null) => (d ?? '').split('\n').map((x) => x.trim()).filter(Boolean)
         const L = t.pricing.layout
         const fid = t.pricing.featured
@@ -1447,6 +1459,7 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
           </div>, tinted)
       }
       case 'testimonials': {
+        if (isPreview && quotesShown.length === 0) return emptyCard('testimonials', 'This section is ready for kind words', 'Add kind words from past clients to build trust with new inquiries.', 'Add reviews', 'reviews')
         const L: string = t.testi.layout
         const list = quotesShown.slice(0, 6)
         const td = String((r as any).site_settings?.testiDesign ?? '')
@@ -1630,6 +1643,7 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
       }
       case 'faq': {
         const fd = String((r as any).site_settings?.faqDesign ?? '')
+        if (isPreview && faq.length === 0 && fd !== 'dill') return emptyCard('faq', 'This section is ready for answers', 'Add your most asked questions about sessions, turnaround, and booking.', 'Add FAQs', 'faq')
         const qa = (fd === 'dill' && isPreview && faq.length < 4 ? [...faq, ...['first', 'second', 'third', 'fourth'].slice(faq.length).map((n, j) => ({ id: 'phd' + j, question: 'Your ' + n + ' question', answer: 'Your answer goes here.' }))] : faq) as any[]
         const qst: any = { fontFamily: t.head, fontSize: fsp('fs-faqq', 20), color: ink }
         const ast: any = { fontFamily: t.body, fontSize: fsp('fs-faqa', 15), color: soft, lineHeight: 1.7 }
@@ -1794,6 +1808,8 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
       default: {
         const cs = t.customs.find((x) => x.id === k)
         if (!cs) return null
+        const hasItems = (Array.isArray(cs.canvas?.desktop?.items) && cs.canvas.desktop.items.length > 0) || (Array.isArray(cs.canvas?.phone?.items) && cs.canvas.phone.items.length > 0)
+        if (isPreview && cs.canvas && !hasItems) return emptyCard(k, 'This section is ready for your story', 'Add text, photos, or a button to build your custom section.', 'Add text', 'custom-text')
         return sec(k, null,
           <AboutCanvas
             canvas={cs.canvas} photo2={null} aboutPhoto={aboutPhoto} toUrl={(pth) => photoUrl(pth)} editing={isPreview}
@@ -4116,7 +4132,16 @@ export function SiteView({ initial, token, page = 'home' }: { initial: Record<st
             </>
           )
         })()}
-        {page !== 'home' && visible.length === 0 && (
+        {isPreview && visible.length === 0 && (
+          <section className="px-6 py-24">
+            <div className="mx-auto flex min-h-[240px] max-w-xl flex-col items-center justify-center rounded-2xl border border-dashed px-6 py-12 text-center" style={{ borderColor: 'color-mix(in srgb, var(--cam-accent, #9b6e4c) 45%, transparent)', background: 'rgba(255,252,248,0.88)' }}>
+              <p style={{ ...headStyle, fontSize: '1.5rem', color: '#2A1F24', margin: 0 }}>This page is ready to build</p>
+              <p className="mt-2 text-sm" style={{ color: '#6F5E64' }}>Add a section to start building this page.</p>
+              <button type="button" onClick={() => window.parent?.postMessage({ type: 'camrhia-section', action: 'add-at', index: 0, afterKey: null }, '*')} className="mt-5 whitespace-nowrap rounded-full px-5 py-2.5 text-sm font-medium transition hover:opacity-90" style={{ background: 'var(--cam-accent, #9b6e4c)', color: '#FFFCF8', textShadow: '0 1px 6px rgba(0,0,0,0.35)', cursor: 'pointer', border: 0 }}>+ Add a section</button>
+            </div>
+          </section>
+        )}
+        {!isPreview && page !== 'home' && visible.length === 0 && (
           <p className="px-6 py-32 text-center text-sm" style={{ color: soft }}>Nothing here yet.</p>
         )}
 
