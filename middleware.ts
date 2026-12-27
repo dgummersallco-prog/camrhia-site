@@ -10,7 +10,7 @@ const RESERVED = new Set([
   'contract-review', 'contracts', 'dashboard', 'edit', 'faq', 'find', 'fonts', 'for-your-clients', 'g', 'galleries', 'go',
   'help', 'how-it-works', 'insights', 'login', 'messages', 'mini', 'minis', 'my', 'p', 'pay', 'payments', 'portfolio',
   'pricing', 'privacy', 'questionnaires', 'r', 'reminders', 'settings', 'signup', 'site', 'specials', 'start', 'storage',
-  'support', 't', 'team', 'terms', 'website', 's', 'sessions',
+  'support', 't', 'team', 'terms', 'try', 'website', 's', 'sessions',
 ])
 
 async function rpc(name: string, args: Record<string, string>): Promise<string | null> {
@@ -44,6 +44,27 @@ export async function middleware(req: NextRequest) {
     return NextResponse.next()
   }
 
+  // Affiliate referral links: save a 30-day first-party cookie and send straight to /try.
+  if (first === 'r' && host !== SITES_HOST) {
+    const match = pathname.match(/^\/r\/([^/]+)\/?$/)
+    if (match) {
+      const code = decodeURIComponent(match[1]).trim().slice(0, 64)
+      if (/^[A-Za-z0-9_-]{2,64}$/.test(code)) {
+        const target = req.nextUrl.clone()
+        target.pathname = '/try'
+        target.search = search ? `${search}&ref=${encodeURIComponent(code)}` : `?ref=${encodeURIComponent(code)}`
+        const res = NextResponse.redirect(target, 307)
+        res.cookies.set('cam_ref', code, {
+          maxAge: 60 * 60 * 24 * 30,
+          path: '/',
+          sameSite: 'lax',
+          secure: req.nextUrl.protocol === 'https:' || host.endsWith('camrhia.com'),
+        })
+        return res
+      }
+    }
+  }
+
   if (MAIN_HOSTS.includes(host)) {
     if (process.env.SITES_REDIRECT === 'on' && first && !RESERVED.has(first)) {
       const key = first.toLowerCase()
@@ -74,4 +95,4 @@ export async function middleware(req: NextRequest) {
   return NextResponse.rewrite(url)
 }
 
-export const config = { matcher: ['/((?!api|_next|.*\\..*).*)'] }
+export const config = { matcher: ['/((?!api|_next|.*\..*).*)'] }

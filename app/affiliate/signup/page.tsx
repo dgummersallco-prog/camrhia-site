@@ -207,29 +207,29 @@ export default function AffiliateSignupPage() {
         <section className="px-6 pb-4 pt-20">
           <div className="mx-auto max-w-4xl">
             <p className="text-center text-xs font-semibold uppercase tracking-[0.2em]" style={{ color: '#E8A5AE' }}>The goal</p>
-            <h2 className="mt-3 text-center font-fraunces text-3xl font-semibold text-ink sm:text-4xl">Get them in at $8.99. Then watch them grow.</h2>
-            <p className="mx-auto mt-4 max-w-2xl text-center text-lg text-ink-soft">$8.99 a month is an easy yes. Every photographer you sign starts there. When they upgrade, they stay yours, and so does the extra money.</p>
+            <h2 className="mt-3 text-center font-fraunces text-3xl font-semibold text-ink sm:text-4xl">Simple plan. Big recurring payouts.</h2>
+            <p className="mx-auto mt-4 max-w-2xl text-center text-lg text-ink-soft">One All-in plan at $55 a month replaces five tools. You earn a flat 30% from your very first referral.</p>
             <div className="mt-8 grid gap-4 sm:grid-cols-3">
               <div className="rounded-2xl border border-line bg-card p-6 text-center">
-                <p className="text-sm text-ink-soft">1. They start</p>
-                <p className="mt-1 font-fraunces text-4xl font-semibold text-ink">$8.99</p>
-                <p className="mt-2 text-sm text-ink-soft">a month</p>
-                <p className="mt-3 text-sm font-semibold text-ink">You earn $2.29 a month</p>
+                <p className="text-sm text-ink-soft">1. They subscribe</p>
+                <p className="mt-1 font-fraunces text-4xl font-semibold text-ink">$55</p>
+                <p className="mt-2 text-sm text-ink-soft">All-in / month</p>
+                <p className="mt-3 text-sm font-semibold text-ink">14-day free trial first</p>
               </div>
               <div className="rounded-2xl border border-line bg-card p-6 text-center">
-                <p className="text-sm text-ink-soft">2. They add a team</p>
-                <p className="mt-1 font-fraunces text-4xl font-semibold text-ink">$15.99</p>
-                <p className="mt-2 text-sm text-ink-soft">a month</p>
-                <p className="mt-3 text-sm font-semibold text-ink">You earn $4.08 a month</p>
+                <p className="text-sm text-ink-soft">2. Your direct payout</p>
+                <p className="mt-1 font-fraunces text-4xl font-semibold text-ink">$16.50</p>
+                <p className="mt-2 text-sm text-ink-soft">a month per subscriber</p>
+                <p className="mt-3 text-sm font-semibold text-ink">Flat 30% recurring</p>
               </div>
               <div className="rounded-2xl p-6 text-center text-white" style={{ backgroundColor: ROSE }}>
-                <p className="text-sm text-white/85">3. They keep upgrading</p>
-                <p className="mt-1 font-fraunces text-4xl font-semibold">More</p>
-                <p className="mt-2 text-sm text-white/85">bigger plans, bigger months</p>
-                <p className="mt-3 text-sm font-semibold">Your 30% grows with them</p>
+                <p className="text-sm text-white/85">3. Master partners</p>
+                <p className="mt-1 font-fraunces text-4xl font-semibold">$8.25</p>
+                <p className="mt-2 text-sm text-white/85">extra per team sale</p>
+                <p className="mt-3 text-sm font-semibold">15% override on gross</p>
               </div>
             </div>
-            <p className="mx-auto mt-4 max-w-2xl text-center text-xs text-ink-soft">Your 30% is paid on what Camrhia keeps after Apple&apos;s 15% fee. Upgrades stay with the person who brought the photographer in. Results vary.</p>
+            <p className="mx-auto mt-4 max-w-2xl text-center text-xs text-ink-soft">Flat 30% on gross All-in subscriptions ($16.50/mo on $55). Master partners earn 15% of gross ($8.25/mo on $55) on team sales. Results vary.</p>
           </div>
         </section>
 

@@ -21,7 +21,7 @@ const FAQ_SECTIONS = [
     items: [
       {
         q: 'How much does Camrhia cost?',
-        a: 'All in is $55/month (app, dashboard, gallery delivery, website and specials, and the full Editing Room). Or pick only what you need: Camrhia Shared starts at $8.99/month, Website and specials is $33/month, Cull is $11/month, and Cull + Retouch is $22/month. Every photographer starts with everything free for 14 days — no credit card required.',
+        a: 'One simple plan: All-in is $55/month and includes the app, dashboard, workflows, gallery delivery, website and specials, and the full Editing Room. Every photographer starts with everything free for 14 days — no credit card required.',
       },
       {
         q: 'Is there a free trial?',
@@ -37,7 +37,7 @@ const FAQ_SECTIONS = [
       },
       {
         q: 'Do I get a website?',
-        a: "Yes — websites and specials are included in the $55/month All-in plan or available on their own for $33/month. Build yours with a live preview, publish at sites.camrhia.com/yourname, or connect your own custom domain.",
+        a: "Yes — websites and specials are included in the $55/month All-in plan. Build yours with a live preview, publish at sites.camrhia.com/yourname, or connect your own custom domain.",
       },
       {
         q: 'What is the difference between my website and my portfolio?',

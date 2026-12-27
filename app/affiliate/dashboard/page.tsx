@@ -414,7 +414,7 @@ export default function AffiliateDashboardPage() {
             </div>
           </div>
           <p className="mt-4 text-sm text-white/70">
-            Share it with photographers. They start with a 14-day free trial. When one subscribes through your link, you earn 30% every month they stay, after Apple&apos;s fee.{' '}
+            Share it with photographers. They start with a 14-day free trial. When one subscribes to All-in ($55/mo), you earn a flat 30% ($16.50/mo) every month they stay.{' '}
             <Link href="/affiliate/dashboard/pay" className="text-white underline">See the breakdown</Link>
           </p>
 

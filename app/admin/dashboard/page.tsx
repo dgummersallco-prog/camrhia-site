@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { supabaseAdmin as supabase } from '@/lib/supabaseAdmin'
 import { BRAND_NAME } from '@/lib/brand'
+import NorthStarStrip from './NorthStarStrip'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -288,6 +289,12 @@ export default function AdminDashboardPage() {
   return (
     <div className="min-h-screen bg-paper flex flex-col">
       <main className="flex-1 mx-auto w-full max-w-6xl px-6 py-8">
+
+        <NorthStarStrip />
+
+        <div className="mb-3">
+          <h2 className="font-fraunces text-xl font-semibold text-ink">Inbox</h2>
+        </div>
 
         {/* View toggle */}
         <div className="flex items-center gap-3 mb-8">

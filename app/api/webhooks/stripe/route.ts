@@ -1,6 +1,8 @@
 import Stripe from 'stripe'
 import { createClient } from '@supabase/supabase-js'
 import { productForPrice } from '../../../../lib/products'
+import { AFFILIATE_RATE, MASTER_OVERRIDE_RATE, PRICE, round2 } from '../../../../lib/economics'
+import { sendMetaCapiEvent } from '../../../../lib/metaCapi'
 
 // Force dynamic — this route reads request body and must never be prerendered
 export const dynamic = 'force-dynamic'
@@ -10,6 +12,77 @@ function adminClient() {
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.SUPABASE_SERVICE_ROLE_KEY!
   )
+}
+
+function getInvoiceSubscriptionId(invoice: Stripe.Invoice): string | null {
+  const parentSub = invoice.parent?.subscription_details?.subscription
+  if (typeof parentSub === 'string') return parentSub
+  if (parentSub && typeof parentSub === 'object' && 'id' in parentSub && typeof parentSub.id === 'string') {
+    return parentSub.id
+  }
+  const legacySub = (invoice as unknown as { subscription?: string | { id?: string } | null }).subscription
+  if (typeof legacySub === 'string') return legacySub
+  if (legacySub && typeof legacySub === 'object' && typeof legacySub.id === 'string') return legacySub.id
+  return null
+}
+
+function isAddonOnlyInvoice(invoice: Stripe.Invoice): boolean {
+  const lines = invoice.lines?.data ?? []
+  if (lines.length === 0) return false
+  let hasMain = false
+  let hasAddon = false
+  for (const line of lines) {
+    const rawPrice = line.pricing?.price_details?.price
+    const priceId =
+      typeof rawPrice === 'string'
+        ? rawPrice
+        : rawPrice && typeof rawPrice === 'object' && 'id' in rawPrice
+          ? rawPrice.id
+          : (line as unknown as { price?: { id?: string } | null }).price?.id ?? null
+    const p = productForPrice(priceId)
+    if (p === 'cull' || p === 'retouch') {
+      hasAddon = true
+    } else {
+      hasMain = true
+    }
+  }
+  return hasAddon && !hasMain
+}
+
+async function insertCommissionRow(
+  supabase: ReturnType<typeof adminClient>,
+  row: {
+    affiliate_id: string
+    referral_id: string
+    amount: number
+    period: string
+    paid_out: boolean
+    stripe_invoice_id?: string | null
+    kind?: 'direct' | 'override'
+    source_affiliate_id?: string | null
+  },
+  label: string
+) {
+  const { error } = await supabase.from('commission_ledger').insert(row)
+  if (!error) return true
+  if (error.code === '23505') {
+    // Duplicate invoice retry — already recorded, skip quietly.
+    return false
+  }
+  // Graceful fallback if phase-admin-fixes.sql has not been run yet.
+  if (row.stripe_invoice_id && /column|schema cache/i.test(error.message)) {
+    const withoutInv = { ...row }
+    delete withoutInv.stripe_invoice_id
+    const { error: retryErr } = await supabase.from('commission_ledger').insert(withoutInv)
+    if (retryErr) {
+      if (retryErr.code === '23505') return false
+      console.error(`[stripe webhook] ${label} fallback insert error:`, retryErr.message)
+      return false
+    }
+    return true
+  }
+  console.error(`[stripe webhook] ${label} insert error:`, error.message)
+  return false
 }
 
 export async function POST(request: Request) {
@@ -50,31 +123,28 @@ export async function POST(request: Request) {
           break
         }
 
-        // Determine billing interval from the subscription's price
         let billingInterval: 'monthly' | 'annual' = 'monthly'
         let planTier: 'solo' | 'studio' = 'solo'
-        if (subscriptionId) {
-          try {
-            const subscription = await stripe.subscriptions.retrieve(subscriptionId)
-            const priceId = subscription.items.data[0]?.price?.id
-            const stripeInterval = subscription.items.data[0]?.price?.recurring?.interval
-            billingInterval = stripeInterval === 'year' ? 'annual' : 'monthly'
-            if (priceId === process.env.STRIPE_PRICE_ID_STUDIO || priceId === process.env.STRIPE_PRICE_ID_STUDIO_ANNUAL) {
-              planTier = 'studio'
-            }
-          } catch (err: unknown) {
-            console.error('[stripe webhook] subscription retrieve error:', err instanceof Error ? err.message : err)
-          }
-        }
-
-        // New products: Camrhia Showcase / Camri Retouch / Camri Cull
+        let planAmountCents: number | null = null
         let addon: 'showcase' | 'retouch' | 'cull' | null = null
+
         if (subscriptionId) {
           try {
             const sub = await stripe.subscriptions.retrieve(subscriptionId)
-            addon = productForPrice(sub.items.data[0]?.price?.id)
+            const item = sub.items.data[0]
+            const priceId = item?.price?.id
+            const stripeInterval = item?.price?.recurring?.interval
+            billingInterval = stripeInterval === 'year' ? 'annual' : 'monthly'
+            if (typeof item?.price?.unit_amount === 'number') {
+              planAmountCents = item.price.unit_amount
+            }
+            if (priceId === process.env.STRIPE_PRICE_ID_STUDIO || priceId === process.env.STRIPE_PRICE_ID_STUDIO_ANNUAL) {
+              planTier = 'studio'
+            }
+
+            addon = productForPrice(priceId)
             if (addon) {
-              const end = (sub.items.data[0] as unknown as { current_period_end?: number })?.current_period_end
+              const end = (item as unknown as { current_period_end?: number })?.current_period_end
               const { error: entError } = await supabase.from('entitlements').upsert({
                 user_id: userId,
                 product: addon,
@@ -87,63 +157,55 @@ export async function POST(request: Request) {
               if (entError) console.error('[stripe webhook] entitlements upsert error:', entError.message)
             }
           } catch (err: unknown) {
-            console.error('[stripe webhook] addon entitlement error:', err instanceof Error ? err.message : err)
+            console.error('[stripe webhook] subscription retrieve error:', err instanceof Error ? err.message : err)
           }
         }
-        // Retouch and Cull never touch the profile or the referral. Only Showcase unlocks the app.
+
+        // Retouch and Cull never touch the profile or the referral. Only Showcase / main plan unlocks the app.
         if (addon === 'retouch' || addon === 'cull') break
         if (addon === 'showcase') {
           const { data: cur } = await supabase.from('profiles').select('plan_tier').eq('id', userId).maybeSingle()
           if (cur?.plan_tier === 'studio') planTier = 'studio'
         }
 
+        const baseProfilePatch = {
+          subscription_status: 'active',
+          stripe_customer_id: customerId,
+          stripe_subscription_id: subscriptionId,
+          billing_interval: billingInterval,
+          plan_tier: planTier,
+        }
+
         const { error: profileError } = await supabase
           .from('profiles')
-          .update({
-            subscription_status: 'active',
-            stripe_customer_id: customerId,
-            stripe_subscription_id: subscriptionId,
-            billing_interval: billingInterval,
-            plan_tier: planTier,
-          })
+          .update(planAmountCents !== null ? { ...baseProfilePatch, plan_amount_cents: planAmountCents } : baseProfilePatch)
           .eq('id', userId)
 
         if (profileError) {
-          console.error('[stripe webhook] profiles update error (checkout.session.completed):', profileError.message)
+          if (planAmountCents !== null && /column|schema cache/i.test(profileError.message)) {
+            const { error: retryErr } = await supabase.from('profiles').update(baseProfilePatch).eq('id', userId)
+            if (retryErr) console.error('[stripe webhook] profiles fallback update error:', retryErr.message)
+          } else {
+            console.error('[stripe webhook] profiles update error (checkout.session.completed):', profileError.message)
+          }
         }
 
-        // Activate the referral if this photographer was referred by an affiliate,
-        // locking in the commission rate for this referral's position in the affiliate's
-        // history. Rate is non-retroactive — it never changes after this point.
+        // Activate pending referral with flat 30% from the first referral,
+        // unless the affiliate has an explicit custom commission_rate override.
         const { data: pendingReferral } = await supabase
           .from('referrals')
           .select('id, affiliate_id')
           .eq('referred_user_id', userId)
           .eq('status', 'trial')
-          .single()
+          .maybeSingle()
 
         if (pendingReferral) {
-          // Count how many of this affiliate's referrals are already settled (active or churned).
-          // This referral's position = priorCount + 1, which determines the locked rate.
-          const { count: priorCount } = await supabase
-            .from('referrals')
-            .select('*', { count: 'exact', head: true })
-            .eq('affiliate_id', pendingReferral.affiliate_id)
-            .in('status', ['active', 'churned'])
-
-          const position = (priorCount ?? 0) + 1
-          const tierRate =
-            position <= 10 ? 0.20 :
-            position <= 25 ? 0.25 :
-            0.30  // position 26 and beyond all cap at 30%
-
-          // A custom rate on the affiliate's row (e.g. master partners at 50%) wins over the tiers.
           const { data: affRow } = await supabase
             .from('affiliates')
             .select('commission_rate')
             .eq('id', pendingReferral.affiliate_id)
             .maybeSingle()
-          const commissionRate = affRow?.commission_rate != null ? Number(affRow.commission_rate) : tierRate
+          const commissionRate = affRow?.commission_rate != null ? Number(affRow.commission_rate) : AFFILIATE_RATE
 
           const { error: referralActivateError } = await supabase
             .from('referrals')
@@ -163,15 +225,35 @@ export async function POST(request: Request) {
         const customerId = typeof invoice.customer === 'string' ? invoice.customer : null
 
         if (!customerId) break
+        if (!invoice.amount_paid || invoice.amount_paid <= 0) break
+
+        // Only pay commissions on recurring subscription invoices, not one-off charges or add-on-only invoices.
+        if (!getInvoiceSubscriptionId(invoice)) break
+        if (isAddonOnlyInvoice(invoice)) break
 
         // Find the photographer by their Stripe customer ID
         const { data: profile } = await supabase
           .from('profiles')
-          .select('id')
+          .select('id, email, first_name, last_name')
           .eq('stripe_customer_id', customerId)
-          .single()
+          .maybeSingle()
 
         if (!profile) break
+
+        // Fire server-side Meta Conversions API Subscribe event on the first paid invoice.
+        if (invoice.billing_reason === 'subscription_create') {
+          const paidUsd = round2(invoice.amount_paid / 100)
+          void sendMetaCapiEvent({
+            eventName: 'Subscribe',
+            eventId: `sub_${invoice.id}`,
+            eventSourceUrl: 'https://camrhia.com/billing',
+            email: profile.email ?? invoice.customer_email ?? null,
+            firstName: profile.first_name ?? null,
+            lastName: profile.last_name ?? null,
+            value: paidUsd > 0 ? paidUsd : PRICE,
+            currency: 'USD',
+          })
+        }
 
         // Look for an active referral — if none, this photographer wasn't referred
         const { data: referral } = await supabase
@@ -179,34 +261,33 @@ export async function POST(request: Request) {
           .select('id, affiliate_id, commission_rate')
           .eq('referred_user_id', profile.id)
           .eq('status', 'active')
-          .single()
+          .maybeSingle()
 
         if (!referral) break
 
-        // Use the rate locked at activation. Falls back to 0.20 for rows that existed
-        // before commission_rate was added (non-retroactive migration).
-        const rate = referral.commission_rate ?? 0.20
-        const commission = Math.round((invoice.amount_paid / 100) * rate * 100) / 100
+        // Flat 30% default from the first referral; keep explicit custom rate if set.
+        const rate = referral.commission_rate != null ? Number(referral.commission_rate) : AFFILIATE_RATE
+        const commission = round2((invoice.amount_paid / 100) * rate)
 
-        // Period: YYYY-MM from the invoice billing period start (Unix timestamp)
+        // Period in UTC: YYYY-MM-01 from the invoice billing period start (Unix timestamp)
         const periodDate = new Date((invoice.period_start ?? 0) * 1000)
-        const period = `${periodDate.getFullYear()}-${String(periodDate.getMonth() + 1).padStart(2, '0')}-01`
+        const period = `${periodDate.getUTCFullYear()}-${String(periodDate.getUTCMonth() + 1).padStart(2, '0')}-01`
 
-        const { error: ledgerError } = await supabase
-          .from('commission_ledger')
-          .insert({
+        await insertCommissionRow(
+          supabase,
+          {
             affiliate_id: referral.affiliate_id,
-            referral_id:  referral.id,
-            amount:       commission,
+            referral_id: referral.id,
+            amount: commission,
             period,
-            paid_out:     false,
-          })
+            paid_out: false,
+            stripe_invoice_id: invoice.id,
+            kind: 'direct',
+          },
+          'commission_ledger'
+        )
 
-        if (ledgerError) {
-          console.error('[stripe webhook] commission_ledger insert error:', ledgerError.message)
-        }
-
-        // Master override: if this affiliate was recruited by a master, pay the master their cut too.
+        // Master override: 15% of the gross sale ($8.25 on $55), honoring explicit custom override_rate.
         const { data: recruiter } = await supabase
           .from('affiliates')
           .select('parent_affiliate_id')
@@ -220,23 +301,26 @@ export async function POST(request: Request) {
             .eq('id', recruiter.parent_affiliate_id)
             .maybeSingle()
 
-          const overrideRate = Number(master?.override_rate ?? 0)
-          if (master?.is_master && overrideRate > 0) {
-            const overrideAmount = Math.round((invoice.amount_paid / 100) * (1 - rate) * overrideRate * 100) / 100 // master's share of what's left after the recruit's commission
-            const { error: overrideError } = await supabase
-              .from('commission_ledger')
-              .insert({
-                affiliate_id:        master.id,
-                referral_id:         referral.id,
-                amount:              overrideAmount,
+          if (master?.is_master) {
+            const overrideRate =
+              master.override_rate != null && Number(master.override_rate) > 0
+                ? Number(master.override_rate)
+                : MASTER_OVERRIDE_RATE
+            const overrideAmount = round2((invoice.amount_paid / 100) * overrideRate)
+            await insertCommissionRow(
+              supabase,
+              {
+                affiliate_id: master.id,
+                referral_id: referral.id,
+                amount: overrideAmount,
                 period,
-                paid_out:            false,
-                kind:                'override',
+                paid_out: false,
+                stripe_invoice_id: invoice.id,
+                kind: 'override',
                 source_affiliate_id: referral.affiliate_id,
-              })
-            if (overrideError) {
-              console.error('[stripe webhook] override insert error:', overrideError.message)
-            }
+              },
+              'override'
+            )
           }
         }
         break
@@ -245,9 +329,10 @@ export async function POST(request: Request) {
       // ── Payment went past-due or canceled ──────────────────────────────────
       case 'customer.subscription.updated': {
         const subscription = event.data.object as Stripe.Subscription
+        const item = subscription.items.data[0]
 
         {
-          const end = (subscription.items.data[0] as unknown as { current_period_end?: number })?.current_period_end
+          const end = (item as unknown as { current_period_end?: number })?.current_period_end
           await supabase.from('entitlements').update({
             status: subscription.status,
             current_period_end: end ? new Date(end * 1000).toISOString() : null,
@@ -266,10 +351,11 @@ export async function POST(request: Request) {
           }
         }
 
-        // Detect plan switches (upgrade/downgrade via Customer Portal) by checking
-        // the current price on the subscription and syncing plan_tier accordingly.
-        const currentPriceId = subscription.items.data[0]?.price?.id
-        const newInterval = subscription.items.data[0]?.price?.recurring?.interval === 'year' ? 'annual' : 'monthly'
+        // Sync plan amount & legacy plan_tier if present.
+        const currentPriceId = item?.price?.id
+        const addon = productForPrice(currentPriceId)
+        const newInterval = item?.price?.recurring?.interval === 'year' ? 'annual' : 'monthly'
+        const unitAmount = typeof item?.price?.unit_amount === 'number' ? item.price.unit_amount : null
         let newPlanTier: 'solo' | 'studio' | null = null
         if (currentPriceId === process.env.STRIPE_PRICE_ID_STUDIO || currentPriceId === process.env.STRIPE_PRICE_ID_STUDIO_ANNUAL) {
           newPlanTier = 'studio'
@@ -277,14 +363,26 @@ export async function POST(request: Request) {
           newPlanTier = 'solo'
         }
 
-        if (newPlanTier) {
+        if (addon !== 'cull' && addon !== 'retouch' && (newPlanTier || unitAmount !== null)) {
+          const basePatch: Record<string, unknown> = { billing_interval: newInterval }
+          if (newPlanTier) basePatch.plan_tier = newPlanTier
+          const fullPatch = unitAmount !== null ? { ...basePatch, plan_amount_cents: unitAmount } : basePatch
+
           const { error: planError } = await supabase
             .from('profiles')
-            .update({ plan_tier: newPlanTier, billing_interval: newInterval })
+            .update(fullPatch)
             .eq('stripe_subscription_id', subscription.id)
 
           if (planError) {
-            console.error('[stripe webhook] plan_tier sync error (subscription.updated):', planError.message)
+            if (unitAmount !== null && /column|schema cache/i.test(planError.message)) {
+              const { error: retryErr } = await supabase
+                .from('profiles')
+                .update(basePatch)
+                .eq('stripe_subscription_id', subscription.id)
+              if (retryErr) console.error('[stripe webhook] plan_tier fallback sync error:', retryErr.message)
+            } else {
+              console.error('[stripe webhook] plan_tier sync error (subscription.updated):', planError.message)
+            }
           }
         }
         break
@@ -311,9 +409,9 @@ export async function POST(request: Request) {
           const { error: churnError } = await supabase
             .from('churn_log')
             .insert({
-              user_id:  profile.id,
-              email:    profile.email ?? null,
-              reason:   subscription.cancellation_details?.reason ?? null,
+              user_id: profile.id,
+              email: profile.email ?? null,
+              reason: subscription.cancellation_details?.reason ?? null,
               feedback: subscription.cancellation_details?.feedback ?? null,
             })
           if (churnError) {

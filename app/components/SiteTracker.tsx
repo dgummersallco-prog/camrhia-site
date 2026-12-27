@@ -3,8 +3,17 @@
 import { useEffect } from 'react'
 import { usePathname } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
+import {
+  FIRST_TOUCH_COOKIE,
+  LAST_TOUCH_COOKIE,
+  REF_COOKIE,
+  readClientCookie,
+  sanitizeRefCode,
+  setClientCookie,
+  touchFromSearchParams,
+} from '@/lib/attribution'
 
-const TRACKED = ['/', '/pricing', '/blog', '/faq', '/how-it-works', '/for-your-clients', '/find', '/try', '/support', '/signup', '/login', '/start']
+const TRACKED = ['/', '/pricing', '/blog', '/faq', '/how-it-works', '/for-your-clients', '/find', '/try', '/go', '/support', '/signup', '/login', '/start']
 
 function tracked(path: string) {
   return TRACKED.some((t) => (t === '/' ? path === '/' : path === t || path.startsWith(t + '/')))
@@ -18,13 +27,54 @@ function visitorId(): string {
   } catch { return 'anon' }
 }
 
+function captureAttribution() {
+  try {
+    const q = new URLSearchParams(window.location.search)
+    const refParam = sanitizeRefCode(q.get('ref'))
+    if (refParam) setClientCookie(REF_COOKIE, refParam)
+
+    const touch = touchFromSearchParams(q, document.referrer)
+    if (touch) {
+      if (!readClientCookie(FIRST_TOUCH_COOKIE)) {
+        setClientCookie(FIRST_TOUCH_COOKIE, JSON.stringify(touch))
+      }
+      // Update last-touch whenever new campaign params, fbclid, or external referrer arrive.
+      if (touch.utm_source || touch.utm_medium || touch.utm_campaign || touch.fbclid || touch.referrer) {
+        setClientCookie(LAST_TOUCH_COOKIE, JSON.stringify(touch))
+      }
+    }
+  } catch {}
+}
+
 function sourceOf(): string {
   try {
+    const q = new URLSearchParams(window.location.search)
+    const utmSource = (q.get('utm_source') || '').trim().toLowerCase()
+    const utmMedium = (q.get('utm_medium') || '').trim().toLowerCase()
+    const utmCampaign = (q.get('utm_campaign') || '').trim().toLowerCase()
+    const refParam = (q.get('ref') || '').trim().toLowerCase()
+    const fbclid = q.get('fbclid')
+
+    let label = ''
+    if (utmSource) {
+      label = [utmSource, utmMedium, utmCampaign].filter(Boolean).join('|')
+    } else if (refParam) {
+      label = `ref|${refParam}`
+    } else if (fbclid) {
+      label = 'meta|paid'
+    }
+
+    if (label) {
+      const sliced = label.slice(0, 60)
+      window.sessionStorage.setItem('camSrc', sliced)
+      return sliced
+    }
+
     const saved = window.sessionStorage.getItem('camSrc')
     if (saved) return saved
-    const q = new URLSearchParams(window.location.search)
-    let src = q.get('utm_source') || q.get('ref') || ''
-    if (!src && document.referrer) {
+
+    let src = ''
+    if (document.referrer) {
       try { const h = new URL(document.referrer).hostname.replace(/^www\./, ''); if (h && !h.endsWith('camrhia.com')) src = h } catch {}
     }
     src = (src || 'direct').toLowerCase().slice(0, 60)
@@ -45,9 +95,12 @@ function send(kind: 'view' | 'click', path: string, label: string | null) {
 export default function SiteTracker() {
   const pathname = usePathname()
   useEffect(() => {
+    if (window.location.hostname.toLowerCase() === 'sites.camrhia.com') return
+    captureAttribution()
     if (pathname && tracked(pathname)) send('view', pathname, null)
   }, [pathname])
   useEffect(() => {
+    if (window.location.hostname.toLowerCase() === 'sites.camrhia.com') return
     function onClick(e: MouseEvent) {
       const a = (e.target as HTMLElement | null)?.closest?.('a') as HTMLAnchorElement | null
       if (!a) return

@@ -104,8 +104,8 @@ export default function AdminAffiliatesPage() {
     const who = row.name || row.email || 'this affiliate'
     const ok = await confirmDialog(
       makeMaster
-        ? `Make ${who} a master partner?\n\nThey earn 30% on their own referrals, plus 15% on every subscriber their team brings in.`
-        : `Remove master status from ${who}?\n\nThey stop earning the 15% team bonus. Their own referrals stay at 30%.`,
+        ? `Make ${who} a master partner?\n\nThey earn a flat 30% ($16.50/mo on $55) on their own referrals, plus a 15% override on gross sales ($8.25/mo on $55) for every subscriber their team brings in.`
+        : `Remove master status from ${who}?\n\nThey stop earning the 15% gross team override. Their own referrals stay at 30%.`,
     )
     if (!ok) return
     setBusyId(row.id)

@@ -1,15 +1,16 @@
 import { withSeo } from '@/lib/seo'
 import type { Metadata } from "next"
 import { Nav, Footer } from "@/app/components/SiteChrome"
+import { PRICE } from "@/lib/economics"
 
 const baseMeta = {
-  title: "Camrhia Pricing | All-in photography software — $55/mo",
-  description: "Stop paying for five tools. Get booking, contracts, galleries, website, ad pages, and the Editing Room all in for $55/mo — or start from $8.99/mo. Free 14-day trial, no card needed.",
+  title: `Camrhia Pricing | All-in photography software — $${PRICE}/mo`,
+  description: `Stop paying for five tools. Get booking, contracts, galleries, website, specials pages, and the Editing Room all in for $${PRICE}/mo. Free 14-day trial, no card needed.`,
 }
 export const metadata: Metadata = withSeo(baseMeta, '/pricing')
 
 const BTN =
-  "inline-flex items-center justify-center rounded-full bg-[#9CC4E4] px-8 py-4 text-base font-semibold text-[#3B2418] shadow-lg shadow-[#9CC4E4]/60 transition hover:bg-[#9CC4E4]/90"
+  "inline-flex items-center justify-center whitespace-nowrap rounded-full bg-twilight px-8 py-4 text-base font-semibold text-white transition hover:opacity-90"
 
 function Check() {
   return (
@@ -19,43 +20,20 @@ function Check() {
   )
 }
 
-type PlanProps = {
-  name: string
-  blurb: string
-  price: string
-  yearly?: string
-  features: string[]
-  strong?: boolean
-  tag?: string
-}
-
-function Plan({ name, blurb, price, yearly, features, strong, tag }: PlanProps) {
-  return (
-    <div className={`flex flex-col rounded-3xl bg-card p-7 ${strong ? "border-2 border-twilight" : "border border-line"}`}>
-      <div className="flex items-center justify-between gap-3">
-        <p className="font-fraunces text-2xl font-semibold text-ink">{name}</p>
-        {tag && (
-          <span className="rounded-full bg-[#9CC4E4]/40 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-ink">{tag}</span>
-        )}
-      </div>
-      <p className="mt-1 text-sm text-ink-soft">{blurb}</p>
-      <p className="mt-5 font-fraunces text-4xl text-ink">{price}<span className="text-base text-ink-soft"> /month</span></p>
-      <p className="mt-1 min-h-[1.25rem] text-sm text-ink-soft">{yearly ?? ""}</p>
-      <ul className="mt-5 space-y-2.5 border-t border-line pt-5 text-sm text-ink">
-        {features.map((t) => (
-          <li key={t} className="flex gap-3"><Check />{t}</li>
-        ))}
-      </ul>
-    </div>
-  )
-}
+const FEATURES = [
+  "Clients, sessions, booking, and calendars in one place",
+  "Contracts, invoices, payment tracking, and automated workflows",
+  "Your own photography website with live preview and custom domain",
+  "Specials and ad pages to fill your calendar",
+  "Client gallery delivery with favorites, sneak peeks, and sales",
+  "The full Editing Room: culling and retouching",
+]
 
 const FAQ: { q: string; a: string }[] = [
   { q: "Do I need a card to try it?", a: "No. Your first 14 days are free with everything turned on, and you don't need a card to start." },
-  { q: "Can I cancel anytime?", a: "Yes. Cancel whenever you want." },
-  { q: "Can I add a website or editing later?", a: "Yes. Start with Solo, then add the website or the Editing Room whenever you are ready." },
-  { q: "Do the add-ons work on their own?", a: "Yes. Culling and Full editing each work on their own, so you only pay for the part you use." },
-  { q: "What is the difference between Solo and Studio?", a: "Solo is for one photographer. Studio is the same tool for a team, with your assistants and your photographers managed in one place." },
+  { q: "Is everything really included?", a: `Yes. One All-in plan at $${PRICE}/month gives you the business tools, website, specials pages, gallery delivery, and the Editing Room.` },
+  { q: "Can I cancel anytime?", a: "Yes. Cancel whenever you want with no lock-in." },
+  { q: "What about my clients?", a: "Camrhia is free for your clients." },
 ]
 
 export default function Pricing() {
@@ -64,7 +42,7 @@ export default function Pricing() {
       <Nav />
       <main>
         <section className="bg-paper-deep">
-          <div className="mx-auto max-w-6xl px-6 pb-16 pt-12 md:pt-14">
+          <div className="mx-auto max-w-4xl px-6 pb-16 pt-12 md:pt-16">
             <h1 className="font-fraunces text-4xl md:text-5xl font-medium text-ink text-center">
               Simple pricing. Try it free first.
             </h1>
@@ -72,57 +50,29 @@ export default function Pricing() {
               Everything turned on for 14 days. No card needed. Cancel anytime.
             </p>
 
-            <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-              <Plan
-                name="All-in"
-                blurb="Stop paying for five tools. Everything in one plan."
-                price="$55"
-                tag="Best value"
-                strong
-                features={["The app and gallery delivery", "Your website and ad pages", "The Editing Room"]}
-              />
-              <Plan
-                name="Solo"
-                blurb="Your shared space with every client."
-                price="$8.99"
-                yearly="or $89.99 /year"
-                features={["Clients and sessions in one place", "Booking", "Contracts", "Payments", "Gallery delivery"]}
-              />
-              <Plan
-                name="Studio"
-                blurb="The same tool, for a team."
-                price="$15.99"
-                yearly="or $159.99 /year"
-                features={["Everything in Solo", "Your assistants and photographers in one place", "One team, one set of clients"]}
-              />
-            </div>
-
-            <p className="mt-12 text-center font-fraunces text-2xl text-ink">Or add only what you need.</p>
-            <div className="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-              <Plan
-                name="Website and ad pages"
-                blurb="Everything in Solo, plus your website and ad pages for your specials."
-                price="$33"
-                features={["Everything in Solo", "Your own photography website", "Ad pages for your specials"]}
-              />
-              <Plan
-                name="Culling"
-                blurb="You make the final call."
-                price="$11"
-                features={["Catches closed eyes and soft focus", "Groups near-identical shots", "Picks the best from each group"]}
-              />
-              <Plan
-                name="Full editing"
-                blurb="Cull, edit and get your photos ready to send."
-                price="$22"
-                features={["Culling", "Editing", "Photos ready to send to your client"]}
-              />
-            </div>
-            <p className="mt-6 text-center text-sm text-ink-soft">Not sure? Start with Solo. Each add-on works on its own.</p>
-
-            <div className="mt-10 text-center">
-              <a href="/try" className={BTN}>Start free for 14 days</a>
-              <p className="mt-3 text-sm text-ink-soft">Everything turned on. No card needed.</p>
+            <div className="mx-auto mt-10 max-w-xl rounded-3xl border-2 border-twilight bg-card p-8 md:p-10">
+              <div className="flex items-center justify-between gap-3">
+                <p className="font-fraunces text-3xl font-semibold text-ink">All-in</p>
+                <span className="whitespace-nowrap rounded-full bg-twilight px-3 py-1 text-xs font-semibold uppercase tracking-wide text-white">
+                  One plan
+                </span>
+              </div>
+              <p className="mt-2 text-sm text-ink-soft">
+                Stop paying for five tools. Everything you need to run and grow your photography business.
+              </p>
+              <p className="mt-6 font-fraunces text-5xl font-semibold text-ink">
+                ${PRICE}<span className="text-lg font-normal text-ink-soft"> /month</span>
+              </p>
+              <p className="mt-1 text-sm text-ink-soft">Free for 14 days. No card required.</p>
+              <ul className="mt-6 space-y-3 border-t border-line pt-6 text-sm text-ink">
+                {FEATURES.map((t) => (
+                  <li key={t} className="flex gap-3"><Check />{t}</li>
+                ))}
+              </ul>
+              <div className="mt-8 text-center">
+                <a href="/try" className={BTN}>Start free for 14 days</a>
+                <p className="mt-3 text-xs text-ink-soft">Cancel anytime. Free for clients.</p>
+              </div>
             </div>
           </div>
         </section>

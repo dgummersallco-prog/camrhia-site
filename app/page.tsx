@@ -32,11 +32,11 @@ const BTN =
 
 const FAQ = [
   ["Do I need a credit card to try it?", "No. Create your account in 30 seconds with no card required. Everything is turned on for 14 days, then you choose what to keep."],
-  ["What happens when the 14 days are up?", "You choose what to keep: Camrhia Shared with gallery delivery, the website and specials, the editing, or all of it. Keep everything and it is $55 a month."],
+  ["What happens when the 14 days are up?", "Keep everything—app, dashboard, workflows, website, specials, galleries, and the Editing Room—for $55 a month, or cancel anytime."],
   ["I already have a website. Why Camrhia?", "Keep it. Specials are their own live pages, so you never have to change the website you worked hard on. Camrhia runs the business behind it."],
   ["I love Lightroom. Can I still use Camrhia?", "Yes. Use Cull to find your best shots, then edit wherever you like."],
   ["Is it hard to set up?", "If you can post to Instagram, you can set this up. Most are live in an afternoon."],
-  ["Can I cancel anytime?", "Yes. Website and editing plans cancel in Settings. App plans cancel in your Apple ID subscriptions."],
+  ["Can I cancel anytime?", "Yes. Cancel anytime right from your billing settings with no lock-in."],
   ["Is it only for weddings?", "No. Weddings, portraits, newborns, families and events."],
 ]
 
@@ -164,9 +164,9 @@ export default function Home() {
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {[
               ["Another system to learn? Ugh.", "Not this one. Camrhia is simple to set up, easy to learn and fast to use. You can be up and running in an afternoon.", "bg-twilight text-white", "text-white/90"],
-              ["Another subscription?", "Stop paying for five tools. Everything—clients, contracts, galleries, website, specials and editing—is $55/mo all in, or keep only what you need from $8.99. Cancel anytime.", "bg-[#2A1F24] text-white", "text-white/80"],
+              ["Another subscription?", "Stop paying for five tools. Everything—clients, contracts, galleries, website, specials and editing—is $55/mo All-in. Cancel anytime.", "bg-[#2A1F24] text-white", "text-white/80"],
               ["AI touching my photos? Hard pass.", "You stay in charge. You make every final call, and it learns your style instead of slapping on a preset.", "bg-[#9CC4E4] text-[#2A1F24]", "text-[#2A1F24]/80"],
-              ["Is this overkill for one person?", "Nope. There's a Solo plan, and you only turn on what you need. It stays simple and fast.", "border border-line bg-card text-ink", "text-ink-soft"],
+              ["Is this overkill for one person?", "Nope. It's built for solo photographers first, and you only use the tools you need. It stays simple and fast.", "border border-line bg-card text-ink", "text-ink-soft"],
             ].map(([q, a, tone, sub]) => (
               <div key={q} className={`rounded-3xl p-7 ${tone}`}>
                 <p className="font-fraunces text-2xl font-semibold leading-snug">{q}</p>
@@ -341,61 +341,27 @@ export default function Home() {
         <section id="pricing" className="bg-gradient-to-br from-twilight to-twilight/80 text-white">
           <div className="mx-auto max-w-5xl px-6 py-12 sm:py-16">
             <div className="text-center">
-              <h2 className="font-fraunces text-4xl md:text-6xl font-medium leading-[1.1]">Go all in, or keep what you want.</h2>
+              <h2 className="font-fraunces text-4xl md:text-6xl font-medium leading-[1.1]">One simple plan. Everything included.</h2>
               <p className="mx-auto mt-5 max-w-xl text-lg text-white/80 leading-relaxed">
-                Start free for 14 days, no card, and feel the difference. Then choose what to keep.
+                Start free for 14 days, no card needed, and feel the difference. Cancel anytime.
               </p>
             </div>
 
-            <div className="mt-10 grid gap-6 md:grid-cols-2">
-              <div className="rounded-3xl bg-card p-7 text-ink ring-4 ring-white/30">
+            <div className="mx-auto mt-10 max-w-xl">
+              <div className="rounded-3xl bg-card p-8 text-ink ring-4 ring-white/30">
                 <p className="text-sm font-medium uppercase tracking-wider text-brass">Everything included</p>
-                <p className="mt-2 font-fraunces text-3xl font-semibold">All in</p>
+                <p className="mt-2 font-fraunces text-3xl font-semibold">All-in</p>
                 <p className="mt-3 font-fraunces text-6xl">$55<span className="text-base text-ink-soft"> /month</span></p>
-                <p className="mt-1 text-sm text-ink-soft">One subscription instead of paying for several.</p>
+                <p className="mt-1 text-sm text-ink-soft">One subscription instead of paying for five tools.</p>
                 <ul className="mt-6 space-y-3">
                   {[
-                    "Camrhia Shared: app, dashboard and gallery delivery",
-                    "Website and specials",
+                    "App, dashboard, bookings, contracts, workflows and gallery delivery",
+                    "Your photography website and specials pages",
                     "The full Editing Room: Cull and Retouch",
                   ].map((p) => (
                     <li key={p} className="flex gap-3 leading-snug"><Dot /><span>{p}</span></li>
                   ))}
                 </ul>
-              </div>
-
-              <div className="rounded-3xl bg-card p-7 text-ink">
-                <p className="text-sm font-medium uppercase tracking-wider text-brass">Pick only what you need</p>
-                <p className="mt-2 font-fraunces text-3xl font-semibold">Keep what you want</p>
-                <div className="mt-5 divide-y divide-line">
-                  <div className="flex items-start justify-between gap-4 py-4">
-                    <div>
-                      <p className="font-semibold">Camrhia Shared</p>
-                      <p className="text-sm text-ink-soft">Your shared space with every client. App, dashboard and gallery delivery.</p>
-                    </div>
-                    <p className="shrink-0 font-fraunces text-2xl">$8.99<span className="text-sm text-ink-soft"> /mo</span></p>
-                  </div>
-                  <div className="flex items-start justify-between gap-4 py-4">
-                    <div>
-                      <p className="font-semibold">Website and specials</p>
-                      <p className="text-sm text-ink-soft">Get found and fill your calendar.</p>
-                    </div>
-                    <p className="shrink-0 font-fraunces text-2xl">$33<span className="text-sm text-ink-soft"> /mo</span></p>
-                  </div>
-                  <div className="py-4">
-                    <p className="font-semibold">The Editing Room</p>
-                    <div className="mt-2 space-y-2">
-                      <div className="flex items-start justify-between gap-4">
-                        <p className="text-sm text-ink-soft">Just cull and find your keepers fast.</p>
-                        <p className="shrink-0 font-fraunces text-2xl">$11<span className="text-sm text-ink-soft"> /mo</span></p>
-                      </div>
-                      <div className="flex items-start justify-between gap-4">
-                        <p className="text-sm text-ink-soft">Cull and Retouch. The full Editing Room.</p>
-                        <p className="shrink-0 font-fraunces text-2xl">$22<span className="text-sm text-ink-soft"> /mo</span></p>
-                      </div>
-                    </div>
-                  </div>
-                </div>
               </div>
             </div>
 

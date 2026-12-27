@@ -5,6 +5,7 @@ import "./globals.css"
 import { BRAND_NAME } from "@/lib/brand"
 import RangeStyler from "./components/RangeStyler"
 import SiteTracker from "./components/SiteTracker"
+import MetaPixel from "./components/MetaPixel"
 
 const fraunces = localFont({
   src: [
@@ -73,13 +74,6 @@ const jsonLd = {
         "Camrhia is an app for photographers with a website builder, a marketplace where clients browse photographers in their area, bookings, contracts, payment tracking, client messaging, a calendar and gallery link delivery. Free for clients. 14-day free trial for photographers.",
       "publisher": { "@id": "https://camrhia.com/#org" },
       "offers": [
-        { "@type": "Offer", "name": "Solo, monthly", "price": "8.99", "priceCurrency": "USD" },
-        { "@type": "Offer", "name": "Solo, yearly", "price": "89.99", "priceCurrency": "USD" },
-        { "@type": "Offer", "name": "Studio, monthly", "price": "15.99", "priceCurrency": "USD" },
-        { "@type": "Offer", "name": "Studio, yearly", "price": "159.99", "priceCurrency": "USD" },
-        { "@type": "Offer", "name": "Website and ad pages", "price": "33", "priceCurrency": "USD" },
-        { "@type": "Offer", "name": "Editing Room, Culling", "price": "11", "priceCurrency": "USD" },
-        { "@type": "Offer", "name": "Editing Room, Full editing", "price": "22", "priceCurrency": "USD" },
         { "@type": "Offer", "name": "All-in", "price": "55", "priceCurrency": "USD" },
       ],
     },
@@ -103,6 +97,7 @@ export default function RootLayout({
         />
         <RangeStyler />
         <SiteTracker />
+        <MetaPixel />
         {children}
       </body>
     </html>
